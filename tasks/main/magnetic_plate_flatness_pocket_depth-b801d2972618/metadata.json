@@ -1,0 +1,40 @@
+{
+  "id": "magnetic_plate_flatness_pocket_depth-b801d2972618",
+  "title": "电永磁铣削钢板释放后平面度与独立浅腔深度检测",
+  "family": "magnetic_plate_flatness_pocket_depth",
+  "root_family": "electropermanent_plate_milling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 483,
+    "function_blocks": 2,
+    "declared_states": 20,
+    "declared_transitions": 41,
+    "sustained_states": 0,
+    "retained_process_latches": 14,
+    "input_scalars": 59,
+    "real_inputs": 7,
+    "output_scalars": 23,
+    "global_fault_guards": 42
+  },
+  "verification_counts": {
+    "functional_scenarios": 114,
+    "functional_scans": 8192,
+    "lean_trace_theorems": 52,
+    "lean_safety_theorems": 28,
+    "lean_projection_theorems": 43,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 25
+  },
+  "sha256": {
+    "contract.json": "ba2ee65c74ece1ff65a29a6836b924822d9763c42edeb771b0d175dbd77afa34",
+    "reference.st": "27a6314b0bb8a63dfd09c03e14e036ca67cd48daef311a3d0073cc243af7886d",
+    "vectors.txt.gz": "1a5867e04040f4e6bac5e312c79c80551cab741f2018d8ecdd37c9632431f866",
+    "model.smv": "06fe4b7b9ff892446dcb99887239efa1ad17ca7286a3619be62665336af5cf6d"
+  }
+}

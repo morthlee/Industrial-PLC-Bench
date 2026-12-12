@@ -1,0 +1,40 @@
+{
+  "id": "blind_rivet_stack_head_check-7401d9d39d59",
+  "title": "自动拉铆：铆前叠板测厚及铆后头部轮廓",
+  "family": "blind_rivet_stack_head_check",
+  "root_family": "automatic_blind_riveting",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 496,
+    "function_blocks": 2,
+    "declared_states": 23,
+    "declared_transitions": 52,
+    "sustained_states": 0,
+    "retained_process_latches": 6,
+    "input_scalars": 48,
+    "real_inputs": 6,
+    "output_scalars": 24,
+    "global_fault_guards": 47
+  },
+  "verification_counts": {
+    "functional_scenarios": 52,
+    "functional_scans": 1623,
+    "lean_trace_theorems": 45,
+    "lean_safety_theorems": 27,
+    "lean_projection_theorems": 36,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 24
+  },
+  "sha256": {
+    "contract.json": "e5f12e0472035e7683e3cdcd0c2dc9ff57f4ffc10ac6b8fad9f738f8a4349a55",
+    "reference.st": "e5f65ecc4635828c1a78604b2af100158df6a7650066d4b835290c11debeff9a",
+    "vectors.txt.gz": "f4fa3f64a8e99aebb3367c195029b9344d27ecd4c999f2b6cecd37b146fecfba",
+    "model.smv": "dc93d16ba8587e2481d6858d1d23b8d18b43648beaebb1299fa651fa3489d71f"
+  }
+}

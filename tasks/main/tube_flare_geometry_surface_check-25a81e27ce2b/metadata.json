@@ -1,0 +1,40 @@
+{
+  "id": "tube_flare_geometry_surface_check-25a81e27ce2b",
+  "title": "旋转扩口后保持夹紧检测外径与角度及密封表面",
+  "family": "tube_flare_geometry_surface_check",
+  "root_family": "tube_orbital_37deg_flaring",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 465,
+    "function_blocks": 2,
+    "declared_states": 20,
+    "declared_transitions": 41,
+    "sustained_states": 0,
+    "retained_process_latches": 12,
+    "input_scalars": 45,
+    "real_inputs": 4,
+    "output_scalars": 29,
+    "global_fault_guards": 37
+  },
+  "verification_counts": {
+    "functional_scenarios": 75,
+    "functional_scans": 5084,
+    "lean_trace_theorems": 56,
+    "lean_safety_theorems": 25,
+    "lean_projection_theorems": 47,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 22
+  },
+  "sha256": {
+    "contract.json": "d7783e069aeafd44d6046e7264881e24b6ef39da3b3d9214af5ad7aa07bf414b",
+    "reference.st": "43a300a17cba0d4d58e18c37c616e0c80c5db1158b6b968caf348c8292e298a0",
+    "vectors.txt.gz": "f0271d2ff81dff1c66a15453c519b149bb6bcdcf5c08867287f093e2db7f0314",
+    "model.smv": "8f56a170a25c1cd2cef7f80d730ad7875db1b264ff0b1a6af7c3cba17adc97c0"
+  }
+}

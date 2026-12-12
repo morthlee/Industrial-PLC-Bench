@@ -1,0 +1,863 @@
+{
+  "id": "inprocess_cylindrical_plunge_grinding-3d46a82996df",
+  "title": "在线测径闭环外圆粗磨、精磨、光磨与独立终检",
+  "family": "inprocess_cylindrical_plunge_grinding",
+  "root_family": "inprocess_cylindrical_plunge_grinding",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "在线测径闭环外圆粗磨、精磨、光磨与独立终检（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：轴件外圆切入磨削：合格夹持/修整/冷却 → 砂轮及工件到速 → 实际在线量头接触与新鲜余量读数 → 实际近接 → 测径触发粗磨转精磨、精磨转无进给光磨 → 砂轮实际退出 → 独立完整一周尺寸记录 → 量头退出 → 两主轴实际停转后松夹。过切退出隔离；最终NOK不自动重复磨削。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "BlankQualified": "BOOL",
+    "WheelQualified": "BOOL",
+    "DressingQualified": "BOOL",
+    "FixtureQualified": "BOOL",
+    "GaugeMethodQualified": "BOOL",
+    "CalibrationValid": "BOOL",
+    "GuardLocked": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "InfeedLimitOK": "BOOL",
+    "CoolantFlow": "BOOL",
+    "WheelAtSpeed": "BOOL",
+    "WheelStopped": "BOOL",
+    "WorkAtSpeed": "BOOL",
+    "WorkStopped": "BOOL",
+    "WheelClear": "BOOL",
+    "WheelAtStart": "BOOL",
+    "AxisStopped": "BOOL",
+    "GaugeHome": "BOOL",
+    "GaugeContact": "BOOL",
+    "GaugeValid": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "FullRevolutionCovered": "BOOL",
+    "HandlingPermission": "BOOL",
+    "DiameterMm": "REAL",
+    "WheelRPM": "REAL",
+    "WorkRPM": "REAL",
+    "PostMinDiameterMm": "REAL",
+    "PostMaxDiameterMm": "REAL",
+    "ReadingAgeMs": "DINT",
+    "ResultRecipe": "DINT",
+    "RecordWindowMs": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "CoolantCmd": "BOOL",
+    "WheelRunCmd": "BOOL",
+    "WorkRunCmd": "BOOL",
+    "SpindleStopCmd": "BOOL",
+    "GaugeCloseCmd": "BOOL",
+    "GaugeOpenCmd": "BOOL",
+    "ApproachCmd": "BOOL",
+    "RoughFeedCmd": "BOOL",
+    "FineFeedCmd": "BOOL",
+    "SparkoutCmd": "BOOL",
+    "RetractWheelCmd": "BOOL",
+    "MotionAbort": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedRecipe": "DINT"
+  },
+  "industrial_contract": {
+    "family": "inprocess_cylindrical_plunge_grinding",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "BlankQualified": "BOOL",
+      "WheelQualified": "BOOL",
+      "DressingQualified": "BOOL",
+      "FixtureQualified": "BOOL",
+      "GaugeMethodQualified": "BOOL",
+      "CalibrationValid": "BOOL",
+      "GuardLocked": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "InfeedLimitOK": "BOOL",
+      "CoolantFlow": "BOOL",
+      "WheelAtSpeed": "BOOL",
+      "WheelStopped": "BOOL",
+      "WorkAtSpeed": "BOOL",
+      "WorkStopped": "BOOL",
+      "WheelClear": "BOOL",
+      "WheelAtStart": "BOOL",
+      "AxisStopped": "BOOL",
+      "GaugeHome": "BOOL",
+      "GaugeContact": "BOOL",
+      "GaugeValid": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "FullRevolutionCovered": "BOOL",
+      "HandlingPermission": "BOOL",
+      "DiameterMm": "REAL",
+      "WheelRPM": "REAL",
+      "WorkRPM": "REAL",
+      "PostMinDiameterMm": "REAL",
+      "PostMaxDiameterMm": "REAL",
+      "ReadingAgeMs": "DINT",
+      "ResultRecipe": "DINT",
+      "RecordWindowMs": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "CoolantCmd": "BOOL",
+      "WheelRunCmd": "BOOL",
+      "WorkRunCmd": "BOOL",
+      "SpindleStopCmd": "BOOL",
+      "GaugeCloseCmd": "BOOL",
+      "GaugeOpenCmd": "BOOL",
+      "ApproachCmd": "BOOL",
+      "RoughFeedCmd": "BOOL",
+      "FineFeedCmd": "BOOL",
+      "SparkoutCmd": "BOOL",
+      "RetractWheelCmd": "BOOL",
+      "MotionAbort": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedRecipe": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "合格预车轴与修整砂轮准备，工件/测头/砂轮均在安全原位",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and BlankQualified and WheelQualified and DressingQualified and FixtureQualified and GaugeMethodQualified and CalibrationValid and GuardLocked and ClampOpen and not ClampClosed and WheelClear and not WheelAtStart and AxisStopped and GaugeHome and not GaugeContact and WheelStopped and not WheelAtSpeed and WheelRPM <= 1.0 and WorkStopped and not WorkAtSpeed and WorkRPM <= 1.0 and UnitReady and not UnitBusy and not UnitDone and not CoolantFlow",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "CoolantSeen": "False",
+              "RotationSeen": "False",
+              "GaugeContactSeen": "False",
+              "BlankMeasured": "False",
+              "ApproachSeen": "False",
+              "RoughSeen": "False",
+              "FineSeen": "False",
+              "SparkCompleted": "False",
+              "WheelReturned": "False",
+              "PostStarted": "False",
+              "PostSeen": "False",
+              "PostGood": "False",
+              "PostCleared": "False",
+              "GaugeReturned": "False",
+              "StoppedVerified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "以合格中心/驱动夹具固定轴件",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 20,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "建立冷却液供给",
+        "transitions": [
+          {
+            "if": "CoolantFlow",
+            "goto": 25,
+            "set": {
+              "CoolantSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "砂轮与工件分别达到规定转速",
+        "transitions": [
+          {
+            "if": "WheelAtSpeed and not WheelStopped and WheelRPM >= 2800.0 and WheelRPM <= 3200.0 and WorkAtSpeed and not WorkStopped and WorkRPM >= 80.0 and WorkRPM <= 120.0",
+            "goto": 30,
+            "set": {
+              "RotationSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "合格在线量头接触工件，并确认当前有效读数",
+        "transitions": [
+          {
+            "if": "GaugeContact and not GaugeHome and GaugeValid and ReadingAgeMs >= 0 and ReadingAgeMs <= 100",
+            "goto": 32,
+            "set": {
+              "GaugeContactSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "32": {
+        "name": "新读数校核预车余量；错误毛坯不发磨削进给",
+        "transitions": [
+          {
+            "if": "DiameterMm >= 25.08 and DiameterMm <= 25.12",
+            "goto": 35,
+            "set": {
+              "BlankMeasured": "True"
+            }
+          },
+          {
+            "if": "True",
+            "goto": 999,
+            "set": {
+              "Error": "82"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "132"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "砂轮到合格近接点，不能以接近命令代替实际位置",
+        "transitions": [
+          {
+            "if": "WheelAtStart and not WheelClear and AxisStopped",
+            "goto": 40,
+            "set": {
+              "ApproachSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "在线测径控制粗磨；过切立即退出且隔离",
+        "transitions": [
+          {
+            "if": "DiameterMm < 24.995",
+            "goto": 55,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "DiameterMm <= 25.03",
+            "goto": 45,
+            "set": {
+              "RoughSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "尺寸阈值触发精磨，不因读数反弹退回粗磨",
+        "transitions": [
+          {
+            "if": "DiameterMm < 24.995",
+            "goto": 55,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "DiameterMm <= 25.01",
+            "goto": 50,
+            "set": {
+              "FineSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "无径向进给光磨1000ms，禁止回到粗/精磨",
+        "transitions": [
+          {
+            "if": "DiameterMm < 24.995",
+            "goto": 55,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 1000",
+            "goto": 55,
+            "set": {
+              "SparkCompleted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "保持冷却与旋转，砂轮实际径向退出并停止轴运动",
+        "transitions": [
+          {
+            "if": "WheelClear and not WheelAtStart and AxisStopped and RejectLatched",
+            "goto": 65,
+            "set": {
+              "WheelReturned": "True"
+            }
+          },
+          {
+            "if": "WheelClear and not WheelAtStart and AxisStopped and not RejectLatched",
+            "goto": 60,
+            "set": {
+              "WheelReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "砂轮已退出，另启本件完整一周尺寸记录",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 61,
+            "set": {
+              "PostStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "61": {
+        "name": "以独立完整记录判最终尺寸，禁止补磨NOK件",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and PostMinDiameterMm >= 24.995 and PostMaxDiameterMm <= 25.005",
+            "goto": 62,
+            "set": {
+              "PostSeen": "True",
+              "PostGood": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 62,
+            "set": {
+              "PostSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "161"
+            }
+          }
+        ]
+      },
+      "62": {
+        "name": "清除最终尺寸记录",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 65,
+            "set": {
+              "PostCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "162"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "砂轮确已退出才打开在线量头并等待实际回位",
+        "transitions": [
+          {
+            "if": "GaugeHome and not GaugeContact and UnitReady and not UnitBusy and not UnitDone",
+            "goto": 70,
+            "set": {
+              "GaugeReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "量头回位后停止两个主轴并关闭冷却液，独立等实际停转",
+        "transitions": [
+          {
+            "if": "WheelStopped and not WheelAtSpeed and WheelRPM <= 1.0 and WorkStopped and not WorkAtSpeed and WorkRPM <= 1.0 and not CoolantFlow",
+            "goto": 75,
+            "set": {
+              "StoppedVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "砂轮及量头净空、实际停转后释放轴件",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and PostGood and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "磨削过程及规定直径窗口合格",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "过切或最终尺寸NOK隔离，不自动再磨",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10, 20, 25, 30, 32, 35, 40, 45, 50, 55, 60, 61, 62, 65, 70) or (State == 999 and Retained and not ClampOpen)",
+      "ClampOpenCmd": "State == 75 and WheelClear and not WheelAtStart and AxisStopped and GaugeHome and not GaugeContact and WheelStopped and not WheelAtSpeed and WheelRPM <= 1.0 and WorkStopped and not WorkAtSpeed and WorkRPM <= 1.0 and UnitReady and not UnitBusy and not UnitDone and not CoolantFlow and HandlingPermission",
+      "CoolantCmd": "State in (20, 25, 30, 32, 35, 40, 45, 50, 55, 60, 61, 62, 65) or (State == 999 and not WheelClear)",
+      "WheelRunCmd": "State in (25, 30, 32, 35, 40, 45, 50, 55, 60, 61, 62, 65) and WorkpiecePresent and ClampClosed and not ClampOpen",
+      "WorkRunCmd": "State in (25, 30, 32, 35, 40, 45, 50, 55, 60, 61, 62, 65) and WorkpiecePresent and ClampClosed and not ClampOpen",
+      "SpindleStopCmd": "State in (0,10,20,70,75,90,91,999)",
+      "GaugeCloseCmd": "State in (30,32,35,40,45,50,55,60,61,62) and WorkpiecePresent and ClampClosed and not ClampOpen and WheelAtSpeed and not WheelStopped and WheelRPM >= 2800.0 and WheelRPM <= 3200.0 and WorkAtSpeed and not WorkStopped and WorkRPM >= 80.0 and WorkRPM <= 120.0",
+      "GaugeOpenCmd": "State == 65 and WheelClear and not WheelAtStart and AxisStopped and UnitReady and not UnitBusy and not UnitDone",
+      "ApproachCmd": "State == 35 and WorkpiecePresent and ClampClosed and not ClampOpen and BlankQualified and WheelQualified and DressingQualified and FixtureQualified and GaugeMethodQualified and CalibrationValid and GuardLocked and WheelAtSpeed and not WheelStopped and WheelRPM >= 2800.0 and WheelRPM <= 3200.0 and WorkAtSpeed and not WorkStopped and WorkRPM >= 80.0 and WorkRPM <= 120.0 and GaugeContact and not GaugeHome and GaugeValid and ReadingAgeMs >= 0 and ReadingAgeMs <= 100 and CoolantFlow and InfeedLimitOK",
+      "RoughFeedCmd": "State == 40 and WorkpiecePresent and ClampClosed and not ClampOpen and BlankQualified and WheelQualified and DressingQualified and FixtureQualified and GaugeMethodQualified and CalibrationValid and GuardLocked and WheelAtSpeed and not WheelStopped and WheelRPM >= 2800.0 and WheelRPM <= 3200.0 and WorkAtSpeed and not WorkStopped and WorkRPM >= 80.0 and WorkRPM <= 120.0 and GaugeContact and not GaugeHome and GaugeValid and ReadingAgeMs >= 0 and ReadingAgeMs <= 100 and CoolantFlow and InfeedLimitOK",
+      "FineFeedCmd": "State == 45 and WorkpiecePresent and ClampClosed and not ClampOpen and BlankQualified and WheelQualified and DressingQualified and FixtureQualified and GaugeMethodQualified and CalibrationValid and GuardLocked and WheelAtSpeed and not WheelStopped and WheelRPM >= 2800.0 and WheelRPM <= 3200.0 and WorkAtSpeed and not WorkStopped and WorkRPM >= 80.0 and WorkRPM <= 120.0 and GaugeContact and not GaugeHome and GaugeValid and ReadingAgeMs >= 0 and ReadingAgeMs <= 100 and CoolantFlow and InfeedLimitOK",
+      "SparkoutCmd": "State == 50 and WorkpiecePresent and ClampClosed and not ClampOpen and BlankQualified and WheelQualified and DressingQualified and FixtureQualified and GaugeMethodQualified and CalibrationValid and GuardLocked and WheelAtSpeed and not WheelStopped and WheelRPM >= 2800.0 and WheelRPM <= 3200.0 and WorkAtSpeed and not WorkStopped and WorkRPM >= 80.0 and WorkRPM <= 120.0 and GaugeContact and not GaugeHome and GaugeValid and ReadingAgeMs >= 0 and ReadingAgeMs <= 100 and CoolantFlow and InfeedLimitOK",
+      "RetractWheelCmd": "State == 55 and WorkpiecePresent and ClampClosed and not ClampOpen and WheelAtSpeed and not WheelStopped and WheelRPM >= 2800.0 and WheelRPM <= 3200.0 and WorkAtSpeed and not WorkStopped and WorkRPM >= 80.0 and WorkRPM <= 120.0 and CoolantFlow",
+      "MotionAbort": "State == 999",
+      "UnitExecute": "State == 60 and WheelClear and not WheelAtStart and AxisStopped and GaugeContact and not GaugeHome and GaugeValid and ReadingAgeMs >= 0 and ReadingAgeMs <= 100 and WheelAtSpeed and not WheelStopped and WheelRPM >= 2800.0 and WheelRPM <= 3200.0 and WorkAtSpeed and not WorkStopped and WorkRPM >= 80.0 and WorkRPM <= 120.0 and WorkpiecePresent and ClampClosed and not ClampOpen and UnitReady and not UnitBusy and not UnitDone",
+      "UnitAck": "State == 62",
+      "UnitAbort": "State == 999",
+      "RequestedRecipe": "74",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and ApproachSeen)",
+      "UnloadPermit": "State in (90,91) and WheelClear and not WheelAtStart and AxisStopped and GaugeHome and not GaugeContact and WheelStopped and not WheelAtSpeed and WheelRPM <= 1.0 and WorkStopped and not WorkAtSpeed and WorkRPM <= 1.0 and UnitReady and not UnitBusy and not UnitDone and ClampOpen and not ClampClosed and not CoolantFlow and HandlingPermission"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "CoolantSeen": false,
+      "RotationSeen": false,
+      "GaugeContactSeen": false,
+      "BlankMeasured": false,
+      "ApproachSeen": false,
+      "RoughSeen": false,
+      "FineSeen": false,
+      "SparkCompleted": false,
+      "WheelReturned": false,
+      "PostStarted": false,
+      "PostSeen": false,
+      "PostGood": false,
+      "PostCleared": false,
+      "GaugeReturned": false,
+      "StoppedVerified": false,
+      "RejectLatched": false
+    },
+    "proof_invariants": [
+      "State not in (20, 25, 30, 32, 35, 40, 45, 50, 55, 60, 61, 62, 65, 70, 75) or Retained",
+      "State not in (55,65,70,75,90,91) or RejectLatched or (RoughSeen and FineSeen and SparkCompleted)",
+      "State not in (60,61,62) or (RoughSeen and FineSeen and SparkCompleted)",
+      "State not in (10,20,25,30,32,35,40,45,50,60,61) or not RejectLatched",
+      "State not in (10,20,25,30,32,35,40,45,50,55,60,61) or not PostGood",
+      "State not in (62,65,70,75) or RejectLatched or PostGood",
+      "State not in (65,70,75,90) or RejectLatched or (PostStarted and PostSeen and PostGood and PostCleared)",
+      "State != 90 or (PostStarted and PostSeen and PostGood and PostCleared and not RejectLatched and not Retained)",
+      "State != 91 or (RejectLatched and not Retained)",
+      "not (PostGood and RejectLatched)",
+      "State not in (25, 30, 32, 35, 40, 45, 50, 55, 60, 61, 62, 65, 70, 75, 90, 91) or CoolantSeen",
+      "State not in (30, 32, 35, 40, 45, 50, 55, 60, 61, 62, 65, 70, 75, 90, 91) or RotationSeen",
+      "State not in (32, 35, 40, 45, 50, 55, 60, 61, 62, 65, 70, 75, 90, 91) or GaugeContactSeen",
+      "State not in (35, 40, 45, 50, 55, 60, 61, 62, 65, 70, 75, 90, 91) or BlankMeasured",
+      "State not in (40, 45, 50, 55, 60, 61, 62, 65, 70, 75, 90, 91) or ApproachSeen",
+      "State not in (60, 61, 62, 65, 70, 75, 90, 91) or WheelReturned",
+      "State not in (70, 75, 90, 91) or GaugeReturned",
+      "State not in (75, 90, 91) or StoppedVerified",
+      "State not in (45,50) or RoughSeen",
+      "State != 50 or FineSeen",
+      "State not in (61,62) or PostStarted",
+      "State != 62 or PostSeen"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent protective permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (DiameterMm == DiameterMm and DiameterMm <= 3.4028234663852886e38 and DiameterMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "DiameterMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (WheelRPM == WheelRPM and WheelRPM <= 3.4028234663852886e38 and WheelRPM >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "WheelRPM is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (WorkRPM == WorkRPM and WorkRPM <= 3.4028234663852886e38 and WorkRPM >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "WorkRPM is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PostMinDiameterMm == PostMinDiameterMm and PostMinDiameterMm <= 3.4028234663852886e38 and PostMinDiameterMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "PostMinDiameterMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PostMaxDiameterMm == PostMaxDiameterMm and PostMaxDiameterMm <= 3.4028234663852886e38 and PostMaxDiameterMm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "PostMaxDiameterMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm or UnitAlarm or not InfeedLimitOK",
+        "code": 5,
+        "meaning": "drive, measurement or independent infeed limit failure"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or GaugeHome and GaugeContact or WheelAtSpeed and WheelStopped or WorkAtSpeed and WorkStopped or WheelClear and WheelAtStart or UnitBusy and UnitDone",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 32, 35, 40, 45, 50, 55, 60, 61, 62, 65, 70, 75) and (not WorkpiecePresent or not (BlankQualified and WheelQualified and DressingQualified and FixtureQualified and GaugeMethodQualified and CalibrationValid and GuardLocked))",
+        "code": 7,
+        "meaning": "part or qualified setup lost"
+      },
+      {
+        "if": "State in (20, 25, 30, 32, 35, 40, 45, 50, 55, 60, 61, 62, 65, 70) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "retention lost"
+      },
+      {
+        "if": "State in (25, 30, 32, 35, 40, 45, 50, 55, 60, 61, 62, 65) and not CoolantFlow",
+        "code": 9,
+        "meaning": "coolant lost during rotating process"
+      },
+      {
+        "if": "State in (30, 32, 35, 40, 45, 50, 55, 60, 61, 62, 65) and not (WheelAtSpeed and not WheelStopped and WheelRPM >= 2800.0 and WheelRPM <= 3200.0 and WorkAtSpeed and not WorkStopped and WorkRPM >= 80.0 and WorkRPM <= 120.0)",
+        "code": 10,
+        "meaning": "rotation permission or speed lost"
+      },
+      {
+        "if": "State in (32,35,40,45,50,55,60,61,62) and not (GaugeContact and not GaugeHome and GaugeValid and ReadingAgeMs >= 0 and ReadingAgeMs <= 100)",
+        "code": 11,
+        "meaning": "contact, valid measurement or current sample lost"
+      },
+      {
+        "if": "State in (0,10,20,25,30,32,60,61,62,65,70,75,90,91) and not (WheelClear and not WheelAtStart and AxisStopped)",
+        "code": 12,
+        "meaning": "wheel not clear outside grinding/withdrawal"
+      },
+      {
+        "if": "State in (0,10,20,25,70,75,90,91) and not (GaugeHome and not GaugeContact)",
+        "code": 13,
+        "meaning": "gauge not clear"
+      },
+      {
+        "if": "State in (0,10,20,75,90,91) and not (WheelStopped and not WheelAtSpeed and WheelRPM <= 1.0 and WorkStopped and not WorkAtSpeed and WorkRPM <= 1.0)",
+        "code": 14,
+        "meaning": "unexpected spindle motion"
+      },
+      {
+        "if": "UnitBusy and State not in (60,61,62) or UnitDone and State not in (61,62)",
+        "code": 15,
+        "meaning": "stale or unrequested final record"
+      },
+      {
+        "if": "State == 61 and not UnitBusy and not UnitDone",
+        "code": 16,
+        "meaning": "post measurement disappeared"
+      },
+      {
+        "if": "UnitDone and (not RecordComplete or not FullRevolutionCovered or ResultRecipe != 74 or RecordWindowMs < 750)",
+        "code": 17,
+        "meaning": "wrong/incomplete final circumferential record"
+      },
+      {
+        "if": "State not in (60,61,62,999) and not (UnitReady and not UnitBusy and not UnitDone)",
+        "code": 18,
+        "meaning": "old record not cleared"
+      },
+      {
+        "if": "DiameterMm < 24.8 or DiameterMm > 25.3 or WheelRPM < 0.0 or WheelRPM > 3300.0 or WorkRPM < 0.0 or WorkRPM > 130.0 or PostMinDiameterMm < 24.8 or PostMaxDiameterMm > 25.3 or PostMinDiameterMm > PostMaxDiameterMm or ReadingAgeMs < 0 or ReadingAgeMs > 10000 or RecordWindowMs < 0 or RecordWindowMs > 5000",
+        "code": 19,
+        "meaning": "invalid calibrated range or excessive speed"
+      }
+    ],
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and not UnitAlarm and InfeedLimitOK and not WorkpiecePresent and ClampOpen and not ClampClosed and WheelClear and not WheelAtStart and AxisStopped and GaugeHome and not GaugeContact and WheelStopped and not WheelAtSpeed and WheelRPM <= 1.0 and WorkStopped and not WorkAtSpeed and WorkRPM <= 1.0 and UnitReady and not UnitBusy and not UnitDone and not CoolantFlow) and (DiameterMm == DiameterMm and DiameterMm <= 3.4028234663852886e38 and DiameterMm >= -3.4028234663852886e38) and (WheelRPM == WheelRPM and WheelRPM <= 3.4028234663852886e38 and WheelRPM >= -3.4028234663852886e38) and (WorkRPM == WorkRPM and WorkRPM <= 3.4028234663852886e38 and WorkRPM >= -3.4028234663852886e38) and (PostMinDiameterMm == PostMinDiameterMm and PostMinDiameterMm <= 3.4028234663852886e38 and PostMinDiameterMm >= -3.4028234663852886e38) and (PostMaxDiameterMm == PostMaxDiameterMm and PostMaxDiameterMm <= 3.4028234663852886e38 and PostMaxDiameterMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (GaugeCloseCmd and GaugeOpenCmd)",
+      "not (WheelRunCmd and SpindleStopCmd)",
+      "not (WorkRunCmd and SpindleStopCmd)",
+      "not (RoughFeedCmd and FineFeedCmd)",
+      "not (SparkoutCmd and (RoughFeedCmd or FineFeedCmd))",
+      "not (ApproachCmd or RoughFeedCmd or FineFeedCmd or SparkoutCmd) or (WorkpiecePresent and ClampClosed and not ClampOpen and BlankQualified and WheelQualified and DressingQualified and FixtureQualified and GaugeMethodQualified and CalibrationValid and GuardLocked and WheelAtSpeed and not WheelStopped and WheelRPM >= 2800.0 and WheelRPM <= 3200.0 and WorkAtSpeed and not WorkStopped and WorkRPM >= 80.0 and WorkRPM <= 120.0 and GaugeContact and not GaugeHome and GaugeValid and ReadingAgeMs >= 0 and ReadingAgeMs <= 100 and CoolantFlow and BlankMeasured)",
+      "not FineFeedCmd or (ApproachSeen and RoughSeen)",
+      "not SparkoutCmd or (RoughSeen and FineSeen)",
+      "not UnitExecute or (SparkCompleted and WheelReturned and not RejectLatched and WheelClear and not WheelAtStart and AxisStopped and GaugeContact and not GaugeHome and GaugeValid and ReadingAgeMs >= 0 and ReadingAgeMs <= 100)",
+      "not GaugeOpenCmd or (WheelReturned and WheelClear and not WheelAtStart and AxisStopped)",
+      "not ClampOpenCmd or (WheelReturned and GaugeReturned and StoppedVerified and WheelClear and not WheelAtStart and AxisStopped and GaugeHome and not GaugeContact and WheelStopped and not WheelAtSpeed and WheelRPM <= 1.0 and WorkStopped and not WorkAtSpeed and WorkRPM <= 1.0)",
+      "not QualityOK or (RoughSeen and FineSeen and SparkCompleted and PostStarted and PostSeen and PostGood and PostCleared and WheelReturned and GaugeReturned and StoppedVerified)",
+      "not Fault or (MotionAbort and UnitAbort and SpindleStopCmd and not ApproachCmd and not RoughFeedCmd and not FineFeedCmd and not SparkoutCmd and not RetractWheelCmd and not ClampOpenCmd)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd"
+    ],
+    "sources": [
+      "https://www.marposs.com/media/3462/d-1/t-file/D2090001U1.pdf",
+      "https://www.marposs.com/media/3078/d-1/t-file/D6I00006G0.pdf",
+      "https://www.marposs.com/media/4185/d-1/t-file/D6I04200G0.pdf",
+      "https://www.marposs.com/eng/product/universal-measuring-gauge-for-grinders"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "blank_mm": [
+        25.08,
+        25.12
+      ],
+      "rough_to_fine_mm": 25.03,
+      "fine_to_spark_mm": 25.01,
+      "sparkout_ms": 1000,
+      "post_diameter_mm": [
+        24.995,
+        25.005
+      ],
+      "max_reading_age_ms": 100,
+      "wheel_rpm": [
+        2800.0,
+        3200.0
+      ],
+      "work_rpm": [
+        80.0,
+        120.0
+      ]
+    },
+    "mechanism": "轴件外圆切入磨削：合格夹持/修整/冷却 → 砂轮及工件到速 → 实际在线量头接触与新鲜余量读数 → 实际近接 → 测径触发粗磨转精磨、精磨转无进给光磨 → 砂轮实际退出 → 独立完整一周尺寸记录 → 量头退出 → 两主轴实际停转后松夹。过切退出隔离；最终NOK不自动重复磨削。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.marposs.com/media/3462/d-1/t-file/D2090001U1.pdf",
+      "https://www.marposs.com/media/3078/d-1/t-file/D6I00006G0.pdf",
+      "https://www.marposs.com/media/4185/d-1/t-file/D6I04200G0.pdf",
+      "https://www.marposs.com/eng/product/universal-measuring-gauge-for-grinders"
+    ],
+    "source_supported_mechanism": [
+      "In-process gauging supplies size-related controls for rough grinding, finish grinding, spark-out and cycle completion; gauge contact and current readings matter because some units hold a measurement when the head is no longer in contact",
+      "Monitoring after grinding can reveal undersize or form deviation; independent post-process gauging is distinct from changing wheel-feed rates during material removal"
+    ],
+    "engineering_additions": [
+      "This is a qualified automated cylindrical plunge-grinding integration, not a vendor register map. Dedicated CNC/drive loops own axes, spindle regulation, approach trajectory, wheel dressing/balance, infeed limits and protective abort/withdrawal",
+      "The ordinary PLC requests monotonic coarse/fine/no-infeed spark-out phases from fresh contact-gauge feedback; its50ms nominal scan is not a high-bandwidth servo. Qualified feed rates and CNC hard limits must account for worst-case measurement/scan/drive latency and prevent a commanded phase from overrunning safe stock",
+      "Example preturned shaft25.08–25.12mm, changeover diameters25.03/25.01mm,1000ms sparkout and final24.995–25.005mm window are drawing/process assumptions, not manufacturer universal settings. Gauge reads are valid only in contact and with age<=100ms; last-value retention cannot authorize cutting",
+      "The stationary machine gauge is fixture-qualified to contact the rotating part outside the wheel collision envelope. After physical wheel withdrawal an independently requested complete revolution record provides min/max diameter; it must cover>=750ms at qualified80–120rpm and independently attest full circumferential coverage. The instrument owns continuous sampling and coverage assurance",
+      "Spark-out commands zero radial infeed; small residual removal in the simulation models compliance relaxation only and is not assumed to achieve size. Final undersize or oversize is quarantined without an extra pass; direct undersize during cutting retracts and bypasses final acceptance",
+      "Faults inhibit requests and retain the captured part; independent protective hardware/CNC handles hazardous wheel motion. PLC reset requires actual wheel/gauge clearance, both spindles stopped and no part. Physical tooling, coolant, guarding, metrology uncertainty and grinding burn/surface-integrity validation remain external qualifications",
+      "A passing dimensional record covers the declared diameter extrema only; it does not prove surface roughness, roundness/taper beyond the sampled defined region, hardness, absence of grinding burn or fatigue life. The plant is a feedback simulation, not abrasive mechanics",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "ultrasonic_energy_weld-4c21becc28c1",
+  "title": "塑料总成超声能量焊接与无超声保压",
+  "family": "ultrasonic_energy_weld",
+  "root_family": "ultrasonic_energy_weld",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33"
+  ],
+  "metrics": {
+    "loc_noncomment": 256,
+    "function_blocks": 2,
+    "declared_states": 11,
+    "declared_transitions": 22,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 19,
+    "real_inputs": 3,
+    "output_scalars": 17,
+    "global_fault_guards": 19
+  },
+  "verification_counts": {
+    "functional_scenarios": 26,
+    "functional_scans": 873,
+    "lean_trace_theorems": 34,
+    "lean_safety_theorems": 19,
+    "lean_projection_theorems": 25,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 16
+  },
+  "sha256": {
+    "contract.json": "5fbc6d334b02cfb7dfe2a840ae7ca05175a69434fc7a7428dca0c07647e6af61",
+    "reference.st": "79b2e87dc75edabca0e11ed7933ee6da3f8c682843c4b222ecd49f51ffa1d377",
+    "vectors.txt.gz": "4eaa4db0dd1767d267de967bec190d5834850f9c97a64238dce95ada3b52dfbe",
+    "model.smv": "aa154ed8827b2aded9822a76cabd33221e0cd0d0de4832cea9655b5a154f4d15",
+    "public_spec.md": "a3b2033feb1ec8b73b5258cd3baf94e64b459fbc0b408e259d4b12b3c78ede30"
+  }
+}

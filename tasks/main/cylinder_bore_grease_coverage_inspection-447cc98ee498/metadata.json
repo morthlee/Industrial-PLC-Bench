@@ -1,0 +1,40 @@
+{
+  "id": "cylinder_bore_grease_coverage_inspection-447cc98ee498",
+  "title": "缸筒定量涂脂后独立覆盖检查",
+  "family": "cylinder_bore_grease_coverage_inspection",
+  "root_family": "cylinder_bore_grease_metering",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 411,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 37,
+    "sustained_states": 0,
+    "retained_process_latches": 7,
+    "input_scalars": 38,
+    "real_inputs": 4,
+    "output_scalars": 24,
+    "global_fault_guards": 36
+  },
+  "verification_counts": {
+    "functional_scenarios": 65,
+    "functional_scans": 3888,
+    "lean_trace_theorems": 46,
+    "lean_safety_theorems": 23,
+    "lean_projection_theorems": 37,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 20
+  },
+  "sha256": {
+    "contract.json": "402e75b016db49d6ea053fff421241b99aa1bf371d738feecdb9be0b88074c76",
+    "reference.st": "93182f1df64909a159264511e8ac47611a749b5f96091732d4f18f390b68d551",
+    "vectors.txt.gz": "ad0b2d460030c5d94bb1fcff5b79edc9d236c95829c4eecec391fe37e77a11f1",
+    "model.smv": "f4320c4f2d528c51ace0a2d5f80d9cd52ce4c550f9bebe5188c3a2569dc3792f"
+  }
+}

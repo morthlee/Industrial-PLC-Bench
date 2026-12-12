@@ -1,0 +1,802 @@
+{
+  "id": "pressfit_cell_gauge_depth-4da2274f851d",
+  "title": "压装单元：装前配合量测＋卸载独立测深",
+  "family": "pressfit_cell_gauge_depth",
+  "root_family": "pressfit",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "压装单元：装前配合量测＋卸载独立测深（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：工装夹住壳体，嵌件独立暂存 → 装前配合量测 → 测头/加油嘴退出 → 专用上料器把嵌件放入压装位置并退出 → 力位移压装/保压/回程 → 卸载稳定后独立测深 → 所有机构净空后松夹分流；装前不合格件不进入压装。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "RamTop": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "PositionMm": "REAL",
+    "ForceN": "REAL",
+    "ProbeHome": "BOOL",
+    "ProbeContact": "BOOL",
+    "ProbeDone": "BOOL",
+    "FinalDepthMm": "REAL",
+    "InsertStaged": "BOOL",
+    "InsertAtPress": "BOOL",
+    "LoaderHome": "BOOL",
+    "LoaderReady": "BOOL",
+    "LoaderBusy": "BOOL",
+    "LoaderDone": "BOOL",
+    "LoaderAlarm": "BOOL",
+    "PairGaugeHome": "BOOL",
+    "PairGaugeSeated": "BOOL",
+    "PairGaugeDone": "BOOL",
+    "InterferenceMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "ApproachCmd": "BOOL",
+    "ForceModeCmd": "BOOL",
+    "RetractCmd": "BOOL",
+    "ForceSetpointN": "REAL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "ProbeDownCmd": "BOOL",
+    "MeasureCmd": "BOOL",
+    "ProbeUpCmd": "BOOL",
+    "LoadExecute": "BOOL",
+    "LoadAck": "BOOL",
+    "LoadAbort": "BOOL",
+    "PairGaugeInsertCmd": "BOOL",
+    "PairGaugeMeasureCmd": "BOOL",
+    "PairGaugeRetractCmd": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "pressfit_cell_gauge_depth",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "target_force_n": 900.0,
+      "force_low_n": 800.0,
+      "force_high_n": 1000.0,
+      "contact_mm": 2.0,
+      "depth_low_mm": 4.8,
+      "depth_high_mm": 5.2,
+      "hold_ms": 300,
+      "unloaded_settle_ms": 200,
+      "independent_depth_mm": [
+        4.8,
+        5.2
+      ],
+      "component_layout": "clamped housing plus separately supported insert; loader places the insert only after preparation heads are withdrawn",
+      "paired_interference_mm": [
+        0.015,
+        0.035
+      ],
+      "metrology_interface": "external paired OD/ID gauge supplies calibrated signed OD-minus-ID result; PLC does not approximate gauge mechanics or compute a different number type"
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "RamTop": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "PositionMm": "REAL",
+      "ForceN": "REAL",
+      "ProbeHome": "BOOL",
+      "ProbeContact": "BOOL",
+      "ProbeDone": "BOOL",
+      "FinalDepthMm": "REAL",
+      "InsertStaged": "BOOL",
+      "InsertAtPress": "BOOL",
+      "LoaderHome": "BOOL",
+      "LoaderReady": "BOOL",
+      "LoaderBusy": "BOOL",
+      "LoaderDone": "BOOL",
+      "LoaderAlarm": "BOOL",
+      "PairGaugeHome": "BOOL",
+      "PairGaugeSeated": "BOOL",
+      "PairGaugeDone": "BOOL",
+      "InterferenceMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "ApproachCmd": "BOOL",
+      "ForceModeCmd": "BOOL",
+      "RetractCmd": "BOOL",
+      "ForceSetpointN": "REAL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "ProbeDownCmd": "BOOL",
+      "MeasureCmd": "BOOL",
+      "ProbeUpCmd": "BOOL",
+      "LoadExecute": "BOOL",
+      "LoadAck": "BOOL",
+      "LoadAbort": "BOOL",
+      "PairGaugeInsertCmd": "BOOL",
+      "PairGaugeMeasureCmd": "BOOL",
+      "PairGaugeRetractCmd": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,16,17,18,11,12,13,20,30,40,50,52,53,54,55)",
+      "ClampOpenCmd": "State == 60 and RamTop and ProbeHome and LoaderHome and not LoaderBusy and PairGaugeHome",
+      "ApproachCmd": "State == 20",
+      "ForceModeCmd": "State in (30,40)",
+      "RetractCmd": "State == 50",
+      "ForceSetpointN": "900.0 if State in (30,40) else 0.0",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "ProbeDownCmd": "State == 53 and RamTop and ClampClosed and WorkpiecePresent",
+      "MeasureCmd": "State == 54 and RamTop and ProbeContact and ClampClosed",
+      "ProbeUpCmd": "State == 55 and RamTop",
+      "LoadExecute": "State == 16 and PairGaugeHome and RamTop and ClampClosed and InsertStaged",
+      "LoadAck": "State == 18",
+      "LoadAbort": "State == 999",
+      "PairGaugeInsertCmd": "State == 11 and RamTop and ClampClosed and InsertStaged and LoaderHome",
+      "PairGaugeMeasureCmd": "State == 12 and PairGaugeSeated and RamTop and InsertStaged",
+      "PairGaugeRetractCmd": "State == 13 and RamTop and LoaderHome"
+    },
+    "initial_latches": {
+      "RejectLatched": false,
+      "PostDepthOK": false,
+      "Loaded": false,
+      "PairOK": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety-chain permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator cycle abort; supervised recovery required"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost during cycle"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic task period"
+      },
+      {
+        "if": "not (PositionMm == PositionMm and PositionMm <= 3.4028234663852886e38 and PositionMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PositionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (FinalDepthMm == FinalDepthMm and FinalDepthMm <= 3.4028234663852886e38 and FinalDepthMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "FinalDepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (InterferenceMm == InterferenceMm and InterferenceMm <= 3.4028234663852886e38 and InterferenceMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "InterferenceMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "pneumatic supply lost; clamp mechanically retained"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory clamp sensors"
+      },
+      {
+        "if": "DriveAlarm",
+        "code": 30,
+        "meaning": "servo press drive fault"
+      },
+      {
+        "if": "State in (20,30,40,50) and not ClampClosed",
+        "code": 31,
+        "meaning": "fixture clamp lost"
+      },
+      {
+        "if": "State in (10,20,30,40) and not WorkpiecePresent",
+        "code": 32,
+        "meaning": "component missing; includes loss during fixture clamping"
+      },
+      {
+        "if": "State in (20,30,40) and ForceN > 1000.0",
+        "code": 33,
+        "meaning": "over-force stop; do not keep pressing to reach depth"
+      },
+      {
+        "if": "ProbeHome and ProbeContact",
+        "code": 60,
+        "meaning": "contradictory probe sensors"
+      },
+      {
+        "if": "State in (10,20,30,40,50,52,60) and not ProbeHome",
+        "code": 61,
+        "meaning": "probe obstructs ram movement or component release"
+      },
+      {
+        "if": "State in (52,53,54,55,60) and not RamTop",
+        "code": 62,
+        "meaning": "ram not clear of inspection envelope"
+      },
+      {
+        "if": "State in (52,53,54,55) and (not ClampClosed or not WorkpiecePresent)",
+        "code": 63,
+        "meaning": "part datum lost during independent inspection"
+      },
+      {
+        "if": "State in (10,20,30,40,50,52,53) and ProbeDone",
+        "code": 64,
+        "meaning": "stale measurement cannot qualify current assembly"
+      },
+      {
+        "if": "State == 54 and not ProbeContact",
+        "code": 65,
+        "meaning": "probe contact lost while measuring"
+      },
+      {
+        "if": "FinalDepthMm < 0.0",
+        "code": 66,
+        "meaning": "invalid negative depth feedback"
+      },
+      {
+        "if": "not LoaderReady or LoaderAlarm",
+        "code": 70,
+        "meaning": "dedicated insert loader unavailable or alarmed"
+      },
+      {
+        "if": "LoaderBusy and LoaderDone",
+        "code": 71,
+        "meaning": "contradictory loader cycle status"
+      },
+      {
+        "if": "State == 17 and not LoaderBusy and not LoaderDone",
+        "code": 72,
+        "meaning": "acknowledged loading cycle disappeared without completion"
+      },
+      {
+        "if": "PairGaugeHome and PairGaugeSeated",
+        "code": 73,
+        "meaning": "contradictory paired-gauge travel sensors"
+      },
+      {
+        "if": "State == 12 and not PairGaugeSeated",
+        "code": 74,
+        "meaning": "paired gauge lost its measurement position"
+      },
+      {
+        "if": "State in (10,11) and PairGaugeDone",
+        "code": 75,
+        "meaning": "stale dimensional result cannot authorize a new pair"
+      },
+      {
+        "if": "State in (10,16,17,18,11,12,13) and not WorkpiecePresent",
+        "code": 82,
+        "meaning": "housing lost during preparation/loading; includes loss during fixture clamping"
+      },
+      {
+        "if": "State in (16,17,18,11,12,13) and not ClampClosed",
+        "code": 83,
+        "meaning": "housing fixture released during preparation/loading"
+      },
+      {
+        "if": "State in (10,16,17,18,11,12,13) and not RamTop",
+        "code": 84,
+        "meaning": "press ram obstructs preparation or loader"
+      },
+      {
+        "if": "State in (11,12,13,10,16) and not InsertStaged",
+        "code": 85,
+        "meaning": "staged insert missing before the loading request is acknowledged"
+      },
+      {
+        "if": "State in (11,12,13,10,16) and LoaderDone",
+        "code": 86,
+        "meaning": "stale loading completion before current Busy acknowledgement"
+      },
+      {
+        "if": "State in (18,20,30,40,50,52,53,54,55) and not InsertAtPress",
+        "code": 87,
+        "meaning": "insert missing from pressing position"
+      },
+      {
+        "if": "State in (11,12,13,10,18,20,30,40,50,52,53,54,55,60) and (not LoaderHome or LoaderBusy)",
+        "code": 88,
+        "meaning": "loader obstructs preparation, press or unloading"
+      },
+      {
+        "if": "State in (10,16,17,18,20,30,40,50,52,53,54,55,60) and not PairGaugeHome",
+        "code": 89,
+        "meaning": "dimensional gauge not clear of loading/press envelope"
+      },
+      {
+        "if": "State in (10,16,17,18,11,12,13) and (not ProbeHome or ProbeDone)",
+        "code": 93,
+        "meaning": "post-process inspection probe must be home with no stale result before assembly"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "定位并确认工件",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and RamTop and DriveReady and not DriveAlarm and ProbeHome and not ProbeContact and not ProbeDone and InsertStaged and not InsertAtPress and LoaderReady and LoaderHome and not LoaderBusy and not LoaderDone and not LoaderAlarm and PairGaugeHome and not PairGaugeSeated and not PairGaugeDone",
+            "goto": 10,
+            "set": {
+              "RejectLatched": "False",
+              "PostDepthOK": "False",
+              "Loaded": "False",
+              "PairOK": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 11,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "位置模式接近工件",
+        "transitions": [
+          {
+            "if": "PositionMm >= 2.0",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "力控压装并监测插入深度",
+        "transitions": [
+          {
+            "if": "PositionMm > 5.2",
+            "goto": 50,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "PositionMm >= 4.8 and ForceN >= 800.0",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "保持力/位移窗口 300ms",
+        "transitions": [
+          {
+            "if": "ForceN < 800.0 or PositionMm < 4.8 or PositionMm > 5.2",
+            "goto": 50,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 300",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "压头回零后转独立检测",
+        "transitions": [
+          {
+            "if": "RamTop and RejectLatched",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "RamTop",
+            "goto": 52,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "探头净空后松夹",
+        "transitions": [
+          {
+            "if": "ClampOpen and PostDepthOK and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "压装合格",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "压装不合格隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "52": {
+        "name": "工件保持定位，卸载稳定200ms",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 200",
+            "goto": 53,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "152"
+            }
+          }
+        ]
+      },
+      "53": {
+        "name": "独立测深头进入",
+        "transitions": [
+          {
+            "if": "ProbeContact and not ProbeDone",
+            "goto": 54,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "153"
+            }
+          }
+        ]
+      },
+      "54": {
+        "name": "采集卸载后的实际装配深度",
+        "transitions": [
+          {
+            "if": "ProbeDone and FinalDepthMm >= 4.8 and FinalDepthMm <= 5.2",
+            "goto": 55,
+            "set": {
+              "PostDepthOK": "True"
+            }
+          },
+          {
+            "if": "ProbeDone",
+            "goto": 55,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "154"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "测深头退出并清除结果",
+        "transitions": [
+          {
+            "if": "ProbeHome and not ProbeDone",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "16": {
+        "name": "准备完成后请求专用上料器放入嵌件",
+        "transitions": [
+          {
+            "if": "LoaderBusy",
+            "goto": 17,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "116"
+            }
+          }
+        ]
+      },
+      "17": {
+        "name": "等待上料器放件完成并退出",
+        "transitions": [
+          {
+            "if": "LoaderDone and not LoaderBusy and LoaderHome and InsertAtPress",
+            "goto": 18,
+            "set": {
+              "Loaded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "117"
+            }
+          }
+        ]
+      },
+      "18": {
+        "name": "应答并清除上料结果",
+        "transitions": [
+          {
+            "if": "not LoaderDone and LoaderHome and InsertAtPress",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "118"
+            }
+          }
+        ]
+      },
+      "11": {
+        "name": "测头进入分开定位的轴套及孔",
+        "transitions": [
+          {
+            "if": "PairGaugeSeated and not PairGaugeDone",
+            "goto": 12,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "111"
+            }
+          }
+        ]
+      },
+      "12": {
+        "name": "读取当前配对过盈量",
+        "transitions": [
+          {
+            "if": "PairGaugeDone and InterferenceMm >= 0.015 and InterferenceMm <= 0.035",
+            "goto": 13,
+            "set": {
+              "PairOK": "True"
+            }
+          },
+          {
+            "if": "PairGaugeDone",
+            "goto": 13,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "112"
+            }
+          }
+        ]
+      },
+      "13": {
+        "name": "测头退出，尺寸不合格禁止压装",
+        "transitions": [
+          {
+            "if": "PairGaugeHome and not PairGaugeDone and RejectLatched",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "PairGaugeHome and not PairGaugeDone and PairOK",
+            "goto": 16,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "113"
+            }
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and RamTop and DriveReady and not DriveAlarm and ClampOpen and not ClampClosed and ProbeHome and not ProbeContact and not ProbeDone and LoaderHome and not LoaderBusy and not LoaderDone and not LoaderAlarm and PairGaugeHome and not PairGaugeSeated and not PairGaugeDone) and (PositionMm == PositionMm and PositionMm <= 3.4028234663852886e38 and PositionMm >= -3.4028234663852886e38) and (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38) and (FinalDepthMm == FinalDepthMm and FinalDepthMm <= 3.4028234663852886e38 and FinalDepthMm >= -3.4028234663852886e38) and (InterferenceMm == InterferenceMm and InterferenceMm <= 3.4028234663852886e38 and InterferenceMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "RejectLatched": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (ApproachCmd and RetractCmd)",
+      "not (ForceModeCmd and RetractCmd)",
+      "not (ApproachCmd or ForceModeCmd) or (ClampClosed and WorkpiecePresent)",
+      "not ClampOpenCmd or RamTop",
+      "not (QualityOK and QualityNOK)",
+      "not Fault or not Busy",
+      "not (ProbeDownCmd and ProbeUpCmd)",
+      "not (ProbeDownCmd or MeasureCmd) or (RamTop and ClampClosed and WorkpiecePresent)",
+      "not (ApproachCmd or ForceModeCmd or RetractCmd) or ProbeHome",
+      "not ClampOpenCmd or ProbeHome",
+      "not QualityOK or (PostDepthOK and not RejectLatched)",
+      "not LoadExecute or (PairGaugeHome and RamTop and ClampClosed and InsertStaged and PairOK)",
+      "not (ApproachCmd or ForceModeCmd) or (Loaded and InsertAtPress and LoaderHome and not LoaderBusy and PairGaugeHome and PairOK)",
+      "not ClampOpenCmd or (LoaderHome and not LoaderBusy and PairGaugeHome)",
+      "not QualityOK or (Loaded and PairOK)",
+      "not (PairGaugeInsertCmd and PairGaugeRetractCmd)",
+      "not PairGaugeMeasureCmd or (PairGaugeSeated and RamTop and InsertStaged)"
+    ],
+    "mechanism": "工装夹住壳体，嵌件独立暂存 → 装前配合量测 → 测头/加油嘴退出 → 专用上料器把嵌件放入压装位置并退出 → 力位移压装/保压/回程 → 卸载稳定后独立测深 → 所有机构净空后松夹分流；装前不合格件不进入压装。",
+    "sources": [
+      "https://www.kistler.com/CA/en/force-displacement-measurement/C00000111",
+      "https://ip.festo-didactic.com/Infoportal/CPFactoryLab/data/CP-AM-MPRESS/files/manual_en.pdf",
+      "https://www.marposs.com/eng/product/scanning-system-to-check-matched-cylindrical-components"
+    ],
+    "process_family": "pressfit",
+    "proof_invariants": [
+      "State != 90 or (PostDepthOK and not RejectLatched)",
+      "State not in (18,20,30,40,50,52,53,54,55,90) or Loaded",
+      "State != 60 or RejectLatched or Loaded",
+      "State not in (16,17,18,20,30,40,50,52,53,54,55,90) or PairOK",
+      "not Loaded or PairOK"
+    ],
+    "assembly_options": [
+      "gauge",
+      "depth"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.kistler.com/CA/en/force-displacement-measurement/C00000111",
+      "https://ip.festo-didactic.com/Infoportal/CPFactoryLab/data/CP-AM-MPRESS/files/manual_en.pdf",
+      "https://www.marposs.com/eng/product/scanning-system-to-check-matched-cylindrical-components"
+    ],
+    "source_supported_mechanism": [
+      "Paired bore/shaft gauging before selective assembly",
+      "Force and displacement acceptance"
+    ],
+    "engineering_additions": [
+      "Two-component staging, retractable prep heads and dedicated loader handshake are engineered supervisory interfaces",
+      "The .015–.035 mm pair tolerance and .08–.12 ml dose, where enabled, are explicit simulated recipes, not supplier defaults",
+      "GaugeInterference is delivered by an independent metrology unit; no unmodeled PLC REAL subtraction is substituted",
+      "Lubrication suitability and actual fit tolerances require product-specific engineering; no adhesive retention or dry-lubricated bearing is assumed",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

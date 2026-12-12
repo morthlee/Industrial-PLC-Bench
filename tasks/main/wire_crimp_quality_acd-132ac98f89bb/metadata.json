@@ -1,0 +1,40 @@
+{
+  "id": "wire_crimp_quality_acd-132ac98f89bb",
+  "title": "线端剥线压接：导体刀触监测",
+  "family": "wire_crimp_quality_acd",
+  "root_family": "wire_strip_crimp",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 301,
+    "function_blocks": 2,
+    "declared_states": 13,
+    "declared_transitions": 29,
+    "sustained_states": 0,
+    "retained_process_latches": 3,
+    "input_scalars": 27,
+    "real_inputs": 3,
+    "output_scalars": 21,
+    "global_fault_guards": 21
+  },
+  "verification_counts": {
+    "functional_scenarios": 36,
+    "functional_scans": 1528,
+    "lean_trace_theorems": 39,
+    "lean_safety_theorems": 23,
+    "lean_projection_theorems": 30,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 20
+  },
+  "sha256": {
+    "contract.json": "9b88915891b23d3b96de7a7810c549643a5c8dc2bb25dd876fe84b19fdcce805",
+    "reference.st": "5eeca94dd17e43dc3635019400967525cecfc07aaa5f7d85e9165130b7f1a8a5",
+    "vectors.txt.gz": "24cc9ffc5736fefd37ead3ab3b99b812d071262369158ebd2dce775541205c44",
+    "model.smv": "e811c6525fb57414a6c9acbe35d44be9ad209cb39bbf0ff1362c494c00ded5ee"
+  }
+}

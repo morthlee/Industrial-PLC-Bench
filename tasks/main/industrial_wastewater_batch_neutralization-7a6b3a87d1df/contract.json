@@ -1,0 +1,604 @@
+{
+  "id": "industrial_wastewater_batch_neutralization-7a6b3a87d1df",
+  "title": "工业废液批次中和、独立取样与在线复核转移",
+  "family": "industrial_wastewater_batch_neutralization",
+  "root_family": "industrial_wastewater_batch_neutralization",
+  "cohort": "main",
+  "domain": "process_manufacturing",
+  "regime": "cyclic",
+  "requirements": "工业废液批次中和、独立取样与在线复核转移（流程工业，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：工业酸碱废液批处理：定量进液与隔离→混合→酸碱互锁调节→双加药阀关闭→稳定混合→独立新取样Busy/Done/Ack→持续在线pH复核后转移→出口关闭与空槽交接；失败保留槽内隔离，不自动排放。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "BatchAvailable": "BOOL",
+    "TankIntegrityOK": "BOOL",
+    "VentOK": "BOOL",
+    "InletClosed": "BOOL",
+    "OutletClosed": "BOOL",
+    "AcidValveClosed": "BOOL",
+    "BaseValveClosed": "BOOL",
+    "AcidAvailable": "BOOL",
+    "BaseAvailable": "BOOL",
+    "MixerReady": "BOOL",
+    "MixerRunning": "BOOL",
+    "ProbeHealthy": "BOOL",
+    "TransferPermit": "BOOL",
+    "ReceiverReady": "BOOL",
+    "SampleBusy": "BOOL",
+    "SampleDone": "BOOL",
+    "SampleValid": "BOOL",
+    "RecoveredEmpty": "BOOL",
+    "LevelPct": "REAL",
+    "TankPH": "REAL",
+    "OutletPH": "REAL",
+    "TemperatureC": "REAL",
+    "SamplePH": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "FillCmd": "BOOL",
+    "MixerCmd": "BOOL",
+    "AcidDoseCmd": "BOOL",
+    "BaseDoseCmd": "BOOL",
+    "SampleRequest": "BOOL",
+    "SampleAck": "BOOL",
+    "TransferCmd": "BOOL",
+    "BatchRecordReady": "BOOL",
+    "ContainmentHold": "BOOL",
+    "Quarantine": "BOOL",
+    "AbortRequest": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "industrial_wastewater_batch_neutralization",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "BatchAvailable": "BOOL",
+      "TankIntegrityOK": "BOOL",
+      "VentOK": "BOOL",
+      "InletClosed": "BOOL",
+      "OutletClosed": "BOOL",
+      "AcidValveClosed": "BOOL",
+      "BaseValveClosed": "BOOL",
+      "AcidAvailable": "BOOL",
+      "BaseAvailable": "BOOL",
+      "MixerReady": "BOOL",
+      "MixerRunning": "BOOL",
+      "ProbeHealthy": "BOOL",
+      "TransferPermit": "BOOL",
+      "ReceiverReady": "BOOL",
+      "SampleBusy": "BOOL",
+      "SampleDone": "BOOL",
+      "SampleValid": "BOOL",
+      "RecoveredEmpty": "BOOL",
+      "LevelPct": "REAL",
+      "TankPH": "REAL",
+      "OutletPH": "REAL",
+      "TemperatureC": "REAL",
+      "SamplePH": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "FillCmd": "BOOL",
+      "MixerCmd": "BOOL",
+      "AcidDoseCmd": "BOOL",
+      "BaseDoseCmd": "BOOL",
+      "SampleRequest": "BOOL",
+      "SampleAck": "BOOL",
+      "TransferCmd": "BOOL",
+      "BatchRecordReady": "BOOL",
+      "ContainmentHold": "BOOL",
+      "Quarantine": "BOOL",
+      "AbortRequest": "BOOL"
+    },
+    "states": {
+      "0": {
+        "name": "空槽与隔离阀确认，新废液批次等待",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and BatchAvailable and TankIntegrityOK and VentOK and ProbeHealthy and InletClosed and OutletClosed and AcidValveClosed and BaseValveClosed and LevelPct <= 5.0 and MixerReady and not MixerRunning and AcidAvailable and BaseAvailable and not SampleBusy and not SampleDone",
+            "goto": 10,
+            "set": {
+              "Filled": "False",
+              "Mixed": "False",
+              "Adjusted": "False",
+              "Stabilized": "False",
+              "SamplePassed": "False",
+              "Drained": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "进液到批次工作液位，禁止同时排放或加药",
+        "transitions": [
+          {
+            "if": "LevelPct >= 70.0",
+            "goto": 20,
+            "set": {
+              "Filled": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 120000",
+            "goto": 999,
+            "set": {
+              "Error": "210"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "关闭进液并确认批次隔离",
+        "transitions": [
+          {
+            "if": "InletClosed",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 120000",
+            "goto": 999,
+            "set": {
+              "Error": "220"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "启动搅拌并等实测运行反馈，之后才计混合时间",
+        "transitions": [
+          {
+            "if": "MixerRunning and LevelPct >= 60.0 and LevelPct <= 80.0",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 120000",
+            "goto": 999,
+            "set": {
+              "Error": "225"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "启动搅拌并等待连续混合，尚不允许加药",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 30000 and MixerRunning and LevelPct >= 60.0 and LevelPct <= 80.0",
+            "goto": 40,
+            "set": {
+              "Mixed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 120000",
+            "goto": 999,
+            "set": {
+              "Error": "230"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "在搅拌和异种药剂阀关闭反馈下双向调节pH",
+        "transitions": [
+          {
+            "if": "TankPH >= 6.8 and TankPH <= 8.2",
+            "goto": 50,
+            "set": {
+              "Adjusted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 120000",
+            "goto": 999,
+            "set": {
+              "Error": "240"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "停加药并确认酸、碱两阀关闭",
+        "transitions": [
+          {
+            "if": "AcidValveClosed and BaseValveClosed",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 120000",
+            "goto": 999,
+            "set": {
+              "Error": "250"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "隔离加药后继续混合30秒，期间pH越界即隔离",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 70,
+            "set": {
+              "Stabilized": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 120000",
+            "goto": 999,
+            "set": {
+              "Error": "260"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "发起本批独立取样，先等待新的Busy",
+        "transitions": [
+          {
+            "if": "SampleBusy and not SampleDone",
+            "goto": 75,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 120000",
+            "goto": 999,
+            "set": {
+              "Error": "270"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "等待本次取样完成并核对独立测量",
+        "transitions": [
+          {
+            "if": "SampleDone and not SampleBusy and SampleValid and SamplePH >= 6.5 and SamplePH <= 8.5",
+            "goto": 77,
+            "set": {
+              "SamplePassed": "True"
+            }
+          },
+          {
+            "if": "SampleDone and not SampleBusy",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 120000",
+            "goto": 999,
+            "set": {
+              "Error": "275"
+            }
+          }
+        ]
+      },
+      "77": {
+        "name": "应答取样并等结果清除，准备受控转移",
+        "transitions": [
+          {
+            "if": "not SampleBusy and not SampleDone and TransferPermit and ReceiverReady",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 120000",
+            "goto": 999,
+            "set": {
+              "Error": "277"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "在线pH和接收许可合格时转移至后续处理",
+        "transitions": [
+          {
+            "if": "LevelPct <= 5.0",
+            "goto": 85,
+            "set": {
+              "Drained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 120000",
+            "goto": 999,
+            "set": {
+              "Error": "280"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "关闭出口，确认排空及阀位后完成记录",
+        "transitions": [
+          {
+            "if": "OutletClosed and LevelPct <= 5.0",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 120000",
+            "goto": 999,
+            "set": {
+              "Error": "285"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "本批中和控制序列完成，等待上层交接",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "FillCmd": "State == 10 and OutletClosed and AcidValveClosed and BaseValveClosed and LevelPct < 80.0 and TankIntegrityOK and VentOK and ProbeHealthy",
+      "MixerCmd": "State in (25,30,40,50,60,70,75,77,80) and LevelPct >= 10.0 and TankIntegrityOK and VentOK and ProbeHealthy",
+      "AcidDoseCmd": "State == 40 and Mixed and TankPH > 8.2 and BaseValveClosed and InletClosed and OutletClosed and AcidAvailable and MixerRunning and LevelPct >= 60.0 and LevelPct <= 80.0 and TankIntegrityOK and VentOK and ProbeHealthy",
+      "BaseDoseCmd": "State == 40 and Mixed and TankPH < 6.8 and AcidValveClosed and InletClosed and OutletClosed and BaseAvailable and MixerRunning and LevelPct >= 60.0 and LevelPct <= 80.0 and TankIntegrityOK and VentOK and ProbeHealthy",
+      "SampleRequest": "State == 70 and Stabilized and InletClosed and OutletClosed and AcidValveClosed and BaseValveClosed and TankPH >= 6.5 and TankPH <= 8.5",
+      "SampleAck": "State == 77",
+      "TransferCmd": "State == 80 and SamplePassed and Stabilized and TransferPermit and ReceiverReady and InletClosed and AcidValveClosed and BaseValveClosed and TankPH >= 6.5 and TankPH <= 8.5 and OutletPH >= 6.5 and OutletPH <= 8.5 and TankIntegrityOK and VentOK and ProbeHealthy",
+      "BatchRecordReady": "State == 90",
+      "ContainmentHold": "State == 999",
+      "AbortRequest": "State == 999",
+      "Quarantine": "State == 999 and Filled"
+    },
+    "initial_latches": {
+      "Filled": false,
+      "Mixed": false,
+      "Adjusted": false,
+      "Stabilized": false,
+      "SamplePassed": false,
+      "Drained": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic operation lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (LevelPct == LevelPct and LevelPct <= 3.4028234663852886e38 and LevelPct >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "LevelPct is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (TankPH == TankPH and TankPH <= 3.4028234663852886e38 and TankPH >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "TankPH is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (OutletPH == OutletPH and OutletPH <= 3.4028234663852886e38 and OutletPH >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "OutletPH is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (TemperatureC == TemperatureC and TemperatureC <= 3.4028234663852886e38 and TemperatureC >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "TemperatureC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SamplePH == SamplePH and SamplePH <= 3.4028234663852886e38 and SamplePH >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "SamplePH is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "LevelPct < 0.0 or LevelPct > 80.0",
+        "code": 5,
+        "meaning": "tank level outside engineered bounds"
+      },
+      {
+        "if": "TankPH < 0.0 or TankPH > 14.0 or OutletPH < 0.0 or OutletPH > 14.0 or SamplePH < 0.0 or SamplePH > 14.0",
+        "code": 6,
+        "meaning": "pH instrument invalid range"
+      },
+      {
+        "if": "TemperatureC < 5.0 or TemperatureC > 45.0",
+        "code": 7,
+        "meaning": "temperature outside engineered envelope"
+      },
+      {
+        "if": "not (TankIntegrityOK and VentOK and ProbeHealthy)",
+        "code": 8,
+        "meaning": "tank, vent or analyzer unavailable"
+      },
+      {
+        "if": "State in (25,30,40,50,60,70,75,77,80,85,90) and not InletClosed",
+        "code": 9,
+        "meaning": "batch inlet isolation lost"
+      },
+      {
+        "if": "State in (10,20,25,30,40,50,60,70,75,77) and not OutletClosed",
+        "code": 10,
+        "meaning": "premature outlet opening"
+      },
+      {
+        "if": "State in (30,40,50,60,70,75,77) and not (MixerRunning and LevelPct >= 60.0 and LevelPct <= 80.0)",
+        "code": 11,
+        "meaning": "mixing or treatment volume lost"
+      },
+      {
+        "if": "State in (10,20,25,30,60,70,75,77,80,85,90) and (not AcidValveClosed or not BaseValveClosed)",
+        "code": 12,
+        "meaning": "unrequested reagent valve open"
+      },
+      {
+        "if": "State in (60,70,75,77,80) and not (TankPH >= 6.5 and TankPH <= 8.5)",
+        "code": 13,
+        "meaning": "neutralization unstable after dosing"
+      },
+      {
+        "if": "State == 80 and (not TransferPermit or not ReceiverReady or OutletPH < 6.5 or OutletPH > 8.5)",
+        "code": 14,
+        "meaning": "downstream transfer rejected"
+      },
+      {
+        "if": "SampleBusy and SampleDone",
+        "code": 15,
+        "meaning": "contradictory sampling handshake"
+      },
+      {
+        "if": "SampleBusy and State not in (70,75,77)",
+        "code": 16,
+        "meaning": "unsolicited sample activity"
+      },
+      {
+        "if": "SampleDone and State not in (75,77)",
+        "code": 17,
+        "meaning": "stale sample completion"
+      },
+      {
+        "if": "State == 75 and not SampleBusy and not SampleDone",
+        "code": 18,
+        "meaning": "sampling disappeared without result"
+      },
+      {
+        "if": "State == 40 and (not AcidAvailable or not BaseAvailable)",
+        "code": 19,
+        "meaning": "neutralizing reagent supply lost"
+      }
+    ],
+    "proof_invariants": [
+      "State not in (20, 25, 30, 40, 50, 60, 70, 75, 77, 80, 85, 90) or Filled",
+      "State not in (40, 50, 60, 70, 75, 77, 80, 85, 90) or Mixed",
+      "State not in (50, 60, 70, 75, 77, 80, 85, 90) or Adjusted",
+      "State not in (70, 75, 77, 80, 85, 90) or Stabilized",
+      "State not in (77, 80, 85, 90) or SamplePassed",
+      "State not in (85, 90) or Drained"
+    ],
+    "reset_guard": "(SafetyOK and RecoveredEmpty and not WorkpiecePresent and LevelPct <= 5.0 and InletClosed and OutletClosed and AcidValveClosed and BaseValveClosed and TankIntegrityOK and VentOK and ProbeHealthy and not MixerRunning and not SampleBusy and not SampleDone) and (LevelPct == LevelPct and LevelPct <= 3.4028234663852886e38 and LevelPct >= -3.4028234663852886e38) and (TankPH == TankPH and TankPH <= 3.4028234663852886e38 and TankPH >= -3.4028234663852886e38) and (OutletPH == OutletPH and OutletPH <= 3.4028234663852886e38 and OutletPH >= -3.4028234663852886e38) and (TemperatureC == TemperatureC and TemperatureC <= 3.4028234663852886e38 and TemperatureC >= -3.4028234663852886e38) and (SamplePH == SamplePH and SamplePH <= 3.4028234663852886e38 and SamplePH >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Filled": "False",
+        "Mixed": "False",
+        "Adjusted": "False",
+        "Stabilized": "False",
+        "SamplePassed": "False",
+        "Drained": "False"
+      }
+    },
+    "invariants": [
+      "not (AcidDoseCmd and BaseDoseCmd)",
+      "not (FillCmd and TransferCmd)",
+      "not AcidDoseCmd or (Mixed and MixerRunning and BaseValveClosed and InletClosed and OutletClosed)",
+      "not BaseDoseCmd or (Mixed and MixerRunning and AcidValveClosed and InletClosed and OutletClosed)",
+      "not SampleRequest or (Stabilized and InletClosed and OutletClosed and AcidValveClosed and BaseValveClosed and TankPH >= 6.5 and TankPH <= 8.5)",
+      "not TransferCmd or (SamplePassed and Stabilized and InletClosed and AcidValveClosed and BaseValveClosed and TankPH >= 6.5 and TankPH <= 8.5 and OutletPH >= 6.5 and OutletPH <= 8.5 and TransferPermit and ReceiverReady)",
+      "not BatchRecordReady or (Filled and Mixed and Adjusted and Stabilized and SamplePassed and Drained)",
+      "not Fault or (ContainmentHold and AbortRequest and not FillCmd and not AcidDoseCmd and not BaseDoseCmd and not TransferCmd)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 120000,
+      "mix_ms": 30000,
+      "stability_ms": 30000,
+      "control_ph": [
+        6.8,
+        8.2
+      ],
+      "transfer_ph": [
+        6.5,
+        8.5
+      ],
+      "working_level_pct": 70.0
+    },
+    "mechanism": "工业酸碱废液批处理：定量进液与隔离→混合→酸碱互锁调节→双加药阀关闭→稳定混合→独立新取样Busy/Done/Ack→持续在线pH复核后转移→出口关闭与空槽交接；失败保留槽内隔离，不自动排放。",
+    "sources": [
+      "https://www.yokogawa.com/eu/library/resources/application-notes/batch-neutralization/",
+      "https://www.ch.endress.com/en/endress-hauser-group/Case-studies-application-notes/wastewater-treatment-compact-neutralization"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.yokogawa.com/eu/library/resources/application-notes/batch-neutralization/",
+      "https://www.ch.endress.com/en/endress-hauser-group/Case-studies-application-notes/wastewater-treatment-compact-neutralization"
+    ],
+    "source_supported_mechanism": [
+      "Public industrial batch-neutralization applications mix collected acidic/alkaline wastewater, measure pH, dose reagent and retain batches for treatment before transfer"
+    ],
+    "engineering_additions": [
+      "Engineering control case, not supplier PLC code. The plant is an actuator-driven finite simulation, not a chemical kinetics or titration model",
+      "Illustrative recipe:70% working level,30s initial mixing and30s post-dose stability;control pH6.8–8.2 and transfer pH6.5–8.5. These are declared assumptions, not legal discharge limits or validated vendor settings",
+      "The live tank pH, independently measured sample pH and outlet pH have distinct roles. Fresh Busy/Done/Ack excludes stale sample results. Outlet monitoring continues during transfer",
+      "A single bounded treatment attempt faults if reagent response is too slow or stability is lost; no unbounded repeat-until-success loop or automatic draining of failed batches",
+      "Low-volume generic compatible acidic/alkaline wastewater only. Cyanide, sulfide, reactive mixtures, metals removal, toxic gases and heat-removal design are outside this task; external chemistry and independent containment protections are prerequisites",
+      "Transfer is to a permitted downstream treatment receiver; BatchRecordReady does not establish environmental discharge compliance, removal of contaminants or functional-safety certification",
+      "WorkpiecePresent denotes a feed batch available in the shared legacy interface",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

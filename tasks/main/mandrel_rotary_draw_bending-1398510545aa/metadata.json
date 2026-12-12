@@ -1,0 +1,40 @@
+{
+  "id": "mandrel_rotary_draw_bending-1398510545aa",
+  "title": "带芯棒旋转拉弯、保持抽芯与净空回臂下料",
+  "family": "mandrel_rotary_draw_bending",
+  "root_family": "mandrel_rotary_draw_bending",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 428,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 34,
+    "sustained_states": 0,
+    "retained_process_latches": 11,
+    "input_scalars": 47,
+    "real_inputs": 2,
+    "output_scalars": 28,
+    "global_fault_guards": 33
+  },
+  "verification_counts": {
+    "functional_scenarios": 51,
+    "functional_scans": 4397,
+    "lean_trace_theorems": 54,
+    "lean_safety_theorems": 20,
+    "lean_projection_theorems": 45,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 17
+  },
+  "sha256": {
+    "contract.json": "5cb6d92d4d8bff8083a9b5630136aae43c298b78aa5f0dcaf051561f80a6c859",
+    "reference.st": "c1e1b2f6ca16c28c867f472b2e851ac426b0ab9c44f1acc4b724b3fad11a06be",
+    "vectors.txt.gz": "0070a302a7d8aee4bed2a0cfb9f46d25e67a93b34df1a6d766905172e9f8b91a",
+    "model.smv": "5af521d2ab04901203144afdeb5cc4794e65f884b49575fa38dd741e211ac582"
+  }
+}

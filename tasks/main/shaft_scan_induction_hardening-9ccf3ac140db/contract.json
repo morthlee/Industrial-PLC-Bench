@@ -1,0 +1,800 @@
+{
+  "id": "shaft_scan_induction_hardening-9ccf3ac140db",
+  "title": "轴件感应扫描淬火、热态保持与冷态交接",
+  "family": "shaft_scan_induction_hardening",
+  "root_family": "shaft_scan_induction_hardening",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "轴件感应扫描淬火、热态保持与冷态交接（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：轴件顶尖夹持 → 新准备事务建立扫描起点、转动与淬液 → 新扫描Busy后才允许RF，监测温度/进给/流量 → 撤销RF并核实实际断电 → 保持夹持和热态淬液，独立冷却停转退回 → 实际冷态净空后释放；过程NOK隔离，不自动复热，不把过程记录当作硬度证明。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ShaftLocated": "BOOL",
+    "CentersQualified": "BOOL",
+    "MaterialQualified": "BOOL",
+    "RecipeQualified": "BOOL",
+    "CoilQualified": "BOOL",
+    "QuenchQualified": "BOOL",
+    "CalibrationValid": "BOOL",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "RecordAccepted": "BOOL",
+    "CoverageComplete": "BOOL",
+    "RFActive": "BOOL",
+    "RFOffVerified": "BOOL",
+    "CoilCoolingOK": "BOOL",
+    "QuenchFlowOK": "BOOL",
+    "QuenchOffVerified": "BOOL",
+    "PartTempValid": "BOOL",
+    "AtScanStart": "BOOL",
+    "ScanHome": "BOOL",
+    "ScanStopped": "BOOL",
+    "RotationStopped": "BOOL",
+    "ToolClear": "BOOL",
+    "ContainmentOK": "BOOL",
+    "HandlingPermission": "BOOL",
+    "ResultStep": "DINT",
+    "ResultRecipe": "DINT",
+    "PartTempC": "REAL",
+    "CoilFlowLpm": "REAL",
+    "QuenchFlowLpm": "REAL",
+    "RotationRpm": "REAL",
+    "LiveScanSpeedMmS": "REAL",
+    "RecordMinTempC": "REAL",
+    "RecordMaxTempC": "REAL",
+    "RecordScanLengthMm": "REAL",
+    "RecordMinQuenchLpm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "RFPermit": "BOOL",
+    "QuenchDemand": "BOOL",
+    "ProcessOK": "BOOL",
+    "ProcessNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedStep": "DINT",
+    "RequestedRecipe": "DINT"
+  },
+  "industrial_contract": {
+    "family": "shaft_scan_induction_hardening",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ShaftLocated": "BOOL",
+      "CentersQualified": "BOOL",
+      "MaterialQualified": "BOOL",
+      "RecipeQualified": "BOOL",
+      "CoilQualified": "BOOL",
+      "QuenchQualified": "BOOL",
+      "CalibrationValid": "BOOL",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "RecordAccepted": "BOOL",
+      "CoverageComplete": "BOOL",
+      "RFActive": "BOOL",
+      "RFOffVerified": "BOOL",
+      "CoilCoolingOK": "BOOL",
+      "QuenchFlowOK": "BOOL",
+      "QuenchOffVerified": "BOOL",
+      "PartTempValid": "BOOL",
+      "AtScanStart": "BOOL",
+      "ScanHome": "BOOL",
+      "ScanStopped": "BOOL",
+      "RotationStopped": "BOOL",
+      "ToolClear": "BOOL",
+      "ContainmentOK": "BOOL",
+      "HandlingPermission": "BOOL",
+      "ResultStep": "DINT",
+      "ResultRecipe": "DINT",
+      "PartTempC": "REAL",
+      "CoilFlowLpm": "REAL",
+      "QuenchFlowLpm": "REAL",
+      "RotationRpm": "REAL",
+      "LiveScanSpeedMmS": "REAL",
+      "RecordMinTempC": "REAL",
+      "RecordMaxTempC": "REAL",
+      "RecordScanLengthMm": "REAL",
+      "RecordMinQuenchLpm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "RFPermit": "BOOL",
+      "QuenchDemand": "BOOL",
+      "ProcessOK": "BOOL",
+      "ProcessNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedStep": "DINT",
+      "RequestedRecipe": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "合格材料、顶尖支承、感应器与淬液配方，断电冷态净空",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ShaftLocated and CentersQualified and MaterialQualified and RecipeQualified and CoilQualified and QuenchQualified and CalibrationValid and ContainmentOK and ClampOpen and not ClampClosed and UnitReady and not UnitBusy and not UnitDone and RFOffVerified and not RFActive and PartTempValid and PartTempC >= -40.0 and PartTempC <= 60.0 and ScanHome and ScanStopped and RotationStopped and RotationRpm == 0.0 and LiveScanSpeedMmS == 0.0 and ToolClear and QuenchOffVerified and QuenchFlowLpm == 0.0 and CoilCoolingOK and CoilFlowLpm >= 6.0",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "PrepStarted": "False",
+              "PrepSeen": "False",
+              "PrepGood": "False",
+              "PrepCleared": "False",
+              "HeatStarted": "False",
+              "HeatSeen": "False",
+              "HeatGood": "False",
+              "HeatCleared": "False",
+              "ReturnStarted": "False",
+              "ReturnSeen": "False",
+              "ReturnCleared": "False",
+              "ReleaseVerified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹持轴件，顶尖允许受控转动并防掉落",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 20,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "独立准备事务：扫描起点、转动与淬液供应，尚不允许RF",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 25,
+            "set": {
+              "PrepStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "取得本次准备记录，NOK绕过加热进入受控退回",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted",
+            "goto": 30,
+            "set": {
+              "PrepSeen": "True",
+              "PrepGood": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 30,
+            "set": {
+              "PrepSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "应答准备记录，仍需实际起点、转动和流量",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 35,
+            "set": {
+              "PrepCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "实际条件允许才进入新扫描事务",
+        "transitions": [
+          {
+            "if": "RFOffVerified and not RFActive and RejectLatched",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "AtScanStart and ScanStopped and WorkpiecePresent and ClampClosed and not ClampOpen and ShaftLocated and CentersQualified and MaterialQualified and RecipeQualified and CoilQualified and QuenchQualified and CalibrationValid and ContainmentOK and CoilCoolingOK and CoilFlowLpm >= 6.0 and QuenchFlowOK and QuenchFlowLpm >= 10.0 and not RotationStopped and RotationRpm >= 190.0 and RotationRpm <= 210.0 and PartTempValid and PartTempC <= 950.0 and RFOffVerified and not RFActive and PrepGood and not RejectLatched",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "启动新扫描，看到Busy后才给RF许可",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 45,
+            "set": {
+              "HeatStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "监测扫描过程并取得全覆盖温度、长度及淬液记录",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted and RecordMinTempC >= 800.0 and RecordMaxTempC <= 900.0 and RecordMinTempC <= RecordMaxTempC and RecordScanLengthMm >= 19.9 and RecordScanLengthMm <= 20.1 and RecordMinQuenchLpm >= 10.0",
+            "goto": 50,
+            "set": {
+              "HeatSeen": "True",
+              "HeatGood": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 50,
+            "set": {
+              "HeatSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "撤销RF并应答记录；淬液与夹持继续保持",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 55,
+            "set": {
+              "HeatCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "确认实际RF已经关闭，不能用Done替代断电反馈",
+        "transitions": [
+          {
+            "if": "RFOffVerified and not RFActive",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "独立冷却退回事务，热态持续请求淬液且禁止松夹",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 65,
+            "set": {
+              "ReturnStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "等待本次冷却、停转和退回记录",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted",
+            "goto": 70,
+            "set": {
+              "ReturnSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "应答退回记录，独立检查冷态和运动净空",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 72,
+            "set": {
+              "ReturnCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "72": {
+        "name": "实际温度、RF、流量、停转及工具回零全部满足交接",
+        "transitions": [
+          {
+            "if": "RFOffVerified and not RFActive and PartTempValid and PartTempC >= -40.0 and PartTempC <= 60.0 and ScanHome and ScanStopped and RotationStopped and RotationRpm == 0.0 and LiveScanSpeedMmS == 0.0 and ToolClear and QuenchOffVerified and QuenchFlowLpm == 0.0",
+            "goto": 75,
+            "set": {
+              "ReleaseVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "172"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "冷态且工具退出才松夹，按过程合格或隔离分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and HeatGood and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "记录过程执行合格，硬度及硬化层需独立材料检测",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "准备或扫描工艺NOK，隔离且禁止自动重复加热",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72) or (State == 999 and Retained and not ClampOpen)",
+      "ClampOpenCmd": "State == 75 and RFOffVerified and not RFActive and PartTempValid and PartTempC >= -40.0 and PartTempC <= 60.0 and ScanHome and ScanStopped and RotationStopped and RotationRpm == 0.0 and LiveScanSpeedMmS == 0.0 and ToolClear and QuenchOffVerified and QuenchFlowLpm == 0.0 and UnitReady and not UnitBusy and not UnitDone and HandlingPermission",
+      "UnitExecute": "State in (20,40,60) and WorkpiecePresent and ClampClosed and not ClampOpen and ShaftLocated and CentersQualified and MaterialQualified and RecipeQualified and CoilQualified and QuenchQualified and CalibrationValid and ContainmentOK and UnitReady and not UnitBusy and not UnitDone and RFOffVerified and not RFActive and (State != 20 or (RFOffVerified and not RFActive and PartTempValid and PartTempC >= -40.0 and PartTempC <= 60.0 and ScanHome and ScanStopped and RotationStopped and RotationRpm == 0.0 and LiveScanSpeedMmS == 0.0 and ToolClear and QuenchOffVerified and QuenchFlowLpm == 0.0)) and (State != 40 or (AtScanStart and ScanStopped and WorkpiecePresent and ClampClosed and not ClampOpen and ShaftLocated and CentersQualified and MaterialQualified and RecipeQualified and CoilQualified and QuenchQualified and CalibrationValid and ContainmentOK and CoilCoolingOK and CoilFlowLpm >= 6.0 and QuenchFlowOK and QuenchFlowLpm >= 10.0 and not RotationStopped and RotationRpm >= 190.0 and RotationRpm <= 210.0 and PartTempValid and PartTempC <= 950.0))",
+      "UnitAck": "State in (30,50,70)",
+      "UnitAbort": "State == 999",
+      "RFPermit": "State == 45 and UnitBusy and not UnitDone and WorkpiecePresent and ClampClosed and not ClampOpen and ShaftLocated and CentersQualified and MaterialQualified and RecipeQualified and CoilQualified and QuenchQualified and CalibrationValid and ContainmentOK and CoilCoolingOK and CoilFlowLpm >= 6.0 and QuenchFlowOK and QuenchFlowLpm >= 10.0 and not RotationStopped and RotationRpm >= 190.0 and RotationRpm <= 210.0 and PartTempValid and PartTempC <= 950.0",
+      "QuenchDemand": "Retained and ContainmentOK and (State in (20,25,30,35,40,45,50,55) or not (PartTempValid and PartTempC >= -40.0 and PartTempC <= 60.0))",
+      "ProcessOK": "State == 90",
+      "ProcessNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and HeatStarted)",
+      "UnloadPermit": "State in (90,91) and RFOffVerified and not RFActive and PartTempValid and PartTempC >= -40.0 and PartTempC <= 60.0 and ScanHome and ScanStopped and RotationStopped and RotationRpm == 0.0 and LiveScanSpeedMmS == 0.0 and ToolClear and QuenchOffVerified and QuenchFlowLpm == 0.0 and UnitReady and not UnitBusy and not UnitDone and ClampOpen and not ClampClosed and HandlingPermission",
+      "RequestedStep": "1 if State in (20,25,30,35) else 2 if State in (40,45,50,55) else 3 if State in (60,65,70,72,75) else 0",
+      "RequestedRecipe": "65"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "PrepStarted": false,
+      "PrepSeen": false,
+      "PrepGood": false,
+      "PrepCleared": false,
+      "HeatStarted": false,
+      "HeatSeen": false,
+      "HeatGood": false,
+      "HeatCleared": false,
+      "ReturnStarted": false,
+      "ReturnSeen": false,
+      "ReturnCleared": false,
+      "ReleaseVerified": false,
+      "RejectLatched": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent protection permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan interval"
+      },
+      {
+        "if": "not (PartTempC == PartTempC and PartTempC <= 3.4028234663852886e38 and PartTempC >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PartTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CoilFlowLpm == CoilFlowLpm and CoilFlowLpm <= 3.4028234663852886e38 and CoilFlowLpm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "CoilFlowLpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (QuenchFlowLpm == QuenchFlowLpm and QuenchFlowLpm <= 3.4028234663852886e38 and QuenchFlowLpm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "QuenchFlowLpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RotationRpm == RotationRpm and RotationRpm <= 3.4028234663852886e38 and RotationRpm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "RotationRpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LiveScanSpeedMmS == LiveScanSpeedMmS and LiveScanSpeedMmS <= 3.4028234663852886e38 and LiveScanSpeedMmS >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "LiveScanSpeedMmS is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMinTempC == RecordMinTempC and RecordMinTempC <= 3.4028234663852886e38 and RecordMinTempC >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "RecordMinTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMaxTempC == RecordMaxTempC and RecordMaxTempC <= 3.4028234663852886e38 and RecordMaxTempC >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "RecordMaxTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordScanLengthMm == RecordScanLengthMm and RecordScanLengthMm <= 3.4028234663852886e38 and RecordScanLengthMm >= -3.4028234663852886e38)",
+        "code": 907,
+        "meaning": "RecordScanLengthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMinQuenchLpm == RecordMinQuenchLpm and RecordMinQuenchLpm <= 3.4028234663852886e38 and RecordMinQuenchLpm >= -3.4028234663852886e38)",
+        "code": 908,
+        "meaning": "RecordMinQuenchLpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "UnitAlarm",
+        "code": 5,
+        "meaning": "controller alarm"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or UnitBusy and UnitDone or RFActive and RFOffVerified",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75) and (not WorkpiecePresent or not (ShaftLocated and CentersQualified and MaterialQualified and RecipeQualified and CoilQualified and QuenchQualified and CalibrationValid and ContainmentOK))",
+        "code": 7,
+        "meaning": "part or qualified process lost"
+      },
+      {
+        "if": "State in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "retention lost"
+      },
+      {
+        "if": "UnitBusy and State not in (20,25,30,40,45,50,60,65,70)",
+        "code": 9,
+        "meaning": "unexpected controller motion"
+      },
+      {
+        "if": "UnitDone and State not in (25,30,45,50,65,70)",
+        "code": 10,
+        "meaning": "stale transaction result"
+      },
+      {
+        "if": "State in (25,45,65) and not UnitBusy and not UnitDone",
+        "code": 11,
+        "meaning": "transaction disappeared"
+      },
+      {
+        "if": "UnitDone and (not RecordComplete or ResultRecipe != 65)",
+        "code": 12,
+        "meaning": "incomplete record or wrong recipe"
+      },
+      {
+        "if": "UnitDone and ((State in (25,30) and ResultStep != 1) or (State in (45,50) and ResultStep != 2) or (State in (65,70) and ResultStep != 3))",
+        "code": 13,
+        "meaning": "wrong operation record"
+      },
+      {
+        "if": "State in (45,50) and UnitDone and not CoverageComplete",
+        "code": 14,
+        "meaning": "missing prescribed scan coverage"
+      },
+      {
+        "if": "State in (65,70) and UnitDone and not RecordAccepted",
+        "code": 15,
+        "meaning": "controlled cooldown/return rejected"
+      },
+      {
+        "if": "State not in (20,25,30,40,45,50,60,65,70,999) and not (UnitReady and not UnitBusy and not UnitDone)",
+        "code": 16,
+        "meaning": "controller not clear"
+      },
+      {
+        "if": "State in (0,10,75,90,91) and not (RFOffVerified and not RFActive and PartTempValid and PartTempC >= -40.0 and PartTempC <= 60.0 and ScanHome and ScanStopped and RotationStopped and RotationRpm == 0.0 and LiveScanSpeedMmS == 0.0 and ToolClear and QuenchOffVerified and QuenchFlowLpm == 0.0)",
+        "code": 17,
+        "meaning": "unsafe access state"
+      },
+      {
+        "if": "State in (35,40,45,50,55) and not RejectLatched and (not (CoilCoolingOK and CoilFlowLpm >= 6.0) or not (QuenchFlowOK and QuenchFlowLpm >= 10.0) or not (not RotationStopped and RotationRpm >= 190.0 and RotationRpm <= 210.0))",
+        "code": 18,
+        "meaning": "actual cooling/quench/rotation condition lost"
+      },
+      {
+        "if": "State == 40 and not UnitBusy and not AtScanStart",
+        "code": 19,
+        "meaning": "scan not at qualified start"
+      },
+      {
+        "if": "State == 45 and UnitBusy and RFActive and (LiveScanSpeedMmS < 18.0 or LiveScanSpeedMmS > 22.0)",
+        "code": 20,
+        "meaning": "actual heating scan speed outside envelope"
+      },
+      {
+        "if": "RFActive and State not in (40,45,50,55,999)",
+        "code": 21,
+        "meaning": "RF active outside heating/shutdown window"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75) and (not PartTempValid or not (CoilCoolingOK and CoilFlowLpm >= 6.0))",
+        "code": 22,
+        "meaning": "invalid temperature or coil cooling"
+      },
+      {
+        "if": "State in (60,65,70,72) and PartTempC > 60.0 and not (QuenchFlowOK and QuenchFlowLpm >= 10.0)",
+        "code": 23,
+        "meaning": "hot part lost quench supply"
+      },
+      {
+        "if": "PartTempC < -40.0 or PartTempC > 950.0 or CoilFlowLpm < 0.0 or CoilFlowLpm > 100.0 or QuenchFlowLpm < 0.0 or QuenchFlowLpm > 100.0 or RotationRpm < 0.0 or RotationRpm > 300.0 or LiveScanSpeedMmS < -30.0 or LiveScanSpeedMmS > 30.0",
+        "code": 24,
+        "meaning": "live sensor range or overheating"
+      },
+      {
+        "if": "RecordMinTempC < -40.0 or RecordMaxTempC > 950.0 or RecordMinTempC > RecordMaxTempC or RecordScanLengthMm < 0.0 or RecordScanLengthMm > 100.0 or RecordMinQuenchLpm < 0.0 or RecordMinQuenchLpm > 100.0",
+        "code": 25,
+        "meaning": "invalid process record"
+      }
+    ],
+    "proof_invariants": [
+      "State not in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75) or Retained",
+      "State not in (25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 90, 91) or PrepStarted",
+      "State not in (30, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 90, 91) or PrepSeen",
+      "State not in (35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 90, 91) or PrepCleared",
+      "State not in (40, 45, 50, 55) or PrepGood",
+      "State not in (45, 50, 55) or HeatStarted",
+      "State not in (50, 55) or HeatSeen",
+      "State not in (55,) or HeatCleared",
+      "State not in (65, 70, 72, 75, 90, 91) or ReturnStarted",
+      "State not in (70, 72, 75, 90, 91) or ReturnSeen",
+      "State not in (72, 75, 90, 91) or ReturnCleared",
+      "State not in (75, 90, 91) or ReleaseVerified",
+      "State not in (30,35) or PrepGood or RejectLatched",
+      "State not in (40,45) or not RejectLatched",
+      "State not in (50,55) or HeatGood or RejectLatched",
+      "State not in (60,65,70,72,75,90,91) or RejectLatched or (PrepGood and HeatStarted and HeatSeen and HeatGood and HeatCleared)",
+      "State != 90 or (HeatGood and not RejectLatched and not Retained)",
+      "State != 91 or (RejectLatched and not Retained)"
+    ],
+    "reset_guard": "(SafetyOK and not UnitAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and UnitReady and not UnitBusy and not UnitDone and RFOffVerified and not RFActive and PartTempValid and PartTempC >= -40.0 and PartTempC <= 60.0 and ScanHome and ScanStopped and RotationStopped and RotationRpm == 0.0 and LiveScanSpeedMmS == 0.0 and ToolClear and QuenchOffVerified and QuenchFlowLpm == 0.0) and (PartTempC == PartTempC and PartTempC <= 3.4028234663852886e38 and PartTempC >= -3.4028234663852886e38) and (CoilFlowLpm == CoilFlowLpm and CoilFlowLpm <= 3.4028234663852886e38 and CoilFlowLpm >= -3.4028234663852886e38) and (QuenchFlowLpm == QuenchFlowLpm and QuenchFlowLpm <= 3.4028234663852886e38 and QuenchFlowLpm >= -3.4028234663852886e38) and (RotationRpm == RotationRpm and RotationRpm <= 3.4028234663852886e38 and RotationRpm >= -3.4028234663852886e38) and (LiveScanSpeedMmS == LiveScanSpeedMmS and LiveScanSpeedMmS <= 3.4028234663852886e38 and LiveScanSpeedMmS >= -3.4028234663852886e38) and (RecordMinTempC == RecordMinTempC and RecordMinTempC <= 3.4028234663852886e38 and RecordMinTempC >= -3.4028234663852886e38) and (RecordMaxTempC == RecordMaxTempC and RecordMaxTempC <= 3.4028234663852886e38 and RecordMaxTempC >= -3.4028234663852886e38) and (RecordScanLengthMm == RecordScanLengthMm and RecordScanLengthMm <= 3.4028234663852886e38 and RecordScanLengthMm >= -3.4028234663852886e38) and (RecordMinQuenchLpm == RecordMinQuenchLpm and RecordMinQuenchLpm <= 3.4028234663852886e38 and RecordMinQuenchLpm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "sources": [
+      "https://inductoheat.eu/products/inductoscan/?lang=en",
+      "https://inductoheat.eu/products/inductoscan-move/?lang=en",
+      "https://inductothermgroup.com/induction-heating-everything-you-wanted-to-know-but-were-afraid-to-ask-question-of-the-month-august-2016/"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not RFPermit or (HeatStarted and PrepStarted and PrepSeen and PrepGood and PrepCleared and WorkpiecePresent and ClampClosed and not ClampOpen and ShaftLocated and CentersQualified and MaterialQualified and RecipeQualified and CoilQualified and QuenchQualified and CalibrationValid and ContainmentOK and CoilCoolingOK and CoilFlowLpm >= 6.0 and QuenchFlowOK and QuenchFlowLpm >= 10.0 and not RotationStopped and RotationRpm >= 190.0 and RotationRpm <= 210.0 and PartTempValid and PartTempC <= 950.0)",
+      "not (UnitExecute and RequestedStep == 2) or (PrepStarted and PrepSeen and PrepGood and PrepCleared and not RejectLatched and WorkpiecePresent and ClampClosed and not ClampOpen and ShaftLocated and CentersQualified and MaterialQualified and RecipeQualified and CoilQualified and QuenchQualified and CalibrationValid and ContainmentOK and CoilCoolingOK and CoilFlowLpm >= 6.0 and QuenchFlowOK and QuenchFlowLpm >= 10.0 and not RotationStopped and RotationRpm >= 190.0 and RotationRpm <= 210.0 and PartTempValid and PartTempC <= 950.0)",
+      "not ProcessOK or (PrepGood and HeatStarted and HeatSeen and HeatGood and HeatCleared and ReturnStarted and ReturnSeen and ReturnCleared and ReleaseVerified)",
+      "not ClampOpenCmd or (ReleaseVerified and RFOffVerified and not RFActive and PartTempValid and PartTempC >= -40.0 and PartTempC <= 60.0 and ScanHome and ScanStopped and RotationStopped and RotationRpm == 0.0 and LiveScanSpeedMmS == 0.0 and ToolClear and QuenchOffVerified and QuenchFlowLpm == 0.0)",
+      "not UnloadPermit or (ReleaseVerified and not Retained and RFOffVerified and not RFActive and PartTempValid and PartTempC >= -40.0 and PartTempC <= 60.0 and ScanHome and ScanStopped and RotationStopped and RotationRpm == 0.0 and LiveScanSpeedMmS == 0.0 and ToolClear and QuenchOffVerified and QuenchFlowLpm == 0.0)",
+      "not Fault or (UnitAbort and not RFPermit and not UnitExecute and not ClampOpenCmd and not UnloadPermit)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd",
+      "not (Retained and ContainmentOK and not (PartTempValid and PartTempC >= -40.0 and PartTempC <= 60.0)) or QuenchDemand"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "record_temperature_window_c": [
+        800.0,
+        900.0
+      ],
+      "scan_length_mm": [
+        19.9,
+        20.1
+      ],
+      "minimum_quench_lpm": 10.0,
+      "rotation_rpm": [
+        190.0,
+        210.0
+      ],
+      "safe_handover_c": 60.0
+    },
+    "mechanism": "轴件顶尖夹持 → 新准备事务建立扫描起点、转动与淬液 → 新扫描Busy后才允许RF，监测温度/进给/流量 → 撤销RF并核实实际断电 → 保持夹持和热态淬液，独立冷却停转退回 → 实际冷态净空后释放；过程NOK隔离，不自动复热，不把过程记录当作硬度证明。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://inductoheat.eu/products/inductoscan/?lang=en",
+      "https://inductoheat.eu/products/inductoscan-move/?lang=en",
+      "https://inductothermgroup.com/induction-heating-everything-you-wanted-to-know-but-were-afraid-to-ask-question-of-the-month-august-2016/"
+    ],
+    "source_supported_mechanism": [
+      "Public induction scanners combine programmable scan axes, workpiece rotation, energy control and cooling/quench circulation; monitored recipe parameters support process repeatability. Quench adequacy and geometry affect metallurgical results"
+    ],
+    "engineering_additions": [
+      "Recipe65, 20mm example scan, 800–900C evaluated temperature band, 190–210rpm, 18–22mm/s, 10L/min quench and 60C handover are engineered example conditions, not supplier settings or proof of material suitability",
+      "Qualified dedicated control owns coil coupling, power/frequency/regulation, trajectory and evaluated heating region. Fresh complete records cover the prescribed region. Recorded acceptance does not establish hardness, case depth, cracks or residual stress; independent material inspection remains required",
+      "Qualified scan geometry uses trailing integrated quench; preflow is permitted without wetting the intended heating face. Coil cooling and contained quench remain separate resources, with independent protective RF shutdown and engineered backup cooling on loss of normal supply",
+      "PLC faults remove RF/motion requests and retain a captured hot part. While contained, quench demand remains until valid cold feedback; a fault does not request re-clamping after physical release. Independent protection owns personnel safety and emergency cooling",
+      "The scenario plant uses accelerated lumped temperatures to test sequencing, not calibrated electromagnetic, thermal or metallurgical prediction. No automatic repeat heating or inferred hardness guarantee",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,418 @@
+{
+  "id": "contact_tool_check-b8ad1db498f3",
+  "title": "接触式刀具双触碰断刀及长度窗口检查",
+  "family": "contact_tool_check",
+  "root_family": "contact_tool_check",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "接触式刀具双触碰断刀及长度窗口检查（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：清洁测头 → 接近 → 首次触碰 → 回退释放 → 低速复核触碰 → 退回安全高度 → 合格或断刀/长度窗口拒收。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "SpindleStopped": "BOOL",
+    "ToolClamped": "BOOL",
+    "ProbeHealthy": "BOOL",
+    "ProbeTriggered": "BOOL",
+    "HeadHome": "BOOL",
+    "MotionAlarm": "BOOL",
+    "PositionMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "CleanAirCmd": "BOOL",
+    "ApproachCmd": "BOOL",
+    "CoarseProbeCmd": "BOOL",
+    "FineProbeCmd": "BOOL",
+    "RetractCmd": "BOOL",
+    "ToolAccepted": "BOOL",
+    "ToolRejected": "BOOL",
+    "FirstTouchMm": "REAL",
+    "SecondTouchMm": "REAL"
+  },
+  "industrial_contract": {
+    "family": "contact_tool_check",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "approach_position_mm": 8.0,
+      "search_limit_mm": 11.0,
+      "acceptable_contact_window_mm": [
+        9.8,
+        10.2
+      ]
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "SpindleStopped": "BOOL",
+      "ToolClamped": "BOOL",
+      "ProbeHealthy": "BOOL",
+      "ProbeTriggered": "BOOL",
+      "HeadHome": "BOOL",
+      "MotionAlarm": "BOOL",
+      "PositionMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "CleanAirCmd": "BOOL",
+      "ApproachCmd": "BOOL",
+      "CoarseProbeCmd": "BOOL",
+      "FineProbeCmd": "BOOL",
+      "RetractCmd": "BOOL",
+      "ToolAccepted": "BOOL",
+      "ToolRejected": "BOOL",
+      "FirstTouchMm": "REAL",
+      "SecondTouchMm": "REAL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "CleanAirCmd": "State == 10 and HeadHome and SpindleStopped",
+      "ApproachCmd": "State == 20 and SpindleStopped and ToolClamped and not ProbeTriggered",
+      "CoarseProbeCmd": "State == 30 and SpindleStopped and ToolClamped and not ProbeTriggered",
+      "FineProbeCmd": "State == 50 and SpindleStopped and ToolClamped and not ProbeTriggered",
+      "RetractCmd": "State in (40,70) and SpindleStopped and ToolClamped",
+      "ToolAccepted": "State == 90",
+      "ToolRejected": "State == 91",
+      "FirstTouchMm": "FirstTouch",
+      "SecondTouchMm": "SecondTouch"
+    },
+    "initial_latches": {
+      "FirstTouch": 0.0,
+      "SecondTouch": 0.0,
+      "FirstSeen": false,
+      "SecondSeen": false,
+      "QualityPass": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort; supervised recovery"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic period"
+      },
+      {
+        "if": "not (PositionMm == PositionMm and PositionMm <= 3.4028234663852886e38 and PositionMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PositionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not ProbeHealthy",
+        "code": 5,
+        "meaning": "probe circuit unavailable"
+      },
+      {
+        "if": "MotionAlarm",
+        "code": 6,
+        "meaning": "axis subsystem alarm"
+      },
+      {
+        "if": "State not in (0,90,91,999) and (not SpindleStopped or not ToolClamped)",
+        "code": 10,
+        "meaning": "tool not stationary and retained during probing"
+      },
+      {
+        "if": "PositionMm < 0.0 or PositionMm > 11.2",
+        "code": 11,
+        "meaning": "axis exceeded supervised search range"
+      },
+      {
+        "if": "State in (10,20) and ProbeTriggered",
+        "code": 12,
+        "meaning": "unexpected contact before probing search"
+      },
+      {
+        "if": "State == 10 and not HeadHome",
+        "code": 13,
+        "meaning": "axis left home during cleaning"
+      },
+      {
+        "if": "State == 40 and PositionMm <= 8.0 and ProbeTriggered",
+        "code": 14,
+        "meaning": "probe did not release after backoff"
+      },
+      {
+        "if": "State in (90,91) and (not HeadHome or ProbeTriggered)",
+        "code": 15,
+        "meaning": "probe head not clear after check"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "刀具静止且测头释放",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and HeadHome and SpindleStopped and ToolClamped and not ProbeTriggered",
+            "goto": 10,
+            "set": {
+              "FirstTouch": "0.0",
+              "SecondTouch": "0.0",
+              "FirstSeen": "False",
+              "SecondSeen": "False",
+              "QualityPass": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "清洁刀尖和测头",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 200",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "快速定位至测量接近面",
+        "transitions": [
+          {
+            "if": "PositionMm >= 8.0",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "首次触碰搜索",
+        "transitions": [
+          {
+            "if": "ProbeTriggered",
+            "goto": 40,
+            "set": {
+              "FirstTouch": "PositionMm",
+              "FirstSeen": "True"
+            }
+          },
+          {
+            "if": "PositionMm >= 11.0",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "回退至测头释放",
+        "transitions": [
+          {
+            "if": "PositionMm <= 8.0 and not ProbeTriggered",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "低速二次触碰复核",
+        "transitions": [
+          {
+            "if": "ProbeTriggered",
+            "goto": 60,
+            "set": {
+              "SecondTouch": "PositionMm",
+              "SecondSeen": "True",
+              "QualityPass": "FirstTouch >= 9.8 and FirstTouch <= 10.2 and PositionMm >= 9.8 and PositionMm <= 10.2"
+            }
+          },
+          {
+            "if": "PositionMm >= 11.0",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "记录触碰位置并结束测量",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 100",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "退回安全高度后给出刀具判定",
+        "transitions": [
+          {
+            "if": "HeadHome and not ProbeTriggered and QualityPass",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "HeadHome and not ProbeTriggered and not QualityPass",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "刀具检查合格",
+        "transitions": [
+          {
+            "if": "CycleAck",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "刀具长度窗口或断刀检查不合格",
+        "transitions": [
+          {
+            "if": "CycleAck",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and ProbeHealthy and not MotionAlarm and SpindleStopped and ToolClamped and HeadHome and not ProbeTriggered) and (PositionMm == PositionMm and PositionMm <= 3.4028234663852886e38 and PositionMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (40,50,60) or FirstSeen",
+      "not SecondSeen or FirstSeen",
+      "not QualityPass or (FirstSeen and SecondSeen)",
+      "State != 90 or QualityPass"
+    ],
+    "invariants": [
+      "not (ApproachCmd and RetractCmd)",
+      "not (CoarseProbeCmd and FineProbeCmd)",
+      "not (CoarseProbeCmd and RetractCmd)",
+      "not (FineProbeCmd and RetractCmd)",
+      "not (ApproachCmd or CoarseProbeCmd or FineProbeCmd or RetractCmd) or (SpindleStopped and ToolClamped)",
+      "not (CoarseProbeCmd or FineProbeCmd) or not ProbeTriggered",
+      "not ToolAccepted or (QualityPass and FirstSeen and SecondSeen and HeadHome and not ProbeTriggered)",
+      "not ToolRejected or (HeadHome and not ProbeTriggered)",
+      "not Fault or not (ApproachCmd or CoarseProbeCmd or FineProbeCmd or RetractCmd or CleanAirCmd)"
+    ],
+    "mechanism": "清洁测头 → 接近 → 首次触碰 → 回退释放 → 低速复核触碰 → 退回安全高度 → 合格或断刀/长度窗口拒收。",
+    "sources": [
+      "https://www.renishaw.com/en/machine-tool-probes-for-tool-setting-and-broken-tool-detection--6079"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.renishaw.com/en/machine-tool-probes-for-tool-setting-and-broken-tool-detection--6079"
+    ],
+    "source_supported_mechanism": "contact tool detection, in-machine tool geometry monitoring and broken-tool decisions",
+    "engineering_additions": [
+      "two-touch sequence and fixed axis-coordinate acceptance window are an engineering check, not Renishaw macro software or a tool-offset calibration algorithm",
+      "motion controller captures contact and limits overtravel below PLC level; idealized plant clamps position at touch; PLC sampling alone is not claimed to stop a real probing axis",
+      "coarse/fine rates, reference position, tolerance and timeouts are example commissioning values",
+      "WorkpiecePresent is unused: this is an independent tool inspection cycle",
+      "mechanical tool retention and probe mounting remain plant assumptions",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "indexed_two_port_ultrasonic_weld_leak-f34853972413",
+  "title": "双接口超声焊壳体返回定位、热平衡及整件气密检测",
+  "family": "indexed_two_port_ultrasonic_weld_leak",
+  "root_family": "thermoplastic_enclosure_ultrasonic_weld",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 588,
+    "function_blocks": 2,
+    "declared_states": 21,
+    "declared_transitions": 48,
+    "sustained_states": 0,
+    "retained_process_latches": 11,
+    "input_scalars": 50,
+    "real_inputs": 6,
+    "output_scalars": 30,
+    "global_fault_guards": 48
+  },
+  "verification_counts": {
+    "functional_scenarios": 104,
+    "functional_scans": 8164,
+    "lean_trace_theorems": 56,
+    "lean_safety_theorems": 35,
+    "lean_projection_theorems": 47,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 32
+  },
+  "sha256": {
+    "contract.json": "3558980ac52d9803e1f3a2a55e3d162ae8934fef1ff556f73dadb1092801466d",
+    "reference.st": "862c4fbfa034685a6ffaaa32ed89b28c36bf15bc4d079f45443c2bd3d72c1e13",
+    "vectors.txt.gz": "71c632b3e0d06af98f47fe39d85e796b0d0cab5c056ef7dbc25e7121cd99005f",
+    "model.smv": "0f1c075ca06f448fa0374a633eb1c9b96f34595f551ede69105e51324c3fc412"
+  }
+}

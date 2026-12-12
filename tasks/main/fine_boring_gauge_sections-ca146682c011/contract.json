@@ -1,0 +1,693 @@
+{
+  "id": "fine_boring_gauge_sections-ca146682c011",
+  "title": "精镗后双截面气动量规检测",
+  "family": "fine_boring_gauge_sections",
+  "root_family": "fine_boring",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "精镗后双截面气动量规检测（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：精镗进给 → 孔底停留 → 停主轴 → 主轴定向 → 横向让刀 → 保持定向退出 → 孔外回中 → 松夹。 同夹装、精镗刀退出并回中后，调用气动孔量规控制器取得本件新测量；核对两截面直径及独立差动测量通道的截面差值，结果应答后确认量规退出才松夹；尺寸NOK隔离，不自动改变刀补或再次镗削。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "HeadTop": "BOOL",
+    "SpindleAtSpeed": "BOOL",
+    "SpindleStopped": "BOOL",
+    "SpindleOriented": "BOOL",
+    "ShiftClear": "BOOL",
+    "ShiftCentered": "BOOL",
+    "DriveAlarm": "BOOL",
+    "DepthMm": "REAL",
+    "GaugeEnabled": "BOOL",
+    "GaugeReady": "BOOL",
+    "GaugeBusy": "BOOL",
+    "GaugeDone": "BOOL",
+    "GaugeAlarm": "BOOL",
+    "GaugeClear": "BOOL",
+    "GaugeAirOK": "BOOL",
+    "GaugeReferenceValid": "BOOL",
+    "GaugeRecipe": "DINT",
+    "BoreDiameterMm": "REAL",
+    "LowerDiameterMm": "REAL",
+    "SectionDifferenceUm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "SpindleRun": "BOOL",
+    "SpindleOrientCmd": "BOOL",
+    "FeedDown": "BOOL",
+    "FeedUp": "BOOL",
+    "ShiftOutCmd": "BOOL",
+    "CenterCmd": "BOOL",
+    "DepthSetpointMm": "REAL",
+    "GaugeExecute": "BOOL",
+    "GaugeAck": "BOOL",
+    "GaugeAbort": "BOOL",
+    "GaugeRequest": "DINT",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "fine_boring_gauge_sections",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "depth_mm": 12.0,
+      "bottom_dwell_ms": 300,
+      "bore_diameter_mm": [
+        19.99,
+        20.01
+      ],
+      "gauge_recipe": 2,
+      "section_difference_um": [
+        -5.0,
+        5.0
+      ]
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "HeadTop": "BOOL",
+      "SpindleAtSpeed": "BOOL",
+      "SpindleStopped": "BOOL",
+      "SpindleOriented": "BOOL",
+      "ShiftClear": "BOOL",
+      "ShiftCentered": "BOOL",
+      "DriveAlarm": "BOOL",
+      "DepthMm": "REAL",
+      "GaugeEnabled": "BOOL",
+      "GaugeReady": "BOOL",
+      "GaugeBusy": "BOOL",
+      "GaugeDone": "BOOL",
+      "GaugeAlarm": "BOOL",
+      "GaugeClear": "BOOL",
+      "GaugeAirOK": "BOOL",
+      "GaugeReferenceValid": "BOOL",
+      "GaugeRecipe": "DINT",
+      "BoreDiameterMm": "REAL",
+      "LowerDiameterMm": "REAL",
+      "SectionDifferenceUm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "SpindleRun": "BOOL",
+      "SpindleOrientCmd": "BOOL",
+      "FeedDown": "BOOL",
+      "FeedUp": "BOOL",
+      "ShiftOutCmd": "BOOL",
+      "CenterCmd": "BOOL",
+      "DepthSetpointMm": "REAL",
+      "GaugeExecute": "BOOL",
+      "GaugeAck": "BOOL",
+      "GaugeAbort": "BOOL",
+      "GaugeRequest": "DINT",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "(State in (10,20,30,40,50,60,70,80,100)) or State in (210,211,212,213)",
+      "ClampOpenCmd": "State == 110 and HeadTop and ShiftCentered and SpindleStopped and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone and True",
+      "SpindleRun": "State in (20,30,40)",
+      "SpindleOrientCmd": "State in (60,70,80) and SpindleStopped",
+      "FeedDown": "State == 30",
+      "FeedUp": "State == 80 and ShiftClear and SpindleOriented and SpindleStopped",
+      "ShiftOutCmd": "State in (70,80) and SpindleStopped and SpindleOriented",
+      "CenterCmd": "State == 100 and HeadTop and SpindleStopped",
+      "DepthSetpointMm": "12.0",
+      "GaugeExecute": "State == 210 and HeadTop and SpindleStopped and ShiftCentered and not ShiftClear and ClampClosed and WorkpiecePresent and GaugeEnabled and not GaugeAlarm and GaugeAirOK and GaugeReferenceValid and True",
+      "GaugeAck": "State == 212",
+      "GaugeAbort": "State == 999",
+      "GaugeRequest": "2",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "initial_latches": {
+      "Machined": false,
+      "BoreQualified": false,
+      "RejectLatched": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort; supervised recovery"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "DepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (BoreDiameterMm == BoreDiameterMm and BoreDiameterMm <= 3.4028234663852886e38 and BoreDiameterMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "BoreDiameterMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LowerDiameterMm == LowerDiameterMm and LowerDiameterMm <= 3.4028234663852886e38 and LowerDiameterMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "LowerDiameterMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SectionDifferenceUm == SectionDifferenceUm and SectionDifferenceUm <= 3.4028234663852886e38 and SectionDifferenceUm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "SectionDifferenceUm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "fixture supply lost; mechanical retention assumed"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "conflicting clamp feedback"
+      },
+      {
+        "if": "SpindleAtSpeed and SpindleStopped",
+        "code": 10,
+        "meaning": "conflicting spindle feedback"
+      },
+      {
+        "if": "ShiftClear and ShiftCentered",
+        "code": 11,
+        "meaning": "conflicting shift feedback"
+      },
+      {
+        "if": "DriveAlarm",
+        "code": 12,
+        "meaning": "motion subsystem alarm"
+      },
+      {
+        "if": "State in (20,30,40,50,60,70,80,100) and not ClampClosed",
+        "code": 13,
+        "meaning": "fixture clamp lost"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60,70,80,100) and not WorkpiecePresent",
+        "code": 14,
+        "meaning": "workpiece lost"
+      },
+      {
+        "if": "State in (30,40) and not SpindleAtSpeed",
+        "code": 15,
+        "meaning": "cutting speed lost"
+      },
+      {
+        "if": "State in (20,30,40,50,60) and not ShiftCentered",
+        "code": 16,
+        "meaning": "lateral axis not on bore centerline"
+      },
+      {
+        "if": "State in (60,70,80,100) and not SpindleStopped",
+        "code": 17,
+        "meaning": "spindle unexpectedly rotating during withdrawal sequence"
+      },
+      {
+        "if": "State in (70,80) and not SpindleOriented",
+        "code": 18,
+        "meaning": "cutting edge orientation lost"
+      },
+      {
+        "if": "State == 80 and not ShiftClear",
+        "code": 19,
+        "meaning": "withdrawal clearance lost"
+      },
+      {
+        "if": "State in (100,110) and not HeadTop",
+        "code": 20,
+        "meaning": "tool no longer at safe height"
+      },
+      {
+        "if": "DepthMm < -0.5 or DepthMm > 13.0",
+        "code": 21,
+        "meaning": "axial position outside supervised stroke"
+      },
+      {
+        "if": "not (GaugeEnabled and not GaugeAlarm and GaugeAirOK and GaugeReferenceValid)",
+        "code": 600,
+        "meaning": "gauge permission, reference or regulated measuring air invalid"
+      },
+      {
+        "if": "GaugeBusy and GaugeDone",
+        "code": 601,
+        "meaning": "contradictory gauging handshake"
+      },
+      {
+        "if": "GaugeBusy and State not in (210,211,212)",
+        "code": 602,
+        "meaning": "unsolicited gauge motion"
+      },
+      {
+        "if": "GaugeDone and State not in (211,212)",
+        "code": 603,
+        "meaning": "stale measurement cannot qualify a new part"
+      },
+      {
+        "if": "State == 211 and not GaugeBusy and not GaugeDone",
+        "code": 604,
+        "meaning": "measurement cycle vanished"
+      },
+      {
+        "if": "State in (211,212) and GaugeDone and GaugeRecipe != 2",
+        "code": 605,
+        "meaning": "result belongs to wrong metrology recipe"
+      },
+      {
+        "if": "State in (210,211,212,213) and not (HeadTop and SpindleStopped and ShiftCentered and not ShiftClear and ClampClosed and WorkpiecePresent)",
+        "code": 606,
+        "meaning": "cutting tool or fixture datum lost during gauging/cleaning"
+      },
+      {
+        "if": "State not in (210,211,212,999) and not (GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone)",
+        "code": 607,
+        "meaning": "gauge must stay clear of tool and release motion"
+      },
+      {
+        "if": "BoreDiameterMm < 0.0 or LowerDiameterMm < 0.0",
+        "code": 608,
+        "meaning": "invalid signed bore diameter"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "精镗装件与轴原位确认",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and HeadTop and ShiftCentered and SpindleStopped and GaugeEnabled and not GaugeAlarm and GaugeAirOK and GaugeReferenceValid and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone and True",
+            "goto": 10,
+            "set": {
+              "Machined": "False",
+              "BoreQualified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧工件",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "主轴加速",
+        "transitions": [
+          {
+            "if": "SpindleAtSpeed",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "镗削进给至孔底",
+        "transitions": [
+          {
+            "if": "DepthMm >= 12.0",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "孔底短暂停留",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 300",
+            "goto": 50,
+            "set": {
+              "Machined": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "等待主轴停止",
+        "transitions": [
+          {
+            "if": "SpindleStopped",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "主轴定向刀尖",
+        "transitions": [
+          {
+            "if": "SpindleOriented",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "横向让刀离开孔壁",
+        "transitions": [
+          {
+            "if": "ShiftClear",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "保持定向和让刀退出孔",
+        "transitions": [
+          {
+            "if": "HeadTop",
+            "goto": 100,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "100": {
+        "name": "孔外恢复中心线",
+        "transitions": [
+          {
+            "if": "ShiftCentered",
+            "goto": 210,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "200"
+            }
+          }
+        ]
+      },
+      "110": {
+        "name": "松夹完成",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and Machined and BoreQualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "210"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "等待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "210": {
+        "name": "请求新的孔内量规测量事务",
+        "transitions": [
+          {
+            "if": "GaugeBusy",
+            "goto": 211,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "310"
+            }
+          }
+        ]
+      },
+      "211": {
+        "name": "保存本件孔径及选定的截面差值判定",
+        "transitions": [
+          {
+            "if": "GaugeDone and not GaugeBusy and BoreDiameterMm >= 19.99 and BoreDiameterMm <= 20.01 and LowerDiameterMm >= 19.99 and LowerDiameterMm <= 20.01 and SectionDifferenceUm >= -5.0 and SectionDifferenceUm <= 5.0",
+            "goto": 212,
+            "set": {
+              "BoreQualified": "True"
+            }
+          },
+          {
+            "if": "GaugeDone and not GaugeBusy",
+            "goto": 212,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "311"
+            }
+          }
+        ]
+      },
+      "212": {
+        "name": "应答测量结果并等待量规退出",
+        "transitions": [
+          {
+            "if": "GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone",
+            "goto": 213,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "312"
+            }
+          }
+        ]
+      },
+      "213": {
+        "name": "量规净空后移交松夹，保留本件质量结论",
+        "transitions": [
+          {
+            "if": "BoreQualified or RejectLatched",
+            "goto": 110,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "313"
+            }
+          }
+        ]
+      },
+      "91": {
+        "name": "尺寸不合格工件隔离，不自动补镗",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and not DriveAlarm and HeadTop and ShiftCentered and not ShiftClear and SpindleStopped and not SpindleAtSpeed and ClampOpen and not ClampClosed and GaugeEnabled and not GaugeAlarm and GaugeAirOK and GaugeReferenceValid and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone and True) and (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38) and (BoreDiameterMm == BoreDiameterMm and BoreDiameterMm <= 3.4028234663852886e38 and BoreDiameterMm >= -3.4028234663852886e38) and (LowerDiameterMm == LowerDiameterMm and LowerDiameterMm <= 3.4028234663852886e38 and LowerDiameterMm >= -3.4028234663852886e38) and (SectionDifferenceUm == SectionDifferenceUm and SectionDifferenceUm <= 3.4028234663852886e38 and SectionDifferenceUm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State != 90 or Machined",
+      "State not in (50,60,70,80,100) or Machined",
+      "State not in (210,211,212,213,110,90,91) or Machined",
+      "State not in (212,213,110,90,91) or BoreQualified or RejectLatched",
+      "State != 90 or (BoreQualified and not RejectLatched)",
+      "State != 91 or RejectLatched"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (FeedDown and FeedUp)",
+      "not (ShiftOutCmd and CenterCmd)",
+      "not FeedDown or (ClampClosed and WorkpiecePresent and SpindleAtSpeed and ShiftCentered)",
+      "not FeedUp or (ClampClosed and ShiftClear and SpindleOriented and SpindleStopped)",
+      "not ShiftOutCmd or (SpindleStopped and SpindleOriented)",
+      "not CenterCmd or (HeadTop and SpindleStopped)",
+      "not ClampOpenCmd or (HeadTop and SpindleStopped and ShiftCentered)",
+      "State != 90 or Machined",
+      "not Fault or not (SpindleRun or FeedDown or FeedUp or ShiftOutCmd or CenterCmd)",
+      "not GaugeExecute or (HeadTop and SpindleStopped and ShiftCentered and not ShiftClear and ClampClosed and WorkpiecePresent and GaugeEnabled and not GaugeAlarm and GaugeAirOK and GaugeReferenceValid and True)",
+      "not (GaugeExecute and GaugeAck)",
+      "not (SpindleRun or FeedDown or FeedUp or ShiftOutCmd or CenterCmd or ClampOpenCmd) or (GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone and True)",
+      "not (GaugeExecute and (SpindleRun or FeedDown or FeedUp or ShiftOutCmd or CenterCmd))",
+      "not QualityOK or (Machined and BoreQualified and not RejectLatched)",
+      "not QualityNOK or RejectLatched",
+      "not Fault or GaugeAbort"
+    ],
+    "mechanism": "精镗进给 → 孔底停留 → 停主轴 → 主轴定向 → 横向让刀 → 保持定向退出 → 孔外回中 → 松夹。 同夹装、精镗刀退出并回中后，调用气动孔量规控制器取得本件新测量；核对两截面直径及独立差动测量通道的截面差值，结果应答后确认量规退出才松夹；尺寸NOK隔离，不自动改变刀补或再次镗削。",
+    "sources": [
+      "https://legacy-aem.haascnc.com/content/haascnc/en/service/codes-settings.type%3Dgcode.machine%3Dmill.value%3DG76.html",
+      "https://haascnc.com/content/dam/haascnc/en/service/manual/supplement/english---vr-series-operator%27s-manual-supplement---2001.pdf",
+      "https://marketing.mahr.com/hubfs/Mahr-DimensionAirBrochure-October2025.pdf?hsLang=en",
+      "https://www.marposs.com/eng/product/air-to-electronic-converter"
+    ],
+    "process_family": "fine_boring",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://legacy-aem.haascnc.com/content/haascnc/en/service/codes-settings.type%3Dgcode.machine%3Dmill.value%3DG76.html",
+      "https://haascnc.com/content/dam/haascnc/en/service/manual/supplement/english---vr-series-operator%27s-manual-supplement---2001.pdf",
+      "https://marketing.mahr.com/hubfs/Mahr-DimensionAirBrochure-October2025.pdf?hsLang=en",
+      "https://www.marposs.com/eng/product/air-to-electronic-converter"
+    ],
+    "source_supported_mechanism": [
+      "Air plug gauging for bore diameter; multiple circuits/differential gauges for dimensions at different sections",
+      "Independent pneumo-electronic conversion and calibrated gauging systems"
+    ],
+    "engineering_additions": [
+      "Same-fixture separate gauge actuator; positioning, measurement and withdrawal delegated to a dedicated controller",
+      "20mm nominal bore, +/-0.01mm diameter and +/-5um differential window are illustrative engineering tolerances",
+      "GaugeReferenceValid includes externally established master setting, surface suitability and calibration; these are not proven by the PLC",
+      "The differential channel directly measures the selected section relationship; the PLC does not estimate true geometry from uncalibrated sensor values",
+      "Optional independent chip-blow nozzle, extraction, 300ms dwell and stop/clear feedback are engineered integrations",
+      "Independent safety control and mechanically retained workholding remain required; metrology cannot certify part strength",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

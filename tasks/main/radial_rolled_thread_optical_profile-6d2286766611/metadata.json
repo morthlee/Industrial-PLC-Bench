@@ -1,0 +1,40 @@
+{
+  "id": "radial_rolled_thread_optical_profile-6d2286766611",
+  "title": "径向滚丝后同件四角度光学螺纹尺寸检测与实物回位分流",
+  "family": "radial_rolled_thread_optical_profile",
+  "root_family": "two_die_infeed_thread_rolling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 552,
+    "function_blocks": 2,
+    "declared_states": 19,
+    "declared_transitions": 39,
+    "sustained_states": 0,
+    "retained_process_latches": 18,
+    "input_scalars": 80,
+    "real_inputs": 21,
+    "output_scalars": 28,
+    "global_fault_guards": 50
+  },
+  "verification_counts": {
+    "functional_scenarios": 181,
+    "functional_scans": 15768,
+    "lean_trace_theorems": 61,
+    "lean_safety_theorems": 46,
+    "lean_projection_theorems": 52,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 43
+  },
+  "sha256": {
+    "contract.json": "f242f0db9b5358307d77e601096b46a09eec9388586ffba5677253df31b64d3e",
+    "reference.st": "7f3dc8d9c40f96e725f10f488c4d3dc263fa0b9bba4aaa57f309b0ec41d73559",
+    "vectors.txt.gz": "f5f9b7ca1a12131f2b4bcf468519978fa84dbaf3a7402dc0d48b38a57569eb7b",
+    "model.smv": "7e12119b79d32119f86abd5de48208fe3064b70ddc5d001a0fb905a5e3a79579"
+  }
+}

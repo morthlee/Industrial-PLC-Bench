@@ -1,0 +1,40 @@
+{
+  "id": "submerged_wire_edm_retained_core-7c38c087dc57",
+  "title": "浸液线切割闭合轮廓及受控移芯",
+  "family": "submerged_wire_edm_retained_core",
+  "root_family": "submerged_wire_edm_retained_core",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 494,
+    "function_blocks": 2,
+    "declared_states": 20,
+    "declared_transitions": 39,
+    "sustained_states": 0,
+    "retained_process_latches": 18,
+    "input_scalars": 68,
+    "real_inputs": 8,
+    "output_scalars": 30,
+    "global_fault_guards": 34
+  },
+  "verification_counts": {
+    "functional_scenarios": 101,
+    "functional_scans": 33626,
+    "lean_trace_theorems": 63,
+    "lean_safety_theorems": 25,
+    "lean_projection_theorems": 54,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 22
+  },
+  "sha256": {
+    "contract.json": "a4382f4257e30e201ae75d0edcf8eda52a903a8f6a5ecb3f2b2deb598071fad9",
+    "reference.st": "8c8c142f8b92c1b2171dbf0c021ab0ec8328c31752254df754b63e7b2492fb90",
+    "vectors.txt.gz": "2e09cff87163aef4cd738c20dd8e03e5ba7fea45ce837a4bc18484d8c75847d5",
+    "model.smv": "97504430f7a742ff8e4b4ea41f411671e37d892bcae28166e9a46fffed214fd8"
+  }
+}

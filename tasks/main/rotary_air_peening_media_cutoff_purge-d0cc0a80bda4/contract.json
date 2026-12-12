@@ -1,0 +1,545 @@
+{
+  "id": "rotary_air_peening_media_cutoff_purge-d0cc0a80bda4",
+  "title": "旋转工件气力喷丸、停料清扫和余能隔离",
+  "family": "rotary_air_peening_media_cutoff_purge",
+  "root_family": "rotary_air_peening_media_cutoff_purge",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "旋转工件气力喷丸、停料清扫和余能隔离（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：工件夹持锁舱→抽风及真实旋转反馈→先建立空气压力→供丸进入质量流量窗口→有效曝光与本周期覆盖完成→关供丸并确认停流→无丸空气清扫→停气停转及余压实测→独立许可解锁→过程记录交接。故障中止普通喷射并保持隔离，不自动解锁。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "FixtureLocated": "BOOL",
+    "MediaQualified": "BOOL",
+    "RecipeQualified": "BOOL",
+    "DoorClosed": "BOOL",
+    "DoorOpen": "BOOL",
+    "DoorLocked": "BOOL",
+    "ExtractionReady": "BOOL",
+    "ExtractionFlowOK": "BOOL",
+    "AirValveClosed": "BOOL",
+    "MediaValveClosed": "BOOL",
+    "DriveStopped": "BOOL",
+    "RotationProgramDone": "BOOL",
+    "HoseHealthy": "BOOL",
+    "IndependentUnlockPermit": "BOOL",
+    "RecoveredEmpty": "BOOL",
+    "PressureMPa": "REAL",
+    "MediaKgMin": "REAL",
+    "RotationRPM": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "LockCmd": "BOOL",
+    "ExtractCmd": "BOOL",
+    "RotateCmd": "BOOL",
+    "AirCmd": "BOOL",
+    "MediaCmd": "BOOL",
+    "CoverageEnable": "BOOL",
+    "UnlockCmd": "BOOL",
+    "ContainmentHold": "BOOL",
+    "AbortRequest": "BOOL",
+    "ProcessRecordReady": "BOOL",
+    "Quarantine": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "rotary_air_peening_media_cutoff_purge",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "FixtureLocated": "BOOL",
+      "MediaQualified": "BOOL",
+      "RecipeQualified": "BOOL",
+      "DoorClosed": "BOOL",
+      "DoorOpen": "BOOL",
+      "DoorLocked": "BOOL",
+      "ExtractionReady": "BOOL",
+      "ExtractionFlowOK": "BOOL",
+      "AirValveClosed": "BOOL",
+      "MediaValveClosed": "BOOL",
+      "DriveStopped": "BOOL",
+      "RotationProgramDone": "BOOL",
+      "HoseHealthy": "BOOL",
+      "IndependentUnlockPermit": "BOOL",
+      "RecoveredEmpty": "BOOL",
+      "PressureMPa": "REAL",
+      "MediaKgMin": "REAL",
+      "RotationRPM": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "LockCmd": "BOOL",
+      "ExtractCmd": "BOOL",
+      "RotateCmd": "BOOL",
+      "AirCmd": "BOOL",
+      "MediaCmd": "BOOL",
+      "CoverageEnable": "BOOL",
+      "UnlockCmd": "BOOL",
+      "ContainmentHold": "BOOL",
+      "AbortRequest": "BOOL",
+      "ProcessRecordReady": "BOOL",
+      "Quarantine": "BOOL"
+    },
+    "states": {
+      "0": {
+        "name": "工件定位与合格丸料/配方检查，清除上次覆盖完成握手",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and FixtureLocated and MediaQualified and RecipeQualified and HoseHealthy and ExtractionReady and DoorOpen and not DoorLocked and not RotationProgramDone and MediaValveClosed and MediaKgMin <= 0.01 and AirValveClosed and PressureMPa <= 0.05 and DriveStopped and RotationRPM <= 0.1",
+            "goto": 10,
+            "set": {
+              "RotationSeen": "False",
+              "MediaSeen": "False",
+              "ExposureDone": "False",
+              "MediaStopped": "False",
+              "PurgeDone": "False",
+              "IsolatedSeen": "False",
+              "Released": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "关闭舱门并确认机械锁",
+        "transitions": [
+          {
+            "if": "DoorClosed and DoorLocked and not DoorOpen",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "建立抽风及工件实际旋转",
+        "transitions": [
+          {
+            "if": "ExtractionFlowOK and RotationRPM >= 5.0 and RotationRPM <= 15.0 and not DriveStopped",
+            "goto": 25,
+            "set": {
+              "RotationSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "先建立合格喷射压力，尚未供丸",
+        "transitions": [
+          {
+            "if": "PressureMPa >= 0.4 and PressureMPa <= 0.6",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "开启供丸并等待实际丸料质量流量进入窗口",
+        "transitions": [
+          {
+            "if": "MediaKgMin >= 1.0 and MediaKgMin <= 3.0",
+            "goto": 40,
+            "set": {
+              "MediaSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "压力、供丸及工件转速同时合格，累计曝光并核对本周期覆盖",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 30000 and RotationProgramDone",
+            "goto": 50,
+            "set": {
+              "ExposureDone": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "停止供丸，保持空气及转动，等待阀关和实际流量归零",
+        "transitions": [
+          {
+            "if": "MediaValveClosed and MediaKgMin <= 0.01",
+            "goto": 55,
+            "set": {
+              "MediaStopped": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "无供丸空气清扫，排除管路和工件残余丸料",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 60,
+            "set": {
+              "PurgeDone": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "关闭空气并停转，实测余压和转速降至释放窗口",
+        "transitions": [
+          {
+            "if": "MediaValveClosed and MediaKgMin <= 0.01 and AirValveClosed and PressureMPa <= 0.05 and DriveStopped and RotationRPM <= 0.1",
+            "goto": 70,
+            "set": {
+              "IsolatedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "独立释放许可下解锁",
+        "transitions": [
+          {
+            "if": "DoorOpen and not DoorLocked",
+            "goto": 80,
+            "set": {
+              "Released": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "等待工件移出并交接过程记录",
+        "transitions": [
+          {
+            "if": "not WorkpiecePresent",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "喷丸工位过程完成，质量合格须另有工艺鉴定",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "LockCmd": "State in (10,20,25,30,40,50,55,60)",
+      "ExtractCmd": "State in (20,25,30,40,50,55,60,70,80,999)",
+      "RotateCmd": "State in (20,25,30,40,50,55) and DoorClosed and DoorLocked and not DoorOpen",
+      "AirCmd": "State in (25,30,40,50,55) and ExtractionFlowOK and DoorClosed and DoorLocked and not DoorOpen and RotationRPM >= 5.0 and RotationRPM <= 15.0 and not DriveStopped",
+      "MediaCmd": "State in (30,40) and RotationSeen and MediaQualified and RecipeQualified and HoseHealthy and ExtractionFlowOK and DoorClosed and DoorLocked and not DoorOpen and PressureMPa >= 0.4 and PressureMPa <= 0.6 and RotationRPM >= 5.0 and RotationRPM <= 15.0 and not DriveStopped",
+      "CoverageEnable": "State == 40 and MediaSeen and DoorClosed and DoorLocked and not DoorOpen and PressureMPa >= 0.4 and PressureMPa <= 0.6 and RotationRPM >= 5.0 and RotationRPM <= 15.0 and not DriveStopped and MediaKgMin >= 1.0 and MediaKgMin <= 3.0",
+      "UnlockCmd": "State == 70 and ExposureDone and MediaStopped and PurgeDone and IsolatedSeen and IndependentUnlockPermit and MediaValveClosed and MediaKgMin <= 0.01 and AirValveClosed and PressureMPa <= 0.05 and DriveStopped and RotationRPM <= 0.1",
+      "ContainmentHold": "State == 999",
+      "AbortRequest": "State == 999",
+      "ProcessRecordReady": "State == 90",
+      "Quarantine": "State == 999 and MediaSeen"
+    },
+    "initial_latches": {
+      "RotationSeen": false,
+      "MediaSeen": false,
+      "ExposureDone": false,
+      "MediaStopped": false,
+      "PurgeDone": false,
+      "IsolatedSeen": false,
+      "Released": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (PressureMPa == PressureMPa and PressureMPa <= 3.4028234663852886e38 and PressureMPa >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PressureMPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MediaKgMin == MediaKgMin and MediaKgMin <= 3.4028234663852886e38 and MediaKgMin >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "MediaKgMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RotationRPM == RotationRPM and RotationRPM <= 3.4028234663852886e38 and RotationRPM >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "RotationRPM is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "PressureMPa < 0.0 or PressureMPa > 0.8",
+        "code": 5,
+        "meaning": "pressure outside instrument/process range"
+      },
+      {
+        "if": "MediaKgMin < 0.0 or MediaKgMin > 5.0",
+        "code": 6,
+        "meaning": "media flow outside instrument range"
+      },
+      {
+        "if": "RotationRPM < 0.0 or RotationRPM > 20.0",
+        "code": 7,
+        "meaning": "rotation outside instrument range"
+      },
+      {
+        "if": "DoorOpen and DoorClosed",
+        "code": 8,
+        "meaning": "contradictory door feedback"
+      },
+      {
+        "if": "State in (10,20,25,30,40,50,55,60) and (not WorkpiecePresent or not FixtureLocated)",
+        "code": 9,
+        "meaning": "fixture custody lost"
+      },
+      {
+        "if": "State in (20,25,30,40,50,55,60) and not (DoorClosed and DoorLocked and not DoorOpen)",
+        "code": 10,
+        "meaning": "containment lost"
+      },
+      {
+        "if": "State in (20,25,30,40,50,55) and (not MediaQualified or not RecipeQualified or not HoseHealthy or not ExtractionReady)",
+        "code": 11,
+        "meaning": "process qualification or supply health lost"
+      },
+      {
+        "if": "State in (25,30,40,50,55) and (not ExtractionFlowOK or not (RotationRPM >= 5.0 and RotationRPM <= 15.0 and not DriveStopped))",
+        "code": 12,
+        "meaning": "extraction or actual workpiece rotation lost"
+      },
+      {
+        "if": "State in (30,40,50,55) and not (PressureMPa >= 0.4 and PressureMPa <= 0.6)",
+        "code": 13,
+        "meaning": "qualified pressure lost"
+      },
+      {
+        "if": "State == 40 and not (MediaKgMin >= 1.0 and MediaKgMin <= 3.0)",
+        "code": 14,
+        "meaning": "qualified media delivery interrupted"
+      },
+      {
+        "if": "State in (10,20,25) and not (MediaValveClosed and MediaKgMin <= 0.01)",
+        "code": 15,
+        "meaning": "media present before air/rotation qualified"
+      },
+      {
+        "if": "State in (10,20,25,30) and RotationProgramDone",
+        "code": 16,
+        "meaning": "stale premature rotation coverage completion"
+      },
+      {
+        "if": "State in (55,60,70,80,90) and not (MediaValveClosed and MediaKgMin <= 0.01)",
+        "code": 17,
+        "meaning": "media delivery restarted after cutoff"
+      },
+      {
+        "if": "State in (70,80,90) and not (MediaValveClosed and MediaKgMin <= 0.01 and AirValveClosed and PressureMPa <= 0.05 and DriveStopped and RotationRPM <= 0.1)",
+        "code": 18,
+        "meaning": "residual energy or isolation lost during handling"
+      }
+    ],
+    "proof_invariants": [
+      "State not in (25, 30, 40, 50, 55, 60, 70, 80, 90) or RotationSeen",
+      "State not in (40, 50, 55, 60, 70, 80, 90) or MediaSeen",
+      "State not in (50, 55, 60, 70, 80, 90) or ExposureDone",
+      "State not in (55, 60, 70, 80, 90) or MediaStopped",
+      "State not in (60, 70, 80, 90) or PurgeDone",
+      "State not in (70, 80, 90) or IsolatedSeen",
+      "State not in (80, 90) or Released"
+    ],
+    "reset_guard": "(SafetyOK and RecoveredEmpty and not WorkpiecePresent and DoorOpen and not DoorLocked and HoseHealthy and MediaValveClosed and MediaKgMin <= 0.01 and AirValveClosed and PressureMPa <= 0.05 and DriveStopped and RotationRPM <= 0.1) and (PressureMPa == PressureMPa and PressureMPa <= 3.4028234663852886e38 and PressureMPa >= -3.4028234663852886e38) and (MediaKgMin == MediaKgMin and MediaKgMin <= 3.4028234663852886e38 and MediaKgMin >= -3.4028234663852886e38) and (RotationRPM == RotationRPM and RotationRPM <= 3.4028234663852886e38 and RotationRPM >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "RotationSeen": "False",
+        "MediaSeen": "False",
+        "ExposureDone": "False",
+        "MediaStopped": "False",
+        "PurgeDone": "False",
+        "IsolatedSeen": "False",
+        "Released": "False"
+      }
+    },
+    "invariants": [
+      "not (LockCmd and UnlockCmd)",
+      "not MediaCmd or AirCmd",
+      "not MediaCmd or (DoorClosed and DoorLocked and not DoorOpen and RotationRPM >= 5.0 and RotationRPM <= 15.0 and not DriveStopped and PressureMPa >= 0.4 and PressureMPa <= 0.6 and ExtractionFlowOK)",
+      "not CoverageEnable or (MediaCmd and MediaSeen and MediaKgMin >= 1.0 and MediaKgMin <= 3.0)",
+      "not UnlockCmd or (ExposureDone and MediaStopped and PurgeDone and IsolatedSeen and IndependentUnlockPermit and MediaValveClosed and MediaKgMin <= 0.01 and AirValveClosed and PressureMPa <= 0.05 and DriveStopped and RotationRPM <= 0.1)",
+      "not ProcessRecordReady or (RotationSeen and MediaSeen and ExposureDone and MediaStopped and PurgeDone and IsolatedSeen and Released)",
+      "not Fault or (ExtractCmd and ContainmentHold and AbortRequest and not RotateCmd and not AirCmd and not MediaCmd and not UnlockCmd)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 60000,
+      "qualified_exposure_ms": 30000,
+      "purge_ms": 5000,
+      "pressure_mpa": [
+        0.4,
+        0.6
+      ],
+      "media_kg_min": [
+        1.0,
+        3.0
+      ],
+      "rotation_rpm": [
+        5.0,
+        15.0
+      ]
+    },
+    "mechanism": "工件夹持锁舱→抽风及真实旋转反馈→先建立空气压力→供丸进入质量流量窗口→有效曝光与本周期覆盖完成→关供丸并确认停流→无丸空气清扫→停气停转及余压实测→独立许可解锁→过程记录交接。故障中止普通喷射并保持隔离，不自动解锁。",
+    "sources": [
+      "https://www.wheelabratorgroup.com/equipment/airblast-cabinets-and-machines/table-machines/mp-2tr4-peening-cell/",
+      "https://www.rosler.com/fileadmin/Files/Prospekte/Strahltechnik/EN_Shot_Peening_EN_272.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.wheelabratorgroup.com/equipment/airblast-cabinets-and-machines/table-machines/mp-2tr4-peening-cell/",
+      "https://www.rosler.com/fileadmin/Files/Prospekte/Strahltechnik/EN_Shot_Peening_EN_272.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Rotary air peening equipment combines actual part rotation, controlled air pressure and shot flow, with media classification and process monitoring"
+    ],
+    "engineering_additions": [
+      "This is a single enclosed station inspired by public process mechanisms, not a replica of the supplier dual-table machine or proprietary PLC implementation",
+      "Illustrative qualified recipe: 0.4–0.6MPa pressure,1–3kg/min media,5–15rpm actual workpiece rotation,30s exposure and5s air-only purge. These values require process development; they are not supplier prescriptions",
+      "RotationProgramDone is a fresh-cycle feedback from an independently qualified motion/coverage controller, reset before start and enabled only during valid media exposure. Its physical coverage calculation is an explicit external assumption",
+      "Fixture feedback refers to actual workpiece retention/rotation. Calibrated pressure/flow/tachometer, screened qualified media, hose integrity, dust handling and independent pressure relief/guard locking are prerequisites",
+      "ProcessRecordReady reports the completed controller sequence. It does not certify Almen intensity, surface coverage, residual stress, fatigue life or compliance with an aerospace standard",
+      "On fault ordinary media/air/motion requests stop, extraction and containment remain requested; controlled recovery and stored pneumatic energy removal belong to the independent safety system. No automatic unlock is inferred from command-off",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

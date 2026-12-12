@@ -1,0 +1,40 @@
+{
+  "id": "rolled_thread_go_nogo_rings-15f5461a76ce",
+  "title": "轴肩外螺纹滚压后通止环规顺序功能检查",
+  "family": "rolled_thread_go_nogo_rings",
+  "root_family": "shouldered_tangential_thread_rolling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 543,
+    "function_blocks": 2,
+    "declared_states": 23,
+    "declared_transitions": 51,
+    "sustained_states": 0,
+    "retained_process_latches": 12,
+    "input_scalars": 61,
+    "real_inputs": 8,
+    "output_scalars": 28,
+    "global_fault_guards": 49
+  },
+  "verification_counts": {
+    "functional_scenarios": 109,
+    "functional_scans": 8146,
+    "lean_trace_theorems": 55,
+    "lean_safety_theorems": 33,
+    "lean_projection_theorems": 46,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 30
+  },
+  "sha256": {
+    "contract.json": "7a5015008af665236c8bed8ee525942054e0fc63465d83001b154b142ef52fca",
+    "reference.st": "68eb52e198c60ca8a3e5261e44f2aec9e1be223cc7fcfca767442db5fccdb833",
+    "vectors.txt.gz": "93c00f0d33e1582200a3adfe7a2811be57ed7b26b734740f55eef345b435955e",
+    "model.smv": "b40e5aa99a0706ade4c099b355f9b90387bb620ba267496bfb74f87d822b3d4d"
+  }
+}

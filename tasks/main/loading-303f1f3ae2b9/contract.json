@@ -1,0 +1,377 @@
+{
+  "id": "loading-303f1f3ae2b9",
+  "title": "真空龙门向工装上料",
+  "family": "loading",
+  "root_family": "loading",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "真空龙门向工装上料（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：毛坯在位且工装允许 → 取料下降 → 真空确认 → 提升至安全高度 → 高位横移 → 工装处下降 → 放件确认 → 空载上升 → 返回 → 上料完成握手。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "XPick": "BOOL",
+    "XPlace": "BOOL",
+    "ZTop": "BOOL",
+    "ZBottom": "BOOL",
+    "VacuumOK": "BOOL",
+    "DestinationPermit": "BOOL",
+    "DestinationOccupied": "BOOL",
+    "RecoveredEmpty": "BOOL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "MoveToPick": "BOOL",
+    "MoveToPlace": "BOOL",
+    "ZDownCmd": "BOOL",
+    "ZUpCmd": "BOOL",
+    "VacuumOn": "BOOL",
+    "BlowOff": "BOOL",
+    "TransferComplete": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "loading",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "XPick": "BOOL",
+      "XPlace": "BOOL",
+      "ZTop": "BOOL",
+      "ZBottom": "BOOL",
+      "VacuumOK": "BOOL",
+      "DestinationPermit": "BOOL",
+      "DestinationOccupied": "BOOL",
+      "RecoveredEmpty": "BOOL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "MoveToPick": "BOOL",
+      "MoveToPlace": "BOOL",
+      "ZDownCmd": "BOOL",
+      "ZUpCmd": "BOOL",
+      "VacuumOn": "BOOL",
+      "BlowOff": "BOOL",
+      "TransferComplete": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "MoveToPick": "State == 80 and ZTop",
+      "MoveToPlace": "State == 40 and ZTop",
+      "ZDownCmd": "State in (10,50)",
+      "ZUpCmd": "State in (30,70)",
+      "VacuumOn": "State in (20,30,40,50) or (State == 999 and Holding)",
+      "BlowOff": "State == 60",
+      "TransferComplete": "State == 90"
+    },
+    "initial_latches": {
+      "Holding": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety-chain permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator cycle abort; supervised recovery required"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost during cycle"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic task period"
+      },
+      {
+        "if": "XPick and XPlace",
+        "code": 40,
+        "meaning": "contradictory horizontal switches"
+      },
+      {
+        "if": "ZTop and ZBottom",
+        "code": 41,
+        "meaning": "contradictory vertical switches"
+      },
+      {
+        "if": "State in (30,40,50) and not VacuumOK",
+        "code": 42,
+        "meaning": "vacuum lost while carrying part"
+      },
+      {
+        "if": "State in (40,50) and (not DestinationPermit or DestinationOccupied)",
+        "code": 43,
+        "meaning": "destination no longer available"
+      },
+      {
+        "if": "State in (40,80) and not ZTop",
+        "code": 44,
+        "meaning": "safe travel height lost"
+      },
+      {
+        "if": "State == 10 and not WorkpiecePresent",
+        "code": 45,
+        "meaning": "blank removed before pickup"
+      },
+      {
+        "if": "(State in (50,60) and not XPlace) or (State == 60 and not ZBottom)",
+        "code": 46,
+        "meaning": "release position feedback lost; inhibit blow-off and retain the carried load"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "等待毛坯及机床/工装上料许可",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and XPick and ZTop and DestinationPermit and not DestinationOccupied",
+            "goto": 10,
+            "set": {}
+          }
+        ]
+      },
+      "10": {
+        "name": "取料位下降",
+        "transitions": [
+          {
+            "if": "ZBottom",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "吸取并确认真空",
+        "transitions": [
+          {
+            "if": "VacuumOK",
+            "goto": 30,
+            "set": {
+              "Holding": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "带料提升至安全高度",
+        "transitions": [
+          {
+            "if": "ZTop",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "高位横移至工装",
+        "transitions": [
+          {
+            "if": "XPlace",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "在允许位置下降",
+        "transitions": [
+          {
+            "if": "ZBottom",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "落件并释放真空",
+        "transitions": [
+          {
+            "if": "not VacuumOK and DestinationOccupied",
+            "goto": 70,
+            "set": {
+              "Holding": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "空载提升",
+        "transitions": [
+          {
+            "if": "ZTop",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "返回取料位",
+        "transitions": [
+          {
+            "if": "XPick",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "上料握手完成",
+        "transitions": [
+          {
+            "if": "CycleAck",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "SafetyOK and XPick and ZTop and RecoveredEmpty and not (XPick and XPlace) and not (ZTop and ZBottom)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Holding": "False"
+      }
+    },
+    "invariants": [
+      "not (MoveToPick and MoveToPlace)",
+      "not (ZDownCmd and ZUpCmd)",
+      "not (MoveToPick or MoveToPlace) or ZTop",
+      "not (VacuumOn and BlowOff)",
+      "not BlowOff or (XPlace and ZBottom)",
+      "not Fault or not Busy"
+    ],
+    "mechanism": "毛坯在位且工装允许 → 取料下降 → 真空确认 → 提升至安全高度 → 高位横移 → 工装处下降 → 放件确认 → 空载上升 → 返回 → 上料完成握手。",
+    "sources": [
+      "https://ip.festo-didactic.com/InfoPortal/mps/PickandPlaceStation/EN/TechnicalData.html",
+      "https://www.festo.com/id/en/p/vacuum-technology-equipment-set-id_PROD_DID_573041"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "engineering simulation derived from public industrial/teaching equipment mechanisms, not production-site code",
+    "sources": [
+      "https://ip.festo-didactic.com/InfoPortal/mps/PickandPlaceStation/EN/TechnicalData.html",
+      "https://www.festo.com/id/en/p/vacuum-technology-equipment-set-id_PROD_DID_573041"
+    ],
+    "source_supported_mechanism": "毛坯在位且工装允许 → 取料下降 → 真空确认 → 提升至安全高度 → 高位横移 → 工装处下降 → 放件确认 → 空载上升 → 返回 → 上料完成握手。",
+    "engineering_additions": [
+      "explicit scan semantics and diagnostic codes",
+      "simulated actuator response times and recipe tolerances",
+      "fault latching/reset permissions",
+      "supervisory command names are an abstract integration interface, not an OEM fieldbus map",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "actuator_assumptions": [
+      "Clamp is mechanically latched; close/open are separate commands, both FALSE retains position.",
+      "Vertical axes use a holding mechanism/drive stop; absence of motion commands means hold, not free fall.",
+      "Vacuum load retention needs check valve/reservoir or mechanical retention; VacuumOn is only a supervisory request.",
+      "Tap/press fault reset requires external manual recovery to home/open-clamp conditions; PLC reset does not automatically extract a jammed tool."
+    ],
+    "physical_hardware_validated": false
+  }
+}

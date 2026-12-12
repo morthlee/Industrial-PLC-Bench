@@ -1,0 +1,41 @@
+{
+  "id": "shaft_scan_induction_hardening-9ccf3ac140db",
+  "title": "轴件感应扫描淬火、热态保持与冷态交接",
+  "family": "shaft_scan_induction_hardening",
+  "root_family": "shaft_scan_induction_hardening",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 488,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 35,
+    "sustained_states": 0,
+    "retained_process_latches": 14,
+    "input_scalars": 48,
+    "real_inputs": 9,
+    "output_scalars": 20,
+    "global_fault_guards": 34
+  },
+  "verification_counts": {
+    "functional_scenarios": 93,
+    "functional_scans": 5979,
+    "lean_trace_theorems": 49,
+    "lean_safety_theorems": 25,
+    "lean_projection_theorems": 40,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 22
+  },
+  "sha256": {
+    "contract.json": "b62bdfd0ca921afc755e0dee8a0b50d647e84cf84f3d1b1aebffec041709b245",
+    "reference.st": "b0dde72a92183b2dbcd0f5d7d4b994cb8378f6508d56bdf75b90d3e63dee5e09",
+    "vectors.txt.gz": "68447642de0a8bb4e2a7c53fa53234c8f2788434c508cc58ae6f6ae0e00012c2",
+    "model.smv": "be850762cc9fdd0c1ef5624279c010c63c4a8190140d9c7930efa7d9531aed27"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "external_shaft_burnishing_gauge_diameter-1a968e4cda05",
+  "title": "轴颈滚压后单截面外径验收",
+  "family": "external_shaft_burnishing_gauge_diameter",
+  "root_family": "external_shaft_roller_burnishing",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "upgrade_15_child"
+  ],
+  "metrics": {
+    "loc_noncomment": 388,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 33,
+    "sustained_states": 0,
+    "retained_process_latches": 6,
+    "input_scalars": 34,
+    "real_inputs": 4,
+    "output_scalars": 25,
+    "global_fault_guards": 37
+  },
+  "verification_counts": {
+    "functional_scenarios": 63,
+    "functional_scans": 5014,
+    "lean_trace_theorems": 46,
+    "lean_safety_theorems": 26,
+    "lean_projection_theorems": 37,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 23
+  },
+  "sha256": {
+    "contract.json": "5ecb47715d99b1358b94a9ef844dda24c36142dee39fbf47e9e2186922eef3b3",
+    "reference.st": "9f92230eb5e6b8108a1ea1ff6f55e4bde9c8ccd141ffe5d89725b83fbdaa19a7",
+    "vectors.txt.gz": "212c6c8a9af0e7d6eca165805019a0da172f2ed8201c1036bd318b6a262b9052",
+    "model.smv": "9c95b24fbbb46a1b0ba5fc9531d28d0c7d7cf68d01da93aa3f495d2efa7fdd07"
+  }
+}

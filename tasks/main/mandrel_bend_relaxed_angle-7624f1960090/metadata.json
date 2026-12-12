@@ -1,0 +1,40 @@
+{
+  "id": "mandrel_bend_relaxed_angle-7624f1960090",
+  "title": "芯棒拉弯卸载后测量松弛角度",
+  "family": "mandrel_bend_relaxed_angle",
+  "root_family": "mandrel_rotary_draw_bending",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 595,
+    "function_blocks": 2,
+    "declared_states": 22,
+    "declared_transitions": 46,
+    "sustained_states": 0,
+    "retained_process_latches": 14,
+    "input_scalars": 63,
+    "real_inputs": 4,
+    "output_scalars": 33,
+    "global_fault_guards": 46
+  },
+  "verification_counts": {
+    "functional_scenarios": 84,
+    "functional_scans": 6948,
+    "lean_trace_theorems": 62,
+    "lean_safety_theorems": 27,
+    "lean_projection_theorems": 53,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 24
+  },
+  "sha256": {
+    "contract.json": "f964baa43796e5abd50abdd375f3351a10b0d1c5124ca3f077980ecb5dd46afd",
+    "reference.st": "db778821f85d0fa62c9f3e92d575d2444d467493d7edeeb35d8b2a37679f1d4d",
+    "vectors.txt.gz": "2b4eec56d0ab7e3fa609f03fd729fd85238c8bd6bb28b976124864a4123cf274",
+    "model.smv": "5bc773a98a41ea41e5596cbf40b157a453eed2f1c7354e09474afb17da5aefee"
+  }
+}

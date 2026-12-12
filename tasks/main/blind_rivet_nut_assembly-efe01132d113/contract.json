@@ -1,0 +1,667 @@
+{
+  "id": "blind_rivet_nut_assembly-efe01132d113",
+  "title": "盲铆螺母旋入、拉铆卸载及旋出装配",
+  "family": "blind_rivet_nut_assembly",
+  "root_family": "blind_rivet_nut_assembly",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "盲铆螺母旋入、拉铆卸载及旋出装配（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：合格孔口工件夹紧 → 芯轴旋入一颗指定铆螺母并清结果 → 螺母进入孔口贴合 → 轴向拉铆并保存力/行程判定 → 等拉轴归位及残余拉力卸载 → 清拉铆结果 → 反转旋出芯轴并确认实际脱离 → 清结果退枪 → 松夹分流；拉铆NOK仍按卸载和旋出顺序退出，不自动重拉；旋出失败禁止退枪和松夹。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "NutAvailable": "BOOL",
+    "NutTypeOK": "BOOL",
+    "HoleQualified": "BOOL",
+    "ToolHome": "BOOL",
+    "ToolSeated": "BOOL",
+    "MandrelEngaged": "BOOL",
+    "MandrelClear": "BOOL",
+    "SpindleStopped": "BOOL",
+    "PullHome": "BOOL",
+    "UnitEnabled": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "JobOK": "BOOL",
+    "ResultJob": "DINT",
+    "PeakForceKN": "REAL",
+    "SetStrokeMm": "REAL",
+    "ResidualForceKN": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "ToolAdvanceCmd": "BOOL",
+    "ToolRetractCmd": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "JobRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "blind_rivet_nut_assembly",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "NutAvailable": "BOOL",
+      "NutTypeOK": "BOOL",
+      "HoleQualified": "BOOL",
+      "ToolHome": "BOOL",
+      "ToolSeated": "BOOL",
+      "MandrelEngaged": "BOOL",
+      "MandrelClear": "BOOL",
+      "SpindleStopped": "BOOL",
+      "PullHome": "BOOL",
+      "UnitEnabled": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "JobOK": "BOOL",
+      "ResultJob": "DINT",
+      "PeakForceKN": "REAL",
+      "SetStrokeMm": "REAL",
+      "ResidualForceKN": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "ToolAdvanceCmd": "BOOL",
+      "ToolRetractCmd": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "JobRequest": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "合格孔口工件与指定铆螺母就绪",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and HoleQualified and NutAvailable and NutTypeOK and ToolHome and not ToolSeated and UnitReady and not UnitBusy and not UnitDone and SpindleStopped and PullHome and MandrelClear and not MandrelEngaged and ResidualForceKN >= 0.0 and ResidualForceKN <= 0.1",
+            "goto": 10,
+            "set": {
+              "Threaded": "False",
+              "SetQualified": "False",
+              "Unthreaded": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧工件",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "请求芯轴旋入一颗铆螺母，等待新Busy",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 21,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "21": {
+        "name": "等待旋入完成及实际螺纹啮合",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and JobOK and MandrelEngaged and not MandrelClear and SpindleStopped",
+            "goto": 22,
+            "set": {
+              "Threaded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "121"
+            }
+          }
+        ]
+      },
+      "22": {
+        "name": "确认旋入结果并清控制器握手",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone and SpindleStopped and PullHome",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "122"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "带螺母进入已合格孔口并贴合板面",
+        "transitions": [
+          {
+            "if": "ToolSeated and not ToolHome",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "请求一次轴向拉铆",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 41,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "41": {
+        "name": "保存本次拉铆力及行程合格判定",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and JobOK and PeakForceKN >= 8.0 and PeakForceKN <= 12.0 and SetStrokeMm >= 0.8 and SetStrokeMm <= 1.2",
+            "goto": 42,
+            "set": {
+              "SetQualified": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 42,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "141"
+            }
+          }
+        ]
+      },
+      "42": {
+        "name": "保持贴合，等待拉轴回程及残余拉力卸载",
+        "transitions": [
+          {
+            "if": "PullHome and SpindleStopped and ResidualForceKN >= 0.0 and ResidualForceKN <= 0.1",
+            "goto": 43,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "142"
+            }
+          }
+        ]
+      },
+      "43": {
+        "name": "卸载后清拉铆结果，不允许自动重拉",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone and SpindleStopped and PullHome",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "143"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "保持贴合，请求反转旋出芯轴",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 51,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "51": {
+        "name": "确认反转完成、芯轴脱离且停转",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and JobOK and MandrelClear and not MandrelEngaged and SpindleStopped",
+            "goto": 52,
+            "set": {
+              "Unthreaded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "151"
+            }
+          }
+        ]
+      },
+      "52": {
+        "name": "清反转结果，归还退枪权限",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone and SpindleStopped and PullHome",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "152"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "芯轴已脱离且拉轴卸载，退枪到原位",
+        "transitions": [
+          {
+            "if": "ToolHome and not ToolSeated",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "机构净空后松夹并按质量记录分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and SetQualified and Unthreaded and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "拉铆合格待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "拉铆不合格隔离，禁止自动再拉",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,21,22,30,40,41,42,43,50,51,52,60)",
+      "ClampOpenCmd": "State == 80 and ToolHome and not ToolSeated and UnitReady and not UnitBusy and not UnitDone and SpindleStopped and PullHome and MandrelClear and not MandrelEngaged and ResidualForceKN >= 0.0 and ResidualForceKN <= 0.1",
+      "ToolAdvanceCmd": "State == 30 and Threaded and MandrelEngaged and not MandrelClear and UnitReady and not UnitBusy and not UnitDone and SpindleStopped and PullHome and ClampClosed and WorkpiecePresent",
+      "ToolRetractCmd": "State == 60 and Unthreaded and MandrelClear and not MandrelEngaged and UnitReady and not UnitBusy and not UnitDone and SpindleStopped and PullHome and ResidualForceKN >= 0.0 and ResidualForceKN <= 0.1 and ClampClosed and WorkpiecePresent",
+      "UnitExecute": "ClampClosed and WorkpiecePresent and ((State == 20 and ToolHome and not ToolSeated and NutAvailable and NutTypeOK and MandrelClear and not MandrelEngaged) or (State == 40 and Threaded and ToolSeated and not ToolHome and MandrelEngaged and not MandrelClear) or (State == 50 and Threaded and ToolSeated and not ToolHome and MandrelEngaged and not MandrelClear and PullHome and ResidualForceKN >= 0.0 and ResidualForceKN <= 0.1))",
+      "UnitAck": "State in (22,43,52) and SpindleStopped and PullHome and ResidualForceKN >= 0.0 and ResidualForceKN <= 0.1",
+      "UnitAbort": "State == 999",
+      "JobRequest": "1 if State in (20,21,22) else (2 if State in (40,41,42,43) else (3 if State in (50,51,52) else 0))",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (PeakForceKN == PeakForceKN and PeakForceKN <= 3.4028234663852886e38 and PeakForceKN >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PeakForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SetStrokeMm == SetStrokeMm and SetStrokeMm <= 3.4028234663852886e38 and SetStrokeMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "SetStrokeMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ResidualForceKN == ResidualForceKN and ResidualForceKN <= 3.4028234663852886e38 and ResidualForceKN >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "ResidualForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "fixture supply lost"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory clamp sensors"
+      },
+      {
+        "if": "not UnitEnabled or UnitAlarm",
+        "code": 7,
+        "meaning": "setting unit unavailable"
+      },
+      {
+        "if": "State in (10,20,21,22,30,40,41,42,43,50,51,52,60) and not WorkpiecePresent",
+        "code": 8,
+        "meaning": "part lost"
+      },
+      {
+        "if": "State in (20,21,22,30,40,41,42,43,50,51,52,60) and not ClampClosed",
+        "code": 9,
+        "meaning": "fixture lost"
+      },
+      {
+        "if": "ToolHome and ToolSeated",
+        "code": 10,
+        "meaning": "contradictory tool positions"
+      },
+      {
+        "if": "MandrelEngaged and MandrelClear",
+        "code": 11,
+        "meaning": "contradictory mandrel engagement"
+      },
+      {
+        "if": "UnitBusy and UnitDone",
+        "code": 12,
+        "meaning": "contradictory controller handshake"
+      },
+      {
+        "if": "UnitBusy and State not in (20,21,40,41,50,51)",
+        "code": 13,
+        "meaning": "unsolicited unit motion"
+      },
+      {
+        "if": "UnitDone and State not in (21,22,41,42,43,51,52)",
+        "code": 14,
+        "meaning": "stale result"
+      },
+      {
+        "if": "State in (21,41,51) and not UnitBusy and not UnitDone",
+        "code": 15,
+        "meaning": "controller cycle vanished"
+      },
+      {
+        "if": "State in (21,22) and UnitDone and ResultJob != 1",
+        "code": 16,
+        "meaning": "spin-on result belongs to wrong job"
+      },
+      {
+        "if": "State in (41,42,43) and UnitDone and ResultJob != 2",
+        "code": 17,
+        "meaning": "pull result belongs to wrong job"
+      },
+      {
+        "if": "State in (51,52) and UnitDone and ResultJob != 3",
+        "code": 18,
+        "meaning": "spin-off result belongs to wrong job"
+      },
+      {
+        "if": "State in (21,51) and UnitDone and not JobOK",
+        "code": 19,
+        "meaning": "thread engagement/disengagement failed"
+      },
+      {
+        "if": "State in (10,20) and (not NutAvailable or not NutTypeOK or not HoleQualified)",
+        "code": 20,
+        "meaning": "wrong or missing fastener/hole approval"
+      },
+      {
+        "if": "State in (10,20,21,22) and (not ToolHome or ToolSeated)",
+        "code": 21,
+        "meaning": "keep tool outside part until threaded on"
+      },
+      {
+        "if": "State in (30,40,41,42,43,50) and not (MandrelEngaged and not MandrelClear)",
+        "code": 22,
+        "meaning": "thread engagement lost before commanded spin-off"
+      },
+      {
+        "if": "State in (40,41,42,43,50,51,52) and (not ToolSeated or ToolHome)",
+        "code": 23,
+        "meaning": "tool lost seated position"
+      },
+      {
+        "if": "State in (22,30,43,52,60,80) and (not SpindleStopped or not PullHome)",
+        "code": 24,
+        "meaning": "motion authority not relinquished"
+      },
+      {
+        "if": "State in (43,50,51,52,60,80) and not (ResidualForceKN >= 0.0 and ResidualForceKN <= 0.1)",
+        "code": 25,
+        "meaning": "residual force prevents spin-off or withdrawal"
+      },
+      {
+        "if": "State in (52,60,80) and not (MandrelClear and not MandrelEngaged)",
+        "code": 26,
+        "meaning": "mandrel still engaged; no withdrawal"
+      },
+      {
+        "if": "State in (30,60,80) and not (UnitReady and not UnitBusy and not UnitDone and SpindleStopped and PullHome)",
+        "code": 27,
+        "meaning": "controller must be idle for positioning/release"
+      },
+      {
+        "if": "PeakForceKN < 0.0 or SetStrokeMm < 0.0 or ResidualForceKN < 0.0",
+        "code": 28,
+        "meaning": "invalid signed force/stroke"
+      }
+    ],
+    "initial_latches": {
+      "Threaded": false,
+      "SetQualified": false,
+      "Unthreaded": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and ClampOpen and not ClampClosed and ToolHome and not ToolSeated and UnitEnabled and not UnitAlarm and UnitReady and not UnitBusy and not UnitDone and SpindleStopped and PullHome and MandrelClear and not MandrelEngaged and ResidualForceKN >= 0.0 and ResidualForceKN <= 0.1) and (PeakForceKN == PeakForceKN and PeakForceKN <= 3.4028234663852886e38 and PeakForceKN >= -3.4028234663852886e38) and (SetStrokeMm == SetStrokeMm and SetStrokeMm <= 3.4028234663852886e38 and SetStrokeMm >= -3.4028234663852886e38) and (ResidualForceKN == ResidualForceKN and ResidualForceKN <= 3.4028234663852886e38 and ResidualForceKN >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (22,30,40,41,42,43,50,51,52,60,80,90,91) or Threaded",
+      "State not in (42,43,50,51,52,60,80,90,91) or SetQualified or RejectLatched",
+      "State not in (52,60,80,90,91) or Unthreaded",
+      "State != 90 or (Threaded and SetQualified and Unthreaded and not RejectLatched)",
+      "State != 91 or RejectLatched"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (ToolAdvanceCmd and ToolRetractCmd)",
+      "not (UnitExecute and UnitAck)",
+      "not UnitExecute or (ClampClosed and WorkpiecePresent)",
+      "not (UnitExecute and JobRequest == 2) or (Threaded and ToolSeated and MandrelEngaged and not MandrelClear)",
+      "not (UnitExecute and JobRequest == 3) or (Threaded and ToolSeated and PullHome and ResidualForceKN >= 0.0 and ResidualForceKN <= 0.1)",
+      "not ToolRetractCmd or (Unthreaded and MandrelClear and not MandrelEngaged and UnitReady and not UnitBusy and not UnitDone and SpindleStopped and PullHome and ResidualForceKN >= 0.0 and ResidualForceKN <= 0.1)",
+      "not ClampOpenCmd or (ToolHome and MandrelClear and not MandrelEngaged and UnitReady and not UnitBusy and not UnitDone and SpindleStopped and PullHome and ResidualForceKN >= 0.0 and ResidualForceKN <= 0.1)",
+      "not QualityOK or (Threaded and SetQualified and Unthreaded and not RejectLatched)",
+      "not QualityNOK or RejectLatched",
+      "not Fault or (UnitAbort and not Busy)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 3000,
+      "setting_force_kn": [
+        8.0,
+        12.0
+      ],
+      "setting_stroke_mm": [
+        0.8,
+        1.2
+      ],
+      "safe_residual_force_kn": 0.1,
+      "scope": "Illustrative pull-set rivet-nut recipe, not vendor fastener selection data"
+    },
+    "mechanism": "合格孔口工件夹紧 → 芯轴旋入一颗指定铆螺母并清结果 → 螺母进入孔口贴合 → 轴向拉铆并保存力/行程判定 → 等拉轴归位及残余拉力卸载 → 清拉铆结果 → 反转旋出芯轴并确认实际脱离 → 清结果退枪 → 松夹分流；拉铆NOK仍按卸载和旋出顺序退出，不自动重拉；旋出失败禁止退枪和松夹。",
+    "sources": [
+      "https://media.boellhoff.com/files/pdf13/rivkle-blind-rivet-nuts-and-studs-en-2307.pdf",
+      "https://www.boellhoff.com/de-en/products/assembly-technology/processing-systems-for-rivkle-blind-rivet-nuts-and-blind-rivet-studs/"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://media.boellhoff.com/files/pdf13/rivkle-blind-rivet-nuts-and-studs-en-2307.pdf",
+      "https://www.boellhoff.com/de-en/products/assembly-technology/processing-systems-for-rivkle-blind-rivet-nuts-and-blind-rivet-studs/"
+    ],
+    "source_supported_mechanism": [
+      "Threaded mandrel spins onto the blind rivet nut, inserts it, axially upsets it, then spins off",
+      "Pull-setting method with setting force or stroke control; automated setting heads exist"
+    ],
+    "engineering_additions": [
+      "One externally presented nut and qualified hole; feeder and hole manufacture are outside this cell",
+      "Separate controller jobs 1/2/3, Busy/Done/Ack, independent engagement/clearance sensors and linear insertion axis are engineered I/O",
+      "8–12 kN, 0.8–1.2 mm and residual 0.1 kN are illustrative recipe/sensor thresholds, not Böllhoff installation values",
+      "Controller unloads and returns pull axis before spin-off; PLC regulates neither motor torque nor hydraulic pressure",
+      "Rejected pull is unloaded and unthreaded once, with no automatic re-pull; stuck mandrel requires supervised recovery",
+      "External safety system and retained fixture handle emergency conditions; functional simulation is not hardware strength or safety certification",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

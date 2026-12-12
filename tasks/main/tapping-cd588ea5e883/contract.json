@@ -1,0 +1,330 @@
+{
+  "id": "tapping-cd588ea5e883",
+  "title": "专用刚性攻丝单元监督控制",
+  "family": "tapping",
+  "root_family": "tapping",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "专用刚性攻丝单元监督控制（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：预钻孔工件夹紧 → 向具备刚性攻丝能力的专用单元发送请求 → Busy 握手 → 由运动控制器执行主轴/轴进给同步、反转退丝 → Done 与回零确认 → 松夹。PLC 不用普通正反转输出冒充刚性攻丝同步。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "TapReady": "BOOL",
+    "TapBusy": "BOOL",
+    "TapDone": "BOOL",
+    "ToolHome": "BOOL",
+    "TapAlarm": "BOOL",
+    "TorqueNm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "TapExecute": "BOOL",
+    "TapAbort": "BOOL",
+    "PitchMmCmd": "REAL",
+    "SpeedRpmCmd": "REAL",
+    "FeedMmMinCmd": "REAL"
+  },
+  "industrial_contract": {
+    "family": "tapping",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "pitch_mm": 1.0,
+      "spindle_rpm": 300,
+      "feed_mm_min": 300.0,
+      "max_torque_nm": 8.0
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "TapReady": "BOOL",
+      "TapBusy": "BOOL",
+      "TapDone": "BOOL",
+      "ToolHome": "BOOL",
+      "TapAlarm": "BOOL",
+      "TorqueNm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "TapExecute": "BOOL",
+      "TapAbort": "BOOL",
+      "PitchMmCmd": "REAL",
+      "SpeedRpmCmd": "REAL",
+      "FeedMmMinCmd": "REAL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,30,40)",
+      "ClampOpenCmd": "State == 50 and ToolHome and not TapBusy",
+      "TapExecute": "State == 20",
+      "TapAbort": "State == 999",
+      "PitchMmCmd": "1.0",
+      "SpeedRpmCmd": "300.0 if State in (20,30,40) else 0.0",
+      "FeedMmMinCmd": "300.0 if State in (20,30,40) else 0.0"
+    },
+    "initial_latches": {},
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety-chain permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator cycle abort; supervised recovery required"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost during cycle"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic task period"
+      },
+      {
+        "if": "not (TorqueNm == TorqueNm and TorqueNm <= 3.4028234663852886e38 and TorqueNm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "TorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "pneumatic supply lost; clamp mechanically retained"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory clamp sensors"
+      },
+      {
+        "if": "TapAlarm",
+        "code": 20,
+        "meaning": "tapping unit alarm; no PLC-initiated reversal"
+      },
+      {
+        "if": "State in (20,30,40) and not ClampClosed",
+        "code": 21,
+        "meaning": "clamp lost during tapping"
+      },
+      {
+        "if": "State in (10,20,30,40) and not WorkpiecePresent",
+        "code": 22,
+        "meaning": "workpiece missing; includes loss during fixture clamping"
+      },
+      {
+        "if": "State in (20,30,40) and TorqueNm > 8.0",
+        "code": 23,
+        "meaning": "torque limit exceeded"
+      },
+      {
+        "if": "State == 20 and TapDone and not TapBusy",
+        "code": 24,
+        "meaning": "stale Done without Busy acknowledgement"
+      },
+      {
+        "if": "State == 30 and not TapBusy and not TapDone",
+        "code": 25,
+        "meaning": "cycle vanished without completion"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "等待攻丝单元就绪",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and ToolHome and TapReady and not TapBusy and not TapDone and not TapAlarm",
+            "goto": 10,
+            "set": {}
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "发送一次攻丝请求并等待 Busy",
+        "transitions": [
+          {
+            "if": "TapBusy",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "等待驱动内部同步攻入/反转退丝完成",
+        "transitions": [
+          {
+            "if": "TapDone and not TapBusy",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "确认丝锥回到安全位置",
+        "transitions": [
+          {
+            "if": "ToolHome",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "松夹",
+        "transitions": [
+          {
+            "if": "ClampOpen",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "攻丝完成/等待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and ToolHome and not TapBusy and not TapAlarm and ClampOpen and not ClampClosed) and (TorqueNm == TorqueNm and TorqueNm <= 3.4028234663852886e38 and TorqueNm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not TapExecute or (ClampClosed and WorkpiecePresent)",
+      "not ClampOpenCmd or (ToolHome and not TapBusy)",
+      "not Fault or not Busy"
+    ],
+    "mechanism": "预钻孔工件夹紧 → 向具备刚性攻丝能力的专用单元发送请求 → Busy 握手 → 由运动控制器执行主轴/轴进给同步、反转退丝 → Done 与回零确认 → 松夹。PLC 不用普通正反转输出冒充刚性攻丝同步。",
+    "sources": [
+      "https://www.haascnc.com/service/troubleshooting-and-how-to/reference-documents/mill---rigid-tapping-.alarm%3Dngc_650-0000.html"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "engineering simulation derived from public industrial/teaching equipment mechanisms, not production-site code",
+    "sources": [
+      "https://www.haascnc.com/service/troubleshooting-and-how-to/reference-documents/mill---rigid-tapping-.alarm%3Dngc_650-0000.html"
+    ],
+    "source_supported_mechanism": "预钻孔工件夹紧 → 向具备刚性攻丝能力的专用单元发送请求 → Busy 握手 → 由运动控制器执行主轴/轴进给同步、反转退丝 → Done 与回零确认 → 松夹。PLC 不用普通正反转输出冒充刚性攻丝同步。",
+    "engineering_additions": [
+      "explicit scan semantics and diagnostic codes",
+      "simulated actuator response times and recipe tolerances",
+      "fault latching/reset permissions",
+      "supervisory command names are an abstract integration interface, not an OEM fieldbus map",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "actuator_assumptions": [
+      "Clamp is mechanically latched; close/open are separate commands, both FALSE retains position.",
+      "Vertical axes use a holding mechanism/drive stop; absence of motion commands means hold, not free fall.",
+      "Vacuum load retention needs check valve/reservoir or mechanical retention; VacuumOn is only a supervisory request.",
+      "Tap/press fault reset requires external manual recovery to home/open-clamp conditions; PLC reset does not automatically extract a jammed tool."
+    ],
+    "physical_hardware_validated": false
+  }
+}

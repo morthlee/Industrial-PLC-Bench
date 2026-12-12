@@ -1,0 +1,948 @@
+{
+  "id": "indexed_two_point_self_pierce-602b72ed1d8d",
+  "title": "保持式板层双点自冲铆接独立成形记录核对",
+  "family": "indexed_two_point_self_pierce",
+  "root_family": "sheet_stack_self_pierce_riveting",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "保持式板层双点自冲铆接独立成形记录核对（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：同一保持式定位巢的板层双点自冲铆接：首点新单颗送料、接触、穿刺扩张、完整成形曲线核对、卸力退冲头和抬压料器。首点NOK不继续；合格后专用运动控制器将退出的C形铆接工具定位至第二点并保持，清本点历史再独立供钉成形。第二点完成后先返回装卸位，第二点NOK不能沿用首点质量；两点均合格才松巢放行，不自动重铆。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "NestClosed": "BOOL",
+    "NestOpen": "BOOL",
+    "StackPrepared": "BOOL",
+    "ToolingQualified": "BOOL",
+    "DieLocked": "BOOL",
+    "HolderDown": "BOOL",
+    "HolderUp": "BOOL",
+    "PunchHome": "BOOL",
+    "PunchContact": "BOOL",
+    "AxisStopped": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "FeedReady": "BOOL",
+    "FeedBusy": "BOOL",
+    "FeedDone": "BOOL",
+    "FeedAlarm": "BOOL",
+    "FeederClear": "BOOL",
+    "RivetPresent": "BOOL",
+    "RivetMatched": "BOOL",
+    "SetReady": "BOOL",
+    "SetBusy": "BOOL",
+    "SetDone": "BOOL",
+    "SetAlarm": "BOOL",
+    "SettingActive": "BOOL",
+    "RivetConsumed": "BOOL",
+    "CurveComplete": "BOOL",
+    "CurveAccepted": "BOOL",
+    "FeedCount": "DINT",
+    "FeedRecipe": "DINT",
+    "SetRecipe": "DINT",
+    "ForceKN": "REAL",
+    "PunchStrokeMm": "REAL",
+    "PeakForceKN": "REAL",
+    "FinalStrokeMm": "REAL",
+    "IndexReady": "BOOL",
+    "IndexBusy": "BOOL",
+    "IndexDone": "BOOL",
+    "IndexAlarm": "BOOL",
+    "IndexLocked": "BOOL",
+    "IndexAtA": "BOOL",
+    "IndexAtB": "BOOL",
+    "IndexPathQualified": "BOOL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "NestCloseCmd": "BOOL",
+    "NestOpenCmd": "BOOL",
+    "FeedExecute": "BOOL",
+    "FeedAck": "BOOL",
+    "HolderDownCmd": "BOOL",
+    "HolderUpCmd": "BOOL",
+    "ApproachCmd": "BOOL",
+    "SetExecute": "BOOL",
+    "SetAck": "BOOL",
+    "UnloadCmd": "BOOL",
+    "PunchReturnCmd": "BOOL",
+    "FeedAbort": "BOOL",
+    "SetAbort": "BOOL",
+    "AxisAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "FeedRequest": "DINT",
+    "SetRequest": "DINT",
+    "IndexExecute": "BOOL",
+    "IndexAck": "BOOL",
+    "IndexAbort": "BOOL",
+    "IndexTarget": "DINT",
+    "JointRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "indexed_two_point_self_pierce",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "NestClosed": "BOOL",
+      "NestOpen": "BOOL",
+      "StackPrepared": "BOOL",
+      "ToolingQualified": "BOOL",
+      "DieLocked": "BOOL",
+      "HolderDown": "BOOL",
+      "HolderUp": "BOOL",
+      "PunchHome": "BOOL",
+      "PunchContact": "BOOL",
+      "AxisStopped": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "FeedReady": "BOOL",
+      "FeedBusy": "BOOL",
+      "FeedDone": "BOOL",
+      "FeedAlarm": "BOOL",
+      "FeederClear": "BOOL",
+      "RivetPresent": "BOOL",
+      "RivetMatched": "BOOL",
+      "SetReady": "BOOL",
+      "SetBusy": "BOOL",
+      "SetDone": "BOOL",
+      "SetAlarm": "BOOL",
+      "SettingActive": "BOOL",
+      "RivetConsumed": "BOOL",
+      "CurveComplete": "BOOL",
+      "CurveAccepted": "BOOL",
+      "FeedCount": "DINT",
+      "FeedRecipe": "DINT",
+      "SetRecipe": "DINT",
+      "ForceKN": "REAL",
+      "PunchStrokeMm": "REAL",
+      "PeakForceKN": "REAL",
+      "FinalStrokeMm": "REAL",
+      "IndexReady": "BOOL",
+      "IndexBusy": "BOOL",
+      "IndexDone": "BOOL",
+      "IndexAlarm": "BOOL",
+      "IndexLocked": "BOOL",
+      "IndexAtA": "BOOL",
+      "IndexAtB": "BOOL",
+      "IndexPathQualified": "BOOL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "NestCloseCmd": "BOOL",
+      "NestOpenCmd": "BOOL",
+      "FeedExecute": "BOOL",
+      "FeedAck": "BOOL",
+      "HolderDownCmd": "BOOL",
+      "HolderUpCmd": "BOOL",
+      "ApproachCmd": "BOOL",
+      "SetExecute": "BOOL",
+      "SetAck": "BOOL",
+      "UnloadCmd": "BOOL",
+      "PunchReturnCmd": "BOOL",
+      "FeedAbort": "BOOL",
+      "SetAbort": "BOOL",
+      "AxisAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "FeedRequest": "DINT",
+      "SetRequest": "DINT",
+      "IndexExecute": "BOOL",
+      "IndexAck": "BOOL",
+      "IndexAbort": "BOOL",
+      "IndexTarget": "DINT",
+      "JointRequest": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "定位无预孔板层，确认下模、板层组合和半空心铆钉工装匹配",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and StackPrepared and ToolingQualified and DieLocked and NestOpen and HolderUp and not HolderDown and not RivetPresent and PunchHome and not PunchContact and AxisStopped and PunchStrokeMm <= 0.05 and ForceKN <= 1.0 and FeedReady and not FeedBusy and not FeedDone and FeederClear and SetReady and not SetBusy and not SetDone and not SettingActive and IndexReady and not IndexBusy and not IndexDone and IndexLocked and IndexAtA and not IndexAtB and IndexPathQualified",
+            "goto": 10,
+            "set": {
+              "FeedStarted": "False",
+              "Fed": "False",
+              "ContactReached": "False",
+              "SetStarted": "False",
+              "SettingSeen": "False",
+              "SetQualified": "False",
+              "Unloaded": "False",
+              "Returned": "False",
+              "RejectLatched": "False",
+              "SecondJoint": "False",
+              "FirstJointQualified": "False",
+              "SecondJointQualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "锁住搭接板层定位巢",
+        "transitions": [
+          {
+            "if": "NestClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "请求本件新单颗送料事务",
+        "transitions": [
+          {
+            "if": "FeedBusy",
+            "goto": 21,
+            "set": {
+              "FeedStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "21": {
+        "name": "确认一颗匹配铆钉到达冲头鼻端",
+        "transitions": [
+          {
+            "if": "FeedDone and not FeedBusy and FeedCount == 1 and RivetPresent and RivetMatched",
+            "goto": 22,
+            "set": {
+              "Fed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "121"
+            }
+          }
+        ]
+      },
+      "22": {
+        "name": "清除送料结果并确认送料机构退出",
+        "transitions": [
+          {
+            "if": "FeedReady and not FeedBusy and not FeedDone and FeederClear",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "122"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "压料器夹持板层，凹模支撑下层材料",
+        "transitions": [
+          {
+            "if": "HolderDown and not HolderUp",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "冲头带铆钉接近板层到受控接触力",
+        "transitions": [
+          {
+            "if": "PunchContact and not PunchHome and AxisStopped and ForceKN >= 1.0 and ForceKN <= 3.0",
+            "goto": 40,
+            "set": {
+              "ContactReached": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "请求本件自冲铆接，伺服负责穿刺、扩张成形及快速曲线采集",
+        "transitions": [
+          {
+            "if": "SetBusy",
+            "goto": 41,
+            "set": {
+              "SetStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "41": {
+        "name": "观察实际成形，再核对新完整曲线结果及终点窗口",
+        "transitions": [
+          {
+            "if": "SettingActive and not SettingSeen",
+            "goto": 41,
+            "set": {
+              "SettingSeen": "True"
+            }
+          },
+          {
+            "if": "SetDone and not SetBusy and not SettingActive and SettingSeen and CurveAccepted and PeakForceKN >= 30.0 and PeakForceKN <= 45.0 and FinalStrokeMm >= 4.8 and FinalStrokeMm <= 5.2",
+            "goto": 42,
+            "set": {
+              "SetQualified": "True"
+            }
+          },
+          {
+            "if": "SetDone and not SetBusy and not SettingActive",
+            "goto": 42,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "141"
+            }
+          }
+        ]
+      },
+      "42": {
+        "name": "保持板层夹紧，清本件铆接结果",
+        "transitions": [
+          {
+            "if": "SetReady and not SetBusy and not SetDone and not SettingActive",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "142"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "停止成形后卸去冲头载荷，NOK也必须先卸力",
+        "transitions": [
+          {
+            "if": "ForceKN <= 1.0",
+            "goto": 60,
+            "set": {
+              "Unloaded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "压料器保持板层以脱模，冲头无载退回",
+        "transitions": [
+          {
+            "if": "PunchHome and not PunchContact and AxisStopped and PunchStrokeMm <= 0.05 and ForceKN <= 1.0",
+            "goto": 70,
+            "set": {
+              "Returned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "冲头完全退出后抬起压料器",
+        "transitions": [
+          {
+            "if": "HolderUp and not HolderDown",
+            "goto": 300,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "工具及送料均净空后松巢分流",
+        "transitions": [
+          {
+            "if": "NestOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "NestOpen and SetQualified and not RejectLatched and FirstJointQualified and SecondJointQualified",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "铆接过程监控合格，接头内部互锁和承载能力另行检验",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "自冲铆接NOK隔离，禁止原位重复铆接",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "300": {
+        "name": "锁存当前铆点结果；首点NOK不加工第二点，第二点NOK仍返回装卸位",
+        "transitions": [
+          {
+            "if": "not SecondJoint and RejectLatched and FeedStarted and Fed and ContactReached and SetStarted and Unloaded and Returned",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "not SecondJoint and SetQualified and not RejectLatched and FeedStarted and Fed and ContactReached and SetStarted and Unloaded and Returned",
+            "goto": 301,
+            "set": {
+              "FirstJointQualified": "True"
+            }
+          },
+          {
+            "if": "SecondJoint and SetQualified and not RejectLatched and FeedStarted and Fed and ContactReached and SetStarted and Unloaded and Returned",
+            "goto": 301,
+            "set": {
+              "SecondJointQualified": "True"
+            }
+          },
+          {
+            "if": "SecondJoint and RejectLatched and FeedStarted and Fed and ContactReached and SetStarted and Unloaded and Returned",
+            "goto": 301,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "400"
+            }
+          }
+        ]
+      },
+      "301": {
+        "name": "板层继续固定，冲头/压料及测头全退出后委托专用运动控制器定位",
+        "transitions": [
+          {
+            "if": "IndexBusy",
+            "goto": 302,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "401"
+            }
+          }
+        ]
+      },
+      "302": {
+        "name": "等待第二点或装卸位姿完成并保持",
+        "transitions": [
+          {
+            "if": "IndexDone and not IndexBusy and IndexLocked and ((SecondJoint and IndexAtA and not IndexAtB) or (not SecondJoint and IndexAtB and not IndexAtA))",
+            "goto": 303,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "402"
+            }
+          }
+        ]
+      },
+      "303": {
+        "name": "清位姿事务；第二点必须清本点记录后重新供钉，返回则允许分流",
+        "transitions": [
+          {
+            "if": "IndexReady and not IndexBusy and not IndexDone and IndexLocked and SecondJoint and IndexAtA and not IndexAtB",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "IndexReady and not IndexBusy and not IndexDone and IndexLocked and not SecondJoint and IndexAtB and not IndexAtA",
+            "goto": 20,
+            "set": {
+              "SecondJoint": "True",
+              "FeedStarted": "False",
+              "Fed": "False",
+              "ContactReached": "False",
+              "SetStarted": "False",
+              "SettingSeen": "False",
+              "SetQualified": "False",
+              "Unloaded": "False",
+              "Returned": "False",
+              "RejectLatched": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "403"
+            }
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "NestCloseCmd": "(State in (10, 20, 21, 22, 25, 30, 40, 41, 42, 50, 60, 70)) or State in (300,301,302,303)",
+      "NestOpenCmd": "State == 80 and HolderUp and not HolderDown and PunchHome and not PunchContact and AxisStopped and PunchStrokeMm <= 0.05 and ForceKN <= 1.0 and FeedReady and not FeedBusy and not FeedDone and FeederClear and SetReady and not SetBusy and not SetDone and not SettingActive and IndexReady and not IndexBusy and not IndexDone and IndexLocked and IndexAtA and not IndexAtB",
+      "FeedExecute": "State == 20 and NestClosed and WorkpiecePresent and StackPrepared and DieLocked and ToolingQualified and HolderUp and PunchHome and not PunchContact and AxisStopped and PunchStrokeMm <= 0.05 and ForceKN <= 1.0 and SetReady and not SetBusy and not SetDone and not SettingActive and not RivetPresent",
+      "FeedAck": "State == 22",
+      "HolderDownCmd": "State in (25,30,40,41,42,50,60)",
+      "HolderUpCmd": "State == 70 and PunchHome and not PunchContact and AxisStopped and PunchStrokeMm <= 0.05 and ForceKN <= 1.0 and SetReady and not SetBusy and not SetDone and not SettingActive",
+      "ApproachCmd": "State == 30 and NestClosed and WorkpiecePresent and StackPrepared and DieLocked and ToolingQualified and HolderDown and RivetPresent and RivetMatched and FeedReady and not FeedBusy and not FeedDone and FeederClear and SetReady and not SetBusy and not SetDone and not SettingActive",
+      "SetExecute": "State == 40 and NestClosed and WorkpiecePresent and StackPrepared and DieLocked and ToolingQualified and HolderDown and RivetPresent and RivetMatched and PunchContact and not PunchHome and AxisStopped and ForceKN >= 1.0 and ForceKN <= 3.0 and FeedReady and not FeedBusy and not FeedDone and FeederClear",
+      "SetAck": "State == 42 and not SettingActive",
+      "UnloadCmd": "State == 50 and HolderDown and SetReady and not SetBusy and not SetDone and not SettingActive",
+      "PunchReturnCmd": "State == 60 and HolderDown and ForceKN <= 1.0 and FeedReady and not FeedBusy and not FeedDone and FeederClear and SetReady and not SetBusy and not SetDone and not SettingActive",
+      "FeedAbort": "State == 999",
+      "SetAbort": "State == 999",
+      "AxisAbort": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "(RejectLatched or (State == 999 and FeedStarted)) or (State == 999 and FirstJointQualified)",
+      "FeedRequest": "6",
+      "SetRequest": "8",
+      "IndexExecute": "State == 301 and NestClosed and not NestOpen and WorkpiecePresent and StackPrepared and ToolingQualified and DieLocked and PunchHome and not PunchContact and AxisStopped and PunchStrokeMm <= 0.05 and ForceKN <= 1.0 and HolderUp and not HolderDown and FeedReady and not FeedBusy and not FeedDone and FeederClear and not RivetPresent and SetReady and not SetBusy and not SetDone and not SettingActive and True and IndexPathQualified",
+      "IndexAck": "State == 303",
+      "IndexAbort": "State == 999",
+      "IndexTarget": "1 if SecondJoint else 2",
+      "JointRequest": "2 if SecondJoint else 1"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort without automatic repeat feed or setting"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (ForceKN == ForceKN and ForceKN <= 3.4028234663852886e38 and ForceKN >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PunchStrokeMm == PunchStrokeMm and PunchStrokeMm <= 3.4028234663852886e38 and PunchStrokeMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "PunchStrokeMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakForceKN == PeakForceKN and PeakForceKN <= 3.4028234663852886e38 and PeakForceKN >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "PeakForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (FinalStrokeMm == FinalStrokeMm and FinalStrokeMm <= 3.4028234663852886e38 and FinalStrokeMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "FinalStrokeMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not DriveReady or DriveAlarm or FeedAlarm or SetAlarm",
+        "code": 5,
+        "meaning": "drive or feeding/setting controller unavailable"
+      },
+      {
+        "if": "(NestClosed and NestOpen) or (HolderDown and HolderUp) or (PunchHome and PunchContact)",
+        "code": 6,
+        "meaning": "contradictory fixture or tool feedback"
+      },
+      {
+        "if": "State in (10, 20, 21, 22, 25, 30, 40, 41, 42, 50, 60, 70, 80) and (not WorkpiecePresent or not StackPrepared or not ToolingQualified or not DieLocked)",
+        "code": 7,
+        "meaning": "sheet stack or matched die qualification lost"
+      },
+      {
+        "if": "State in (20, 21, 22, 25, 30, 40, 41, 42, 50, 60, 70) and not NestClosed",
+        "code": 8,
+        "meaning": "nest retention lost"
+      },
+      {
+        "if": "State in (30,40,41,42,50,60) and (not HolderDown or HolderUp)",
+        "code": 9,
+        "meaning": "blank holding or stripping lost"
+      },
+      {
+        "if": "State in (0,10,20,21,22,25,70,80,90,91) and not (PunchHome and not PunchContact and AxisStopped and PunchStrokeMm <= 0.05 and ForceKN <= 1.0)",
+        "code": 10,
+        "meaning": "punch obstructs feeding or release"
+      },
+      {
+        "if": "State in (0,10,20,21,22,80,90,91) and not HolderUp",
+        "code": 11,
+        "meaning": "blank holder obstructs loading/feeding"
+      },
+      {
+        "if": "FeedBusy and FeedDone",
+        "code": 12,
+        "meaning": "contradictory feeder transaction"
+      },
+      {
+        "if": "FeedBusy and State not in (20,21,22)",
+        "code": 13,
+        "meaning": "unrequested feed"
+      },
+      {
+        "if": "FeedDone and State not in (21,22)",
+        "code": 14,
+        "meaning": "stale feed result"
+      },
+      {
+        "if": "State == 21 and not FeedBusy and not FeedDone",
+        "code": 15,
+        "meaning": "feed transaction disappeared"
+      },
+      {
+        "if": "State in (21,22) and FeedDone and (FeedCount != 1 or FeedRecipe != 6 or not RivetPresent or not RivetMatched)",
+        "code": 16,
+        "meaning": "wrong count, recipe, absent or wrong rivet"
+      },
+      {
+        "if": "State not in (20,21,22,999) and not (FeedReady and not FeedBusy and not FeedDone and FeederClear)",
+        "code": 17,
+        "meaning": "uncleared feeder or feed device blocks movement"
+      },
+      {
+        "if": "(State in (25,30) or (State == 40 and not SetBusy)) and (not RivetPresent or not RivetMatched)",
+        "code": 18,
+        "meaning": "rivet lost before setting"
+      },
+      {
+        "if": "SetBusy and SetDone",
+        "code": 19,
+        "meaning": "contradictory setting transaction"
+      },
+      {
+        "if": "SetBusy and State not in (40,41,42)",
+        "code": 20,
+        "meaning": "unrequested setting"
+      },
+      {
+        "if": "SetDone and State not in (41,42)",
+        "code": 21,
+        "meaning": "stale setting result"
+      },
+      {
+        "if": "State == 41 and not SetBusy and not SetDone",
+        "code": 22,
+        "meaning": "setting transaction disappeared"
+      },
+      {
+        "if": "State in (41,42) and SetDone and (SetRecipe != 8 or not CurveComplete or not RivetConsumed or RivetPresent)",
+        "code": 23,
+        "meaning": "wrong or incomplete current setting record"
+      },
+      {
+        "if": "SettingActive and State not in (40,41)",
+        "code": 24,
+        "meaning": "unrequested forming motion"
+      },
+      {
+        "if": "State not in (40,41,42,999) and not (SetReady and not SetBusy and not SetDone and not SettingActive)",
+        "code": 25,
+        "meaning": "uncleared setting unit blocks movement"
+      },
+      {
+        "if": "State in (60,70,80) and ForceKN > 1.0",
+        "code": 26,
+        "meaning": "loaded punch cannot withdraw"
+      },
+      {
+        "if": "ForceKN < 0.0 or ForceKN > 60.0 or PunchStrokeMm < 0.0 or PunchStrokeMm > 6.0 or PeakForceKN < 0.0 or PeakForceKN > 60.0 or FinalStrokeMm < 0.0 or FinalStrokeMm > 6.0",
+        "code": 27,
+        "meaning": "invalid or excessive forming load/stroke"
+      },
+      {
+        "if": "IndexAlarm",
+        "code": 600,
+        "meaning": "tool positioning controller alarm"
+      },
+      {
+        "if": "IndexAtA and IndexAtB",
+        "code": 601,
+        "meaning": "contradictory tool coordinates"
+      },
+      {
+        "if": "IndexBusy and IndexDone",
+        "code": 602,
+        "meaning": "contradictory positioning transaction"
+      },
+      {
+        "if": "State in (10, 20, 21, 22, 25, 30, 40, 41, 42, 50, 60, 70, 300) and (not (IndexReady and not IndexBusy and not IndexDone and IndexLocked) or (SecondJoint and not IndexAtB) or (not SecondJoint and not IndexAtA))",
+        "code": 603,
+        "meaning": "current joint pose or holding lost"
+      },
+      {
+        "if": "State in (300,301,302,303) and (not (NestClosed and not NestOpen and WorkpiecePresent and StackPrepared and ToolingQualified and DieLocked) or not (PunchHome and not PunchContact and AxisStopped and PunchStrokeMm <= 0.05 and ForceKN <= 1.0 and HolderUp and not HolderDown) or not (FeedReady and not FeedBusy and not FeedDone and FeederClear and not RivetPresent) or not (SetReady and not SetBusy and not SetDone and not SettingActive) or not (True) or not IndexPathQualified)",
+        "code": 604,
+        "meaning": "positioning without retention, tool clearance or qualified path"
+      },
+      {
+        "if": "IndexBusy and State not in (301,302,303)",
+        "code": 605,
+        "meaning": "unrequested tool positioning"
+      },
+      {
+        "if": "IndexDone and State not in (302,303)",
+        "code": 606,
+        "meaning": "stale positioning result"
+      },
+      {
+        "if": "State == 302 and not IndexBusy and not IndexDone",
+        "code": 607,
+        "meaning": "positioning transaction disappeared"
+      },
+      {
+        "if": "State == 302 and IndexDone and (not IndexLocked or not ((SecondJoint and IndexAtA and not IndexAtB) or (not SecondJoint and IndexAtB and not IndexAtA)))",
+        "code": 608,
+        "meaning": "wrong target pose or holding missing"
+      },
+      {
+        "if": "State in (0,80,90,91) and (not (IndexReady and not IndexBusy and not IndexDone and IndexLocked) or not IndexAtA or IndexAtB)",
+        "code": 609,
+        "meaning": "loading/release pose not restored"
+      }
+    ],
+    "initial_latches": {
+      "FeedStarted": false,
+      "Fed": false,
+      "ContactReached": false,
+      "SetStarted": false,
+      "SettingSeen": false,
+      "SetQualified": false,
+      "Unloaded": false,
+      "Returned": false,
+      "RejectLatched": false,
+      "SecondJoint": false,
+      "FirstJointQualified": false,
+      "SecondJointQualified": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and DriveReady and not DriveAlarm and not FeedAlarm and not SetAlarm and NestOpen and not NestClosed and HolderUp and not HolderDown and not WorkpiecePresent and not RivetPresent and PunchHome and not PunchContact and AxisStopped and PunchStrokeMm <= 0.05 and ForceKN <= 1.0 and FeedReady and not FeedBusy and not FeedDone and FeederClear and SetReady and not SetBusy and not SetDone and not SettingActive and not IndexAlarm and IndexPathQualified and IndexReady and not IndexBusy and not IndexDone and IndexLocked and IndexAtA and not IndexAtB) and (ForceKN == ForceKN and ForceKN <= 3.4028234663852886e38 and ForceKN >= -3.4028234663852886e38) and (PunchStrokeMm == PunchStrokeMm and PunchStrokeMm <= 3.4028234663852886e38 and PunchStrokeMm >= -3.4028234663852886e38) and (PeakForceKN == PeakForceKN and PeakForceKN <= 3.4028234663852886e38 and PeakForceKN >= -3.4028234663852886e38) and (FinalStrokeMm == FinalStrokeMm and FinalStrokeMm <= 3.4028234663852886e38 and FinalStrokeMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (21,22,25,30,40,41,42,50,60,70,80,90,91) or FeedStarted",
+      "State not in (22,25,30,40,41,42,50,60,70,80,90,91) or Fed",
+      "State not in (40,41,42,50,60,70,80,90,91) or ContactReached",
+      "State not in (41,42,50,60,70,80,90,91) or SetStarted",
+      "State not in (42,50,60,70,80,90,91) or SetQualified or RejectLatched",
+      "not SetQualified or SettingSeen",
+      "State not in (60,70,80,90,91) or Unloaded",
+      "State not in (70,80,90,91) or Returned",
+      "State != 90 or (SetQualified and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "not SecondJoint or FirstJointQualified",
+      "not SecondJointQualified or (SecondJoint and FirstJointQualified)",
+      "State not in (300,301,302,303) or (FeedStarted and Fed and ContactReached and SetStarted and Unloaded and Returned and (SetQualified or RejectLatched))",
+      "State not in (301,302,303) or FirstJointQualified",
+      "State != 90 or (FirstJointQualified and SecondJointQualified)"
+    ],
+    "invariants": [
+      "not (NestCloseCmd and NestOpenCmd)",
+      "not (HolderDownCmd and HolderUpCmd)",
+      "not (ApproachCmd and PunchReturnCmd)",
+      "not FeedExecute or (PunchHome and not PunchContact and AxisStopped and PunchStrokeMm <= 0.05 and ForceKN <= 1.0 and HolderUp and NestClosed and WorkpiecePresent and StackPrepared and DieLocked and ToolingQualified)",
+      "not SetExecute or (Fed and ContactReached and HolderDown and RivetPresent and NestClosed and WorkpiecePresent and StackPrepared and DieLocked and ToolingQualified and PunchContact and not PunchHome and AxisStopped and ForceKN >= 1.0 and ForceKN <= 3.0)",
+      "not PunchReturnCmd or (Unloaded and HolderDown and ForceKN <= 1.0 and not SettingActive)",
+      "not HolderUpCmd or (Returned and PunchHome and not PunchContact and AxisStopped and PunchStrokeMm <= 0.05 and ForceKN <= 1.0)",
+      "not NestOpenCmd or (PunchHome and not PunchContact and AxisStopped and PunchStrokeMm <= 0.05 and ForceKN <= 1.0 and HolderUp and FeederClear)",
+      "not QualityOK or (FeedStarted and Fed and ContactReached and SetStarted and SettingSeen and SetQualified and Unloaded and Returned and not RejectLatched)",
+      "not Fault or (FeedAbort and SetAbort and AxisAbort and not FeedExecute and not SetExecute and not PunchReturnCmd and not NestOpenCmd)",
+      "not IndexExecute or (NestClosed and not NestOpen and WorkpiecePresent and StackPrepared and ToolingQualified and DieLocked and PunchHome and not PunchContact and AxisStopped and PunchStrokeMm <= 0.05 and ForceKN <= 1.0 and HolderUp and not HolderDown and FeedReady and not FeedBusy and not FeedDone and FeederClear and not RivetPresent and SetReady and not SetBusy and not SetDone and not SettingActive and True and FirstJointQualified)",
+      "not (IndexExecute and IndexAck)",
+      "not QualityOK or (FirstJointQualified and SecondJointQualified)",
+      "not (FeedExecute or ApproachCmd or SetExecute) or (IndexReady and not IndexBusy and not IndexDone and IndexLocked and ((SecondJoint and IndexAtB) or (not SecondJoint and IndexAtA)))",
+      "not NestOpenCmd or (IndexReady and not IndexBusy and not IndexDone and IndexLocked and IndexAtA and not IndexAtB)",
+      "not Fault or IndexAbort"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "feed_count": 1,
+      "contact_force_kn": [
+        1.0,
+        3.0
+      ],
+      "peak_force_kn": [
+        30.0,
+        45.0
+      ],
+      "final_stroke_mm": [
+        4.8,
+        5.2
+      ],
+      "unloaded_force_kn": 1.0,
+      "joint_count": 2,
+      "positioning": "Retained stationary panel; guarded C-frame controller owns clearance path A->B->A; no loaded punch, holder or probe may reposition"
+    },
+    "mechanism": "同一保持式定位巢的板层双点自冲铆接：首点新单颗送料、接触、穿刺扩张、完整成形曲线核对、卸力退冲头和抬压料器。首点NOK不继续；合格后专用运动控制器将退出的C形铆接工具定位至第二点并保持，清本点历史再独立供钉成形。第二点完成后先返回装卸位，第二点NOK不能沿用首点质量；两点均合格才松巢放行，不自动重铆。",
+    "sources": [
+      "https://media.boellhoff.com/files/pdf13/6713-rivset-hdz-en.pdf",
+      "https://www.boellhoff.com/us-en/products/assembly-technology/rivset-self-pierce-riveting-systems/",
+      "https://www.atlascopco.com/en-eg/itba/products/setting-systems-21014.22161/henrob-servo-setter-sku881184"
+    ],
+    "process_family": "sheet_stack_self_pierce_riveting",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://media.boellhoff.com/files/pdf13/6713-rivset-hdz-en.pdf",
+      "https://www.boellhoff.com/us-en/products/assembly-technology/rivset-self-pierce-riveting-systems/",
+      "https://www.atlascopco.com/en-eg/itba/products/setting-systems-21014.22161/henrob-servo-setter-sku881184"
+    ],
+    "source_supported_mechanism": [
+      "A semi-tubular rivet pierces the upper sheet layers and forms an undercut in the lower layer without a pilot hole",
+      "Automated self-pierce systems integrate rivet feeding and matched tooling; servo setters monitor force versus displacement",
+      "Automated self-pierce systems support robot-mounted tools and automatic rivet feed"
+    ],
+    "engineering_additions": [
+      "Material stack/order, bottom-layer ductility, rivet geometry, die and holder forces are established by application trials and represented by qualified permissives",
+      "The PLC supervises a separate servo/monitoring controller which owns rapid piercing/flaring control and complete force-displacement curve acceptance; PLC scan sampling is not used as the complete forming curve",
+      "Fresh Busy/Done/Ack, single-feed count, clear feeder, consumed-rivet and full-curve flags are engineered cell interfaces, not vendor register definitions",
+      "1-3kN contact, 30-45kN peak, 4.8-5.2mm final stroke and <=1kN unload are illustrative qualified recipes",
+      "The holder retains/strips the sheets during unloaded punch return; fail-retained fixture and independent safety protect a partially formed joint on abort",
+      "QualityOK covers the declared process record, not measured undercut, lower-sheet residual thickness, absence of cracks or destructive joint strength; NOK never triggers automatic re-setting",
+      "The stationary nest supports and retains the same panel while a separate guarded motion controller positions the C-frame setter; it owns withdrawal, transfer and approach paths, not PLC scan-level robot motion",
+      "Both joining points share a trial-qualified rivet, die and stack recipe; geometric separation and access ensure the first formed joint is neither reworked nor damaged by the second operation",
+      "IndexPathQualified includes collision-free die/holder/nose and feed-hose travel with the actual panel and formed joint; IndexLocked denotes positively confirmed settled/held tool pose, not a generic robot register",
+      "The head-height unit, when selected, follows a separately validated view/approach for each nominated joint; its probe must physically clear before tool positioning",
+      "First-point NOK skips the second point; second-point NOK still returns to the unloading pose under retained-fixture conditions; abort prohibits automatic continuation or duplicate riveting",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

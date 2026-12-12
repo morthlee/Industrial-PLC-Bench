@@ -1,0 +1,40 @@
+{
+  "id": "electropermanent_plate_milling-b21edb9780bd",
+  "title": "方极电永磁装夹钢件磁化确认、铣削与受控释放",
+  "family": "electropermanent_plate_milling",
+  "root_family": "electropermanent_plate_milling",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 362,
+    "function_blocks": 2,
+    "declared_states": 15,
+    "declared_transitions": 29,
+    "sustained_states": 0,
+    "retained_process_latches": 11,
+    "input_scalars": 41,
+    "real_inputs": 4,
+    "output_scalars": 19,
+    "global_fault_guards": 28
+  },
+  "verification_counts": {
+    "functional_scenarios": 72,
+    "functional_scans": 5167,
+    "lean_trace_theorems": 45,
+    "lean_safety_theorems": 19,
+    "lean_projection_theorems": 36,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 16
+  },
+  "sha256": {
+    "contract.json": "84784a728d89f817e18202455b53832dcba4c06a35db684fe19e4921b4e57484",
+    "reference.st": "016ee1caf9dba2ae93fc55bd94e17db69496017f95abcfac51dd26eb5d1e7043",
+    "vectors.txt.gz": "536c0a5925d46578bc0ceed939bd79cca3319bb39a15f7181acd7f9324358515",
+    "model.smv": "9eb873e67e66f3286fc9a3f86e66fbddf6c6b15e6de247841ebc578c05acba58"
+  }
+}

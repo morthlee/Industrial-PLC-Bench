@@ -1,0 +1,42 @@
+{
+  "id": "synchronized_dual_spindle_fastening-bce64405d4a6",
+  "title": "双螺栓端盖双轴同步预紧与最终拧紧",
+  "family": "synchronized_dual_spindle_fastening",
+  "root_family": "synchronized_dual_spindle_fastening",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool",
+    "core_21"
+  ],
+  "metrics": {
+    "loc_noncomment": 339,
+    "function_blocks": 2,
+    "declared_states": 14,
+    "declared_transitions": 28,
+    "sustained_states": 0,
+    "retained_process_latches": 3,
+    "input_scalars": 30,
+    "real_inputs": 4,
+    "output_scalars": 21,
+    "global_fault_guards": 31
+  },
+  "verification_counts": {
+    "functional_scenarios": 46,
+    "functional_scans": 1614,
+    "lean_trace_theorems": 39,
+    "lean_safety_theorems": 23,
+    "lean_projection_theorems": 30,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 20
+  },
+  "sha256": {
+    "contract.json": "ab56dd514f43aa9cfe1ac226545cf3e8f1ae739ea466b690332b1a4106ebdfed",
+    "reference.st": "9afb9e19d5182dc5e8c57fe899873f072729e3bc6989b4ddf0ef822fc0368532",
+    "vectors.txt.gz": "c5dabc0396b9e3ed22f9c227976465b6b974fb42e9599603d625d7b86446ba8e",
+    "model.smv": "38e0bd27ffafea22bf935c07f13459bdeaa3a32911e7e209a69479990cd607d0"
+  }
+}

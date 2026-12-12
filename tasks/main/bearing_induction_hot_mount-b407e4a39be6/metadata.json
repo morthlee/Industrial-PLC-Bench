@@ -1,0 +1,42 @@
+{
+  "id": "bearing_induction_hot_mount-b407e4a39be6",
+  "title": "轴承感应加热退磁、轴肩热装与轴向保持冷却",
+  "family": "bearing_induction_hot_mount",
+  "root_family": "bearing_induction_hot_mount",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33"
+  ],
+  "metrics": {
+    "loc_noncomment": 445,
+    "function_blocks": 2,
+    "declared_states": 20,
+    "declared_transitions": 40,
+    "sustained_states": 0,
+    "retained_process_latches": 11,
+    "input_scalars": 42,
+    "real_inputs": 4,
+    "output_scalars": 27,
+    "global_fault_guards": 34
+  },
+  "verification_counts": {
+    "functional_scenarios": 63,
+    "functional_scans": 7315,
+    "lean_trace_theorems": 53,
+    "lean_safety_theorems": 20,
+    "lean_projection_theorems": 44,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 17
+  },
+  "sha256": {
+    "contract.json": "d8854d301f388ffda7526c2518b57bcba9c9646578010568870b573035392892",
+    "reference.st": "398ce08f9134f7951b976ae372de076ed75c006fbd3c2f1208c0faebc90d3ce0",
+    "vectors.txt.gz": "7944d659ade51405c8d97214ec1de46475293c141d71d1baabadec8bca3e52b8",
+    "model.smv": "0f05e20d72c208cd5dbe392a10d205e99ea2cf610d058d703f16620cb671b5d5",
+    "public_spec.md": "a5c82b59c1ba956fbabdbed483302d93b7b1031b36483b71668a4dc6ef3b65b3"
+  }
+}

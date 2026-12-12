@@ -1,0 +1,40 @@
+{
+  "id": "coating_pipeline_pig_recovery_isolation_unload-af096f59d637",
+  "title": "水性涂料管线清管回收、双段卸压与取球复锁",
+  "family": "coating_pipeline_pig_recovery_isolation_unload",
+  "root_family": "coating_pipeline_pig_recovery_isolation_unload",
+  "cohort": "extended",
+  "is_variant": false,
+  "domain": "process_manufacturing",
+  "regime": "cyclic",
+  "splits": [
+    "ext_10"
+  ],
+  "metrics": {
+    "loc_noncomment": 257,
+    "function_blocks": 2,
+    "declared_states": 13,
+    "declared_transitions": 24,
+    "sustained_states": 0,
+    "retained_process_latches": 4,
+    "input_scalars": 26,
+    "real_inputs": 2,
+    "output_scalars": 12,
+    "global_fault_guards": 17
+  },
+  "verification_counts": {
+    "functional_scenarios": 31,
+    "functional_scans": 31149,
+    "lean_trace_theorems": 31,
+    "lean_safety_theorems": 14,
+    "lean_projection_theorems": 22,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 8
+  },
+  "sha256": {
+    "contract.json": "339e5485aac03aa66587b167cb8a548138027786fc7b8b126407cbf4dfb15c6e",
+    "reference.st": "03d87106bb4ea98ce52d36a61230f92c2a921e2075edb07fadc0d2a122fadad8",
+    "vectors.txt.gz": "47dcc2f6bf52668041cab89a97e9808b9d15d9adaa40edebbddce9e741111dce",
+    "model.smv": "ba9fccc7c5acc5be12600c56efff86e3fee2d4de9356a7aa61b1f3cb91581bfc"
+  }
+}

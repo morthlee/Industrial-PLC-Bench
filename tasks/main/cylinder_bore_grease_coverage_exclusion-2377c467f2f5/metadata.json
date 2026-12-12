@@ -1,0 +1,41 @@
+{
+  "id": "cylinder_bore_grease_coverage_exclusion-2377c467f2f5",
+  "title": "缸筒定量涂脂后独立覆盖检查及粘接端面禁涂判定",
+  "family": "cylinder_bore_grease_coverage_exclusion",
+  "root_family": "cylinder_bore_grease_metering",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "upgrade_15_child"
+  ],
+  "metrics": {
+    "loc_noncomment": 402,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 37,
+    "sustained_states": 0,
+    "retained_process_latches": 7,
+    "input_scalars": 39,
+    "real_inputs": 5,
+    "output_scalars": 24,
+    "global_fault_guards": 37
+  },
+  "verification_counts": {
+    "functional_scenarios": 69,
+    "functional_scans": 3908,
+    "lean_trace_theorems": 46,
+    "lean_safety_theorems": 24,
+    "lean_projection_theorems": 37,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 21
+  },
+  "sha256": {
+    "contract.json": "a65b29a2c6de6ae4d842d1f8562cdd53bf04c24b18cf59f4abd18255da35dfb2",
+    "reference.st": "402bee2c970ae08f7d7de231a25844c828142114c6d94b877472b9fe48b99973",
+    "vectors.txt.gz": "344cc19c9e27dcbc9eb9c0f022ce48ac58abcf372a1da8bfa4c6919a1afefd9c",
+    "model.smv": "41706b3d507fa075a5edc3856da3a7b72929d6f3075a74f86c2e7223a4913833"
+  }
+}

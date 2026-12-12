@@ -1,0 +1,40 @@
+{
+  "id": "radial_rivet_forming-a4d511d8c804",
+  "title": "铆前检测与径向铆头冷成形工位",
+  "family": "radial_rivet_forming",
+  "root_family": "radial_rivet_forming",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 247,
+    "function_blocks": 2,
+    "declared_states": 11,
+    "declared_transitions": 23,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 22,
+    "real_inputs": 3,
+    "output_scalars": 16,
+    "global_fault_guards": 19
+  },
+  "verification_counts": {
+    "functional_scenarios": 33,
+    "functional_scans": 1150,
+    "lean_trace_theorems": 33,
+    "lean_safety_theorems": 17,
+    "lean_projection_theorems": 24,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 14
+  },
+  "sha256": {
+    "contract.json": "4c0c8dc0ee39e37ab20b0b22f29f9dcc6848917737fc6a595ccdaada67ff2968",
+    "reference.st": "ced282e10d7e12777d3a758b1d34c42e2ebf4455229fc3c9715f2d2cc32ec07b",
+    "vectors.txt.gz": "87f913a074b890929e063830b64702a9d509d014ec305d207957faa8c7ea7883",
+    "model.smv": "3141a2e5ae44772a2ded07a2c203c777ba47923d76f8302d0559ad2bc05197c2"
+  }
+}

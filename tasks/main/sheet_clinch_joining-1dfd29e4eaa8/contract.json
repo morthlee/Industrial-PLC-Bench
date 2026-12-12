@@ -1,0 +1,578 @@
+{
+  "id": "sheet_clinch_joining-1dfd29e4eaa8",
+  "title": "搭接薄板无铆钉压铆",
+  "family": "sheet_clinch_joining",
+  "root_family": "sheet_clinch_joining",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "搭接薄板无铆钉压铆（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：板层夹紧/压料 → 拉深 → 底部镦粗横向流动形成互锁 → 卸载及压料脱模 → 测残余底厚 → 分流；不使用铆钉或焊接。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "NestOpen": "BOOL",
+    "NestClosed": "BOOL",
+    "StackOK": "BOOL",
+    "HolderUp": "BOOL",
+    "HolderDown": "BOOL",
+    "PunchHome": "BOOL",
+    "AtContact": "BOOL",
+    "GaugeHome": "BOOL",
+    "GaugeSeated": "BOOL",
+    "GaugeDone": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "PunchDepthMm": "REAL",
+    "ForceKN": "REAL",
+    "ResidualBottomMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "LockNestCmd": "BOOL",
+    "UnlockNestCmd": "BOOL",
+    "HolderDownCmd": "BOOL",
+    "HolderUpCmd": "BOOL",
+    "ApproachCmd": "BOOL",
+    "DrawCmd": "BOOL",
+    "UpsetCmd": "BOOL",
+    "UnloadCmd": "BOOL",
+    "PunchRetractCmd": "BOOL",
+    "GaugeInsertCmd": "BOOL",
+    "GaugeMeasureCmd": "BOOL",
+    "GaugeRetractCmd": "BOOL",
+    "AbortCmd": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "sheet_clinch_joining",
+    "recipe": {
+      "transition_timeout_ms": 5000,
+      "scan_ms": 50,
+      "draw_end_mm": 2.5,
+      "upset_end_mm": 3.5,
+      "residual_bottom_mm": [
+        0.45,
+        0.55
+      ]
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "NestOpen": "BOOL",
+      "NestClosed": "BOOL",
+      "StackOK": "BOOL",
+      "HolderUp": "BOOL",
+      "HolderDown": "BOOL",
+      "PunchHome": "BOOL",
+      "AtContact": "BOOL",
+      "GaugeHome": "BOOL",
+      "GaugeSeated": "BOOL",
+      "GaugeDone": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "PunchDepthMm": "REAL",
+      "ForceKN": "REAL",
+      "ResidualBottomMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "LockNestCmd": "BOOL",
+      "UnlockNestCmd": "BOOL",
+      "HolderDownCmd": "BOOL",
+      "HolderUpCmd": "BOOL",
+      "ApproachCmd": "BOOL",
+      "DrawCmd": "BOOL",
+      "UpsetCmd": "BOOL",
+      "UnloadCmd": "BOOL",
+      "PunchRetractCmd": "BOOL",
+      "GaugeInsertCmd": "BOOL",
+      "GaugeMeasureCmd": "BOOL",
+      "GaugeRetractCmd": "BOOL",
+      "AbortCmd": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "LockNestCmd": "State in (10,15,20,30,40,45,50,55,60,65,70)",
+      "UnlockNestCmd": "State == 80 and PunchHome and HolderUp and GaugeHome",
+      "HolderDownCmd": "State in (15,20,30,40,45,50)",
+      "HolderUpCmd": "State == 55 and PunchHome and ForceKN <= 1.0",
+      "ApproachCmd": "State == 20 and NestClosed and HolderDown and GaugeHome",
+      "DrawCmd": "State == 30 and NestClosed and HolderDown and GaugeHome and StackOK",
+      "UpsetCmd": "State == 40 and NestClosed and HolderDown and GaugeHome and StackOK",
+      "UnloadCmd": "State == 45 and HolderDown",
+      "PunchRetractCmd": "State == 50 and ForceKN <= 1.0 and HolderDown and GaugeHome",
+      "GaugeInsertCmd": "State == 60 and PunchHome and HolderUp and NestClosed",
+      "GaugeMeasureCmd": "State == 65 and GaugeSeated and PunchHome and HolderUp",
+      "GaugeRetractCmd": "State == 70 and PunchHome and HolderUp",
+      "AbortCmd": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "initial_latches": {
+      "DrawSeen": false,
+      "Formed": false,
+      "Qualified": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort and isolate partly formed sheets"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (PunchDepthMm == PunchDepthMm and PunchDepthMm <= 3.4028234663852886e38 and PunchDepthMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PunchDepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ForceKN == ForceKN and ForceKN <= 3.4028234663852886e38 and ForceKN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ResidualBottomMm == ResidualBottomMm and ResidualBottomMm <= 3.4028234663852886e38 and ResidualBottomMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "ResidualBottomMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm",
+        "code": 5,
+        "meaning": "forming drive unavailable"
+      },
+      {
+        "if": "(NestOpen and NestClosed) or (HolderUp and HolderDown) or (PunchHome and AtContact) or (GaugeHome and GaugeSeated)",
+        "code": 10,
+        "meaning": "contradictory fixture/tool feedback"
+      },
+      {
+        "if": "State in (15,20,30,40,45,50,55,60,65,70) and not NestClosed",
+        "code": 11,
+        "meaning": "sheet assembly location lost"
+      },
+      {
+        "if": "State in (10,15,20,30,40,45,50,55,60,65,70) and not WorkpiecePresent",
+        "code": 12,
+        "meaning": "sheet assembly missing"
+      },
+      {
+        "if": "State in (10,15,20,30,40) and not StackOK",
+        "code": 13,
+        "meaning": "sheet stack preparation lost"
+      },
+      {
+        "if": "State in (20,30,40,45,50) and not HolderDown",
+        "code": 14,
+        "meaning": "blank holder lost during forming/stripping"
+      },
+      {
+        "if": "State in (10,15,20,30,40,45,50,55) and not GaugeHome",
+        "code": 15,
+        "meaning": "inspection gauge in punch envelope"
+      },
+      {
+        "if": "State in (10,15,55,60,65,70,80,90,91) and not PunchHome",
+        "code": 16,
+        "meaning": "punch not clear for loading/inspection"
+      },
+      {
+        "if": "State in (60,65,70,80,90,91) and not HolderUp",
+        "code": 17,
+        "meaning": "blank holder obstructs gauge or release"
+      },
+      {
+        "if": "State in (10,15,20,30,40,45,50,55,60) and GaugeDone",
+        "code": 18,
+        "meaning": "stale bottom-thickness result"
+      },
+      {
+        "if": "State == 65 and not GaugeSeated",
+        "code": 19,
+        "meaning": "bottom thickness gauge not seated"
+      },
+      {
+        "if": "PunchDepthMm < 0.0 or PunchDepthMm > 3.7 or ForceKN < 0.0 or ForceKN > 50.0 or ResidualBottomMm < 0.0",
+        "code": 20,
+        "meaning": "stroke/load hard limit or invalid measurement"
+      },
+      {
+        "if": "State == 30 and PunchDepthMm >= 1.0 and PunchDepthMm <= 2.0 and (ForceKN < 3.0 or ForceKN > 12.0)",
+        "code": 21,
+        "meaning": "draw-in force outside process envelope"
+      },
+      {
+        "if": "State in (50,55,60,65,70,80) and ForceKN > 1.0",
+        "code": 22,
+        "meaning": "forming force not unloaded before tool withdrawal"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "搭接板层准备完毕",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and StackOK and NestOpen and HolderUp and PunchHome and GaugeHome and not GaugeDone",
+            "goto": 10,
+            "set": {
+              "DrawSeen": "False",
+              "Formed": "False",
+              "Qualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "定位并锁住搭接板层",
+        "transitions": [
+          {
+            "if": "NestClosed",
+            "goto": 15,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "压料器压住板层",
+        "transitions": [
+          {
+            "if": "HolderDown",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "冲头接近板层",
+        "transitions": [
+          {
+            "if": "AtContact",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "板层压入凹模并采集拉深段力",
+        "transitions": [
+          {
+            "if": "PunchDepthMm >= 2.5",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "PunchDepthMm >= 1.0 and PunchDepthMm <= 2.0 and not DrawSeen",
+            "goto": 30,
+            "set": {
+              "DrawSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "底部镦粗及材料横向流动形成互锁",
+        "transitions": [
+          {
+            "if": "PunchDepthMm >= 3.5 and DrawSeen and ForceKN >= 20.0 and ForceKN <= 40.0",
+            "goto": 45,
+            "set": {
+              "Formed": "True"
+            }
+          },
+          {
+            "if": "PunchDepthMm >= 3.5",
+            "goto": 45,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "保持压料并卸除冲头载荷",
+        "transitions": [
+          {
+            "if": "ForceKN <= 1.0",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "压料器保持板层，冲头脱模退出",
+        "transitions": [
+          {
+            "if": "PunchHome",
+            "goto": 55,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "冲头净空后释放压料器",
+        "transitions": [
+          {
+            "if": "HolderUp",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "残余底厚测头进入",
+        "transitions": [
+          {
+            "if": "GaugeSeated and not GaugeDone",
+            "goto": 65,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "残余底厚及成形过程判定",
+        "transitions": [
+          {
+            "if": "GaugeDone and ResidualBottomMm >= 0.45 and ResidualBottomMm <= 0.55 and Formed and DrawSeen",
+            "goto": 70,
+            "set": {
+              "Qualified": "True"
+            }
+          },
+          {
+            "if": "GaugeDone",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "退出检测测头并清除结果",
+        "transitions": [
+          {
+            "if": "GaugeHome and not GaugeDone",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "解锁并分流接头",
+        "transitions": [
+          {
+            "if": "NestOpen and Qualified",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "NestOpen",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "压铆过程和底厚合格",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "压铆接头不合格隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and NestOpen and not NestClosed and HolderUp and not HolderDown and PunchHome and not AtContact and GaugeHome and not GaugeSeated and not GaugeDone and ForceKN <= 1.0) and (PunchDepthMm == PunchDepthMm and PunchDepthMm <= 3.4028234663852886e38 and PunchDepthMm >= -3.4028234663852886e38) and (ForceKN == ForceKN and ForceKN <= 3.4028234663852886e38 and ForceKN >= -3.4028234663852886e38) and (ResidualBottomMm == ResidualBottomMm and ResidualBottomMm <= 3.4028234663852886e38 and ResidualBottomMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "not Formed or DrawSeen",
+      "not Qualified or (Formed and DrawSeen)",
+      "State != 90 or Qualified"
+    ],
+    "invariants": [
+      "not (LockNestCmd and UnlockNestCmd)",
+      "not (HolderDownCmd and HolderUpCmd)",
+      "not (DrawCmd and UpsetCmd)",
+      "not (ApproachCmd or DrawCmd or UpsetCmd) or (HolderDown and GaugeHome and NestClosed)",
+      "not PunchRetractCmd or (HolderDown and ForceKN <= 1.0 and GaugeHome)",
+      "not HolderUpCmd or PunchHome",
+      "not (GaugeInsertCmd or GaugeMeasureCmd) or (PunchHome and HolderUp)",
+      "not UnlockNestCmd or (PunchHome and HolderUp and GaugeHome)",
+      "not QualityOK or (Qualified and Formed and DrawSeen)",
+      "not Fault or (AbortCmd and not DrawCmd and not UpsetCmd and not PunchRetractCmd and not GaugeInsertCmd)"
+    ],
+    "mechanism": "板层夹紧/压料 → 拉深 → 底部镦粗横向流动形成互锁 → 卸载及压料脱模 → 测残余底厚 → 分流；不使用铆钉或焊接。",
+    "sources": [
+      "https://tox.com/en-us/technologies/clinching/clinching",
+      "https://assets.tox.com/f/176476/x/dd4b9050dd/tox_clinching-technology_80_en.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://tox.com/en-us/technologies/clinching/clinching",
+      "https://assets.tox.com/f/176476/x/dd4b9050dd/tox_clinching-technology_80_en.pdf"
+    ],
+    "source_supported_mechanism": "a punch/die cold-form overlapping sheets, with penetration/compression and lateral material flow creating an undercut; residual bottom thickness is a production control measurement",
+    "engineering_additions": [
+      "independent blank-holder and bottom gauge sequencing, I/O and force/depth windows are cell engineering assumptions, not TOX controller registers",
+      "the forming drive owns velocity/force regulation; unload permits punch withdrawal while the blank holder strips the sheets from the punch",
+      "example bottom thickness and force limits require application-specific joint trials; this model does not predict plastic flow, neck thickness or structural strength",
+      "a missed draw-force sample or low upset force cannot be hidden by acceptable bottom thickness; rejected parts are not automatically clinched again",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

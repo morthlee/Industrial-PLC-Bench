@@ -1,0 +1,40 @@
+{
+  "id": "ram_bead_profile_passage_gauge-aedf85e40fe5",
+  "title": "缩径凸筋全周外形检测及最小通径塞规检查",
+  "family": "ram_bead_profile_passage_gauge",
+  "root_family": "tube_ram_neck_beading",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 620,
+    "function_blocks": 2,
+    "declared_states": 22,
+    "declared_transitions": 48,
+    "sustained_states": 0,
+    "retained_process_latches": 13,
+    "input_scalars": 60,
+    "real_inputs": 12,
+    "output_scalars": 31,
+    "global_fault_guards": 56
+  },
+  "verification_counts": {
+    "functional_scenarios": 131,
+    "functional_scans": 6842,
+    "lean_trace_theorems": 59,
+    "lean_safety_theorems": 40,
+    "lean_projection_theorems": 50,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 37
+  },
+  "sha256": {
+    "contract.json": "8ad480ec4b7a28b5b91c392ecbcb4109840231b85043e13caf02daccd521762b",
+    "reference.st": "8387d5ca5c2ac8cee661b762380bb9afa00f7c85c0730b089f210d7e4f99d3f3",
+    "vectors.txt.gz": "9992d72c287554f840eae7248ae78a87c699f157d297445d9b1760fc205a02f3",
+    "model.smv": "79e93cf6a693929290df02e5a3c549c35605758b36a8121d883e2efa0402e46d"
+  }
+}

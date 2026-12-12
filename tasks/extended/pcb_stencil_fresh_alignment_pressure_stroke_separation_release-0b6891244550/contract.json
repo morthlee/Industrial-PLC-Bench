@@ -1,0 +1,559 @@
+{
+  "id": "pcb_stencil_fresh_alignment_pressure_stroke_separation_release-0b6891244550",
+  "title": "PCB钢网印刷：新对位、力速监控、停轴分离及SPI移交",
+  "family": "pcb_stencil_fresh_alignment_pressure_stroke_separation_release",
+  "root_family": "pcb_stencil_fresh_alignment_pressure_stroke_separation_release",
+  "cohort": "extended",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "PCB钢网印刷：新对位、力速监控、停轴分离及SPI移交（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：PCB钢网锡膏印刷：实夹持、同板号新对位回执、钢网接触、真实力速窗口内刮印、停止后分离和移交SPI。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "RecipeQualified": "BOOL",
+    "StencilVerified": "BOOL",
+    "PasteQualified": "BOOL",
+    "GuardLocked": "BOOL",
+    "SupportUp": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "VisionReady": "BOOL",
+    "VisionBusy": "BOOL",
+    "VisionDone": "BOOL",
+    "VisionValid": "BOOL",
+    "FiducialsOK": "BOOL",
+    "BoardAtStencil": "BOOL",
+    "BoardSeparated": "BOOL",
+    "SqueegeeUp": "BOOL",
+    "StrokeHome": "BOOL",
+    "StrokeMoving": "BOOL",
+    "StrokeComplete": "BOOL",
+    "AxisStopped": "BOOL",
+    "ReceiverReady": "BOOL",
+    "AxisAlarm": "BOOL",
+    "RecoveredSafe": "BOOL",
+    "BoardId": "DINT",
+    "VisionBoardId": "DINT",
+    "ForceN": "REAL",
+    "SpeedMmS": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "SupportRequest": "BOOL",
+    "ClampRequest": "BOOL",
+    "VisionStart": "BOOL",
+    "VisionAck": "BOOL",
+    "ContactRequest": "BOOL",
+    "PrintRequest": "BOOL",
+    "SeparateRequest": "BOOL",
+    "UnclampRequest": "BOOL",
+    "ReleaseBoard": "BOOL",
+    "Abort": "BOOL",
+    "Quarantine": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "pcb_stencil_fresh_alignment_pressure_stroke_separation_release",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "RecipeQualified": "BOOL",
+      "StencilVerified": "BOOL",
+      "PasteQualified": "BOOL",
+      "GuardLocked": "BOOL",
+      "SupportUp": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "VisionReady": "BOOL",
+      "VisionBusy": "BOOL",
+      "VisionDone": "BOOL",
+      "VisionValid": "BOOL",
+      "FiducialsOK": "BOOL",
+      "BoardAtStencil": "BOOL",
+      "BoardSeparated": "BOOL",
+      "SqueegeeUp": "BOOL",
+      "StrokeHome": "BOOL",
+      "StrokeMoving": "BOOL",
+      "StrokeComplete": "BOOL",
+      "AxisStopped": "BOOL",
+      "ReceiverReady": "BOOL",
+      "AxisAlarm": "BOOL",
+      "RecoveredSafe": "BOOL",
+      "BoardId": "DINT",
+      "VisionBoardId": "DINT",
+      "ForceN": "REAL",
+      "SpeedMmS": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "SupportRequest": "BOOL",
+      "ClampRequest": "BOOL",
+      "VisionStart": "BOOL",
+      "VisionAck": "BOOL",
+      "ContactRequest": "BOOL",
+      "PrintRequest": "BOOL",
+      "SeparateRequest": "BOOL",
+      "UnclampRequest": "BOOL",
+      "ReleaseBoard": "BOOL",
+      "Abort": "BOOL",
+      "Quarantine": "BOOL"
+    },
+    "states": {
+      "0": {
+        "name": "印刷配方、钢网和锡膏批次批准，工件在定位输送位",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and BoardId > 0 and RecipeQualified and StencilVerified and PasteQualified and GuardLocked and VisionReady and not VisionBusy and not VisionDone and BoardSeparated and not BoardAtStencil and SqueegeeUp and AxisStopped and not StrokeMoving and ClampOpen and not ClampClosed and StrokeHome and not StrokeComplete",
+            "goto": 10,
+            "set": {
+              "HeldBoard": "BoardId",
+              "Supported": "False",
+              "AlignSeen": "False",
+              "Aligned": "False",
+              "AlignCleared": "False",
+              "Contacted": "False",
+              "StrokeStarted": "False",
+              "Printed": "False",
+              "Separated": "False",
+              "Released": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "支撑板并实际夹紧",
+        "transitions": [
+          {
+            "if": "SupportUp and ClampClosed and not ClampOpen",
+            "goto": 20,
+            "set": {
+              "Supported": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "发起本块PCB基准点对位并观察Busy",
+        "transitions": [
+          {
+            "if": "VisionBusy and not VisionDone",
+            "goto": 25,
+            "set": {
+              "AlignSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "同板号基准点对位完成",
+        "transitions": [
+          {
+            "if": "VisionDone and not VisionBusy and VisionValid and FiducialsOK and VisionBoardId == HeldBoard",
+            "goto": 30,
+            "set": {
+              "Aligned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "应答清除视觉回执，防止下一块PCB复用",
+        "transitions": [
+          {
+            "if": "VisionReady and not VisionBusy and not VisionDone",
+            "goto": 40,
+            "set": {
+              "AlignCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "升板至钢网接触面",
+        "transitions": [
+          {
+            "if": "BoardAtStencil and not BoardSeparated",
+            "goto": 50,
+            "set": {
+              "Contacted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "启动刮刀行程，确认实际运动和力速窗口",
+        "transitions": [
+          {
+            "if": "StrokeMoving and not AxisStopped and not StrokeHome and not StrokeComplete and ForceN >= 35.0 and ForceN <= 45.0 and SpeedMmS >= 45.0 and SpeedMmS <= 55.0 and not SqueegeeUp",
+            "goto": 60,
+            "set": {
+              "StrokeStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "保持夹持和钢网接触，直到实际行程完成并停止",
+        "transitions": [
+          {
+            "if": "StrokeComplete and not StrokeMoving and AxisStopped",
+            "goto": 70,
+            "set": {
+              "Printed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "行程停止后抬刮刀并按轴控制器批准曲线分离PCB与钢网",
+        "transitions": [
+          {
+            "if": "BoardSeparated and not BoardAtStencil and SqueegeeUp and AxisStopped and not StrokeMoving",
+            "goto": 80,
+            "set": {
+              "Separated": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "钢网完全脱离后释放夹持，并确认下游可接板",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and ReceiverReady",
+            "goto": 90,
+            "set": {
+              "Released": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "允许送往独立锡膏检测工位",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "SupportRequest": "State not in (0,90)",
+      "ClampRequest": "State in (10,20,25,30,40,50,60,70)",
+      "VisionStart": "State == 20 and Supported and SupportUp and ClampClosed and not ClampOpen and VisionReady and not VisionBusy and not VisionDone",
+      "VisionAck": "State == 30",
+      "ContactRequest": "State in (40,50,60) and AlignCleared and SupportUp and ClampClosed and not ClampOpen and RecipeQualified and StencilVerified and PasteQualified and GuardLocked",
+      "PrintRequest": "State in (50,60) and Contacted and AlignCleared and SupportUp and ClampClosed and not ClampOpen and BoardAtStencil and not BoardSeparated and RecipeQualified and StencilVerified and PasteQualified and GuardLocked",
+      "SeparateRequest": "State == 70 and Printed and AxisStopped and not StrokeMoving and SupportUp and ClampClosed and not ClampOpen",
+      "UnclampRequest": "State == 80 and Separated and Printed and BoardSeparated and not BoardAtStencil and SqueegeeUp and AxisStopped and not StrokeMoving",
+      "ReleaseBoard": "State == 90 and Released and Printed and Separated and BoardSeparated and not BoardAtStencil and SqueegeeUp and AxisStopped and not StrokeMoving and ClampOpen and not ClampClosed and ReceiverReady and BoardId == HeldBoard",
+      "Abort": "State == 999",
+      "Quarantine": "State == 999"
+    },
+    "initial_latches": {
+      "Supported": false,
+      "AlignSeen": false,
+      "Aligned": false,
+      "AlignCleared": false,
+      "Contacted": false,
+      "StrokeStarted": false,
+      "Printed": false,
+      "Separated": false,
+      "Released": false,
+      "HeldBoard": 0
+    },
+    "proof_invariants": [
+      "State not in (20, 25, 30, 40, 50, 60, 70, 80, 90) or Supported",
+      "State not in (25, 30, 40, 50, 60, 70, 80, 90) or AlignSeen",
+      "State not in (30, 40, 50, 60, 70, 80, 90) or Aligned",
+      "State not in (40, 50, 60, 70, 80, 90) or AlignCleared",
+      "State not in (50, 60, 70, 80, 90) or Contacted",
+      "State not in (60, 70, 80, 90) or StrokeStarted",
+      "State not in (70, 80, 90) or Printed",
+      "State not in (80, 90) or Separated",
+      "State not in (90,) or Released"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent protective permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SpeedMmS == SpeedMmS and SpeedMmS <= 3.4028234663852886e38 and SpeedMmS >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "SpeedMmS is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "AxisAlarm",
+        "code": 5,
+        "meaning": "motion controller alarm"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or BoardAtStencil and BoardSeparated or StrokeMoving and AxisStopped",
+        "code": 6,
+        "meaning": "contradictory physical feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 40, 50, 60, 70, 80) and (not WorkpiecePresent or BoardId != HeldBoard or not (RecipeQualified and StencilVerified and PasteQualified and GuardLocked))",
+        "code": 7,
+        "meaning": "board identity or qualified setup lost"
+      },
+      {
+        "if": "State in (20,25,30,40,50,60,70) and not (SupportUp and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "board support/clamping lost"
+      },
+      {
+        "if": "State in (0,10,20,25,30) and not (BoardSeparated and not BoardAtStencil and SqueegeeUp and AxisStopped and not StrokeMoving)",
+        "code": 9,
+        "meaning": "print axis or contact moved before alignment"
+      },
+      {
+        "if": "VisionBusy and State not in (20,25,999) or VisionDone and State not in (25,30,999)",
+        "code": 10,
+        "meaning": "stale vision transaction"
+      },
+      {
+        "if": "State == 25 and not VisionBusy and not VisionDone",
+        "code": 11,
+        "meaning": "vision transaction disappeared"
+      },
+      {
+        "if": "State == 25 and VisionDone and (VisionBusy or not VisionValid or not FiducialsOK or VisionBoardId != HeldBoard)",
+        "code": 12,
+        "meaning": "wrong-board or invalid alignment"
+      },
+      {
+        "if": "State in (40,50,60,70,80,90) and not (VisionReady and not VisionBusy and not VisionDone)",
+        "code": 13,
+        "meaning": "vision result not cleared"
+      },
+      {
+        "if": "State in (50,60) and not (BoardAtStencil and not BoardSeparated)",
+        "code": 14,
+        "meaning": "stencil contact lost during print"
+      },
+      {
+        "if": "State in (50,60) and StrokeMoving and not (ForceN >= 35.0 and ForceN <= 45.0 and SpeedMmS >= 45.0 and SpeedMmS <= 55.0 and not SqueegeeUp)",
+        "code": 15,
+        "meaning": "print force/speed outside qualified window"
+      },
+      {
+        "if": "State == 60 and not StrokeComplete and (not StrokeMoving or AxisStopped)",
+        "code": 16,
+        "meaning": "stroke stopped before completion"
+      },
+      {
+        "if": "State == 50 and StrokeComplete",
+        "code": 17,
+        "meaning": "stale print-complete without observed movement"
+      },
+      {
+        "if": "State in (70,80,90) and (not AxisStopped or StrokeMoving or not StrokeComplete)",
+        "code": 18,
+        "meaning": "stroke result lost or motion restarted"
+      },
+      {
+        "if": "State in (80,90) and not (BoardSeparated and not BoardAtStencil and SqueegeeUp and AxisStopped and not StrokeMoving)",
+        "code": 19,
+        "meaning": "board not separated before release"
+      },
+      {
+        "if": "State == 90 and (not ClampOpen or ClampClosed or not ReceiverReady or BoardId != HeldBoard)",
+        "code": 20,
+        "meaning": "handover permission lost"
+      },
+      {
+        "if": "ForceN < 0.0 or ForceN > 100.0 or SpeedMmS < 0.0 or SpeedMmS > 100.0",
+        "code": 21,
+        "meaning": "measurement outside supported range"
+      }
+    ],
+    "reset_guard": "(SafetyOK and RecoveredSafe and BoardSeparated and not BoardAtStencil and SqueegeeUp and AxisStopped and not StrokeMoving and ClampOpen and not ClampClosed and VisionReady and not VisionBusy and not VisionDone and not AxisAlarm) and (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38) and (SpeedMmS == SpeedMmS and SpeedMmS <= 3.4028234663852886e38 and SpeedMmS >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Supported": "False",
+        "AlignSeen": "False",
+        "Aligned": "False",
+        "AlignCleared": "False",
+        "Contacted": "False",
+        "StrokeStarted": "False",
+        "Printed": "False",
+        "Separated": "False",
+        "Released": "False"
+      }
+    },
+    "invariants": [
+      "not PrintRequest or (Supported and Aligned and AlignCleared and Contacted and SupportUp and ClampClosed and not ClampOpen and BoardAtStencil and not BoardSeparated)",
+      "not SeparateRequest or (Printed and StrokeStarted and AxisStopped and not StrokeMoving)",
+      "not UnclampRequest or (Printed and Separated and BoardSeparated and not BoardAtStencil and SqueegeeUp and AxisStopped and not StrokeMoving)",
+      "not ReleaseBoard or (Aligned and StrokeStarted and Printed and Separated and Released)",
+      "not Fault or (Abort and Quarantine and not PrintRequest and not ContactRequest and not SeparateRequest and not UnclampRequest and not ReleaseBoard)"
+    ],
+    "recipe": {
+      "scan_ms": 100,
+      "transition_timeout_ms": 10000,
+      "squeegee_force_n": [
+        35.0,
+        45.0
+      ],
+      "print_speed_mm_s": [
+        45.0,
+        55.0
+      ]
+    },
+    "mechanism": "PCB钢网锡膏印刷：实夹持、同板号新对位回执、钢网接触、真实力速窗口内刮印、停止后分离和移交SPI。",
+    "sources": [
+      "https://smt.fuji.co.jp/en/printer/",
+      "https://smt.fuji.co.jp/en/solution/quality",
+      "https://www.tecan.co.uk/wp-content/uploads/2021/07/Tecan-stencils-handbook_WEB_compressed.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public electronics manufacturing process with authored supervisory contract",
+    "sources": [
+      "https://smt.fuji.co.jp/en/printer/",
+      "https://smt.fuji.co.jp/en/solution/quality",
+      "https://www.tecan.co.uk/wp-content/uploads/2021/07/Tecan-stencils-handbook_WEB_compressed.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Qualified board support and clamping, alignment to stencil, controlled squeegee printing and board separation are standard stencil-printing process stages."
+    ],
+    "engineering_additions": [
+      "All IO, identity handshake,35..45 N,45..55 mm/s and10 s timeouts are authored example qualified-recipe assumptions, not OEM machine settings.",
+      "Motion axes implement independently qualified stroke and separation profiles. Paste condition, aperture geometry, actual deposited volume and solder quality are outside this controller proof; an independent SPI stage must evaluate them.",
+      "The completed state authorizes only transfer to inspection, not acceptance of solder joints or release of a finished product. Guarding, emergency stop and secure retained clamping after faults belong to independent machine protection.",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

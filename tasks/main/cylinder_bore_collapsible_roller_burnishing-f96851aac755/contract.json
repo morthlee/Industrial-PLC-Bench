@@ -1,0 +1,818 @@
+{
+  "id": "cylinder_bore_collapsible_roller_burnishing-f96851aac755",
+  "title": "预刮削缸筒通孔多滚轮滚压与实际收缩后无接触回程",
+  "family": "cylinder_bore_collapsible_roller_burnishing",
+  "root_family": "cylinder_bore_collapsible_roller_burnishing",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "预刮削缸筒通孔多滚轮滚压与实际收缩后无接触回程（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：预刮削通孔缸筒内表面多滚轮滚压：预孔及材料工具资格→支承夹紧→过滤润滑→正向转速→孔外确认工作直径→单次连续全孔滚压至出口净空→实际收缩并卸载→收缩头无接触返回→孔外停主轴→完整过程记录判定→清事务断流→松夹分流。未确认收缩不得快退；NOK不自动补滚。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "LinerLocated": "BOOL",
+    "MaterialQualified": "BOOL",
+    "PreSkiveQualified": "BOOL",
+    "ToolSettingQualified": "BOOL",
+    "ExitClear": "BOOL",
+    "LubricantQualified": "BOOL",
+    "FilterQualified": "BOOL",
+    "GuardLocked": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "PumpReady": "BOOL",
+    "PumpAlarm": "BOOL",
+    "SpindleAtSpeed": "BOOL",
+    "SpindleStopped": "BOOL",
+    "RotationForward": "BOOL",
+    "HeadExpanded": "BOOL",
+    "HeadCollapsed": "BOOL",
+    "HeadHome": "BOOL",
+    "AxisStopped": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "RecordAccepted": "BOOL",
+    "FullBoreCovered": "BOOL",
+    "CollapseConfirmed": "BOOL",
+    "HandlingPermission": "BOOL",
+    "PreBoreMinMm": "REAL",
+    "PreBoreMaxMm": "REAL",
+    "HeadDiameterMm": "REAL",
+    "AxialPositionMm": "REAL",
+    "RollingLoadKN": "REAL",
+    "SpindleRpm": "REAL",
+    "LubricantLpm": "REAL",
+    "RecordMinRpm": "REAL",
+    "RecordMaxRpm": "REAL",
+    "RecordMinFeed": "REAL",
+    "RecordMaxFeed": "REAL",
+    "RecordPeakLoadKN": "REAL",
+    "RecordLengthMm": "REAL",
+    "PassCount": "DINT",
+    "ResultRecipe": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "LubricantCmd": "BOOL",
+    "SpindleRunPermit": "BOOL",
+    "HeadExpandCmd": "BOOL",
+    "HeadCollapseCmd": "BOOL",
+    "ForwardFeedPermit": "BOOL",
+    "ReturnPermit": "BOOL",
+    "AxisStopRequest": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedRecipe": "DINT"
+  },
+  "industrial_contract": {
+    "family": "cylinder_bore_collapsible_roller_burnishing",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "LinerLocated": "BOOL",
+      "MaterialQualified": "BOOL",
+      "PreSkiveQualified": "BOOL",
+      "ToolSettingQualified": "BOOL",
+      "ExitClear": "BOOL",
+      "LubricantQualified": "BOOL",
+      "FilterQualified": "BOOL",
+      "GuardLocked": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "PumpReady": "BOOL",
+      "PumpAlarm": "BOOL",
+      "SpindleAtSpeed": "BOOL",
+      "SpindleStopped": "BOOL",
+      "RotationForward": "BOOL",
+      "HeadExpanded": "BOOL",
+      "HeadCollapsed": "BOOL",
+      "HeadHome": "BOOL",
+      "AxisStopped": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "RecordAccepted": "BOOL",
+      "FullBoreCovered": "BOOL",
+      "CollapseConfirmed": "BOOL",
+      "HandlingPermission": "BOOL",
+      "PreBoreMinMm": "REAL",
+      "PreBoreMaxMm": "REAL",
+      "HeadDiameterMm": "REAL",
+      "AxialPositionMm": "REAL",
+      "RollingLoadKN": "REAL",
+      "SpindleRpm": "REAL",
+      "LubricantLpm": "REAL",
+      "RecordMinRpm": "REAL",
+      "RecordMaxRpm": "REAL",
+      "RecordMinFeed": "REAL",
+      "RecordMaxFeed": "REAL",
+      "RecordPeakLoadKN": "REAL",
+      "RecordLengthMm": "REAL",
+      "PassCount": "DINT",
+      "ResultRecipe": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "LubricantCmd": "BOOL",
+      "SpindleRunPermit": "BOOL",
+      "HeadExpandCmd": "BOOL",
+      "HeadCollapseCmd": "BOOL",
+      "ForwardFeedPermit": "BOOL",
+      "ReturnPermit": "BOOL",
+      "AxisStopRequest": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedRecipe": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "核对已刮削缸筒内孔、材料、工具调整和出口空间，滚压头收缩在孔外",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and LinerLocated and MaterialQualified and PreSkiveQualified and ToolSettingQualified and ExitClear and LubricantQualified and FilterQualified and GuardLocked and PreBoreMinMm >= 49.96 and PreBoreMaxMm <= 49.98 and PreBoreMinMm <= PreBoreMaxMm and ClampOpen and not ClampClosed and HeadHome and AxisStopped and AxialPositionMm <= 0.01 and HeadCollapsed and not HeadExpanded and HeadDiameterMm <= 49.8 and RollingLoadKN <= 0.2 and SpindleStopped and not SpindleAtSpeed and SpindleRpm <= 1.0 and LubricantLpm <= 0.01 and UnitReady and not UnitBusy and not UnitDone",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "LiquidSeen": "False",
+              "RotationSeen": "False",
+              "ExpandedSeen": "False",
+              "Started": "False",
+              "Traversed": "False",
+              "CollapsedSeen": "False",
+              "Returned": "False",
+              "StoppedSeen": "False",
+              "RecordSeen": "False",
+              "ProcessGood": "False",
+              "RecordCleared": "False",
+              "DrySeen": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧支承缸筒",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 15,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "建立合格过滤润滑液的实际流量",
+        "transitions": [
+          {
+            "if": "LubricantLpm >= 1.0 and LubricantLpm <= 2.0",
+            "goto": 20,
+            "set": {
+              "LiquidSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "主轴达到规定正向转速",
+        "transitions": [
+          {
+            "if": "SpindleAtSpeed and not SpindleStopped and RotationForward and SpindleRpm >= 180.0 and SpindleRpm <= 220.0",
+            "goto": 23,
+            "set": {
+              "RotationSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "23": {
+        "name": "孔外建立并确认实际滚压头工作直径",
+        "transitions": [
+          {
+            "if": "HeadExpanded and not HeadCollapsed and HeadDiameterMm >= 50.0 and HeadDiameterMm <= 50.02",
+            "goto": 25,
+            "set": {
+              "ExpandedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "123"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "启动本件单次连续滚压事务",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 30,
+            "set": {
+              "Started": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "保持工作直径、转速和润滑连续滚压完整缸筒，越过出口至退刀区",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and AxisStopped and not HeadHome and AxialPositionMm >= 40.0 and AxialPositionMm <= 40.5",
+            "goto": 35,
+            "set": {
+              "Traversed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 150000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "轴向停在出口净空区，实际收缩滚压头并卸载后才许回程",
+        "transitions": [
+          {
+            "if": "HeadCollapsed and not HeadExpanded and HeadDiameterMm <= 49.8 and RollingLoadKN <= 0.2",
+            "goto": 40,
+            "set": {
+              "CollapsedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "保持滚压头收缩，带正向转动和润滑无接触返回孔外",
+        "transitions": [
+          {
+            "if": "HeadHome and AxisStopped and AxialPositionMm <= 0.01",
+            "goto": 45,
+            "set": {
+              "Returned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 20000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "孔外实际停主轴",
+        "transitions": [
+          {
+            "if": "SpindleStopped and not SpindleAtSpeed and SpindleRpm <= 1.0",
+            "goto": 50,
+            "set": {
+              "StoppedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "核对完整单次滚压覆盖、收缩记录和实际过程窗口",
+        "transitions": [
+          {
+            "if": "RecordAccepted and RecordMinRpm >= 180.0 and RecordMaxRpm <= 220.0 and RecordMinFeed >= 0.1 and RecordMaxFeed <= 0.2 and RecordPeakLoadKN >= 1.0 and RecordPeakLoadKN <= 2.0 and RecordLengthMm >= 30.0 and RecordLengthMm <= 30.5",
+            "goto": 55,
+            "set": {
+              "RecordSeen": "True",
+              "ProcessGood": "True"
+            }
+          },
+          {
+            "if": "True",
+            "goto": 55,
+            "set": {
+              "RecordSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "清本件过程事务",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 60,
+            "set": {
+              "RecordCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "关闭润滑并确认实际断流",
+        "transitions": [
+          {
+            "if": "LubricantLpm <= 0.01",
+            "goto": 65,
+            "set": {
+              "DrySeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "头在孔外收缩停转断流，实际松夹后分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and ProcessGood and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "过程合格等待取件，孔径和粗糙度需独立终检",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "过程NOK隔离，不自动补滚",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (15, 20, 23, 25, 30, 35, 40, 45, 50, 55, 60, 10) or (State == 999 and Retained and not ClampOpen)",
+      "ClampOpenCmd": "State == 65 and HeadHome and AxisStopped and AxialPositionMm <= 0.01 and HeadCollapsed and not HeadExpanded and HeadDiameterMm <= 49.8 and RollingLoadKN <= 0.2 and SpindleStopped and not SpindleAtSpeed and SpindleRpm <= 1.0 and LubricantLpm <= 0.01 and UnitReady and not UnitBusy and not UnitDone and HandlingPermission",
+      "LubricantCmd": "State in (15,20,23,25,30,35,40,45,50,55)",
+      "SpindleRunPermit": "State in (20,23,25,30,35,40) and WorkpiecePresent and ClampClosed and not ClampOpen and LinerLocated and MaterialQualified and PreSkiveQualified and ToolSettingQualified and ExitClear and LubricantQualified and FilterQualified and GuardLocked and LubricantLpm >= 1.0 and LubricantLpm <= 2.0",
+      "HeadExpandCmd": "State in (23,25,30) and WorkpiecePresent and ClampClosed and not ClampOpen and LinerLocated and MaterialQualified and PreSkiveQualified and ToolSettingQualified and ExitClear and LubricantQualified and FilterQualified and GuardLocked and SpindleAtSpeed and not SpindleStopped and RotationForward and SpindleRpm >= 180.0 and SpindleRpm <= 220.0 and LubricantLpm >= 1.0 and LubricantLpm <= 2.0",
+      "HeadCollapseCmd": "State in (35,40) and WorkpiecePresent and ClampClosed and not ClampOpen and LinerLocated and MaterialQualified and PreSkiveQualified and ToolSettingQualified and ExitClear and LubricantQualified and FilterQualified and GuardLocked and SpindleAtSpeed and not SpindleStopped and RotationForward and SpindleRpm >= 180.0 and SpindleRpm <= 220.0 and LubricantLpm >= 1.0 and LubricantLpm <= 2.0",
+      "ForwardFeedPermit": "State == 30 and WorkpiecePresent and ClampClosed and not ClampOpen and LinerLocated and MaterialQualified and PreSkiveQualified and ToolSettingQualified and ExitClear and LubricantQualified and FilterQualified and GuardLocked and SpindleAtSpeed and not SpindleStopped and RotationForward and SpindleRpm >= 180.0 and SpindleRpm <= 220.0 and LubricantLpm >= 1.0 and LubricantLpm <= 2.0 and HeadExpanded and not HeadCollapsed and HeadDiameterMm >= 50.0 and HeadDiameterMm <= 50.02 and UnitBusy and not UnitDone",
+      "ReturnPermit": "State == 40 and WorkpiecePresent and ClampClosed and not ClampOpen and LinerLocated and MaterialQualified and PreSkiveQualified and ToolSettingQualified and ExitClear and LubricantQualified and FilterQualified and GuardLocked and SpindleAtSpeed and not SpindleStopped and RotationForward and SpindleRpm >= 180.0 and SpindleRpm <= 220.0 and LubricantLpm >= 1.0 and LubricantLpm <= 2.0 and HeadCollapsed and not HeadExpanded and HeadDiameterMm <= 49.8 and RollingLoadKN <= 0.2 and UnitDone and not UnitBusy",
+      "AxisStopRequest": "State not in (30,40)",
+      "UnitExecute": "State == 25 and WorkpiecePresent and ClampClosed and not ClampOpen and LinerLocated and MaterialQualified and PreSkiveQualified and ToolSettingQualified and ExitClear and LubricantQualified and FilterQualified and GuardLocked and PreBoreMinMm >= 49.96 and PreBoreMaxMm <= 49.98 and PreBoreMinMm <= PreBoreMaxMm and SpindleAtSpeed and not SpindleStopped and RotationForward and SpindleRpm >= 180.0 and SpindleRpm <= 220.0 and LubricantLpm >= 1.0 and LubricantLpm <= 2.0 and HeadExpanded and not HeadCollapsed and HeadDiameterMm >= 50.0 and HeadDiameterMm <= 50.02 and HeadHome and AxisStopped and AxialPositionMm <= 0.01 and UnitReady and not UnitBusy and not UnitDone",
+      "UnitAck": "State == 55",
+      "UnitAbort": "State == 999",
+      "RequestedRecipe": "101",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and Started)",
+      "UnloadPermit": "State in (90,91) and ClampOpen and not ClampClosed and HeadHome and AxisStopped and AxialPositionMm <= 0.01 and HeadCollapsed and not HeadExpanded and HeadDiameterMm <= 49.8 and RollingLoadKN <= 0.2 and SpindleStopped and not SpindleAtSpeed and SpindleRpm <= 1.0 and LubricantLpm <= 0.01 and UnitReady and not UnitBusy and not UnitDone and HandlingPermission"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "LiquidSeen": false,
+      "RotationSeen": false,
+      "ExpandedSeen": false,
+      "Started": false,
+      "Traversed": false,
+      "CollapsedSeen": false,
+      "Returned": false,
+      "StoppedSeen": false,
+      "RecordSeen": false,
+      "ProcessGood": false,
+      "RecordCleared": false,
+      "DrySeen": false,
+      "RejectLatched": false
+    },
+    "proof_invariants": [
+      "State not in (15, 20, 23, 25, 30, 35, 40, 45, 50, 55, 60, 65) or Retained",
+      "State not in (10,) or not Retained",
+      "State not in (20, 23, 25, 30, 35, 40, 45, 50, 55, 60, 65) or LiquidSeen",
+      "State not in (10, 15) or not LiquidSeen",
+      "State not in (23, 25, 30, 35, 40, 45, 50, 55, 60, 65) or RotationSeen",
+      "State not in (10, 15, 20) or not RotationSeen",
+      "State not in (25, 30, 35, 40, 45, 50, 55, 60, 65) or ExpandedSeen",
+      "State not in (10, 15, 20, 23) or not ExpandedSeen",
+      "State not in (30, 35, 40, 45, 50, 55, 60, 65) or Started",
+      "State not in (10, 15, 20, 23, 25) or not Started",
+      "State not in (35, 40, 45, 50, 55, 60, 65) or Traversed",
+      "State not in (10, 15, 20, 23, 25, 30) or not Traversed",
+      "State not in (40, 45, 50, 55, 60, 65) or CollapsedSeen",
+      "State not in (10, 15, 20, 23, 25, 30, 35) or not CollapsedSeen",
+      "State not in (45, 50, 55, 60, 65) or Returned",
+      "State not in (10, 15, 20, 23, 25, 30, 35, 40) or not Returned",
+      "State not in (50, 55, 60, 65) or StoppedSeen",
+      "State not in (10, 15, 20, 23, 25, 30, 35, 40, 45) or not StoppedSeen",
+      "State not in (55, 60, 65) or RecordSeen",
+      "State not in (10, 15, 20, 23, 25, 30, 35, 40, 45, 50) or not RecordSeen",
+      "State not in (60, 65) or RecordCleared",
+      "State not in (10, 15, 20, 23, 25, 30, 35, 40, 45, 50, 55) or not RecordCleared",
+      "State not in (65,) or DrySeen",
+      "State not in (10, 15, 20, 23, 25, 30, 35, 40, 45, 50, 55, 60) or not DrySeen",
+      "State not in (10,15,20,23,25,30,35,40,45,50) or (not ProcessGood and not RejectLatched)",
+      "State not in (55,60,65) or (ProcessGood or RejectLatched)",
+      "not (ProcessGood and RejectLatched)",
+      "State not in (90,91) or not Retained",
+      "State != 90 or (ProcessGood and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State not in (90,91) or (LiquidSeen and RotationSeen and ExpandedSeen and Started and Traversed and CollapsedSeen and Returned and StoppedSeen and RecordSeen and RecordCleared and DrySeen)"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (PreBoreMinMm == PreBoreMinMm and PreBoreMinMm <= 3.4028234663852886e38 and PreBoreMinMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PreBoreMinMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PreBoreMaxMm == PreBoreMaxMm and PreBoreMaxMm <= 3.4028234663852886e38 and PreBoreMaxMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "PreBoreMaxMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (HeadDiameterMm == HeadDiameterMm and HeadDiameterMm <= 3.4028234663852886e38 and HeadDiameterMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "HeadDiameterMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (AxialPositionMm == AxialPositionMm and AxialPositionMm <= 3.4028234663852886e38 and AxialPositionMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "AxialPositionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RollingLoadKN == RollingLoadKN and RollingLoadKN <= 3.4028234663852886e38 and RollingLoadKN >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "RollingLoadKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SpindleRpm == SpindleRpm and SpindleRpm <= 3.4028234663852886e38 and SpindleRpm >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "SpindleRpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LubricantLpm == LubricantLpm and LubricantLpm <= 3.4028234663852886e38 and LubricantLpm >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "LubricantLpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMinRpm == RecordMinRpm and RecordMinRpm <= 3.4028234663852886e38 and RecordMinRpm >= -3.4028234663852886e38)",
+        "code": 907,
+        "meaning": "RecordMinRpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMaxRpm == RecordMaxRpm and RecordMaxRpm <= 3.4028234663852886e38 and RecordMaxRpm >= -3.4028234663852886e38)",
+        "code": 908,
+        "meaning": "RecordMaxRpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMinFeed == RecordMinFeed and RecordMinFeed <= 3.4028234663852886e38 and RecordMinFeed >= -3.4028234663852886e38)",
+        "code": 909,
+        "meaning": "RecordMinFeed is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMaxFeed == RecordMaxFeed and RecordMaxFeed <= 3.4028234663852886e38 and RecordMaxFeed >= -3.4028234663852886e38)",
+        "code": 910,
+        "meaning": "RecordMaxFeed is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordPeakLoadKN == RecordPeakLoadKN and RecordPeakLoadKN <= 3.4028234663852886e38 and RecordPeakLoadKN >= -3.4028234663852886e38)",
+        "code": 911,
+        "meaning": "RecordPeakLoadKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordLengthMm == RecordLengthMm and RecordLengthMm <= 3.4028234663852886e38 and RecordLengthMm >= -3.4028234663852886e38)",
+        "code": 912,
+        "meaning": "RecordLengthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm or not PumpReady or PumpAlarm or UnitAlarm",
+        "code": 5,
+        "meaning": "equipment unavailable"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or HeadExpanded and HeadCollapsed or SpindleAtSpeed and SpindleStopped or UnitBusy and UnitDone",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 15, 20, 23, 25, 30, 35, 40, 45, 50, 55, 60, 65) and (not WorkpiecePresent or not (LinerLocated and MaterialQualified and PreSkiveQualified and ToolSettingQualified and ExitClear and LubricantQualified and FilterQualified and GuardLocked))",
+        "code": 7,
+        "meaning": "liner, tool, filtration or guarded exit qualification lost"
+      },
+      {
+        "if": "State in (15, 20, 23, 25, 30, 35, 40, 45, 50, 55, 60) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "liner retention lost"
+      },
+      {
+        "if": "State in (20,23,25,30,35,40,45,50,55) and not (LubricantLpm >= 1.0 and LubricantLpm <= 2.0)",
+        "code": 9,
+        "meaning": "lubrication lost"
+      },
+      {
+        "if": "State in (23,25,30,35,40) and not (SpindleAtSpeed and not SpindleStopped and RotationForward and SpindleRpm >= 180.0 and SpindleRpm <= 220.0)",
+        "code": 10,
+        "meaning": "speed/direction lost"
+      },
+      {
+        "if": "State in (25,30) and not (HeadExpanded and not HeadCollapsed and HeadDiameterMm >= 50.0 and HeadDiameterMm <= 50.02)",
+        "code": 11,
+        "meaning": "work diameter lost"
+      },
+      {
+        "if": "State in (40,45,50,55,60,65) and not (HeadCollapsed and not HeadExpanded and HeadDiameterMm <= 49.8 and RollingLoadKN <= 0.2)",
+        "code": 12,
+        "meaning": "head not actually contracted/unloaded"
+      },
+      {
+        "if": "State in (10,15,20,23,25,45,50,55,60,65) and not (HeadHome and AxisStopped and AxialPositionMm <= 0.01)",
+        "code": 13,
+        "meaning": "unexpected axial motion"
+      },
+      {
+        "if": "State == 35 and not (AxisStopped and not HeadHome and AxialPositionMm >= 40.0 and AxialPositionMm <= 40.5)",
+        "code": 14,
+        "meaning": "collapse outside verified exit clearance"
+      },
+      {
+        "if": "State in (10,15,20,23,25) and UnitDone",
+        "code": 15,
+        "meaning": "stale result"
+      },
+      {
+        "if": "State == 30 and not (UnitBusy or UnitDone)",
+        "code": 16,
+        "meaning": "transaction lost"
+      },
+      {
+        "if": "State in (35,40,45,50) and (not UnitDone or UnitBusy)",
+        "code": 17,
+        "meaning": "fresh result lost"
+      },
+      {
+        "if": "State == 50 and (not RecordComplete or not FullBoreCovered or not CollapseConfirmed or PassCount != 1 or ResultRecipe != 101)",
+        "code": 18,
+        "meaning": "incomplete/wrong/multiple-pass record"
+      },
+      {
+        "if": "State in (50,55,60,65) and not (SpindleStopped and not SpindleAtSpeed and SpindleRpm <= 1.0)",
+        "code": 19,
+        "meaning": "spindle restarted"
+      },
+      {
+        "if": "RollingLoadKN > 3.0 or AxialPositionMm > 41.0 or HeadDiameterMm > 50.05",
+        "code": 20,
+        "meaning": "rolling overload or overtravel/overexpansion"
+      },
+      {
+        "if": "PreBoreMinMm < 0.0 or PreBoreMaxMm > 100.0 or PreBoreMinMm > PreBoreMaxMm or HeadDiameterMm < 0.0 or AxialPositionMm < 0.0 or RollingLoadKN < 0.0 or SpindleRpm < 0.0 or SpindleRpm > 500.0 or LubricantLpm < 0.0 or LubricantLpm > 10.0 or RecordMinRpm < 0.0 or RecordMaxRpm > 500.0 or RecordMinRpm > RecordMaxRpm or RecordMinFeed < 0.0 or RecordMaxFeed > 1.0 or RecordMinFeed > RecordMaxFeed or RecordPeakLoadKN < 0.0 or RecordPeakLoadKN > 10.0 or RecordLengthMm < 0.0 or RecordLengthMm > 200.0 or PassCount < 0 or PassCount > 10",
+        "code": 21,
+        "meaning": "invalid engineering input"
+      }
+    ],
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and PumpReady and not PumpAlarm and not UnitAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and HeadHome and AxisStopped and AxialPositionMm <= 0.01 and HeadCollapsed and not HeadExpanded and HeadDiameterMm <= 49.8 and RollingLoadKN <= 0.2 and SpindleStopped and not SpindleAtSpeed and SpindleRpm <= 1.0 and LubricantLpm <= 0.01 and UnitReady and not UnitBusy and not UnitDone) and (PreBoreMinMm == PreBoreMinMm and PreBoreMinMm <= 3.4028234663852886e38 and PreBoreMinMm >= -3.4028234663852886e38) and (PreBoreMaxMm == PreBoreMaxMm and PreBoreMaxMm <= 3.4028234663852886e38 and PreBoreMaxMm >= -3.4028234663852886e38) and (HeadDiameterMm == HeadDiameterMm and HeadDiameterMm <= 3.4028234663852886e38 and HeadDiameterMm >= -3.4028234663852886e38) and (AxialPositionMm == AxialPositionMm and AxialPositionMm <= 3.4028234663852886e38 and AxialPositionMm >= -3.4028234663852886e38) and (RollingLoadKN == RollingLoadKN and RollingLoadKN <= 3.4028234663852886e38 and RollingLoadKN >= -3.4028234663852886e38) and (SpindleRpm == SpindleRpm and SpindleRpm <= 3.4028234663852886e38 and SpindleRpm >= -3.4028234663852886e38) and (LubricantLpm == LubricantLpm and LubricantLpm <= 3.4028234663852886e38 and LubricantLpm >= -3.4028234663852886e38) and (RecordMinRpm == RecordMinRpm and RecordMinRpm <= 3.4028234663852886e38 and RecordMinRpm >= -3.4028234663852886e38) and (RecordMaxRpm == RecordMaxRpm and RecordMaxRpm <= 3.4028234663852886e38 and RecordMaxRpm >= -3.4028234663852886e38) and (RecordMinFeed == RecordMinFeed and RecordMinFeed <= 3.4028234663852886e38 and RecordMinFeed >= -3.4028234663852886e38) and (RecordMaxFeed == RecordMaxFeed and RecordMaxFeed <= 3.4028234663852886e38 and RecordMaxFeed >= -3.4028234663852886e38) and (RecordPeakLoadKN == RecordPeakLoadKN and RecordPeakLoadKN <= 3.4028234663852886e38 and RecordPeakLoadKN >= -3.4028234663852886e38) and (RecordLengthMm == RecordLengthMm and RecordLengthMm <= 3.4028234663852886e38 and RecordLengthMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (HeadExpandCmd and HeadCollapseCmd)",
+      "not (ForwardFeedPermit and ReturnPermit)",
+      "not ForwardFeedPermit or (Started and WorkpiecePresent and ClampClosed and not ClampOpen and HeadExpanded and not HeadCollapsed and HeadDiameterMm >= 50.0 and HeadDiameterMm <= 50.02 and SpindleAtSpeed and not SpindleStopped and RotationForward and SpindleRpm >= 180.0 and SpindleRpm <= 220.0 and LubricantLpm >= 1.0 and LubricantLpm <= 2.0)",
+      "not ReturnPermit or (Traversed and CollapsedSeen and WorkpiecePresent and ClampClosed and not ClampOpen and HeadCollapsed and not HeadExpanded and HeadDiameterMm <= 49.8 and RollingLoadKN <= 0.2 and SpindleAtSpeed and not SpindleStopped and RotationForward and SpindleRpm >= 180.0 and SpindleRpm <= 220.0 and LubricantLpm >= 1.0 and LubricantLpm <= 2.0)",
+      "not HeadCollapseCmd or Traversed",
+      "not ClampOpenCmd or (LiquidSeen and RotationSeen and ExpandedSeen and Started and Traversed and CollapsedSeen and Returned and StoppedSeen and RecordSeen and RecordCleared and DrySeen and HeadHome and AxisStopped and AxialPositionMm <= 0.01 and HeadCollapsed and not HeadExpanded and HeadDiameterMm <= 49.8 and RollingLoadKN <= 0.2 and SpindleStopped and not SpindleAtSpeed and SpindleRpm <= 1.0 and LubricantLpm <= 0.01 and UnitReady and not UnitBusy and not UnitDone)",
+      "not QualityOK or (ProcessGood and LiquidSeen and RotationSeen and ExpandedSeen and Started and Traversed and CollapsedSeen and Returned and StoppedSeen and RecordSeen and RecordCleared and DrySeen)",
+      "not Fault or (AxisStopRequest and UnitAbort and not ForwardFeedPermit and not ReturnPermit and not UnitExecute and not SpindleRunPermit and not HeadExpandCmd and not HeadCollapseCmd and not ClampOpenCmd)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd"
+    ],
+    "sources": [
+      "https://www.ecoroll.com/products/processing-cylinders/gz-roller-burnishing-tools",
+      "https://www.sugino.com/en/column/sp-technical-strongpoint02/"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 150000,
+      "recipe": 101,
+      "prebore_mm": [
+        49.96,
+        49.98
+      ],
+      "working_diameter_mm": [
+        50.0,
+        50.02
+      ],
+      "collapsed_max_mm": 49.8,
+      "rolling_rpm": [
+        180.0,
+        220.0
+      ],
+      "record_feed_mm_rev": [
+        0.1,
+        0.2
+      ],
+      "record_load_kn": [
+        1.0,
+        2.0
+      ],
+      "bore_length_mm": 30.0,
+      "exit_position_mm": [
+        40.0,
+        40.5
+      ]
+    },
+    "mechanism": "预刮削通孔缸筒内表面多滚轮滚压：预孔及材料工具资格→支承夹紧→过滤润滑→正向转速→孔外确认工作直径→单次连续全孔滚压至出口净空→实际收缩并卸载→收缩头无接触返回→孔外停主轴→完整过程记录判定→清事务断流→松夹分流。未确认收缩不得快退；NOK不自动补滚。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.ecoroll.com/products/processing-cylinders/gz-roller-burnishing-tools",
+      "https://www.sugino.com/en/column/sp-technical-strongpoint02/"
+    ],
+    "source_supported_mechanism": [
+      "ECOROLL describes separate skiving and internal cylinder-tube burnishing with a collapsing roller head for damage-free rapid withdrawal; Sugino explains pre-bore allowance, plastic surface smoothing and lubrication"
+    ],
+    "engineering_additions": [
+      "This cell receives a separately pre-skived through cylinder liner. It performs only the roller pass, not a combined cutting/skiving operation",
+      "A qualified guarded spindle/axis/roller controller provides explicit setup/expand/collapse permissives and actual head-diameter/load feedback. The vendor-described automatic contraction is represented as a supervised operation, not a claim that stock GZ tools expose these PLC pins",
+      "Illustrative short cylinder: 50mm nominal bore,49.96-49.98mm incoming bore,50.00-50.02mm working tool diameter,collapsed<=49.8mm,30mm wall engagement and40.0-40.5mm verified beyond-exit position.180-220rpm,0.1-0.2mm/rev recorded feed and1-2kN peak load are engineering assumptions requiring application trials. Simulation integrates actual rpm and0.15mm/rev feed with scan time; return speed is100mm/s",
+      "Lubricant flow, clean filtration, prepared bore/material, tool setting, whole-pass coverage and process record extrema are trusted machine sensor/controller contracts. Motion is guarded and supported; independent safety drives/brakes retain on faults",
+      "Actual head contraction and load removal precede rapid return through the bore. No automatic repeat after NOK. Process acceptance does not certify final bore diameter, roundness, roughness or fatigue; those need separate metrology",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

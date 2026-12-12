@@ -1,0 +1,40 @@
+{
+  "id": "pressfit_cell_gauge_depth-4da2274f851d",
+  "title": "压装单元：装前配合量测＋卸载独立测深",
+  "family": "pressfit_cell_gauge_depth",
+  "root_family": "pressfit",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 483,
+    "function_blocks": 2,
+    "declared_states": 19,
+    "declared_transitions": 42,
+    "sustained_states": 0,
+    "retained_process_latches": 4,
+    "input_scalars": 31,
+    "real_inputs": 4,
+    "output_scalars": 24,
+    "global_fault_guards": 36
+  },
+  "verification_counts": {
+    "functional_scenarios": 49,
+    "functional_scans": 2115,
+    "lean_trace_theorems": 43,
+    "lean_safety_theorems": 29,
+    "lean_projection_theorems": 34,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 26
+  },
+  "sha256": {
+    "contract.json": "abc14494b3423d57f55f3e1f6831f2f1190b46eba60c7f55024236036cb56c1e",
+    "reference.st": "d617a056e29ea24fc3dc4a149fb7e2cff4f1251af75d780387072567a609b2ef",
+    "vectors.txt.gz": "25ef207606d077ac2850d8315d3c0f2eac088bb074eb87ec90a52f8bab4ea442",
+    "model.smv": "fed02d376c7634fe85770c0f55bb94dfc3042d9a827d844f4b122ddb467fa82e"
+  }
+}

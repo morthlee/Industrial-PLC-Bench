@@ -1,0 +1,40 @@
+{
+  "id": "aluminum_saw_length_squareness_inspection-563359df2736",
+  "title": "铝材圆锯切断后移位检测长度与切口垂直度并返回分流",
+  "family": "aluminum_saw_length_squareness_inspection",
+  "root_family": "aluminum_circular_saw_cutoff",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 452,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 36,
+    "sustained_states": 0,
+    "retained_process_latches": 8,
+    "input_scalars": 50,
+    "real_inputs": 8,
+    "output_scalars": 29,
+    "global_fault_guards": 40
+  },
+  "verification_counts": {
+    "functional_scenarios": 87,
+    "functional_scans": 7859,
+    "lean_trace_theorems": 52,
+    "lean_safety_theorems": 34,
+    "lean_projection_theorems": 43,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 31
+  },
+  "sha256": {
+    "contract.json": "7ca23c8c984388e83a8b02f3ac78250444440dff382e0ce21d54b9dbca22d127",
+    "reference.st": "7e359f9c255904c9280dccb43305309900693fc4daf5df5a84f87bd84a9b7026",
+    "vectors.txt.gz": "07fb48d0e9039e619a76a6e0090c672cbe74d494d90594d3e0f8482789cf2dbf",
+    "model.smv": "ac236795b8069015de0e66d67794eaabbf92ee199e1d1d00892c96758b6c8eb7"
+  }
+}

@@ -1,0 +1,488 @@
+{
+  "id": "housing_roller_closure-c36f65d71114",
+  "title": "带密封件薄壁壳体滚边封口",
+  "family": "housing_roller_closure",
+  "root_family": "housing_roller_closure",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "带密封件薄壁壳体滚边封口（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：密封件确认 → 壳体支承夹紧 → 滚轮头旋转接近 → 控制进给滚边/力窗口 → 终点整形 → 停转退出 → 闭口尺寸分流。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "SealDetected": "BOOL",
+    "HeadHome": "BOOL",
+    "AtApproach": "BOOL",
+    "SpinAtSpeed": "BOOL",
+    "SpinStopped": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "FormingZMm": "REAL",
+    "ForceN": "REAL",
+    "ClosureDiameterMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "SpinRunCmd": "BOOL",
+    "SpinStopCmd": "BOOL",
+    "ApproachCmd": "BOOL",
+    "FormFeedCmd": "BOOL",
+    "FormHoldCmd": "BOOL",
+    "RetractCmd": "BOOL",
+    "AbortCmd": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "housing_roller_closure",
+    "recipe": {
+      "transition_timeout_ms": 5000,
+      "scan_ms": 50,
+      "forming_end_mm": 5.0,
+      "intermediate_force_n": [
+        100.0,
+        220.0
+      ],
+      "finish_force_n": [
+        200.0,
+        400.0
+      ],
+      "closure_diameter_mm": [
+        24.8,
+        25.2
+      ],
+      "finish_dwell_ms": 200
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "SealDetected": "BOOL",
+      "HeadHome": "BOOL",
+      "AtApproach": "BOOL",
+      "SpinAtSpeed": "BOOL",
+      "SpinStopped": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "FormingZMm": "REAL",
+      "ForceN": "REAL",
+      "ClosureDiameterMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "SpinRunCmd": "BOOL",
+      "SpinStopCmd": "BOOL",
+      "ApproachCmd": "BOOL",
+      "FormFeedCmd": "BOOL",
+      "FormHoldCmd": "BOOL",
+      "RetractCmd": "BOOL",
+      "AbortCmd": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,30,40,50,60,70)",
+      "ClampOpenCmd": "State == 80 and HeadHome and SpinStopped",
+      "SpinRunCmd": "State in (20,30,40,50) and ClampClosed and WorkpiecePresent",
+      "SpinStopCmd": "State in (60,70,80,90,91,999)",
+      "ApproachCmd": "State == 30 and SpinAtSpeed and ClampClosed",
+      "FormFeedCmd": "State == 40 and SpinAtSpeed and ClampClosed and WorkpiecePresent",
+      "FormHoldCmd": "State == 50 and SpinAtSpeed and ClampClosed",
+      "RetractCmd": "State == 70 and SpinStopped",
+      "AbortCmd": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "initial_latches": {
+      "WindowSeen": false,
+      "Qualified": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort forming and inspect deformed part"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (FormingZMm == FormingZMm and FormingZMm <= 3.4028234663852886e38 and FormingZMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "FormingZMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ClosureDiameterMm == ClosureDiameterMm and ClosureDiameterMm <= 3.4028234663852886e38 and ClosureDiameterMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "ClosureDiameterMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm",
+        "code": 5,
+        "meaning": "roller head drive unavailable"
+      },
+      {
+        "if": "ClampOpen and ClampClosed",
+        "code": 10,
+        "meaning": "contradictory nest clamp feedback"
+      },
+      {
+        "if": "HeadHome and AtApproach",
+        "code": 11,
+        "meaning": "contradictory roller head positions"
+      },
+      {
+        "if": "SpinAtSpeed and SpinStopped",
+        "code": 12,
+        "meaning": "contradictory rotation feedback"
+      },
+      {
+        "if": "State in (20,30,40,50,60,70) and not ClampClosed",
+        "code": 13,
+        "meaning": "housing support lost"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60) and not WorkpiecePresent",
+        "code": 14,
+        "meaning": "housing missing"
+      },
+      {
+        "if": "State in (10,20,30) and not SealDetected",
+        "code": 15,
+        "meaning": "seal absent before irreversible rim closure"
+      },
+      {
+        "if": "State in (30,40,50) and not SpinAtSpeed",
+        "code": 16,
+        "meaning": "roller motion not established"
+      },
+      {
+        "if": "State in (0,10,70,80,90,91) and not SpinStopped",
+        "code": 17,
+        "meaning": "rotation not stopped during release/withdrawal"
+      },
+      {
+        "if": "ForceN < 0.0 or ForceN > 500.0 or FormingZMm < 0.0 or FormingZMm > 5.3 or ClosureDiameterMm < 0.0",
+        "code": 18,
+        "meaning": "forming force/stroke hard limit or invalid measurement"
+      },
+      {
+        "if": "State in (10,20) and not HeadHome",
+        "code": 19,
+        "meaning": "roller head moved before controlled approach"
+      },
+      {
+        "if": "State == 40 and FormingZMm >= 2.0 and FormingZMm <= 3.0 and (ForceN < 100.0 or ForceN > 220.0)",
+        "code": 20,
+        "meaning": "intermediate rim-forming force outside envelope"
+      },
+      {
+        "if": "State == 50 and (ForceN < 200.0 or ForceN > 400.0)",
+        "code": 21,
+        "meaning": "finish dwell force lost or excessive"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "壳体及密封件装入定位巢",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and SealDetected and ClampOpen and HeadHome and SpinStopped",
+            "goto": 10,
+            "set": {
+              "WindowSeen": "False",
+              "Qualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "支承并夹紧薄壁壳体",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "滚轮头加速",
+        "transitions": [
+          {
+            "if": "SpinAtSpeed",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "到速后接近壳口",
+        "transitions": [
+          {
+            "if": "AtApproach",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "旋转进给滚压壳口并采集中段力窗口",
+        "transitions": [
+          {
+            "if": "FormingZMm >= 5.0 and WindowSeen and ClosureDiameterMm >= 24.8 and ClosureDiameterMm <= 25.2 and ForceN >= 200.0 and ForceN <= 400.0",
+            "goto": 50,
+            "set": {
+              "Qualified": "True"
+            }
+          },
+          {
+            "if": "FormingZMm >= 5.0 and ForceN >= 200.0 and ForceN <= 400.0",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "FormingZMm >= 5.0",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "FormingZMm >= 2.0 and FormingZMm <= 3.0 and not WindowSeen",
+            "goto": 40,
+            "set": {
+              "WindowSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "终点保持旋转整形",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 200",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "停止滚轮头旋转",
+        "transitions": [
+          {
+            "if": "SpinStopped",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "滚轮头退出封口总成",
+        "transitions": [
+          {
+            "if": "HeadHome",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "松夹并按窗口/闭口尺寸分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and Qualified and WindowSeen",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "滚边封口尺寸合格",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "缺失采样或闭口尺寸不合格隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and HeadHome and not AtApproach and SpinStopped and not SpinAtSpeed and ClampOpen and not ClampClosed) and (FormingZMm == FormingZMm and FormingZMm <= 3.4028234663852886e38 and FormingZMm >= -3.4028234663852886e38) and (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38) and (ClosureDiameterMm == ClosureDiameterMm and ClosureDiameterMm <= 3.4028234663852886e38 and ClosureDiameterMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "not Qualified or WindowSeen",
+      "State != 90 or Qualified"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (SpinRunCmd and SpinStopCmd)",
+      "not (FormFeedCmd and RetractCmd)",
+      "not FormFeedCmd or (SpinAtSpeed and ClampClosed and WorkpiecePresent)",
+      "not ApproachCmd or (SpinAtSpeed and ClampClosed)",
+      "not RetractCmd or SpinStopped",
+      "not ClampOpenCmd or (HeadHome and SpinStopped)",
+      "not QualityOK or (Qualified and WindowSeen)",
+      "not Fault or (AbortCmd and SpinStopCmd and not SpinRunCmd and not FormFeedCmd and not FormHoldCmd and not RetractCmd)"
+    ],
+    "mechanism": "密封件确认 → 壳体支承夹紧 → 滚轮头旋转接近 → 控制进给滚边/力窗口 → 终点整形 → 停转退出 → 闭口尺寸分流。",
+    "sources": [
+      "https://live.baltec.com/en/technologies/roller-forming-technology"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://live.baltec.com/en/technologies/roller-forming-technology"
+    ],
+    "source_supported_mechanism": "application-specific profile rollers with controlled linear feed and rotation reshape thin-wall parts inward/outward, including housing closure and sealing geometries",
+    "engineering_additions": [
+      "seated gasket detection, housing fixture, force windows and in-line diameter measurement are engineering integration, not a BalTec controller register map",
+      "5 mm stroke, example force/diameter windows and dwell are illustrative process settings; forming subsystem owns velocity regulation and mechanical limits",
+      "roll forming is not cutting: the tool profile displaces the rim; formed dimensional acceptance does not establish leak tightness or joint strength",
+      "mid-stroke force must be sampled at least once; a jump over the window causes rejection even with an acceptable final diameter",
+      "fixture retains the part on faults and independent hardware stops the drives; there is no automatic re-forming of a damaged rim",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

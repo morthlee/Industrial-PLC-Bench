@@ -1,0 +1,40 @@
+{
+  "id": "laser_seam_external_profile-0a852dbadf30",
+  "title": "激光焊后松夹组件外部焊缝轮廓检测",
+  "family": "laser_seam_external_profile",
+  "root_family": "tracked_stainless_laser_seam",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 550,
+    "function_blocks": 2,
+    "declared_states": 22,
+    "declared_transitions": 47,
+    "sustained_states": 0,
+    "retained_process_latches": 16,
+    "input_scalars": 65,
+    "real_inputs": 11,
+    "output_scalars": 28,
+    "global_fault_guards": 49
+  },
+  "verification_counts": {
+    "functional_scenarios": 140,
+    "functional_scans": 12643,
+    "lean_trace_theorems": 59,
+    "lean_safety_theorems": 34,
+    "lean_projection_theorems": 192,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 31
+  },
+  "sha256": {
+    "contract.json": "eeb1c5f3c14219c71e8a6e1f740d23dd63104bd6e6b0b0c9c299ce02a074e45f",
+    "reference.st": "493a18335340949dd1fcd4eb370609d86ba0a7dc606a991f6a700bd31b3d3cd0",
+    "vectors.txt.gz": "a7fd40a60a30745d28064a82b0f3971dba38c96cf3adeea0f167cf016238e24f",
+    "model.smv": "d1b1a16be388e83ada1c819e9b960850e055a114dab99d5e4b299f4ed478be28"
+  }
+}

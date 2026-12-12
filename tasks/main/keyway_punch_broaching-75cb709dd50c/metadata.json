@@ -1,0 +1,42 @@
+{
+  "id": "keyway_punch_broaching-75cb709dd50c",
+  "title": "锁轴三刀键槽插削",
+  "family": "keyway_punch_broaching",
+  "root_family": "keyway_punch_broaching",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool",
+    "core_21"
+  ],
+  "metrics": {
+    "loc_noncomment": 321,
+    "function_blocks": 2,
+    "declared_states": 19,
+    "declared_transitions": 39,
+    "sustained_states": 0,
+    "retained_process_latches": 3,
+    "input_scalars": 20,
+    "real_inputs": 3,
+    "output_scalars": 20,
+    "global_fault_guards": 21
+  },
+  "verification_counts": {
+    "functional_scenarios": 30,
+    "functional_scans": 1370,
+    "lean_trace_theorems": 38,
+    "lean_safety_theorems": 20,
+    "lean_projection_theorems": 29,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 17
+  },
+  "sha256": {
+    "contract.json": "d2a1752389bdc8e06b602b12bc41e99e02d1bca82aa19bec9df695b623e2c2e7",
+    "reference.st": "a303c0bb2ae0bcf3538840806bc8a835a3eda8e46ad67609198afefcfb32d52d",
+    "vectors.txt.gz": "b18626ddb92344cac2f11c66214a14c2d3bb2a6fd295ac33ba34e3e4bc7562f2",
+    "model.smv": "531f211d18ae6e2fbcf5a46fd3aa8a30d81d928b64ffd7bb8fc1385ae45f12ee"
+  }
+}

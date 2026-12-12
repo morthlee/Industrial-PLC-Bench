@@ -1,0 +1,40 @@
+{
+  "id": "basket_hot_air_centrifugal_drying-67f3a261bfc4",
+  "title": "机加工小件热风离心干燥、风冷停转及安全解锁",
+  "family": "basket_hot_air_centrifugal_drying",
+  "root_family": "basket_hot_air_centrifugal_drying",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 425,
+    "function_blocks": 2,
+    "declared_states": 15,
+    "declared_transitions": 29,
+    "sustained_states": 0,
+    "retained_process_latches": 13,
+    "input_scalars": 41,
+    "real_inputs": 8,
+    "output_scalars": 22,
+    "global_fault_guards": 28
+  },
+  "verification_counts": {
+    "functional_scenarios": 84,
+    "functional_scans": 41395,
+    "lean_trace_theorems": 50,
+    "lean_safety_theorems": 24,
+    "lean_projection_theorems": 41,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 21
+  },
+  "sha256": {
+    "contract.json": "5e8b8931f09e5d20b5ae52664087dd4582172e347dce0af4bfb8403947aa1203",
+    "reference.st": "4e83daf86b2dba51c612c3a94b085d33f32c5b6de52d7ee5f7a2889724af96ad",
+    "vectors.txt.gz": "299d1476753084f38cdd39d4caa7f109c2dadf5b37db3e581f9bd02f76b8ad48",
+    "model.smv": "d845044b97704dbeb4af342a96372dc31bb2f9deb2a9050bb5d975eed8502102"
+  }
+}

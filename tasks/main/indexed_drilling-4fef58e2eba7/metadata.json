@@ -1,0 +1,41 @@
+{
+  "id": "indexed_drilling-4fef58e2eba7",
+  "title": "同一夹装下的分度双孔加工",
+  "family": "indexed_drilling",
+  "root_family": "indexed_drilling",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "upgrade_15_parent"
+  ],
+  "metrics": {
+    "loc_noncomment": 269,
+    "function_blocks": 2,
+    "declared_states": 14,
+    "declared_transitions": 27,
+    "sustained_states": 0,
+    "retained_process_latches": 1,
+    "input_scalars": 21,
+    "real_inputs": 0,
+    "output_scalars": 18,
+    "global_fault_guards": 16
+  },
+  "verification_counts": {
+    "functional_scenarios": 11,
+    "functional_scans": 639,
+    "lean_trace_theorems": 34,
+    "lean_safety_theorems": 14,
+    "lean_projection_theorems": 25,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 11
+  },
+  "sha256": {
+    "contract.json": "55fdf70dffee4c70489b7570479ba481f144c8f0d2787b12d7c0542b363c7a98",
+    "reference.st": "07b573c94225f56cc351198511517340ef98556d055e4217018f87d7f4b4c587",
+    "vectors.txt.gz": "f3ae074b8264de3337e01939cd9ef73cf84ce5bf09bdd94b57cb574551127765",
+    "model.smv": "fb3411b3902a6d6066e8dc5183f5592dd6eec12361010909eb68048c5a6cdd4a"
+  }
+}

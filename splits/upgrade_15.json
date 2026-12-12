@@ -1,0 +1,215 @@
+{
+  "split": "upgrade_15",
+  "paper_name": "Upgrade-15",
+  "count": 15,
+  "description": "15 cross-variant parent-to-child industrial upgrade tasks within tasks/main/.",
+  "pairs": [
+    {
+      "pair_id": "drilling__to__drilling_tsc",
+      "root_family": "drilling",
+      "category": "operation_sequence",
+      "parent_id": "drilling-05053e70ab42",
+      "parent_dir": "tasks/main/drilling-05053e70ab42",
+      "child_id": "drilling_tsc-92448420466f",
+      "child_dir": "tasks/main/drilling_tsc-92448420466f",
+      "changed_requirements": [
+        "Mandatory pressure-established coolant before spindle start; stop spindle before coolant shutoff",
+        "Depressurize and complete purge before inspection or part release"
+      ]
+    },
+    {
+      "pair_id": "tapping__to__tapping_check_after",
+      "root_family": "tapping",
+      "category": "operation_sequence",
+      "parent_id": "tapping-cd588ea5e883",
+      "parent_dir": "tasks/main/tapping-cd588ea5e883",
+      "child_id": "tapping_check_after-ca790e8e69aa",
+      "child_dir": "tasks/main/tapping_check_after-ca790e8e69aa",
+      "changed_requirements": [
+        "After synchronized withdrawal, clear tapping result then inspect tool and quarantine damaged-thread workpiece",
+        "Acknowledge and clear drive result before next cycle; previous inspection cannot authorize the next part"
+      ]
+    },
+    {
+      "pair_id": "indexed_drilling__to__indexed_drilling_tsc",
+      "root_family": "indexed_drilling",
+      "category": "operation_sequence",
+      "parent_id": "indexed_drilling-4fef58e2eba7",
+      "parent_dir": "tasks/main/indexed_drilling-4fef58e2eba7",
+      "child_id": "indexed_drilling_tsc-8be9ec904a0d",
+      "child_dir": "tasks/main/indexed_drilling_tsc-8be9ec904a0d",
+      "changed_requirements": [
+        "Establish center-coolant pressure before rotation; maintain until spindle stopped",
+        "Depressurize and finish purge before indexing/inspection/release",
+        "Restart pressure establishment after each index lock"
+      ]
+    },
+    {
+      "pair_id": "peck_drilling__to__peck_drilling_check_before",
+      "root_family": "peck_drilling",
+      "category": "operation_sequence",
+      "parent_id": "peck_drilling-b4e90c8ff26b",
+      "parent_dir": "tasks/main/peck_drilling-b4e90c8ff26b",
+      "child_id": "peck_drilling_check_before-e170067219a8",
+      "child_dir": "tasks/main/peck_drilling_check_before-e170067219a8",
+      "changed_requirements": [
+        "Fresh stopped-tool check before first cutting feed"
+      ]
+    },
+    {
+      "pair_id": "pressfit__to__pressfit_unloaded_depth",
+      "root_family": "pressfit",
+      "category": "quality_decision",
+      "parent_id": "pressfit-e87ba6a3043b",
+      "parent_dir": "tasks/main/pressfit-e87ba6a3043b",
+      "child_id": "pressfit_unloaded_depth-a307780c8e0e",
+      "child_dir": "tasks/main/pressfit_unloaded_depth-a307780c8e0e",
+      "changed_requirements": [
+        "Hold fixture after ram withdrawal for unloaded settling",
+        "Require a fresh independent depth measurement before accepting the assembly",
+        "Reject unloaded springback despite an acceptable force/displacement pressing phase",
+        "Retract inspection probe before unclamping"
+      ]
+    },
+    {
+      "pair_id": "fine_boring__to__fine_boring_gauge_sections",
+      "root_family": "fine_boring",
+      "category": "quality_decision",
+      "parent_id": "fine_boring-08d7b4e10c64",
+      "parent_dir": "tasks/main/fine_boring-08d7b4e10c64",
+      "child_id": "fine_boring_gauge_sections-ca146682c011",
+      "child_dir": "tasks/main/fine_boring_gauge_sections-ca146682c011",
+      "changed_requirements": [
+        "After protected boring withdrawal and recentering, require fresh independent bore-gauge results before part disposition",
+        "Keep fixture closed until gauge acknowledges and physically returns clear; dimensional NOK cannot trigger automatic re-boring",
+        "Check both bore sections and a calibrated differential metrology channel"
+      ]
+    },
+    {
+      "pair_id": "torque_angle_fastening__to__fastening_joint_conditioning",
+      "root_family": "torque_angle_fastening",
+      "category": "operation_sequence",
+      "parent_id": "torque_angle_fastening-f851b0cf897a",
+      "parent_dir": "tasks/main/torque_angle_fastening-f851b0cf897a",
+      "child_id": "fastening_joint_conditioning-a838af8ec23e",
+      "child_dir": "tasks/main/fastening_joint_conditioning-a838af8ec23e",
+      "changed_requirements": [
+        "Initial tightening then a distinct reverse unloading operation precede final tightening",
+        "Require fresh per-job identity and stopped/cleared-result handshakes before each direction change",
+        "Reject inadequate reverse angle or residual load even if an initial torque is acceptable",
+        "Final acceptance requires latched first-stage and reverse-conditioning completion"
+      ]
+    },
+    {
+      "pair_id": "external_shaft_roller_burnishing__to__external_shaft_burnishing_gauge_diameter",
+      "root_family": "external_shaft_roller_burnishing",
+      "category": "quality_decision",
+      "parent_id": "external_shaft_roller_burnishing-e87d01c2dacc",
+      "parent_dir": "tasks/main/external_shaft_roller_burnishing-e87d01c2dacc",
+      "child_id": "external_shaft_burnishing_gauge_diameter-1a968e4cda05",
+      "child_dir": "tasks/main/external_shaft_burnishing_gauge_diameter-1a968e4cda05",
+      "changed_requirements": [
+        "Retain the stopped workpiece after burnishing for independent dimensional measurement",
+        "Fresh result, recipe match and physical gauge clearance precede release; dimensional rejection cannot trigger reburnishing",
+        "Inspect one finished outside diameter"
+      ]
+    },
+    {
+      "pair_id": "through_hole_reaming__to__through_hole_reaming_gauge_sections",
+      "root_family": "through_hole_reaming",
+      "category": "quality_decision",
+      "parent_id": "through_hole_reaming-bc6eb4893056",
+      "parent_dir": "tasks/main/through_hole_reaming-bc6eb4893056",
+      "child_id": "through_hole_reaming_gauge_sections-a8832cf150d4",
+      "child_dir": "tasks/main/through_hole_reaming_gauge_sections-a8832cf150d4",
+      "changed_requirements": [
+        "After reaming withdrawal, stop spindle and coolant and keep the workpiece clamped for fresh independent dimensional measurement",
+        "Acknowledge the current result and prove gauge clear before release; dimensional NOK is isolated without automatic recutting",
+        "Inspect two sections and a calibrated differential channel"
+      ]
+    },
+    {
+      "pair_id": "wire_strip_crimp__to__wire_crimp_quality_strip_crimp",
+      "root_family": "wire_strip_crimp",
+      "category": "quality_decision",
+      "parent_id": "wire_strip_crimp-ebc1b7e9df8b",
+      "parent_dir": "tasks/main/wire_strip_crimp-ebc1b7e9df8b",
+      "child_id": "wire_crimp_quality_strip_crimp-e2d80da333f2",
+      "child_dir": "tasks/main/wire_crimp_quality_strip_crimp-e2d80da333f2",
+      "changed_requirements": [
+        "压前裸线光检 is required at its own process boundary and changes rejection or permission to crimp",
+        "压后端子光检 is required at its own process boundary and changes rejection or permission to crimp"
+      ]
+    },
+    {
+      "pair_id": "cylinder_bore_grease_metering__to__cylinder_bore_grease_coverage_exclusion",
+      "root_family": "cylinder_bore_grease_metering",
+      "category": "quality_decision",
+      "parent_id": "cylinder_bore_grease_metering-ca2d09fcc6f5",
+      "parent_dir": "tasks/main/cylinder_bore_grease_metering-ca2d09fcc6f5",
+      "child_id": "cylinder_bore_grease_coverage_exclusion-2377c467f2f5",
+      "child_dir": "tasks/main/cylinder_bore_grease_coverage_exclusion-2377c467f2f5",
+      "changed_requirements": [
+        "Hold dosed cylinder after adapter withdrawal for independent fresh full-region coating coverage measurement",
+        "Quantity acceptance cannot authorize a poorly covered bore; inspection tooling must physically clear before release",
+        "Independently reject grease contamination on the specified dry bonding land despite acceptable lubrication-region coverage"
+      ]
+    },
+    {
+      "pair_id": "plastic_boss_heat_staking__to__plastic_boss_heat_staking_head_inspection",
+      "root_family": "plastic_boss_heat_staking",
+      "category": "quality_decision",
+      "parent_id": "plastic_boss_heat_staking-1f42453e9fd2",
+      "parent_dir": "tasks/main/plastic_boss_heat_staking-1f42453e9fd2",
+      "child_id": "plastic_boss_heat_staking_head_inspection-941a5b383781",
+      "child_dir": "tasks/main/plastic_boss_heat_staking_head_inspection-941a5b383781",
+      "changed_requirements": [
+        "Retain cooled assembly for independent finished-head dimensions and visible crack detection",
+        "Process conformity alone cannot release a geometrically defective head; require complete fresh metrology and clear its transaction",
+        "Bypass metrology for an already rejected forming stroke and never automatically re-stake"
+      ]
+    },
+    {
+      "pair_id": "external_retaining_ring__to__retaining_ring_axial_proof",
+      "root_family": "external_retaining_ring",
+      "category": "quality_decision",
+      "parent_id": "external_retaining_ring-583ae4ea4c60",
+      "parent_dir": "tasks/main/external_retaining_ring-583ae4ea4c60",
+      "child_id": "retaining_ring_axial_proof-09a724cbccf3",
+      "child_dir": "tasks/main/retaining_ring_axial_proof-09a724cbccf3",
+      "changed_requirements": [
+        "Perform a fresh qualified axial proof load through the retained component only after initial ring seating acceptance",
+        "Check full force/time/travel record and unload before physically retracting the proof head",
+        "Leave post-load unloaded geometry to a subsequent inspection"
+      ]
+    },
+    {
+      "pair_id": "thermoplastic_enclosure_ultrasonic_weld__to__indexed_two_port_ultrasonic_weld",
+      "root_family": "thermoplastic_enclosure_ultrasonic_weld",
+      "category": "operation_sequence",
+      "parent_id": "thermoplastic_enclosure_ultrasonic_weld-01c0c516d534",
+      "parent_dir": "tasks/main/thermoplastic_enclosure_ultrasonic_weld-01c0c516d534",
+      "child_id": "indexed_two_port_ultrasonic_weld-7bc4252bd75f",
+      "child_dir": "tasks/main/indexed_two_port_ultrasonic_weld-7bc4252bd75f",
+      "changed_requirements": [
+        "Weld two separate port covers on one retained housing with independent force-trigger/energy/sonics/solidification history",
+        "Index only after generator clear, horn home and unloaded, and current joint solidified; lock before approaching the next site",
+        "First NOK suppresses the second weld; second NOK cannot reuse first success; return to loading datum before release"
+      ]
+    },
+    {
+      "pair_id": "shouldered_tangential_thread_rolling__to__rolled_thread_go_ring",
+      "root_family": "shouldered_tangential_thread_rolling",
+      "category": "quality_decision",
+      "parent_id": "shouldered_tangential_thread_rolling-05fdf504edc5",
+      "parent_dir": "tasks/main/shouldered_tangential_thread_rolling-05fdf504edc5",
+      "child_id": "rolled_thread_go_ring-279c9de27e79",
+      "child_dir": "tasks/main/rolled_thread_go_ring-279c9de27e79",
+      "changed_requirements": [
+        "Retain the stopped rolled shaft and require a fresh calibrated GO ring trial over the complete designated thread length",
+        "Check depth, torque and complete fresh recipe; independently confirm reverse withdrawal before release",
+        "Leave NO-GO and individual dimensional checks to a separate station"
+      ]
+    }
+  ]
+}

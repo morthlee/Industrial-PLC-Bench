@@ -1,0 +1,40 @@
+{
+  "id": "drilling_tsc_check_before-45705ce33fa2",
+  "title": "主轴中心冷却钻孔：before刀具检查",
+  "family": "drilling_tsc_check_before",
+  "root_family": "drilling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 363,
+    "function_blocks": 2,
+    "declared_states": 18,
+    "declared_transitions": 37,
+    "sustained_states": 0,
+    "retained_process_latches": 4,
+    "input_scalars": 29,
+    "real_inputs": 2,
+    "output_scalars": 19,
+    "global_fault_guards": 35
+  },
+  "verification_counts": {
+    "functional_scenarios": 36,
+    "functional_scans": 1772,
+    "lean_trace_theorems": 38,
+    "lean_safety_theorems": 26,
+    "lean_projection_theorems": 29,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 23
+  },
+  "sha256": {
+    "contract.json": "4c1c0199cac17b8739289552b76b5bd10de5f353fb0936cbe075f8bbfb7e5db8",
+    "reference.st": "8e37fc956972417e5286730d7efb14dabde3d86567847a4314d981a8d938a9e6",
+    "vectors.txt.gz": "d26943a06313fa694e4a27974ad0bd69a85628775a37371f2cdb8ce3af22c5ac",
+    "model.smv": "ccfd8dc77eb4ca3d9651f1d7c9105aaecfb5f423ad13db3cfa3bd86f1ab1261b"
+  }
+}

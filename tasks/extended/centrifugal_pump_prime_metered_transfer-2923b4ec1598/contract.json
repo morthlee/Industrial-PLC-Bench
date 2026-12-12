@@ -1,0 +1,505 @@
+{
+  "id": "centrifugal_pump_prime_metered_transfer-2923b4ec1598",
+  "title": "非自吸离心泵灌泵排气与计量输送",
+  "family": "centrifugal_pump_prime_metered_transfer",
+  "root_family": "centrifugal_pump_prime_metered_transfer",
+  "cohort": "extended",
+  "domain": "process_manufacturing",
+  "regime": "cyclic",
+  "requirements": "非自吸离心泵灌泵排气与计量输送（流程工业，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：非自吸离心泵先清零独立体积计，再灌泵排气并确认泵壳充液及排气液流；封闭支路后启动，确认实际转速与最小回流，再打开出口按实测体积输送；关出口、等零速、关吸入侧后记录完成。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "RecipeQualified": "BOOL",
+    "ReceiverReady": "BOOL",
+    "SourceLevelOK": "BOOL",
+    "InstrumentHealthy": "BOOL",
+    "BypassAvailable": "BOOL",
+    "SuctionOpen": "BOOL",
+    "SuctionClosed": "BOOL",
+    "PrimeOpen": "BOOL",
+    "PrimeClosed": "BOOL",
+    "VentOpen": "BOOL",
+    "VentClosed": "BOOL",
+    "CasingWet": "BOOL",
+    "VentLiquid": "BOOL",
+    "MeterZeroAck": "BOOL",
+    "MotorAtSpeed": "BOOL",
+    "MotorStopped": "BOOL",
+    "DriveAlarm": "BOOL",
+    "DischargePositionPct": "REAL",
+    "RecircLMin": "REAL",
+    "TransferLMin": "REAL",
+    "DeliveredL": "REAL",
+    "DischargeBar": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "SuctionCmd": "BOOL",
+    "PrimeCmd": "BOOL",
+    "VentCmd": "BOOL",
+    "ResetMeterCmd": "BOOL",
+    "MotorRun": "BOOL",
+    "BatchVerified": "BOOL",
+    "DischargePctCmd": "REAL"
+  },
+  "industrial_contract": {
+    "family": "centrifugal_pump_prime_metered_transfer",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "RecipeQualified": "BOOL",
+      "ReceiverReady": "BOOL",
+      "SourceLevelOK": "BOOL",
+      "InstrumentHealthy": "BOOL",
+      "BypassAvailable": "BOOL",
+      "SuctionOpen": "BOOL",
+      "SuctionClosed": "BOOL",
+      "PrimeOpen": "BOOL",
+      "PrimeClosed": "BOOL",
+      "VentOpen": "BOOL",
+      "VentClosed": "BOOL",
+      "CasingWet": "BOOL",
+      "VentLiquid": "BOOL",
+      "MeterZeroAck": "BOOL",
+      "MotorAtSpeed": "BOOL",
+      "MotorStopped": "BOOL",
+      "DriveAlarm": "BOOL",
+      "DischargePositionPct": "REAL",
+      "RecircLMin": "REAL",
+      "TransferLMin": "REAL",
+      "DeliveredL": "REAL",
+      "DischargeBar": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "SuctionCmd": "BOOL",
+      "PrimeCmd": "BOOL",
+      "VentCmd": "BOOL",
+      "ResetMeterCmd": "BOOL",
+      "MotorRun": "BOOL",
+      "BatchVerified": "BOOL",
+      "DischargePctCmd": "REAL"
+    },
+    "states": {
+      "0": {
+        "name": "等待接收容器和配方确认",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and RecipeQualified and ReceiverReady and SourceLevelOK and InstrumentHealthy and BypassAvailable and not DriveAlarm and MotorStopped and not MotorAtSpeed and SuctionClosed and not SuctionOpen and PrimeClosed and not PrimeOpen and VentClosed and not VentOpen and DischargePositionPct <= 0.1",
+            "goto": 10,
+            "set": {
+              "Started": "True",
+              "Zeroed": "False",
+              "Primed": "False",
+              "Sealed": "False",
+              "SpeedProven": "False",
+              "FlowProven": "False",
+              "Delivered": "False",
+              "OutletShut": "False",
+              "Stopped": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "保持电机停止，清零本批输送累计量",
+        "transitions": [
+          {
+            "if": "MeterZeroAck and DeliveredL <= 0.001 and MotorStopped and DischargePositionPct <= 0.1",
+            "goto": 20,
+            "set": {
+              "Zeroed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "打开吸入侧和独立灌泵排气支路，确认泵壳充液及排气液流",
+        "transitions": [
+          {
+            "if": "SuctionOpen and not SuctionClosed and PrimeOpen and not PrimeClosed and VentOpen and not VentClosed and CasingWet and VentLiquid",
+            "goto": 30,
+            "set": {
+              "Primed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "关闭灌泵和排气支路，禁止未封闭启动",
+        "transitions": [
+          {
+            "if": "SuctionOpen and not SuctionClosed and CasingWet and PrimeClosed and not PrimeOpen and VentClosed and not VentOpen and DischargePositionPct <= 0.1 and MotorStopped",
+            "goto": 40,
+            "set": {
+              "Sealed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "旁路保护下启动泵，确认到速和实际回流",
+        "transitions": [
+          {
+            "if": "MotorAtSpeed and not MotorStopped and RecircLMin >= 9.0 and RecircLMin <= 15.0 and SuctionOpen and not SuctionClosed and CasingWet and PrimeClosed and not PrimeOpen and VentClosed and not VentOpen",
+            "goto": 50,
+            "set": {
+              "SpeedProven": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "斜坡执行器打开出口，实际流量与压力建立后开始合格输送",
+        "transitions": [
+          {
+            "if": "DischargePositionPct >= 99.0 and TransferLMin >= 54.0 and TransferLMin <= 66.0 and DischargeBar >= 1.5 and DischargeBar <= 3.0",
+            "goto": 60,
+            "set": {
+              "FlowProven": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "按独立实测体积完成本批输送，禁止用时间替代计量",
+        "transitions": [
+          {
+            "if": "DeliveredL >= 5.0 and TransferLMin >= 54.0 and TransferLMin <= 66.0 and DischargeBar >= 1.5 and DischargeBar <= 3.0",
+            "goto": 70,
+            "set": {
+              "Delivered": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "关闭输送出口，最小流量旁路保持可用",
+        "transitions": [
+          {
+            "if": "DischargePositionPct <= 0.1 and TransferLMin <= 0.1",
+            "goto": 80,
+            "set": {
+              "OutletShut": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "停泵并等待实际零速反馈",
+        "transitions": [
+          {
+            "if": "MotorStopped and not MotorAtSpeed and RecircLMin <= 0.1",
+            "goto": 85,
+            "set": {
+              "Stopped": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "零速后关闭吸入阀并确认本批完成",
+        "transitions": [
+          {
+            "if": "SuctionClosed and not SuctionOpen and DischargePositionPct <= 0.1 and MotorStopped",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "完成本批；不构成泄压或检修许可",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "SuctionCmd": "State in (20,30,40,50,60,70,80)",
+      "PrimeCmd": "State == 20",
+      "VentCmd": "State == 20",
+      "ResetMeterCmd": "State == 10",
+      "MotorRun": "State in (40,50,60,70)",
+      "DischargePctCmd": "100.0 if State in (50,60) else 0.0",
+      "BatchVerified": "State == 90 and Delivered and Stopped and SuctionClosed and not SuctionOpen and MotorStopped and not MotorAtSpeed and DischargePositionPct <= 0.1"
+    },
+    "initial_latches": {
+      "Started": false,
+      "Zeroed": false,
+      "Primed": false,
+      "Sealed": false,
+      "SpeedProven": false,
+      "FlowProven": false,
+      "Delivered": false,
+      "OutletShut": false,
+      "Stopped": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent machine protection unavailable"
+      },
+      {
+        "if": "StopCmd and State not in (0,90)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (DischargePositionPct == DischargePositionPct and DischargePositionPct <= 3.4028234663852886e38 and DischargePositionPct >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "DischargePositionPct is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecircLMin == RecircLMin and RecircLMin <= 3.4028234663852886e38 and RecircLMin >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "RecircLMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (TransferLMin == TransferLMin and TransferLMin <= 3.4028234663852886e38 and TransferLMin >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "TransferLMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (DeliveredL == DeliveredL and DeliveredL <= 3.4028234663852886e38 and DeliveredL >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "DeliveredL is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (DischargeBar == DischargeBar and DischargeBar <= 3.4028234663852886e38 and DischargeBar >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "DischargeBar is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "State not in (0,90) and not (RecipeQualified and ReceiverReady and SourceLevelOK and InstrumentHealthy and BypassAvailable and not DriveAlarm)",
+        "code": 5,
+        "meaning": "source, receiver, bypass or instrument permission lost"
+      },
+      {
+        "if": "(SuctionOpen and SuctionClosed) or (PrimeOpen and PrimeClosed) or (VentOpen and VentClosed) or (MotorAtSpeed and MotorStopped)",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10,20,30) and not MotorStopped",
+        "code": 7,
+        "meaning": "unexpected rotation during priming"
+      },
+      {
+        "if": "State in (40,50,60,70) and not (SuctionOpen and not SuctionClosed and CasingWet and PrimeClosed and not PrimeOpen and VentClosed and not VentOpen)",
+        "code": 8,
+        "meaning": "priming, suction or sealed casing lost while running"
+      },
+      {
+        "if": "State in (50,60,70) and not (MotorAtSpeed and not MotorStopped and RecircLMin >= 9.0 and RecircLMin <= 15.0)",
+        "code": 9,
+        "meaning": "motor speed or minimum recirculation lost"
+      },
+      {
+        "if": "State == 60 and not (TransferLMin >= 54.0 and TransferLMin <= 66.0 and DischargeBar >= 1.5 and DischargeBar <= 3.0 and DischargePositionPct >= 99.0)",
+        "code": 10,
+        "meaning": "qualified delivery flow lost"
+      },
+      {
+        "if": "State in (85,90) and (not MotorStopped or MotorAtSpeed)",
+        "code": 11,
+        "meaning": "unexpected rotation after stopping"
+      },
+      {
+        "if": "State == 90 and (not SuctionClosed or SuctionOpen or not (DischargePositionPct <= 0.1))",
+        "code": 12,
+        "meaning": "terminal isolation lost"
+      },
+      {
+        "if": "DischargePositionPct < 0.0 or DischargePositionPct > 100.0 or RecircLMin < 0.0 or RecircLMin > 100.0 or TransferLMin < 0.0 or TransferLMin > 100.0 or DeliveredL < 0.0 or DeliveredL > 20.0 or DischargeBar < 0.0 or DischargeBar > 4.0",
+        "code": 13,
+        "meaning": "instrument range invalid"
+      }
+    ],
+    "reset_guard": "(SafetyOK and InstrumentHealthy and MotorStopped and not MotorAtSpeed and PrimeClosed and not PrimeOpen and VentClosed and not VentOpen and DischargePositionPct <= 0.1) and (DischargePositionPct == DischargePositionPct and DischargePositionPct <= 3.4028234663852886e38 and DischargePositionPct >= -3.4028234663852886e38) and (RecircLMin == RecircLMin and RecircLMin <= 3.4028234663852886e38 and RecircLMin >= -3.4028234663852886e38) and (TransferLMin == TransferLMin and TransferLMin <= 3.4028234663852886e38 and TransferLMin >= -3.4028234663852886e38) and (DeliveredL == DeliveredL and DeliveredL <= 3.4028234663852886e38 and DeliveredL >= -3.4028234663852886e38) and (DischargeBar == DischargeBar and DischargeBar <= 3.4028234663852886e38 and DischargeBar >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (10, 20, 30, 40, 50, 60, 70, 80, 85, 90) or Started",
+      "State not in (20, 30, 40, 50, 60, 70, 80, 85, 90) or Zeroed",
+      "State not in (30, 40, 50, 60, 70, 80, 85, 90) or Primed",
+      "State not in (40, 50, 60, 70, 80, 85, 90) or Sealed",
+      "State not in (50, 60, 70, 80, 85, 90) or SpeedProven",
+      "State not in (60, 70, 80, 85, 90) or FlowProven",
+      "State not in (70, 80, 85, 90) or Delivered",
+      "State not in (80, 85, 90) or OutletShut",
+      "State not in (85, 90) or Stopped"
+    ],
+    "invariants": [
+      "not MotorRun or (Primed and Sealed and RecipeQualified and ReceiverReady and SourceLevelOK and InstrumentHealthy and BypassAvailable and not DriveAlarm and SuctionOpen and not SuctionClosed and CasingWet and PrimeClosed and not PrimeOpen and VentClosed and not VentOpen)",
+      "not PrimeCmd or (not MotorRun and MotorStopped)",
+      "not VentCmd or (not MotorRun and MotorStopped)",
+      "DischargePctCmd == 0.0 or (MotorRun and SpeedProven and MotorAtSpeed and not MotorStopped and RecircLMin >= 9.0 and RecircLMin <= 15.0)",
+      "not Fault or (not MotorRun and not PrimeCmd and not VentCmd and DischargePctCmd == 0.0 and not BatchVerified)",
+      "not BatchVerified or (Started and Zeroed and Primed and Sealed and SpeedProven and FlowProven and Delivered and OutletShut and Stopped and MotorStopped and not MotorAtSpeed and SuctionClosed and not SuctionOpen and DischargePositionPct <= 0.1)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 10000,
+      "target_l": 5.0,
+      "transfer_l_min": [
+        54.0,
+        66.0
+      ],
+      "recirculation_l_min": [
+        9.0,
+        15.0
+      ],
+      "discharge_bar": [
+        1.5,
+        3.0
+      ]
+    },
+    "mechanism": "非自吸离心泵先清零独立体积计，再灌泵排气并确认泵壳充液及排气液流；封闭支路后启动，确认实际转速与最小回流，再打开出口按实测体积输送；关出口、等零速、关吸入侧后记录完成。",
+    "sources": [
+      "https://www.ksb.com/en-global/centrifugal-pump-lexicon/article/priming-1118660",
+      "https://www.ksb.com/en-global/centrifugal-pump-lexicon/article/self-priming-pump-1118358"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.ksb.com/en-global/centrifugal-pump-lexicon/article/priming-1118660",
+      "https://www.ksb.com/en-global/centrifugal-pump-lexicon/article/self-priming-pump-1118358"
+    ],
+    "source_supported_mechanism": [
+      "KSB requires a non-self-priming centrifugal pump and suction piping to be filled before starting; venting and auxiliary filling are described. It separately discusses check valves, retained prime and shutdown surge risks."
+    ],
+    "engineering_additions": [
+      "A pilot water-transfer skid uses an independent priming supply, wet-casing and vent-liquid sensors, ramped discharge actuator, qualified minimum-flow recirculation and independent motor protection. This is an engineering integration, not KSB controller firmware.",
+      "The 5L minimum delivery,54–66L/min delivery band,9–15L/min recirculation and1.5–3bar window are declared recipe assumptions. Additional fluid during valve closure is allowed; this is not an exact-volume filler.",
+      "The fixture integrates liquid filling, motor acceleration, valve position and delivered volume; it does not establish pump-curve accuracy, NPSH, cavitation, water-hammer or pressure-vessel safety.",
+      "The qualified external bypass and hardwired drive/pressure system own physical dry-run and surge protection during faults. Supervisory outputs deenergize on faults; their proof is not a personnel-safety certification. Completion does not authorize maintenance or prove depressurization.",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

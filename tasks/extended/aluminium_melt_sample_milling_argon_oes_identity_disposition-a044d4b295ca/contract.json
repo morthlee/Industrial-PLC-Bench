@@ -1,0 +1,535 @@
+{
+  "id": "aluminium_melt_sample_milling_argon_oes_identity_disposition-a044d4b295ca",
+  "title": "铝合金炉前试样铣面、氩气光谱分析与编号绑定分选",
+  "family": "aluminium_melt_sample_milling_argon_oes_identity_disposition",
+  "root_family": "aluminium_melt_sample_milling_argon_oes_identity_disposition",
+  "cohort": "extended",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "铝合金炉前试样铣面、氩气光谱分析与编号绑定分选（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：铝合金炉前冷却试样：夹紧铣面、确认平面和刀具停稳、转运压紧、氩气预吹、先忙后完成的光谱分析握手、报告编号与试样编号绑定、成分窗口分流及安全松夹。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "RecipeQualified": "BOOL",
+    "InstrumentsHealthy": "BOOL",
+    "SamplePresent": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "MillDone": "BOOL",
+    "MillHome": "BOOL",
+    "SpindleStopped": "BOOL",
+    "SurfaceFlatVerified": "BOOL",
+    "SampleAtStand": "BOOL",
+    "StandClosed": "BOOL",
+    "StandOpen": "BOOL",
+    "ArgonFlowOK": "BOOL",
+    "ArgonClosed": "BOOL",
+    "AnalysisBusy": "BOOL",
+    "ResultReady": "BOOL",
+    "ReportValid": "BOOL",
+    "InstrumentSafe": "BOOL",
+    "SampleId": "DINT",
+    "ReportId": "DINT",
+    "SampleTempC": "REAL",
+    "MgPct": "REAL",
+    "SiPct": "REAL",
+    "FePct": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "MillRequest": "BOOL",
+    "TransferRequest": "BOOL",
+    "StandCloseCmd": "BOOL",
+    "StandOpenCmd": "BOOL",
+    "ArgonCmd": "BOOL",
+    "AnalysisRequest": "BOOL",
+    "AbortCellCmd": "BOOL",
+    "SampleAccepted": "BOOL",
+    "SampleRejected": "BOOL",
+    "AnalysisSampleId": "DINT",
+    "DispositionSampleId": "DINT"
+  },
+  "industrial_contract": {
+    "family": "aluminium_melt_sample_milling_argon_oes_identity_disposition",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "RecipeQualified": "BOOL",
+      "InstrumentsHealthy": "BOOL",
+      "SamplePresent": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "MillDone": "BOOL",
+      "MillHome": "BOOL",
+      "SpindleStopped": "BOOL",
+      "SurfaceFlatVerified": "BOOL",
+      "SampleAtStand": "BOOL",
+      "StandClosed": "BOOL",
+      "StandOpen": "BOOL",
+      "ArgonFlowOK": "BOOL",
+      "ArgonClosed": "BOOL",
+      "AnalysisBusy": "BOOL",
+      "ResultReady": "BOOL",
+      "ReportValid": "BOOL",
+      "InstrumentSafe": "BOOL",
+      "SampleId": "DINT",
+      "ReportId": "DINT",
+      "SampleTempC": "REAL",
+      "MgPct": "REAL",
+      "SiPct": "REAL",
+      "FePct": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "MillRequest": "BOOL",
+      "TransferRequest": "BOOL",
+      "StandCloseCmd": "BOOL",
+      "StandOpenCmd": "BOOL",
+      "ArgonCmd": "BOOL",
+      "AnalysisRequest": "BOOL",
+      "AbortCellCmd": "BOOL",
+      "SampleAccepted": "BOOL",
+      "SampleRejected": "BOOL",
+      "AnalysisSampleId": "DINT",
+      "DispositionSampleId": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "接收已冷却的炉前铝试样，清除旧测量事务并锁存本次编号",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and RecipeQualified and InstrumentsHealthy and SamplePresent and SampleId > 0 and SampleTempC <= 40.0 and ClampOpen and not ClampClosed and StandOpen and not StandClosed and not SampleAtStand and MillHome and SpindleStopped and InstrumentSafe and not MillDone and not AnalysisBusy and not ResultReady",
+            "goto": 10,
+            "set": {
+              "HeldId": "SampleId",
+              "Prepared": "False",
+              "Transferred": "False",
+              "Purged": "False",
+              "BusySeen": "False",
+              "Measured": "False",
+              "Accepted": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧试样，实夹确认后才能向制样铣床请求加工",
+        "transitions": [
+          {
+            "if": "ClampClosed and not ClampOpen",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "请求铣面，完成位、平面确认、主轴停止及刀具回原位同时成立才允许转运",
+        "transitions": [
+          {
+            "if": "MillDone and SurfaceFlatVerified and MillHome and SpindleStopped",
+            "goto": 30,
+            "set": {
+              "Prepared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "松开制样夹具，等待实际松开",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and MillHome and SpindleStopped",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "请求已验证的转运模块送至火花台，确认到位与压紧",
+        "transitions": [
+          {
+            "if": "SampleAtStand and StandClosed and not StandOpen",
+            "goto": 50,
+            "set": {
+              "Transferred": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "氩气预吹，按资格化的稳定流量信号完成预吹时间",
+        "transitions": [
+          {
+            "if": "ArgonFlowOK and ElapsedMs >= 1000",
+            "goto": 60,
+            "set": {
+              "Purged": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "携带锁存编号发起本次分析，必须先看到忙且无旧结果",
+        "transitions": [
+          {
+            "if": "AnalysisBusy and not ResultReady",
+            "goto": 70,
+            "set": {
+              "BusySeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "等待分析完成，仅接收本编号有效报告；按试验配方决定合格或隔离",
+        "transitions": [
+          {
+            "if": "ResultReady and not AnalysisBusy and ReportValid and ReportId == HeldId and MgPct >= 0.25 and MgPct <= 0.45 and SiPct >= 6.5 and SiPct <= 7.5 and FePct <= 0.2",
+            "goto": 80,
+            "set": {
+              "Measured": "True",
+              "Accepted": "True"
+            }
+          },
+          {
+            "if": "ResultReady and not AnalysisBusy and ReportValid and ReportId == HeldId and not (MgPct >= 0.25 and MgPct <= 0.45 and SiPct >= 6.5 and SiPct <= 7.5 and FePct <= 0.2)",
+            "goto": 80,
+            "set": {
+              "Measured": "True",
+              "Accepted": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "停止氩气，等火花电源安全、分析停止和实际气阀关闭",
+        "transitions": [
+          {
+            "if": "InstrumentSafe and not AnalysisBusy and ArgonClosed",
+            "goto": 85,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "释放火花台夹具；最终分类与锁存的试样编号一起发布",
+        "transitions": [
+          {
+            "if": "StandOpen and not StandClosed and Accepted",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "StandOpen and not StandClosed and not Accepted",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "成分窗口合格，等待取走试样并确认",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "成分窗口不合格，隔离试样并等待处置确认",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20) or (State == 999 and not SpindleStopped)",
+      "ClampOpenCmd": "State == 30",
+      "MillRequest": "State == 20",
+      "TransferRequest": "State == 40",
+      "StandCloseCmd": "State in (40,50,60,70,80) or (State == 999 and not InstrumentSafe)",
+      "StandOpenCmd": "State == 85",
+      "ArgonCmd": "State in (50,60,70)",
+      "AnalysisRequest": "State == 60",
+      "AbortCellCmd": "State == 999",
+      "SampleAccepted": "State == 90",
+      "SampleRejected": "State == 91",
+      "AnalysisSampleId": "HeldId if State in (60,70) else 0",
+      "DispositionSampleId": "HeldId if State in (90,91) else 0"
+    },
+    "initial_latches": {
+      "Prepared": false,
+      "Transferred": false,
+      "Purged": false,
+      "BusySeen": false,
+      "Measured": false,
+      "Accepted": false,
+      "HeldId": 0
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent cell protective permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (SampleTempC == SampleTempC and SampleTempC <= 3.4028234663852886e38 and SampleTempC >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "SampleTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MgPct == MgPct and MgPct <= 3.4028234663852886e38 and MgPct >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "MgPct is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SiPct == SiPct and SiPct <= 3.4028234663852886e38 and SiPct >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "SiPct is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (FePct == FePct and FePct <= 3.4028234663852886e38 and FePct >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "FePct is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60,70,80,85) and (not (RecipeQualified and InstrumentsHealthy and SamplePresent) or SampleId != HeldId or SampleTempC > 40.0)",
+        "code": 5,
+        "meaning": "sample identity, cooled sample or qualified cell permission lost"
+      },
+      {
+        "if": "(ClampClosed and ClampOpen) or (StandClosed and StandOpen)",
+        "code": 6,
+        "meaning": "contradictory fixture feedback"
+      },
+      {
+        "if": "State == 20 and not (ClampClosed and not ClampOpen)",
+        "code": 7,
+        "meaning": "milling fixture lost"
+      },
+      {
+        "if": "State in (30,40,50,60,70,80,85) and not (MillHome and SpindleStopped)",
+        "code": 8,
+        "meaning": "milling module moved after preparation"
+      },
+      {
+        "if": "State in (50,60,70,80) and (not SampleAtStand or not (StandClosed and not StandOpen))",
+        "code": 9,
+        "meaning": "spark stand position or clamp lost"
+      },
+      {
+        "if": "State in (60,70) and not ArgonFlowOK",
+        "code": 10,
+        "meaning": "qualified argon flow lost"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60) and ResultReady",
+        "code": 11,
+        "meaning": "result appeared before fresh busy handshake"
+      },
+      {
+        "if": "State == 70 and ResultReady and (not ReportValid or ReportId != HeldId)",
+        "code": 12,
+        "meaning": "invalid or mismatched report"
+      },
+      {
+        "if": "State in (85,90,91) and (not InstrumentSafe or AnalysisBusy or not ArgonClosed)",
+        "code": 13,
+        "meaning": "instrument not safe during release"
+      },
+      {
+        "if": "SampleTempC < 0.0 or SampleTempC > 150.0 or MgPct < 0.0 or MgPct > 100.0 or SiPct < 0.0 or SiPct > 100.0 or FePct < 0.0 or FePct > 100.0",
+        "code": 14,
+        "meaning": "outside sensor/composition envelope"
+      }
+    ],
+    "reset_guard": "(SafetyOK and InstrumentsHealthy and InstrumentSafe and not AnalysisBusy and ArgonClosed and MillHome and SpindleStopped) and (SampleTempC == SampleTempC and SampleTempC <= 3.4028234663852886e38 and SampleTempC >= -3.4028234663852886e38) and (MgPct == MgPct and MgPct <= 3.4028234663852886e38 and MgPct >= -3.4028234663852886e38) and (SiPct == SiPct and SiPct <= 3.4028234663852886e38 and SiPct >= -3.4028234663852886e38) and (FePct == FePct and FePct <= 3.4028234663852886e38 and FePct >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (10,20,30,40,50,60,70,80,85,90,91) or HeldId > 0",
+      "State not in (30,40,50,60,70,80,85,90,91) or Prepared",
+      "State not in (50,60,70,80,85,90,91) or Transferred",
+      "State not in (60,70,80,85,90,91) or Purged",
+      "State not in (70,80,85,90,91) or BusySeen",
+      "State not in (80,85,90,91) or Measured",
+      "State != 90 or Accepted",
+      "State != 91 or not Accepted"
+    ],
+    "invariants": [
+      "not MillRequest or (RecipeQualified and InstrumentsHealthy and SamplePresent and ClampClosed and not ClampOpen and SampleId == HeldId)",
+      "not AnalysisRequest or (Prepared and Transferred and Purged and HeldId > 0 and SampleId == HeldId and SampleAtStand and StandClosed and not StandOpen and ArgonFlowOK)",
+      "not StandOpenCmd or (Measured and InstrumentSafe and not AnalysisBusy and ArgonClosed)",
+      "not SampleAccepted or (Measured and Accepted and DispositionSampleId > 0)",
+      "not SampleRejected or (Measured and not Accepted and DispositionSampleId > 0)",
+      "not Fault or (AbortCellCmd and not MillRequest and not TransferRequest and not AnalysisRequest and not SampleAccepted and not SampleRejected)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 30000,
+      "argon_preflow_ms": 1000,
+      "bulk_sample_max_c": 40.0,
+      "Mg_pct_window": [
+        0.25,
+        0.45
+      ],
+      "Si_pct_window": [
+        6.5,
+        7.5
+      ],
+      "Fe_pct_max": 0.2
+    },
+    "mechanism": "铝合金炉前冷却试样：夹紧铣面、确认平面和刀具停稳、转运压紧、氩气预吹、先忙后完成的光谱分析握手、报告编号与试样编号绑定、成分窗口分流及安全松夹。",
+    "sources": [
+      "https://hha.hitachi-hightech.com/assets/uploads/assets/uploads/documents/Hitachi_FOUNDRY_MASTER_Smart_determination_of_aluminium_alloys.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public OES preparation principle with explicit cell integration contract; not OEM software",
+    "sources": [
+      "https://hha.hitachi-hightech.com/assets/uploads/assets/uploads/documents/Hitachi_FOUNDRY_MASTER_Smart_determination_of_aluminium_alloys.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Hitachi application note recommends flat, machined aluminum samples for spark excitation in argon; milling or turning helps avoid cross-sample preparation effects."
+    ],
+    "engineering_additions": [
+      "Automatic milling/transfer/stand interfaces, fresh busy/result handshake and DINT sample/report identity binding are integration design. Qualified CNC/handling modules retain their own motion and protective controls.",
+      "40C bulk-sample limit,1s argon preflow,30s stage deadlines and Mg0.25..0.45%,Si6.5..7.5%,Fe<=0.2% are illustrative pilot criteria, not certified alloy-grade limits.",
+      "Measured composition and report validity are supplied by a calibrated instrument; the PLC cannot establish analytical accuracy, melt homogeneity or representativeness of the sample.",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

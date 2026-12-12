@@ -1,0 +1,386 @@
+{
+  "id": "pressfit-e87ba6a3043b",
+  "title": "轴套/轴承伺服压装与力位移判定",
+  "family": "pressfit",
+  "root_family": "pressfit",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "轴套/轴承伺服压装与力位移判定（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：定位/夹紧轴套或轴承组件 → 位置接近 → 切换伺服力控 → 同时判定压入力和装配深度 → 保压窗口 → 回程 → 松夹 → 输出 OK/NOK；过力与尺寸不合格分别处理。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "RamTop": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "PositionMm": "REAL",
+    "ForceN": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "ApproachCmd": "BOOL",
+    "ForceModeCmd": "BOOL",
+    "RetractCmd": "BOOL",
+    "ForceSetpointN": "REAL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "pressfit",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "target_force_n": 900.0,
+      "force_low_n": 800.0,
+      "force_high_n": 1000.0,
+      "contact_mm": 2.0,
+      "depth_low_mm": 4.8,
+      "depth_high_mm": 5.2,
+      "hold_ms": 300
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "RamTop": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "PositionMm": "REAL",
+      "ForceN": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "ApproachCmd": "BOOL",
+      "ForceModeCmd": "BOOL",
+      "RetractCmd": "BOOL",
+      "ForceSetpointN": "REAL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,30,40,50)",
+      "ClampOpenCmd": "State == 60 and RamTop",
+      "ApproachCmd": "State == 20",
+      "ForceModeCmd": "State in (30,40)",
+      "RetractCmd": "State == 50",
+      "ForceSetpointN": "900.0 if State in (30,40) else 0.0",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "initial_latches": {
+      "RejectLatched": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety-chain permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator cycle abort; supervised recovery required"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost during cycle"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic task period"
+      },
+      {
+        "if": "not (PositionMm == PositionMm and PositionMm <= 3.4028234663852886e38 and PositionMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PositionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "pneumatic supply lost; clamp mechanically retained"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory clamp sensors"
+      },
+      {
+        "if": "DriveAlarm",
+        "code": 30,
+        "meaning": "servo press drive fault"
+      },
+      {
+        "if": "State in (20,30,40,50) and not ClampClosed",
+        "code": 31,
+        "meaning": "fixture clamp lost"
+      },
+      {
+        "if": "State in (10,20,30,40) and not WorkpiecePresent",
+        "code": 32,
+        "meaning": "component missing; includes loss during fixture clamping"
+      },
+      {
+        "if": "State in (20,30,40) and ForceN > 1000.0",
+        "code": 33,
+        "meaning": "over-force stop; do not keep pressing to reach depth"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "定位并确认工件",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and RamTop and DriveReady and not DriveAlarm",
+            "goto": 10,
+            "set": {
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "位置模式接近工件",
+        "transitions": [
+          {
+            "if": "PositionMm >= 2.0",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "力控压装并监测插入深度",
+        "transitions": [
+          {
+            "if": "PositionMm > 5.2",
+            "goto": 50,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "PositionMm >= 4.8 and ForceN >= 800.0",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "保持力/位移窗口 300ms",
+        "transitions": [
+          {
+            "if": "ForceN < 800.0 or PositionMm < 4.8 or PositionMm > 5.2",
+            "goto": 50,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 300",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "回程",
+        "transitions": [
+          {
+            "if": "RamTop",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "松夹",
+        "transitions": [
+          {
+            "if": "ClampOpen and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "压装合格",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "压装不合格隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and RamTop and DriveReady and not DriveAlarm and ClampOpen and not ClampClosed) and (PositionMm == PositionMm and PositionMm <= 3.4028234663852886e38 and PositionMm >= -3.4028234663852886e38) and (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "RejectLatched": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (ApproachCmd and RetractCmd)",
+      "not (ForceModeCmd and RetractCmd)",
+      "not (ApproachCmd or ForceModeCmd) or (ClampClosed and WorkpiecePresent)",
+      "not ClampOpenCmd or RamTop",
+      "not (QualityOK and QualityNOK)",
+      "not Fault or not Busy"
+    ],
+    "mechanism": "定位/夹紧轴套或轴承组件 → 位置接近 → 切换伺服力控 → 同时判定压入力和装配深度 → 保压窗口 → 回程 → 松夹 → 输出 OK/NOK；过力与尺寸不合格分别处理。",
+    "sources": [
+      "https://www.kistler.com/CA/en/force-displacement-measurement/C00000111",
+      "https://ip.festo-didactic.com/Infoportal/CPFactoryLab/data/CP-AM-MPRESS/files/manual_en.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "engineering simulation derived from public industrial/teaching equipment mechanisms, not production-site code",
+    "sources": [
+      "https://www.kistler.com/CA/en/force-displacement-measurement/C00000111",
+      "https://ip.festo-didactic.com/Infoportal/CPFactoryLab/data/CP-AM-MPRESS/files/manual_en.pdf"
+    ],
+    "source_supported_mechanism": "定位/夹紧轴套或轴承组件 → 位置接近 → 切换伺服力控 → 同时判定压入力和装配深度 → 保压窗口 → 回程 → 松夹 → 输出 OK/NOK；过力与尺寸不合格分别处理。",
+    "engineering_additions": [
+      "explicit scan semantics and diagnostic codes",
+      "simulated actuator response times and recipe tolerances",
+      "fault latching/reset permissions",
+      "supervisory command names are an abstract integration interface, not an OEM fieldbus map",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "actuator_assumptions": [
+      "Clamp is mechanically latched; close/open are separate commands, both FALSE retains position.",
+      "Vertical axes use a holding mechanism/drive stop; absence of motion commands means hold, not free fall.",
+      "Vacuum load retention needs check valve/reservoir or mechanical retention; VacuumOn is only a supervisory request.",
+      "Tap/press fault reset requires external manual recovery to home/open-clamp conditions; PLC reset does not automatically extract a jammed tool."
+    ],
+    "physical_hardware_validated": false
+  }
+}

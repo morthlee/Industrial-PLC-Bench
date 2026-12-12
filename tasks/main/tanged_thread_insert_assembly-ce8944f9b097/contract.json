@@ -1,0 +1,780 @@
+{
+  "id": "tanged_thread_insert_assembly-ce8944f9b097",
+  "title": "有柄钢丝螺套安装、折柄及废柄回收",
+  "family": "tanged_thread_insert_assembly",
+  "root_family": "tanged_thread_insert_assembly",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "有柄钢丝螺套安装、折柄及废柄回收（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：合格底孔工件与有柄钢丝螺套装入 → 夹紧 → 专用芯轴旋入并反转退出 → 核验顶圈深度及安装扭矩 → 清结果 → 开下方废柄收集 → 独立冲头进入并折断驱动柄 → 保存本件回收脉冲、核验冲击结果 → 退冲头清结果 → 确认废柄收到并停收集 → 松夹分流；安装失败禁止自动折柄，断柄未确认禁止自动退出或再次冲击。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "PilotThreadOK": "BOOL",
+    "InsertReady": "BOOL",
+    "InsertTypeOK": "BOOL",
+    "InstallEnabled": "BOOL",
+    "InstallReady": "BOOL",
+    "InstallBusy": "BOOL",
+    "InstallDone": "BOOL",
+    "InstallAlarm": "BOOL",
+    "MandrelHome": "BOOL",
+    "MandrelStopped": "BOOL",
+    "BreakEnabled": "BOOL",
+    "BreakReady": "BOOL",
+    "BreakBusy": "BOOL",
+    "BreakDone": "BOOL",
+    "BreakAlarm": "BOOL",
+    "PunchHome": "BOOL",
+    "PunchAtTang": "BOOL",
+    "PunchStopped": "BOOL",
+    "TangBroken": "BOOL",
+    "CollectorReady": "BOOL",
+    "CollectorRunning": "BOOL",
+    "CollectorStopped": "BOOL",
+    "TubeClear": "BOOL",
+    "BinFull": "BOOL",
+    "TangReceipt": "BOOL",
+    "TopCoilDepthMm": "REAL",
+    "InstallTorqueNm": "REAL",
+    "BreakStrokeMm": "REAL",
+    "BreakPeakForceN": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "InstallExecute": "BOOL",
+    "InstallAck": "BOOL",
+    "InstallAbort": "BOOL",
+    "PunchAdvanceCmd": "BOOL",
+    "PunchRetractCmd": "BOOL",
+    "BreakExecute": "BOOL",
+    "BreakAck": "BOOL",
+    "BreakAbort": "BOOL",
+    "CollectCmd": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "tanged_thread_insert_assembly",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "PilotThreadOK": "BOOL",
+      "InsertReady": "BOOL",
+      "InsertTypeOK": "BOOL",
+      "InstallEnabled": "BOOL",
+      "InstallReady": "BOOL",
+      "InstallBusy": "BOOL",
+      "InstallDone": "BOOL",
+      "InstallAlarm": "BOOL",
+      "MandrelHome": "BOOL",
+      "MandrelStopped": "BOOL",
+      "BreakEnabled": "BOOL",
+      "BreakReady": "BOOL",
+      "BreakBusy": "BOOL",
+      "BreakDone": "BOOL",
+      "BreakAlarm": "BOOL",
+      "PunchHome": "BOOL",
+      "PunchAtTang": "BOOL",
+      "PunchStopped": "BOOL",
+      "TangBroken": "BOOL",
+      "CollectorReady": "BOOL",
+      "CollectorRunning": "BOOL",
+      "CollectorStopped": "BOOL",
+      "TubeClear": "BOOL",
+      "BinFull": "BOOL",
+      "TangReceipt": "BOOL",
+      "TopCoilDepthMm": "REAL",
+      "InstallTorqueNm": "REAL",
+      "BreakStrokeMm": "REAL",
+      "BreakPeakForceN": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "InstallExecute": "BOOL",
+      "InstallAck": "BOOL",
+      "InstallAbort": "BOOL",
+      "PunchAdvanceCmd": "BOOL",
+      "PunchRetractCmd": "BOOL",
+      "BreakExecute": "BOOL",
+      "BreakAck": "BOOL",
+      "BreakAbort": "BOOL",
+      "CollectCmd": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL"
+    },
+    "states": {
+      "0": {
+        "name": "装入已验合格底孔工件和指定有柄螺套",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and PilotThreadOK and InsertReady and InsertTypeOK and CollectorReady and CollectorStopped and not CollectorRunning and TubeClear and not BinFull and not TangReceipt and MandrelHome and MandrelStopped and InstallReady and not InstallBusy and not InstallDone and PunchHome and not PunchAtTang and PunchStopped and BreakReady and not BreakBusy and not BreakDone and not TangBroken",
+            "goto": 10,
+            "set": {
+              "Installed": "False",
+              "BreakQualified": "False",
+              "TangCollected": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧工件，保持螺套与底孔同轴",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "请求本件螺套安装及反转退出，等待新Busy",
+        "transitions": [
+          {
+            "if": "InstallBusy",
+            "goto": 21,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "21": {
+        "name": "读取螺套顶圈深度及安装扭矩",
+        "transitions": [
+          {
+            "if": "InstallDone and not InstallBusy and TopCoilDepthMm >= 0.75 and TopCoilDepthMm <= 1.5 and InstallTorqueNm >= 0.1 and InstallTorqueNm <= 1.2",
+            "goto": 22,
+            "set": {
+              "Installed": "True"
+            }
+          },
+          {
+            "if": "InstallDone and not InstallBusy",
+            "goto": 22,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "121"
+            }
+          }
+        ]
+      },
+      "22": {
+        "name": "等待安装芯轴退出并停转",
+        "transitions": [
+          {
+            "if": "MandrelHome and MandrelStopped",
+            "goto": 23,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "122"
+            }
+          }
+        ]
+      },
+      "23": {
+        "name": "清除安装结果，归还运动权限",
+        "transitions": [
+          {
+            "if": "MandrelHome and MandrelStopped and InstallReady and not InstallBusy and not InstallDone",
+            "goto": 24,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "123"
+            }
+          }
+        ]
+      },
+      "24": {
+        "name": "安装不合格直接隔离，禁止自动折柄或重装",
+        "transitions": [
+          {
+            "if": "RejectLatched",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "Installed",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "124"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "启动下方废柄收集，确认抽吸通路",
+        "transitions": [
+          {
+            "if": "CollectorRunning and not CollectorStopped",
+            "goto": 31,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "31": {
+        "name": "芯轴净空后断柄冲头进入",
+        "transitions": [
+          {
+            "if": "PunchAtTang and not PunchHome",
+            "goto": 32,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "131"
+            }
+          }
+        ]
+      },
+      "32": {
+        "name": "请求一次断柄冲击并等待新Busy",
+        "transitions": [
+          {
+            "if": "BreakBusy",
+            "goto": 33,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "132"
+            }
+          }
+        ]
+      },
+      "33": {
+        "name": "保存提前到达的废柄脉冲并核验断柄结果",
+        "transitions": [
+          {
+            "if": "TangReceipt and TangBroken and not TangCollected",
+            "goto": 33,
+            "set": {
+              "TangCollected": "True"
+            }
+          },
+          {
+            "if": "BreakDone and not BreakBusy and TangBroken and BreakStrokeMm >= 0.8 and BreakStrokeMm <= 1.2 and BreakPeakForceN >= 80.0 and BreakPeakForceN <= 180.0",
+            "goto": 34,
+            "set": {
+              "BreakQualified": "True"
+            }
+          },
+          {
+            "if": "BreakDone and not BreakBusy and TangBroken",
+            "goto": 34,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "133"
+            }
+          }
+        ]
+      },
+      "34": {
+        "name": "已断柄停冲，冲头退出并继续接收废柄",
+        "transitions": [
+          {
+            "if": "TangReceipt and TangBroken and not TangCollected",
+            "goto": 34,
+            "set": {
+              "TangCollected": "True"
+            }
+          },
+          {
+            "if": "PunchHome and not PunchAtTang and PunchStopped",
+            "goto": 35,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "134"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "冲头归位后清断柄结果",
+        "transitions": [
+          {
+            "if": "TangReceipt and not TangCollected",
+            "goto": 35,
+            "set": {
+              "TangCollected": "True"
+            }
+          },
+          {
+            "if": "PunchHome and not PunchAtTang and PunchStopped and BreakReady and not BreakBusy and not BreakDone and not TangBroken",
+            "goto": 36,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "36": {
+        "name": "必须确认本件废柄进入收集器",
+        "transitions": [
+          {
+            "if": "TangReceipt and not TangCollected",
+            "goto": 36,
+            "set": {
+              "TangCollected": "True"
+            }
+          },
+          {
+            "if": "TangCollected",
+            "goto": 37,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "136"
+            }
+          }
+        ]
+      },
+      "37": {
+        "name": "停收集器并确认停止，再允许松夹",
+        "transitions": [
+          {
+            "if": "CollectorStopped and not CollectorRunning",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "137"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "机构净空及废柄处理完成后松夹分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and Installed and BreakQualified and TangCollected and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "螺套安装及废柄处理合格待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "不合格总成隔离，不自动重新安装",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,21,22,23,24,30,31,32,33,34,35,36,37)",
+      "ClampOpenCmd": "State == 80 and MandrelHome and MandrelStopped and InstallReady and not InstallBusy and not InstallDone and PunchHome and not PunchAtTang and PunchStopped and BreakReady and not BreakBusy and not BreakDone and not TangBroken and CollectorStopped and not CollectorRunning",
+      "InstallExecute": "State == 20 and PunchHome and not PunchAtTang and PunchStopped and BreakReady and not BreakBusy and not BreakDone and not TangBroken and ClampClosed and WorkpiecePresent",
+      "InstallAck": "State == 23 and MandrelHome and MandrelStopped",
+      "InstallAbort": "State == 999",
+      "PunchAdvanceCmd": "State == 31 and MandrelHome and MandrelStopped and InstallReady and not InstallBusy and not InstallDone and CollectorRunning and Installed and ClampClosed",
+      "BreakExecute": "State == 32 and MandrelHome and MandrelStopped and InstallReady and not InstallBusy and not InstallDone and PunchAtTang and Installed and CollectorRunning and ClampClosed",
+      "PunchRetractCmd": "State == 34 and TangBroken and PunchStopped and not BreakBusy and MandrelHome and MandrelStopped and InstallReady and not InstallBusy and not InstallDone",
+      "BreakAck": "State == 35 and PunchHome and PunchStopped",
+      "BreakAbort": "State == 999",
+      "CollectCmd": "State in (30,31,32,33,34,35,36,999) and CollectorReady and TubeClear and not BinFull",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (TopCoilDepthMm == TopCoilDepthMm and TopCoilDepthMm <= 3.4028234663852886e38 and TopCoilDepthMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "TopCoilDepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (InstallTorqueNm == InstallTorqueNm and InstallTorqueNm <= 3.4028234663852886e38 and InstallTorqueNm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "InstallTorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (BreakStrokeMm == BreakStrokeMm and BreakStrokeMm <= 3.4028234663852886e38 and BreakStrokeMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "BreakStrokeMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (BreakPeakForceN == BreakPeakForceN and BreakPeakForceN <= 3.4028234663852886e38 and BreakPeakForceN >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "BreakPeakForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "fixture/actuator supply lost"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory fixture feedback"
+      },
+      {
+        "if": "not InstallEnabled or InstallAlarm or not BreakEnabled or BreakAlarm",
+        "code": 7,
+        "meaning": "installation or punch controller unavailable"
+      },
+      {
+        "if": "State in (10,20,21,22,23,24,30,31,32,33,34,35,36,37) and not WorkpiecePresent",
+        "code": 8,
+        "meaning": "part lost during assembly"
+      },
+      {
+        "if": "State in (20,21,22,23,24,30,31,32,33,34,35,36,37) and not ClampClosed",
+        "code": 9,
+        "meaning": "fixture datum lost"
+      },
+      {
+        "if": "State in (10,20) and (not PilotThreadOK or not InsertReady or not InsertTypeOK)",
+        "code": 10,
+        "meaning": "prequalified pilot thread or correct insert missing"
+      },
+      {
+        "if": "(InstallBusy and InstallDone) or (BreakBusy and BreakDone)",
+        "code": 11,
+        "meaning": "contradictory handshake"
+      },
+      {
+        "if": "PunchHome and PunchAtTang",
+        "code": 12,
+        "meaning": "contradictory punch position"
+      },
+      {
+        "if": "CollectorRunning and CollectorStopped",
+        "code": 13,
+        "meaning": "contradictory collection state"
+      },
+      {
+        "if": "InstallBusy and State not in (20,21,23)",
+        "code": 14,
+        "meaning": "unsolicited installation"
+      },
+      {
+        "if": "InstallDone and State not in (21,22,23)",
+        "code": 15,
+        "meaning": "stale installation result"
+      },
+      {
+        "if": "State == 21 and not InstallBusy and not InstallDone",
+        "code": 16,
+        "meaning": "installation vanished before result"
+      },
+      {
+        "if": "State in (10,20,21,22,23,24) and not (PunchHome and not PunchAtTang and PunchStopped and BreakReady and not BreakBusy and not BreakDone and not TangBroken)",
+        "code": 17,
+        "meaning": "punch must stay clear throughout mandrel operation"
+      },
+      {
+        "if": "State in (30,31,32,33,34,35,36,37,80) and not (MandrelHome and MandrelStopped and InstallReady and not InstallBusy and not InstallDone)",
+        "code": 18,
+        "meaning": "mandrel must remain clear throughout tang handling"
+      },
+      {
+        "if": "State in (10,20,21,22,23,24,30) and TangReceipt",
+        "code": 19,
+        "meaning": "stale or unsolicited tang receipt"
+      },
+      {
+        "if": "BreakBusy and State not in (32,33,35)",
+        "code": 20,
+        "meaning": "unsolicited punch strike"
+      },
+      {
+        "if": "BreakDone and State not in (33,34,35)",
+        "code": 21,
+        "meaning": "stale punch result"
+      },
+      {
+        "if": "State == 33 and not BreakBusy and not BreakDone",
+        "code": 22,
+        "meaning": "punch cycle vanished without result"
+      },
+      {
+        "if": "State in (32,33) and not PunchAtTang",
+        "code": 23,
+        "meaning": "punch left working position"
+      },
+      {
+        "if": "State in (31,32,33,34,35,36) and (not CollectorRunning or CollectorStopped)",
+        "code": 24,
+        "meaning": "collection lost during tang handling"
+      },
+      {
+        "if": "State in (30,31,32,33,34,35,36) and (not CollectorReady or not TubeClear or BinFull)",
+        "code": 25,
+        "meaning": "collection route unavailable"
+      },
+      {
+        "if": "State == 33 and BreakDone and not BreakBusy and not TangBroken",
+        "code": 26,
+        "meaning": "unbroken tang; no automatic withdrawal/re-strike"
+      },
+      {
+        "if": "State in (33,34) and TangReceipt and not TangBroken",
+        "code": 27,
+        "meaning": "receipt without confirmed broken tang"
+      },
+      {
+        "if": "State in (33,34,35,36) and TangReceipt and TangCollected",
+        "code": 28,
+        "meaning": "multiple receipts for one insert"
+      },
+      {
+        "if": "State == 34 and (not TangBroken or not PunchStopped or BreakBusy)",
+        "code": 29,
+        "meaning": "do not withdraw an active or unconfirmed punch"
+      },
+      {
+        "if": "State in (35,36,37,80) and (not PunchHome or PunchAtTang or not PunchStopped)",
+        "code": 30,
+        "meaning": "punch clearance lost before release"
+      },
+      {
+        "if": "TopCoilDepthMm < 0.0 or InstallTorqueNm < 0.0 or BreakStrokeMm < 0.0 or BreakPeakForceN < 0.0",
+        "code": 31,
+        "meaning": "invalid signed measurement"
+      }
+    ],
+    "initial_latches": {
+      "Installed": false,
+      "BreakQualified": false,
+      "TangCollected": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and ClampOpen and not ClampClosed and InstallEnabled and not InstallAlarm and BreakEnabled and not BreakAlarm and MandrelHome and MandrelStopped and InstallReady and not InstallBusy and not InstallDone and PunchHome and not PunchAtTang and PunchStopped and BreakReady and not BreakBusy and not BreakDone and not TangBroken and CollectorStopped and not CollectorRunning and TubeClear and not BinFull and not TangReceipt) and (TopCoilDepthMm == TopCoilDepthMm and TopCoilDepthMm <= 3.4028234663852886e38 and TopCoilDepthMm >= -3.4028234663852886e38) and (InstallTorqueNm == InstallTorqueNm and InstallTorqueNm <= 3.4028234663852886e38 and InstallTorqueNm >= -3.4028234663852886e38) and (BreakStrokeMm == BreakStrokeMm and BreakStrokeMm <= 3.4028234663852886e38 and BreakStrokeMm >= -3.4028234663852886e38) and (BreakPeakForceN == BreakPeakForceN and BreakPeakForceN <= 3.4028234663852886e38 and BreakPeakForceN >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (22,23,24) or Installed or RejectLatched",
+      "State not in (30,31,32,33,34,35,36,37,90) or Installed",
+      "State not in (34,35,36,37) or BreakQualified or RejectLatched",
+      "State != 37 or TangCollected",
+      "State != 80 or RejectLatched or (Installed and BreakQualified and TangCollected)",
+      "State != 90 or (Installed and BreakQualified and TangCollected and not RejectLatched)",
+      "State != 91 or RejectLatched"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (InstallExecute and InstallAck)",
+      "not (BreakExecute and BreakAck)",
+      "not (PunchAdvanceCmd and PunchRetractCmd)",
+      "not InstallExecute or (PunchHome and not PunchAtTang and PunchStopped and BreakReady and not BreakBusy and not BreakDone and not TangBroken and ClampClosed and WorkpiecePresent)",
+      "not (PunchAdvanceCmd or BreakExecute or PunchRetractCmd) or (MandrelHome and MandrelStopped and InstallReady and not InstallBusy and not InstallDone and Installed and ClampClosed and WorkpiecePresent)",
+      "not BreakExecute or (PunchAtTang and CollectorRunning and not CollectorStopped)",
+      "not PunchRetractCmd or (TangBroken and PunchStopped and not BreakBusy)",
+      "not ClampOpenCmd or (MandrelHome and MandrelStopped and InstallReady and not InstallBusy and not InstallDone and PunchHome and not PunchAtTang and PunchStopped and BreakReady and not BreakBusy and not BreakDone and not TangBroken and CollectorStopped and not CollectorRunning)",
+      "not QualityOK or (Installed and BreakQualified and TangCollected and not RejectLatched)",
+      "not QualityNOK or RejectLatched",
+      "not Fault or (InstallAbort and BreakAbort and not Busy)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 3000,
+      "thread_pitch_mm": 1.0,
+      "top_coil_depth_mm": [
+        0.75,
+        1.5
+      ],
+      "installation_torque_nm": [
+        0.1,
+        1.2
+      ],
+      "punch_stroke_mm": [
+        0.8,
+        1.2
+      ],
+      "punch_peak_n": [
+        80.0,
+        180.0
+      ],
+      "scope": "Illustrative tanged through-hole insert assembly; prepared tapped hole and insert identification are externally qualified"
+    },
+    "mechanism": "合格底孔工件与有柄钢丝螺套装入 → 夹紧 → 专用芯轴旋入并反转退出 → 核验顶圈深度及安装扭矩 → 清结果 → 开下方废柄收集 → 独立冲头进入并折断驱动柄 → 保存本件回收脉冲、核验冲击结果 → 退冲头清结果 → 确认废柄收到并停收集 → 松夹分流；安装失败禁止自动折柄，断柄未确认禁止自动退出或再次冲击。",
+    "sources": [
+      "https://www.boellhoff.com/de-en/products/assembly-technology/installation-of-helicoil-thread-inserts/",
+      "https://res.cloudinary.com/syndigo-sbd-ps/image/upload/q_auto/Stanley%20Engineered%20Fastening%20%28SEF%29/Public/sef-resources/library/user-manuals-and-documentation/HeliCoil_CatalogueHC2000_rev9.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.boellhoff.com/de-en/products/assembly-technology/installation-of-helicoil-thread-inserts/",
+      "https://res.cloudinary.com/syndigo-sbd-ps/image/upload/q_auto/Stanley%20Engineered%20Fastening%20%28SEF%29/Public/sef-resources/library/user-manuals-and-documentation/HeliCoil_CatalogueHC2000_rev9.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Dedicated mandrel installation of wire-thread inserts into qualified prepared holding threads",
+      "Separate tang break-off after installation for tanged inserts; tangless/Smart products excluded"
+    ],
+    "engineering_additions": [
+      "Through-hole fixture, below-hole collector and per-tang receipt sensor are engineered integration choices, not stock supplier I/O",
+      "One-mm pitch and 0.75–1.5mm top-coil depth are an illustrative production recipe; torque/strike windows and actuator times are engineering assumptions",
+      "The installation controller owns mandrel engagement and reverse withdrawal; the PLC supervises fresh Busy/Done/Ack",
+      "PilotThreadOK and InsertTypeOK represent external qualification; no material strength, calibration or final fastener load test is claimed",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "blind_rivet_head_check-21b89672bc5f",
+  "title": "自动拉铆：退枪后铆头轮廓检查",
+  "family": "blind_rivet_head_check",
+  "root_family": "automatic_blind_riveting",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 464,
+    "function_blocks": 2,
+    "declared_states": 19,
+    "declared_transitions": 42,
+    "sustained_states": 0,
+    "retained_process_latches": 5,
+    "input_scalars": 48,
+    "real_inputs": 6,
+    "output_scalars": 24,
+    "global_fault_guards": 44
+  },
+  "verification_counts": {
+    "functional_scenarios": 50,
+    "functional_scans": 1896,
+    "lean_trace_theorems": 44,
+    "lean_safety_theorems": 25,
+    "lean_projection_theorems": 35,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 22
+  },
+  "sha256": {
+    "contract.json": "b2f0d3d904b2958c4ee88f01729b861c020717e8f5ca280363084b376fcd2a0e",
+    "reference.st": "daf75e25d1e3a6714abe9c9de621a78ea60b52ca12a774899345e9d2de3766b3",
+    "vectors.txt.gz": "f1a0364f0177066ccaaed0911680f950d6e714984e42b6fa5a87aaff8852e793",
+    "model.smv": "79fa40dccf45eb3687f8d11d98a7ca4fface5fc419e8603457f620c0f19c20e6"
+  }
+}

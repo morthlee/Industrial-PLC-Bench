@@ -1,0 +1,431 @@
+{
+  "id": "peck_drilling-b4e90c8ff26b",
+  "title": "深孔分步进给与全退刀排屑",
+  "family": "peck_drilling",
+  "root_family": "peck_drilling",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "深孔分步进给与全退刀排屑（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：同一次夹紧内按 3/6/9 mm 分步钻削，每段到深度后全退至排屑平面并等待，再进给下一段；最终回位停转才松夹。PLC监督专用进给轴，不生成CNC插补。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "HeadTop": "BOOL",
+    "SpindleAtSpeed": "BOOL",
+    "SpindleStopped": "BOOL",
+    "CoolantFlowOK": "BOOL",
+    "PositionMm": "REAL",
+    "AxisReady": "BOOL",
+    "AxisAlarm": "BOOL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "SpindleRun": "BOOL",
+    "FeedDown": "BOOL",
+    "FeedUp": "BOOL",
+    "CoolantRun": "BOOL",
+    "TargetDepthMm": "REAL",
+    "PeckCount": "DINT"
+  },
+  "industrial_contract": {
+    "family": "peck_drilling",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "dwell_ms": 500,
+      "coolant_option": "latched from CoolantSelected at cycle start",
+      "total_depth_mm": 9.0,
+      "increment_mm": 3.0,
+      "retract_plane_mm": 0.0,
+      "peck_dwell_ms": 150,
+      "chip_clear_ms": 100
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "HeadTop": "BOOL",
+      "SpindleAtSpeed": "BOOL",
+      "SpindleStopped": "BOOL",
+      "CoolantFlowOK": "BOOL",
+      "PositionMm": "REAL",
+      "AxisReady": "BOOL",
+      "AxisAlarm": "BOOL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "SpindleRun": "BOOL",
+      "FeedDown": "BOOL",
+      "FeedUp": "BOOL",
+      "CoolantRun": "BOOL",
+      "TargetDepthMm": "REAL",
+      "PeckCount": "DINT"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,30,40,45,50,55,70)",
+      "ClampOpenCmd": "State == 80 and HeadTop and SpindleStopped",
+      "SpindleRun": "State in (20,30,40,45,50,55)",
+      "FeedDown": "State == 40",
+      "FeedUp": "State == 50",
+      "CoolantRun": "State in (30,40,45,50,55,60)",
+      "TargetDepthMm": "DepthTarget",
+      "PeckCount": "Pecks"
+    },
+    "initial_latches": {
+      "DepthTarget": 0.0,
+      "Pecks": 0
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety-chain permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator cycle abort; supervised recovery required"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost during cycle"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic task period"
+      },
+      {
+        "if": "not (PositionMm == PositionMm and PositionMm <= 3.4028234663852886e38 and PositionMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PositionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "pneumatic supply lost; clamp mechanically retained"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory clamp sensors"
+      },
+      {
+        "if": "AxisAlarm or (State not in (0,90,999) and not AxisReady)",
+        "code": 50,
+        "meaning": "feed drive unavailable"
+      },
+      {
+        "if": "PositionMm < -0.1 or PositionMm > 9.5",
+        "code": 51,
+        "meaning": "feed position outside allowed travel"
+      },
+      {
+        "if": "HeadTop and PositionMm > 0.1",
+        "code": 52,
+        "meaning": "home switch disagrees with encoder"
+      },
+      {
+        "if": "State in (20,30,40,45,50,55,70) and not ClampClosed",
+        "code": 58,
+        "meaning": "fixture clamp lost"
+      },
+      {
+        "if": "State in (20,30,40,45,50,55,70) and not WorkpiecePresent",
+        "code": 59,
+        "meaning": "part lost"
+      },
+      {
+        "if": "State in (30,40,45,50,55) and not SpindleAtSpeed",
+        "code": 60,
+        "meaning": "spindle speed lost"
+      },
+      {
+        "if": "State in (30,40,45,50,55) and State != 30 and not CoolantFlowOK",
+        "code": 61,
+        "meaning": "coolant lost"
+      },
+      {
+        "if": "SpindleAtSpeed and SpindleStopped",
+        "code": 62,
+        "meaning": "contradictory spindle feedback"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "装件与启动",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and HeadTop and SpindleStopped and AxisReady and not AxisAlarm",
+            "goto": 10,
+            "set": {
+              "DepthTarget": "3.0",
+              "Pecks": "0"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "主轴到速",
+        "transitions": [
+          {
+            "if": "SpindleAtSpeed",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "冷却确认",
+        "transitions": [
+          {
+            "if": "CoolantFlowOK",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "进给至本次深度",
+        "transitions": [
+          {
+            "if": "PositionMm >= DepthTarget",
+            "goto": 45,
+            "set": {
+              "Pecks": "Pecks + 1"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "本次孔底停留",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 150",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "全退到排屑平面",
+        "transitions": [
+          {
+            "if": "HeadTop",
+            "goto": 55,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "排屑等待并选择下一段",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 100 and DepthTarget >= 9.0",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 100",
+            "goto": 40,
+            "set": {
+              "DepthTarget": "DepthTarget + 3.0"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "最终主轴停转确认",
+        "transitions": [
+          {
+            "if": "SpindleStopped",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "松夹",
+        "transitions": [
+          {
+            "if": "ClampOpen",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "深孔完成",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and ClampOpen and not ClampClosed and HeadTop and SpindleStopped and not SpindleAtSpeed and AxisReady and not AxisAlarm and PositionMm >= -0.1 and PositionMm <= 0.1) and (PositionMm == PositionMm and PositionMm <= 3.4028234663852886e38 and PositionMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (FeedDown and FeedUp)",
+      "not FeedDown or (ClampClosed and WorkpiecePresent and SpindleAtSpeed and CoolantFlowOK)",
+      "not ClampOpenCmd or (HeadTop and SpindleStopped)"
+    ],
+    "mechanism": "同一次夹紧内按 3/6/9 mm 分步钻削，每段到深度后全退至排屑平面并等待，再进给下一段；最终回位停转才松夹。PLC监督专用进给轴，不生成CNC插补。",
+    "sources": [
+      "https://legacy-aem.haascnc.com/content/haascnc/en/service/codes-settings.type=gcode.machine=mill.value=G83.html"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "engineering simulation derived from public industrial/teaching equipment mechanisms, not production-site code",
+    "sources": [
+      "https://legacy-aem.haascnc.com/content/haascnc/en/service/codes-settings.type=gcode.machine=mill.value=G83.html"
+    ],
+    "source_supported_mechanism": "同一次夹紧内按 3/6/9 mm 分步钻削，每段到深度后全退至排屑平面并等待，再进给下一段；最终回位停转才松夹。PLC监督专用进给轴，不生成CNC插补。",
+    "engineering_additions": [
+      "explicit scan semantics and diagnostic codes",
+      "simulated actuator response times and recipe tolerances",
+      "fault latching/reset permissions",
+      "supervisory command names are an abstract integration interface, not an OEM fieldbus map",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "actuator_assumptions": [
+      "Clamp is mechanically latched; close/open are separate commands, both FALSE retains position.",
+      "Vertical axes use a holding mechanism/drive stop; absence of motion commands means hold, not free fall.",
+      "Vacuum load retention needs check valve/reservoir or mechanical retention; VacuumOn is only a supervisory request.",
+      "Tap/press fault reset requires external manual recovery to home/open-clamp conditions; PLC reset does not automatically extract a jammed tool."
+    ],
+    "physical_hardware_validated": false
+  }
+}

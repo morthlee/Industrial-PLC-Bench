@@ -1,0 +1,785 @@
+{
+  "id": "plastic_boss_heat_staking_head_inspection-941a5b383781",
+  "title": "热铆固定金属支架后独立铆头几何与可见裂纹检测",
+  "family": "plastic_boss_heat_staking_head_inspection",
+  "root_family": "plastic_boss_heat_staking",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "热铆固定金属支架后独立铆头几何与可见裂纹检测（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：塑料基体的柱穿过金属支架孔且贴合 → 夹紧定位 → 模头局部加热 → 接触建立轻压力 → 塑料柱受热压形成铆头 → 保温保压停留 → 关加热、保持压力气冷 → 确认材料固化及模头温度 → 卸力退头 → 停冷却松夹。超行程件同样冷却卸力后隔离，不自动重铆。 对热铆过程合格件保持夹紧，模头冷却卸力退回并停气后，独立获取铆头全区域新检测；核对最终高度、最小/最大直径和可见裂纹，结果清除后松夹。原成形行程NOK不进入几何检测，几何NOK不自动重铆。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "ToolHome": "BOOL",
+    "ToolContact": "BOOL",
+    "FormEnd": "BOOL",
+    "AxisStopped": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "TemperatureValid": "BOOL",
+    "HeatingActive": "BOOL",
+    "CoolFlow": "BOOL",
+    "PartSolidified": "BOOL",
+    "MaterialQualified": "BOOL",
+    "StackSeated": "BOOL",
+    "ToolTempC": "REAL",
+    "ForceN": "REAL",
+    "FormTravelMm": "REAL",
+    "InspectReady": "BOOL",
+    "InspectBusy": "BOOL",
+    "InspectDone": "BOOL",
+    "InspectAlarm": "BOOL",
+    "ReferenceValid": "BOOL",
+    "HeadCoverageComplete": "BOOL",
+    "HeadCrackVisible": "BOOL",
+    "InspectRecipe": "DINT",
+    "HeadHeightMm": "REAL",
+    "MinHeadDiameterMm": "REAL",
+    "MaxHeadDiameterMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "HeatEnable": "BOOL",
+    "ApproachCmd": "BOOL",
+    "FormAdvanceCmd": "BOOL",
+    "ForceHoldCmd": "BOOL",
+    "CoolAirCmd": "BOOL",
+    "ToolReturnCmd": "BOOL",
+    "AbortCmd": "BOOL",
+    "Quarantine": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "InspectExecute": "BOOL",
+    "InspectAck": "BOOL",
+    "InspectAbort": "BOOL",
+    "InspectRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "plastic_boss_heat_staking_head_inspection",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "ToolHome": "BOOL",
+      "ToolContact": "BOOL",
+      "FormEnd": "BOOL",
+      "AxisStopped": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "TemperatureValid": "BOOL",
+      "HeatingActive": "BOOL",
+      "CoolFlow": "BOOL",
+      "PartSolidified": "BOOL",
+      "MaterialQualified": "BOOL",
+      "StackSeated": "BOOL",
+      "ToolTempC": "REAL",
+      "ForceN": "REAL",
+      "FormTravelMm": "REAL",
+      "InspectReady": "BOOL",
+      "InspectBusy": "BOOL",
+      "InspectDone": "BOOL",
+      "InspectAlarm": "BOOL",
+      "ReferenceValid": "BOOL",
+      "HeadCoverageComplete": "BOOL",
+      "HeadCrackVisible": "BOOL",
+      "InspectRecipe": "DINT",
+      "HeadHeightMm": "REAL",
+      "MinHeadDiameterMm": "REAL",
+      "MaxHeadDiameterMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "HeatEnable": "BOOL",
+      "ApproachCmd": "BOOL",
+      "FormAdvanceCmd": "BOOL",
+      "ForceHoldCmd": "BOOL",
+      "CoolAirCmd": "BOOL",
+      "ToolReturnCmd": "BOOL",
+      "AbortCmd": "BOOL",
+      "Quarantine": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "InspectExecute": "BOOL",
+      "InspectAck": "BOOL",
+      "InspectAbort": "BOOL",
+      "InspectRequest": "DINT"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "(State in (10,20,25,30,35,40,50,60,70,75)) or State in (200,201,202)",
+      "ClampOpenCmd": "State == 80 and ToolHome and AxisStopped and ForceN <= 5.0 and not HeatingActive and not CoolFlow and ToolTempC <= 70.0 and PartSolidified and not HeatingActive and InspectReady and not InspectBusy and not InspectDone",
+      "HeatEnable": "State in (20,25,30,35)",
+      "ApproachCmd": "State == 25 and TemperatureValid and ToolTempC >= 200.0 and ToolTempC <= 220.0 and ClampClosed and WorkpiecePresent and StackSeated",
+      "FormAdvanceCmd": "State == 30 and ToolContact and TemperatureValid and ToolTempC >= 200.0 and ToolTempC <= 220.0 and ClampClosed and WorkpiecePresent and StackSeated",
+      "ForceHoldCmd": "State in (30,35,40,50)",
+      "CoolAirCmd": "State in (40,50,60,70) or (State == 999 and HeatStarted)",
+      "ToolReturnCmd": "State == 70 and Cooled and Unloaded and ForceN <= 5.0 and ToolTempC <= 70.0 and PartSolidified and not HeatingActive",
+      "AbortCmd": "State == 999",
+      "Quarantine": "RejectLatched or (State == 999 and HeatStarted)",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "InspectExecute": "State == 200 and ClampClosed and WorkpiecePresent and StackSeated and ToolHome and AxisStopped and ForceN <= 5.0 and ToolTempC <= 70.0 and PartSolidified and not HeatingActive and not CoolFlow and ReferenceValid and not InspectAlarm",
+      "InspectAck": "State == 202",
+      "InspectAbort": "State == 999",
+      "InspectRequest": "3"
+    },
+    "states": {
+      "0": {
+        "name": "装入带塑料柱基体和贴合金属支架",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and StackSeated and MaterialQualified and ClampOpen and ToolHome and AxisStopped and not HeatingActive and not CoolFlow and InspectReady and not InspectBusy and not InspectDone",
+            "goto": 10,
+            "set": {
+              "HeatStarted": "False",
+              "Formed": "False",
+              "Dwelled": "False",
+              "Cooled": "False",
+              "Unloaded": "False",
+              "StakeQualified": "False",
+              "RejectLatched": "False",
+              "HeadQualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "定位夹紧基体和支架",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "模头原位脉冲升温至合格窗口",
+        "transitions": [
+          {
+            "if": "TemperatureValid and ToolTempC >= 200.0 and ToolTempC <= 220.0 and HeatingActive",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "热模头接触塑料柱并建立轻压力",
+        "transitions": [
+          {
+            "if": "ToolContact and ForceN >= 80.0 and ForceN <= 120.0",
+            "goto": 30,
+            "set": {
+              "HeatStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "受热塑料柱在型腔内压形成头",
+        "transitions": [
+          {
+            "if": "FormEnd and AxisStopped and FormTravelMm >= 1.8 and FormTravelMm <= 2.2",
+            "goto": 35,
+            "set": {
+              "Formed": "True",
+              "StakeQualified": "True"
+            }
+          },
+          {
+            "if": "FormEnd and AxisStopped",
+            "goto": 35,
+            "set": {
+              "Formed": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "成形位置保持热量和压力完成规定停留",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 1000",
+            "goto": 40,
+            "set": {
+              "Dwelled": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "保持成形压力，关闭加热并建立冷却气流",
+        "transitions": [
+          {
+            "if": "not HeatingActive and CoolFlow",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "持续保压冷却，确认工件固化和模头温度",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 500 and ToolTempC <= 70.0 and PartSolidified and not HeatingActive",
+            "goto": 60,
+            "set": {
+              "Cooled": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "冷却完成后卸除模头压力",
+        "transitions": [
+          {
+            "if": "ForceN <= 5.0",
+            "goto": 70,
+            "set": {
+              "Unloaded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "低温且已卸力，模头返回原位",
+        "transitions": [
+          {
+            "if": "ToolHome and AxisStopped",
+            "goto": 75,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "模头净空后停止冷却气流",
+        "transitions": [
+          {
+            "if": "not CoolFlow and RejectLatched",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "not CoolFlow and StakeQualified and not RejectLatched",
+            "goto": 200,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "净空、卸力、停止加热后松夹分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and StakeQualified and not RejectLatched and HeadQualified",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "热铆过程合格待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "成形行程不合格隔离，禁止自动再次热铆",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "200": {
+        "name": "保留冷却完成件，请求独立铆头轮廓与可见裂纹检查",
+        "transitions": [
+          {
+            "if": "InspectBusy",
+            "goto": 201,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "201": {
+        "name": "核对完整铆头区域的新结果，过程合格不能替代几何合格",
+        "transitions": [
+          {
+            "if": "InspectDone and not InspectBusy and HeadHeightMm >= 0.9 and HeadHeightMm <= 1.1 and MinHeadDiameterMm >= 3.8 and MaxHeadDiameterMm <= 4.2 and not HeadCrackVisible",
+            "goto": 202,
+            "set": {
+              "HeadQualified": "True"
+            }
+          },
+          {
+            "if": "InspectDone and not InspectBusy",
+            "goto": 202,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "301"
+            }
+          }
+        ]
+      },
+      "202": {
+        "name": "清独立检测事务后松夹分流",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "302"
+            }
+          }
+        ]
+      }
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "guarded cell safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (ToolTempC == ToolTempC and ToolTempC <= 3.4028234663852886e38 and ToolTempC >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ToolTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (FormTravelMm == FormTravelMm and FormTravelMm <= 3.4028234663852886e38 and FormTravelMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "FormTravelMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (HeadHeightMm == HeadHeightMm and HeadHeightMm <= 3.4028234663852886e38 and HeadHeightMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "HeadHeightMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MinHeadDiameterMm == MinHeadDiameterMm and MinHeadDiameterMm <= 3.4028234663852886e38 and MinHeadDiameterMm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "MinHeadDiameterMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MaxHeadDiameterMm == MaxHeadDiameterMm and MaxHeadDiameterMm <= 3.4028234663852886e38 and MaxHeadDiameterMm >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "MaxHeadDiameterMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not DriveReady or DriveAlarm",
+        "code": 5,
+        "meaning": "fixture or drive unavailable"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory fixture feedback"
+      },
+      {
+        "if": "ToolHome and (ToolContact or FormEnd)",
+        "code": 7,
+        "meaning": "contradictory tool positions"
+      },
+      {
+        "if": "not TemperatureValid or ToolTempC < 0.0 or ToolTempC > 250.0",
+        "code": 8,
+        "meaning": "thermometry invalid or hard overtemperature"
+      },
+      {
+        "if": "ForceN < 0.0 or ForceN > 150.0 or FormTravelMm < 0.0 or FormTravelMm > 2.5",
+        "code": 9,
+        "meaning": "force or travel hard limit"
+      },
+      {
+        "if": "State in (10,20,25,30,35,40,50,60,70,75) and (not WorkpiecePresent or not StackSeated)",
+        "code": 10,
+        "meaning": "base/bracket seating lost"
+      },
+      {
+        "if": "State in (20,25,30,35,40,50,60,70,75) and not ClampClosed",
+        "code": 11,
+        "meaning": "fixture retention lost"
+      },
+      {
+        "if": "State in (10,20,25,30,35) and not MaterialQualified",
+        "code": 12,
+        "meaning": "material and tooling qualification lost"
+      },
+      {
+        "if": "State in (0,10,20,75,80,90,91) and not ToolHome",
+        "code": 13,
+        "meaning": "tool obstructs preparation or handling"
+      },
+      {
+        "if": "State in (25,30,35) and not (TemperatureValid and ToolTempC >= 200.0 and ToolTempC <= 220.0)",
+        "code": 14,
+        "meaning": "forming outside thermal window"
+      },
+      {
+        "if": "State in (30,35,40,50,60) and not ToolContact",
+        "code": 15,
+        "meaning": "contact lost before cooled unloading"
+      },
+      {
+        "if": "State in (30,35,40,50) and not (ForceN >= 80.0 and ForceN <= 120.0)",
+        "code": 16,
+        "meaning": "forming/solidification force interrupted"
+      },
+      {
+        "if": "State in (35,40,50,60) and (not FormEnd or not AxisStopped)",
+        "code": 17,
+        "meaning": "formed position drifted during dwell/cooling"
+      },
+      {
+        "if": "State in (0,10,50,60,70,75,80,90,91) and HeatingActive",
+        "code": 18,
+        "meaning": "unexpected heating after stop confirmation"
+      },
+      {
+        "if": "State in (50,60,70) and not CoolFlow",
+        "code": 19,
+        "meaning": "post-cooling air interrupted"
+      },
+      {
+        "if": "State in (60,70,75,80,90,91) and not (ToolTempC <= 70.0 and PartSolidified and not HeatingActive)",
+        "code": 20,
+        "meaning": "solidification qualification or release temperature lost"
+      },
+      {
+        "if": "State in (70,75,80,90,91) and ForceN > 5.0",
+        "code": 21,
+        "meaning": "tool return/handling while loaded"
+      },
+      {
+        "if": "InspectAlarm or not ReferenceValid",
+        "code": 700,
+        "meaning": "head metrology unavailable"
+      },
+      {
+        "if": "InspectBusy and InspectDone",
+        "code": 701,
+        "meaning": "contradictory inspection transaction"
+      },
+      {
+        "if": "InspectBusy and State not in (200,201,202)",
+        "code": 702,
+        "meaning": "unrequested inspection"
+      },
+      {
+        "if": "InspectDone and State not in (201,202)",
+        "code": 703,
+        "meaning": "stale result cannot qualify this head"
+      },
+      {
+        "if": "State == 201 and not InspectBusy and not InspectDone",
+        "code": 704,
+        "meaning": "inspection transaction disappeared"
+      },
+      {
+        "if": "State in (201,202) and InspectDone and (InspectRecipe != 3 or not HeadCoverageComplete)",
+        "code": 705,
+        "meaning": "wrong recipe or incomplete head region"
+      },
+      {
+        "if": "State in (200,201,202) and (not (ClampClosed and WorkpiecePresent and StackSeated) or not (ToolHome and AxisStopped and ForceN <= 5.0 and ToolTempC <= 70.0 and PartSolidified and not HeatingActive and not CoolFlow))",
+        "code": 706,
+        "meaning": "fixture, solidification or tool-clearance condition lost"
+      },
+      {
+        "if": "State not in (200,201,202,999) and not (InspectReady and not InspectBusy and not InspectDone)",
+        "code": 707,
+        "meaning": "uncleared inspection blocks forming and release"
+      },
+      {
+        "if": "HeadHeightMm < 0.0 or MinHeadDiameterMm < 0.0 or MaxHeadDiameterMm < MinHeadDiameterMm",
+        "code": 708,
+        "meaning": "invalid unsigned or inconsistent geometry"
+      }
+    ],
+    "initial_latches": {
+      "HeatStarted": false,
+      "Formed": false,
+      "Dwelled": false,
+      "Cooled": false,
+      "Unloaded": false,
+      "StakeQualified": false,
+      "RejectLatched": false,
+      "HeadQualified": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and DriveReady and not DriveAlarm and TemperatureValid and ToolTempC >= 0.0 and ToolTempC <= 70.0 and not HeatingActive and not CoolFlow and ToolHome and AxisStopped and ForceN <= 5.0 and ClampOpen and not ClampClosed and not WorkpiecePresent and InspectReady and not InspectBusy and not InspectDone and ReferenceValid and not InspectAlarm) and (ToolTempC == ToolTempC and ToolTempC <= 3.4028234663852886e38 and ToolTempC >= -3.4028234663852886e38) and (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38) and (FormTravelMm == FormTravelMm and FormTravelMm <= 3.4028234663852886e38 and FormTravelMm >= -3.4028234663852886e38) and (HeadHeightMm == HeadHeightMm and HeadHeightMm <= 3.4028234663852886e38 and HeadHeightMm >= -3.4028234663852886e38) and (MinHeadDiameterMm == MinHeadDiameterMm and MinHeadDiameterMm <= 3.4028234663852886e38 and MinHeadDiameterMm >= -3.4028234663852886e38) and (MaxHeadDiameterMm == MaxHeadDiameterMm and MaxHeadDiameterMm <= 3.4028234663852886e38 and MaxHeadDiameterMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (30,35,40,50,60,70,75,80,90,91) or HeatStarted",
+      "State not in (35,40,50,60,70,75,80,90,91) or (Formed and (StakeQualified or RejectLatched))",
+      "State not in (40,50,60,70,75,80,90,91) or Dwelled",
+      "State not in (60,70,75,80,90,91) or Cooled",
+      "State not in (70,75,80,90,91) or Unloaded",
+      "State != 90 or (StakeQualified and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State not in (200,201,202) or (HeatStarted and Formed and Dwelled and Cooled and Unloaded and StakeQualified)",
+      "State not in (202,80) or HeadQualified or RejectLatched",
+      "State != 90 or HeadQualified"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (HeatEnable and CoolAirCmd)",
+      "not (ToolReturnCmd and (ApproachCmd or FormAdvanceCmd or ForceHoldCmd))",
+      "not (ApproachCmd or FormAdvanceCmd) or (TemperatureValid and ToolTempC >= 200.0 and ToolTempC <= 220.0 and ClampClosed and WorkpiecePresent and StackSeated)",
+      "not ToolReturnCmd or (Cooled and Unloaded and ForceN <= 5.0 and ToolTempC <= 70.0 and PartSolidified and not HeatingActive)",
+      "not ClampOpenCmd or (ToolHome and AxisStopped and ForceN <= 5.0 and not HeatingActive and not CoolFlow and Cooled and Unloaded)",
+      "not QualityOK or (Formed and Dwelled and Cooled and Unloaded and StakeQualified and not RejectLatched)",
+      "not QualityNOK or (Cooled and Unloaded and RejectLatched)",
+      "not Fault or (AbortCmd and not HeatEnable and not ApproachCmd and not FormAdvanceCmd and not ToolReturnCmd and not ClampOpenCmd)",
+      "not InspectExecute or (ClampClosed and WorkpiecePresent and StackSeated and ToolHome and AxisStopped and ForceN <= 5.0 and ToolTempC <= 70.0 and PartSolidified and not HeatingActive and not CoolFlow and StakeQualified)",
+      "not (InspectExecute and InspectAck)",
+      "not QualityOK or HeadQualified",
+      "not (HeatEnable or ApproachCmd or FormAdvanceCmd or ClampOpenCmd) or (InspectReady and not InspectBusy and not InspectDone)",
+      "not Fault or InspectAbort"
+    ],
+    "recipe": {
+      "transition_timeout_ms": 5000,
+      "scan_ms": 50,
+      "forming_window_c": [
+        200.0,
+        220.0
+      ],
+      "force_window_n": [
+        80.0,
+        120.0
+      ],
+      "forming_travel_mm": [
+        1.8,
+        2.2
+      ],
+      "dwell_ms": 1000,
+      "minimum_cooling_ms": 500,
+      "release_tool_max_c": 70.0,
+      "scope": "Illustrative externally qualified material/thermode recipe, not a universal polymer setting",
+      "head_height_mm": [
+        0.9,
+        1.1
+      ],
+      "head_diameter_mm": [
+        3.8,
+        4.2
+      ],
+      "inspection_recipe": 3
+    },
+    "mechanism": "塑料基体的柱穿过金属支架孔且贴合 → 夹紧定位 → 模头局部加热 → 接触建立轻压力 → 塑料柱受热压形成铆头 → 保温保压停留 → 关加热、保持压力气冷 → 确认材料固化及模头温度 → 卸力退头 → 停冷却松夹。超行程件同样冷却卸力后隔离，不自动重铆。 对热铆过程合格件保持夹紧，模头冷却卸力退回并停气后，独立获取铆头全区域新检测；核对最终高度、最小/最大直径和可见裂纹，结果清除后松夹。原成形行程NOK不进入几何检测，几何NOK不自动重铆。",
+    "sources": [
+      "https://www.amadaweldtech.eu/knowlegde-base/heat-staking",
+      "https://www.branson.emerson.com/en/heat-staking",
+      "https://thermalpress.com/thermal-staking-probe-tip-design-guide/",
+      "https://www.bdtronic.com/en-en/heat-staking-machines/fully-automatic-heatstaking"
+    ],
+    "process_family": "plastic_boss_heat_staking",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.amadaweldtech.eu/knowlegde-base/heat-staking",
+      "https://www.branson.emerson.com/en/heat-staking",
+      "https://thermalpress.com/thermal-staking-probe-tip-design-guide/",
+      "https://www.bdtronic.com/en-en/heat-staking-machines/fully-automatic-heatstaking"
+    ],
+    "source_supported_mechanism": [
+      "Local heat and force reform a plastic boss to retain another component",
+      "Pulsed thermode staking can use compressed-air cooling under maintained pressure before release",
+      "Finished stake geometry has distinct height and width requirements; automatic heat-staking systems can integrate riveting-result inspection"
+    ],
+    "engineering_additions": [
+      "Independent servo/force and thermal controllers own regulation; PLC supervises a prequalified fixture and recipe",
+      "The post passes through a fully seated bracket; material, tip cavity, boss volume and pressure resistance are externally qualified",
+      "200-220C, 80-120N, 1.8-2.2mm and dwell/cooling limits are illustrative engineering values, not vendor settings",
+      "PartSolidified is an independent externally validated process permissive; tool temperature alone does not prove internal polymer temperature",
+      "Process completion does not establish head geometry, pull-out strength or product certification",
+      "Heat-started faults require quarantine and supervised recovery; fixture retention and pressure release on power loss need independent hardware",
+      "Independent calibrated optics remain outside the thermode/fixture envelope and cover the complete specified head region",
+      "0.9-1.1mm head height and 3.8-4.2mm min/max diameters are illustrative drawing dimensions requiring compatible boss volume and tip cavity qualification",
+      "Visible crack and geometry checks do not certify subsurface integrity, head retention strength or absence of hidden defects",
+      "Forming-travel NOK bypasses metrology after safe cooling/unload; metrology NOK rejects without reforming",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

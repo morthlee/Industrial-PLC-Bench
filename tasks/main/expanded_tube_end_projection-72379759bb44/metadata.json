@@ -1,0 +1,40 @@
+{
+  "id": "expanded_tube_end_projection-72379759bb44",
+  "title": "管板胀接后突出量检测",
+  "family": "expanded_tube_end_projection",
+  "root_family": "tube_sheet_roller_expansion",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 668,
+    "function_blocks": 2,
+    "declared_states": 27,
+    "declared_transitions": 57,
+    "sustained_states": 0,
+    "retained_process_latches": 31,
+    "input_scalars": 72,
+    "real_inputs": 9,
+    "output_scalars": 29,
+    "global_fault_guards": 45
+  },
+  "verification_counts": {
+    "functional_scenarios": 143,
+    "functional_scans": 10956,
+    "lean_trace_theorems": 75,
+    "lean_safety_theorems": 32,
+    "lean_projection_theorems": 66,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 29
+  },
+  "sha256": {
+    "contract.json": "4d5f43a49c0fbf2a749f4f32c3e259fb99578dc8c810bff778b157d561ee5e63",
+    "reference.st": "d31209ce6d2e5a6804e0ad809e7c88b83d73eb522c8a0f1e474293c627d200c8",
+    "vectors.txt.gz": "ee1619a27ff3af161c3e5b41b1675458841de934b0d3e108bd65299e6fbf9235",
+    "model.smv": "8e68d558343d5e8a9a998dfae6abf3e05cf3d88a97dc1a5d59b1e87351f7d1b1"
+  }
+}

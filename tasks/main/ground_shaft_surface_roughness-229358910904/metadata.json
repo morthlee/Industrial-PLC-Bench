@@ -1,0 +1,40 @@
+{
+  "id": "ground_shaft_surface_roughness-229358910904",
+  "title": "外圆磨削后粗糙度质量判定",
+  "family": "ground_shaft_surface_roughness",
+  "root_family": "inprocess_cylindrical_plunge_grinding",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 669,
+    "function_blocks": 2,
+    "declared_states": 23,
+    "declared_transitions": 52,
+    "sustained_states": 0,
+    "retained_process_latches": 27,
+    "input_scalars": 75,
+    "real_inputs": 11,
+    "output_scalars": 34,
+    "global_fault_guards": 41
+  },
+  "verification_counts": {
+    "functional_scenarios": 149,
+    "functional_scans": 13287,
+    "lean_trace_theorems": 76,
+    "lean_safety_theorems": 40,
+    "lean_projection_theorems": 67,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 37
+  },
+  "sha256": {
+    "contract.json": "5b424b633653e5bf446451d7a40fc86bb25ada9ce3c20e9828e6d82d089d8c85",
+    "reference.st": "68eb58854c53c0d99dff14fbaf7bd9b898c9574eb54d34cd02998453d4bca9b9",
+    "vectors.txt.gz": "5d61bc420c28d5abd10ab18f26e3291036b02dd98b0cda32d5d0af14fc3c0a31",
+    "model.smv": "b89dd871440ffa0ce95ff05d82748c58b7620923a899f5f200fc6a3d7dffe7db"
+  }
+}

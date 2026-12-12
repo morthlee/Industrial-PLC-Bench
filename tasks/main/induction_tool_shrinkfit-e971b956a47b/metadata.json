@@ -1,0 +1,41 @@
+{
+  "id": "induction_tool_shrinkfit-e971b956a47b",
+  "title": "刀具感应热装与分段空气液体冷却",
+  "family": "induction_tool_shrinkfit",
+  "root_family": "induction_tool_shrinkfit",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "heldout_10"
+  ],
+  "metrics": {
+    "loc_noncomment": 289,
+    "function_blocks": 2,
+    "declared_states": 13,
+    "declared_transitions": 25,
+    "sustained_states": 0,
+    "retained_process_latches": 3,
+    "input_scalars": 24,
+    "real_inputs": 2,
+    "output_scalars": 19,
+    "global_fault_guards": 24
+  },
+  "verification_counts": {
+    "functional_scenarios": 26,
+    "functional_scans": 11639,
+    "lean_trace_theorems": 37,
+    "lean_safety_theorems": 19,
+    "lean_projection_theorems": 28,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 16
+  },
+  "sha256": {
+    "contract.json": "a61796afb335a9f14ea1380aa9c8a1c683a2b88cf30404b8f902cabfc31d409e",
+    "reference.st": "c6dd47cb9481ca85c4fb0d0e50710691381d808d9a4f96009ffaa4f032ffabe1",
+    "vectors.txt.gz": "9e96c4774eca74a9217d72bac02a7235604b09241796150a005c40ebb6a07a86",
+    "model.smv": "87e81943bba82b69b11a9da77ff5cfbcd4bc9149cd7e28124c4fef1f8021e757"
+  }
+}

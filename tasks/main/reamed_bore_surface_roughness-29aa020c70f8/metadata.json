@@ -1,0 +1,40 @@
+{
+  "id": "reamed_bore_surface_roughness-29aa020c70f8",
+  "title": "精铰后内孔粗糙度判定",
+  "family": "reamed_bore_surface_roughness",
+  "root_family": "continuous_through_hole_finish_reaming",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 663,
+    "function_blocks": 2,
+    "declared_states": 22,
+    "declared_transitions": 47,
+    "sustained_states": 0,
+    "retained_process_latches": 27,
+    "input_scalars": 95,
+    "real_inputs": 19,
+    "output_scalars": 34,
+    "global_fault_guards": 52
+  },
+  "verification_counts": {
+    "functional_scenarios": 187,
+    "functional_scans": 36255,
+    "lean_trace_theorems": 76,
+    "lean_safety_theorems": 42,
+    "lean_projection_theorems": 67,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 39
+  },
+  "sha256": {
+    "contract.json": "92481c8e26cc18fc54a1d3030e81d83638c6812ba3322f5b89c82b15d4439818",
+    "reference.st": "e4a0f8909b16c5ed8454c780ee9fa1f24b72a1ab364a98d426d895977daa755e",
+    "vectors.txt.gz": "924f64255bb9cf8e82680da179065c6289266a6e2976e8f211673032795a978a",
+    "model.smv": "b535da860821d3b95361c0c6ef3bb093f72b6aab566572b6764db51bc06883e8"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "indexed_drilling_tsc_check_after-5d51257509ba",
+  "title": "同夹装分度双孔加工：中心冷却与after刀具检查",
+  "family": "indexed_drilling_tsc_check_after",
+  "root_family": "indexed_drilling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 429,
+    "function_blocks": 2,
+    "declared_states": 22,
+    "declared_transitions": 46,
+    "sustained_states": 0,
+    "retained_process_latches": 4,
+    "input_scalars": 33,
+    "real_inputs": 2,
+    "output_scalars": 24,
+    "global_fault_guards": 39
+  },
+  "verification_counts": {
+    "functional_scenarios": 42,
+    "functional_scans": 2962,
+    "lean_trace_theorems": 43,
+    "lean_safety_theorems": 29,
+    "lean_projection_theorems": 34,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 26
+  },
+  "sha256": {
+    "contract.json": "2c041cd55f7a8ddfea3ae4a96372c9b2908f54550ad4c1205ef1a2779c1c4bf4",
+    "reference.st": "aaf08799871a7b3ae0b136597ad04a5c4584a9fcac96c07acec7db0c6680e955",
+    "vectors.txt.gz": "38ae52269b87e4d372032dee3a7feb89055ffe9fe565890a0367427dc4913f02",
+    "model.smv": "49ea838b8f43d74df3f14703c9e66a7a180e18ff075b846c56c12a7e9b51cb12"
+  }
+}

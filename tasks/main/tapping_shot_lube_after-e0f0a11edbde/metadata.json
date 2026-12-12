@@ -1,0 +1,40 @@
+{
+  "id": "tapping_shot_lube_after-e0f0a11edbde",
+  "title": "短孔刚性攻丝：定量喷油＋后验刀",
+  "family": "tapping_shot_lube_after",
+  "root_family": "tapping",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 495,
+    "function_blocks": 2,
+    "declared_states": 20,
+    "declared_transitions": 42,
+    "sustained_states": 0,
+    "retained_process_latches": 4,
+    "input_scalars": 33,
+    "real_inputs": 3,
+    "output_scalars": 25,
+    "global_fault_guards": 37
+  },
+  "verification_counts": {
+    "functional_scenarios": 44,
+    "functional_scans": 1850,
+    "lean_trace_theorems": 44,
+    "lean_safety_theorems": 32,
+    "lean_projection_theorems": 35,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 29
+  },
+  "sha256": {
+    "contract.json": "4f784c0890ca92f6d63be1d8126c5216fdcb63a7954a2330924f45bb3b3a95a7",
+    "reference.st": "b045c9d0095996f57bcf4533dc3736bc00a5c5e7de495a195a7368e82bb0153d",
+    "vectors.txt.gz": "431c23e79c6239db27aad7986d4d8139d351f76e3723d6e9a277abe9347ecb93",
+    "model.smv": "0fa9d9214a308c3afa5565026412ad971f285c0de1f06a80de8d00542b63aa0f"
+  }
+}

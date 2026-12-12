@@ -1,0 +1,41 @@
+{
+  "id": "rolled_thread_go_ring-279c9de27e79",
+  "title": "轴肩外螺纹滚压后全长通规中间检查",
+  "family": "rolled_thread_go_ring",
+  "root_family": "shouldered_tangential_thread_rolling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "upgrade_15_child"
+  ],
+  "metrics": {
+    "loc_noncomment": 440,
+    "function_blocks": 2,
+    "declared_states": 19,
+    "declared_transitions": 41,
+    "sustained_states": 0,
+    "retained_process_latches": 10,
+    "input_scalars": 49,
+    "real_inputs": 5,
+    "output_scalars": 24,
+    "global_fault_guards": 37
+  },
+  "verification_counts": {
+    "functional_scenarios": 83,
+    "functional_scans": 6406,
+    "lean_trace_theorems": 49,
+    "lean_safety_theorems": 24,
+    "lean_projection_theorems": 40,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 21
+  },
+  "sha256": {
+    "contract.json": "65f9ba93349e7fca1cbc7a8c47a7324145fa81666422b78ecebb743f1b4c4c65",
+    "reference.st": "eaecab5208c39322fccba7b88f73cb3566761e833f3cf3f390a6783e2b9d9b10",
+    "vectors.txt.gz": "9814cbe1b8505daedf9d5d96ab1157e92d90bd9ec2be94388628acd1f3b4e116",
+    "model.smv": "44516e4de32602eb490cf263edb609a3b3b48dad79367e29970a7ca9afefec03"
+  }
+}

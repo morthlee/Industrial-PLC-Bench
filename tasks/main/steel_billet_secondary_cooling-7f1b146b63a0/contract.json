@@ -1,0 +1,428 @@
+{
+  "id": "steel_billet_secondary_cooling-7f1b146b63a0",
+  "title": "钢坯连铸二冷三区随拉速供水及热尾坯持续冷却",
+  "family": "steel_billet_secondary_cooling",
+  "root_family": "steel_billet_secondary_cooling",
+  "cohort": "main",
+  "domain": "process_manufacturing",
+  "regime": "continuous_operation",
+  "requirements": "钢坯连铸二冷三区随拉速供水及热尾坯持续冷却（流程工业，连续运行控制）PLC 监督控制功能块 DUT。\n工艺机制：钢坯连铸二冷三区水量监督：炉次/钢种水表资格→总管投运→实测流量建立→持续拉速分档供水→跨档重建流量→浇铸结束仍保持尾坯冷却→独立确认无热坯及尾部清空→停泵断流。故障撤销浇铸许可但仍请求预先合格的应急冷却；冷却需求不等于实际冷却送达。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "HeatMatched": "BOOL",
+    "SteelGradeQualified": "BOOL",
+    "CoolingTableQualified": "BOOL",
+    "EmergencyRecipeQualified": "BOOL",
+    "SpeedValid": "BOOL",
+    "FlowMetersValid": "BOOL",
+    "PressureValid": "BOOL",
+    "PumpReady": "BOOL",
+    "PumpRunning": "BOOL",
+    "PumpAlarm": "BOOL",
+    "FilterReady": "BOOL",
+    "EndCast": "BOOL",
+    "CastActive": "BOOL",
+    "HotMetalPresent": "BOOL",
+    "TailClearVerified": "BOOL",
+    "IndependentReleaseVerified": "BOOL",
+    "CastSpeedMMin": "REAL",
+    "HeaderBar": "REAL",
+    "Zone1LMin": "REAL",
+    "Zone2LMin": "REAL",
+    "Zone3LMin": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "CoolingPumpCmd": "BOOL",
+    "CasterRunPermit": "BOOL",
+    "CasterHoldRequest": "BOOL",
+    "EmergencyCoolingDemand": "BOOL",
+    "ResidualCooling": "BOOL",
+    "CampaignComplete": "BOOL",
+    "Zone1SetLMin": "REAL",
+    "Zone2SetLMin": "REAL",
+    "Zone3SetLMin": "REAL"
+  },
+  "industrial_contract": {
+    "family": "steel_billet_secondary_cooling",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "HeatMatched": "BOOL",
+      "SteelGradeQualified": "BOOL",
+      "CoolingTableQualified": "BOOL",
+      "EmergencyRecipeQualified": "BOOL",
+      "SpeedValid": "BOOL",
+      "FlowMetersValid": "BOOL",
+      "PressureValid": "BOOL",
+      "PumpReady": "BOOL",
+      "PumpRunning": "BOOL",
+      "PumpAlarm": "BOOL",
+      "FilterReady": "BOOL",
+      "EndCast": "BOOL",
+      "CastActive": "BOOL",
+      "HotMetalPresent": "BOOL",
+      "TailClearVerified": "BOOL",
+      "IndependentReleaseVerified": "BOOL",
+      "CastSpeedMMin": "REAL",
+      "HeaderBar": "REAL",
+      "Zone1LMin": "REAL",
+      "Zone2LMin": "REAL",
+      "Zone3LMin": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "CoolingPumpCmd": "BOOL",
+      "CasterRunPermit": "BOOL",
+      "CasterHoldRequest": "BOOL",
+      "EmergencyCoolingDemand": "BOOL",
+      "ResidualCooling": "BOOL",
+      "CampaignComplete": "BOOL",
+      "Zone1SetLMin": "REAL",
+      "Zone2SetLMin": "REAL",
+      "Zone3SetLMin": "REAL"
+    },
+    "states": {
+      "0": {
+        "name": "确认炉次、钢种和二冷表，尚未引入热坯前投运供水",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and HeatMatched and SteelGradeQualified and CoolingTableQualified and EmergencyRecipeQualified and SpeedValid and FlowMetersValid and PressureValid and PumpReady and FilterReady and not PumpAlarm and not CastActive and not HotMetalPresent and TailClearVerified and IndependentReleaseVerified and not PumpRunning and Zone1LMin <= 0.1 and Zone2LMin <= 0.1 and Zone3LMin <= 0.1",
+            "goto": 10,
+            "set": {
+              "CoolingRequired": "False",
+              "WaterReady": "False",
+              "FlowSettled": "False",
+              "EndSeen": "False",
+              "TailCleared": "False",
+              "ShutdownVerified": "False",
+              "Band": "0 if CastSpeedMMin < 0.8 else (1 if CastSpeedMMin <= 1.2 else 2)"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "建立二冷总管压力和实际泵运行",
+        "transitions": [
+          {
+            "if": "PumpReady and not PumpAlarm and FilterReady and PumpRunning and HeaderBar >= 2.0 and HeaderBar <= 6.0",
+            "goto": 20,
+            "set": {
+              "WaterReady": "True",
+              "CoolingRequired": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "按锁定拉速区间调整三区流量，实测跟踪后归还浇铸许可",
+        "transitions": [
+          {
+            "if": "((Band == 0 and Zone1LMin >= 54.0 and Zone1LMin <= 66.0 and Zone2LMin >= 36.0 and Zone2LMin <= 44.0 and Zone3LMin >= 18.0 and Zone3LMin <= 22.0) or (Band == 1 and Zone1LMin >= 81.0 and Zone1LMin <= 99.0 and Zone2LMin >= 54.0 and Zone2LMin <= 66.0 and Zone3LMin >= 27.0 and Zone3LMin <= 33.0) or (Band == 2 and Zone1LMin >= 108.0 and Zone1LMin <= 132.0 and Zone2LMin >= 72.0 and Zone2LMin <= 88.0 and Zone3LMin >= 36.0 and Zone3LMin <= 44.0))",
+            "goto": 30,
+            "set": {
+              "FlowSettled": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "持续按钢种水表供水；拉速跨区间须重新建立实测流量",
+        "transitions": [
+          {
+            "if": "EndCast",
+            "goto": 40,
+            "set": {
+              "EndSeen": "True"
+            }
+          },
+          {
+            "if": "Band != (0 if CastSpeedMMin < 0.8 else (1 if CastSpeedMMin <= 1.2 else 2))",
+            "goto": 20,
+            "set": {
+              "Band": "0 if CastSpeedMMin < 0.8 else (1 if CastSpeedMMin <= 1.2 else 2)",
+              "FlowSettled": "False"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "浇铸结束后持续尾坯冷却，等待独立物料清空与热态释放反馈",
+        "transitions": [
+          {
+            "if": "not CastActive and not HotMetalPresent and TailClearVerified and IndependentReleaseVerified",
+            "goto": 50,
+            "set": {
+              "TailCleared": "True",
+              "CoolingRequired": "False"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "热坯确认离开后二冷退出，等待泵停和实测断流",
+        "transitions": [
+          {
+            "if": "not PumpRunning and Zone1LMin <= 0.1 and Zone2LMin <= 0.1 and Zone3LMin <= 0.1",
+            "goto": 90,
+            "set": {
+              "ShutdownVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "本次供水作业结束；不代表钢坯冶金质量合格",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "CoolingPumpCmd": "State in (10,20,30,40) or ((State == 999 and (CoolingRequired or HotMetalPresent or CastActive)) or (State in (0,90) and (HotMetalPresent or CastActive)))",
+      "CasterRunPermit": "State == 30 and HeatMatched and SteelGradeQualified and CoolingTableQualified and EmergencyRecipeQualified and SpeedValid and FlowMetersValid and PressureValid and PumpReady and not PumpAlarm and FilterReady and PumpRunning and HeaderBar >= 2.0 and HeaderBar <= 6.0 and ((Band == 0 and Zone1LMin >= 54.0 and Zone1LMin <= 66.0 and Zone2LMin >= 36.0 and Zone2LMin <= 44.0 and Zone3LMin >= 18.0 and Zone3LMin <= 22.0) or (Band == 1 and Zone1LMin >= 81.0 and Zone1LMin <= 99.0 and Zone2LMin >= 54.0 and Zone2LMin <= 66.0 and Zone3LMin >= 27.0 and Zone3LMin <= 33.0) or (Band == 2 and Zone1LMin >= 108.0 and Zone1LMin <= 132.0 and Zone2LMin >= 72.0 and Zone2LMin <= 88.0 and Zone3LMin >= 36.0 and Zone3LMin <= 44.0)) and not EndCast",
+      "CasterHoldRequest": "State != 30 or EndCast or not (HeatMatched and SteelGradeQualified and CoolingTableQualified and EmergencyRecipeQualified and SpeedValid and FlowMetersValid and PressureValid) or not (PumpReady and not PumpAlarm and FilterReady and PumpRunning and HeaderBar >= 2.0 and HeaderBar <= 6.0) or not (((Band == 0 and Zone1LMin >= 54.0 and Zone1LMin <= 66.0 and Zone2LMin >= 36.0 and Zone2LMin <= 44.0 and Zone3LMin >= 18.0 and Zone3LMin <= 22.0) or (Band == 1 and Zone1LMin >= 81.0 and Zone1LMin <= 99.0 and Zone2LMin >= 54.0 and Zone2LMin <= 66.0 and Zone3LMin >= 27.0 and Zone3LMin <= 33.0) or (Band == 2 and Zone1LMin >= 108.0 and Zone1LMin <= 132.0 and Zone2LMin >= 72.0 and Zone2LMin <= 88.0 and Zone3LMin >= 36.0 and Zone3LMin <= 44.0)))",
+      "EmergencyCoolingDemand": "(State == 999 and (CoolingRequired or HotMetalPresent or CastActive)) or (State in (0,90) and (HotMetalPresent or CastActive))",
+      "ResidualCooling": "State == 40",
+      "CampaignComplete": "State == 90",
+      "Zone1SetLMin": "30.0 if State == 40 or ((State == 999 and (CoolingRequired or HotMetalPresent or CastActive)) or (State in (0,90) and (HotMetalPresent or CastActive))) else ((60.0 if Band == 0 else (90.0 if Band == 1 else 120.0)) if State in (10,20,30) else 0.0)",
+      "Zone2SetLMin": "20.0 if State == 40 or ((State == 999 and (CoolingRequired or HotMetalPresent or CastActive)) or (State in (0,90) and (HotMetalPresent or CastActive))) else ((40.0 if Band == 0 else (60.0 if Band == 1 else 80.0)) if State in (10,20,30) else 0.0)",
+      "Zone3SetLMin": "10.0 if State == 40 or ((State == 999 and (CoolingRequired or HotMetalPresent or CastActive)) or (State in (0,90) and (HotMetalPresent or CastActive))) else ((20.0 if Band == 0 else (30.0 if Band == 1 else 40.0)) if State in (10,20,30) else 0.0)"
+    },
+    "initial_latches": {
+      "CoolingRequired": false,
+      "WaterReady": false,
+      "FlowSettled": false,
+      "EndSeen": false,
+      "TailCleared": false,
+      "ShutdownVerified": false,
+      "Band": 1
+    },
+    "proof_invariants": [
+      "Band >= 0 and Band <= 2",
+      "State not in (20,30,40,50,90) or WaterReady",
+      "State not in (20,30,40) or CoolingRequired",
+      "State not in (50,90) or (TailCleared and EndSeen and not CoolingRequired)",
+      "State != 30 or FlowSettled",
+      "State != 40 or EndSeen",
+      "State != 90 or ShutdownVerified"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent plant protection unavailable; withdraw casting permission but retain required cooling demand"
+      },
+      {
+        "if": "StopCmd and State not in (0,90)",
+        "code": 2,
+        "meaning": "abnormal stop; hot strand still requires cooling"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90)",
+        "code": 3,
+        "meaning": "automatic supervision lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid sampled scan period"
+      },
+      {
+        "if": "not (CastSpeedMMin == CastSpeedMMin and CastSpeedMMin <= 3.4028234663852886e38 and CastSpeedMMin >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "CastSpeedMMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (HeaderBar == HeaderBar and HeaderBar <= 3.4028234663852886e38 and HeaderBar >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "HeaderBar is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (Zone1LMin == Zone1LMin and Zone1LMin <= 3.4028234663852886e38 and Zone1LMin >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "Zone1LMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (Zone2LMin == Zone2LMin and Zone2LMin <= 3.4028234663852886e38 and Zone2LMin >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "Zone2LMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (Zone3LMin == Zone3LMin and Zone3LMin <= 3.4028234663852886e38 and Zone3LMin >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "Zone3LMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "State in (10,20,30,40,50) and (not (HeatMatched and SteelGradeQualified and CoolingTableQualified and EmergencyRecipeQualified and SpeedValid and FlowMetersValid and PressureValid) or PumpAlarm or not PumpReady or not FilterReady)",
+        "code": 5,
+        "meaning": "invalid grade, instrument or supply qualification"
+      },
+      {
+        "if": "State in (20,30,40) and not (PumpReady and not PumpAlarm and FilterReady and PumpRunning and HeaderBar >= 2.0 and HeaderBar <= 6.0)",
+        "code": 6,
+        "meaning": "cooling header unavailable"
+      },
+      {
+        "if": "State == 30 and not EndCast and Band == (0 if CastSpeedMMin < 0.8 else (1 if CastSpeedMMin <= 1.2 else 2)) and not (((Band == 0 and Zone1LMin >= 54.0 and Zone1LMin <= 66.0 and Zone2LMin >= 36.0 and Zone2LMin <= 44.0 and Zone3LMin >= 18.0 and Zone3LMin <= 22.0) or (Band == 1 and Zone1LMin >= 81.0 and Zone1LMin <= 99.0 and Zone2LMin >= 54.0 and Zone2LMin <= 66.0 and Zone3LMin >= 27.0 and Zone3LMin <= 33.0) or (Band == 2 and Zone1LMin >= 108.0 and Zone1LMin <= 132.0 and Zone2LMin >= 72.0 and Zone2LMin <= 88.0 and Zone3LMin >= 36.0 and Zone3LMin <= 44.0)))",
+        "code": 7,
+        "meaning": "steady flow lost without a commanded flow-band transition"
+      },
+      {
+        "if": "State == 50 and not (not CastActive and not HotMetalPresent and TailClearVerified and IndependentReleaseVerified)",
+        "code": 8,
+        "meaning": "hot material or invalid tail clearance during shutdown"
+      },
+      {
+        "if": "CastSpeedMMin < 0.0 or CastSpeedMMin > 2.0 or HeaderBar < 0.0 or HeaderBar > 10.0 or Zone1LMin < 0.0 or Zone1LMin > 200.0 or Zone2LMin < 0.0 or Zone2LMin > 200.0 or Zone3LMin < 0.0 or Zone3LMin > 200.0",
+        "code": 9,
+        "meaning": "invalid engineering measurement range"
+      }
+    ],
+    "reset_guard": "(SafetyOK and HeatMatched and SteelGradeQualified and CoolingTableQualified and EmergencyRecipeQualified and SpeedValid and FlowMetersValid and PressureValid and not CastActive and not HotMetalPresent and TailClearVerified and IndependentReleaseVerified and not WorkpiecePresent) and (CastSpeedMMin == CastSpeedMMin and CastSpeedMMin <= 3.4028234663852886e38 and CastSpeedMMin >= -3.4028234663852886e38) and (HeaderBar == HeaderBar and HeaderBar <= 3.4028234663852886e38 and HeaderBar >= -3.4028234663852886e38) and (Zone1LMin == Zone1LMin and Zone1LMin <= 3.4028234663852886e38 and Zone1LMin >= -3.4028234663852886e38) and (Zone2LMin == Zone2LMin and Zone2LMin <= 3.4028234663852886e38 and Zone2LMin >= -3.4028234663852886e38) and (Zone3LMin == Zone3LMin and Zone3LMin <= 3.4028234663852886e38 and Zone3LMin >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "invariants": [
+      "not CasterRunPermit or (State == 30 and WaterReady and FlowSettled and HeatMatched and SteelGradeQualified and CoolingTableQualified and EmergencyRecipeQualified and SpeedValid and FlowMetersValid and PressureValid and PumpReady and not PumpAlarm and FilterReady and PumpRunning and HeaderBar >= 2.0 and HeaderBar <= 6.0 and ((Band == 0 and Zone1LMin >= 54.0 and Zone1LMin <= 66.0 and Zone2LMin >= 36.0 and Zone2LMin <= 44.0 and Zone3LMin >= 18.0 and Zone3LMin <= 22.0) or (Band == 1 and Zone1LMin >= 81.0 and Zone1LMin <= 99.0 and Zone2LMin >= 54.0 and Zone2LMin <= 66.0 and Zone3LMin >= 27.0 and Zone3LMin <= 33.0) or (Band == 2 and Zone1LMin >= 108.0 and Zone1LMin <= 132.0 and Zone2LMin >= 72.0 and Zone2LMin <= 88.0 and Zone3LMin >= 36.0 and Zone3LMin <= 44.0)) and not EndCast)",
+      "not Fault or not CasterRunPermit",
+      "not (Fault and (CoolingRequired or HotMetalPresent or CastActive)) or (EmergencyCoolingDemand and CoolingPumpCmd and Zone1SetLMin == 30.0 and Zone2SetLMin == 20.0 and Zone3SetLMin == 10.0)",
+      "not ResidualCooling or (CoolingRequired and EndSeen and CoolingPumpCmd)",
+      "not CampaignComplete or (TailCleared and ShutdownVerified and not CoolingRequired)",
+      "not CasterRunPermit or not CasterHoldRequest",
+      "Zone1SetLMin >= 0.0 and Zone1SetLMin <= 120.0 and Zone2SetLMin >= 0.0 and Zone2SetLMin <= 80.0 and Zone3SetLMin >= 0.0 and Zone3SetLMin <= 40.0"
+    ],
+    "temporal_profile": {
+      "kind": "continuous-process-v1",
+      "sustained_states": {
+        "30": "Stable continuous casting; no forced end of campaign",
+        "40": "Residual cooling while hot tail remains"
+      },
+      "termination_scope": "Startup, flow-band settling and cold shutdown must leave within their timeout. Continuous casting and hot-tail cooling may persist indefinitely without operator or material-clearance feedback."
+    },
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "speed_bands_m_min": [
+        0.8,
+        1.2
+      ],
+      "zone_l_min": [
+        [
+          60.0,
+          40.0,
+          20.0
+        ],
+        [
+          90.0,
+          60.0,
+          30.0
+        ],
+        [
+          120.0,
+          80.0,
+          40.0
+        ]
+      ],
+      "emergency_l_min": [
+        30.0,
+        20.0,
+        10.0
+      ]
+    },
+    "sources": [
+      "https://www.primetals.com/en/metals-magazine/a-new-strategy-for-secondary-cooling-in-continuous-casting",
+      "https://www.jstage.jst.go.jp/article/tetsutohagane1955/70/9/70_9_1022/_article"
+    ],
+    "mechanism": "钢坯连铸二冷三区水量监督：炉次/钢种水表资格→总管投运→实测流量建立→持续拉速分档供水→跨档重建流量→浇铸结束仍保持尾坯冷却→独立确认无热坯及尾部清空→停泵断流。故障撤销浇铸许可但仍请求预先合格的应急冷却；冷却需求不等于实际冷却送达。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.primetals.com/en/metals-magazine/a-new-strategy-for-secondary-cooling-in-continuous-casting",
+      "https://www.jstage.jst.go.jp/article/tetsutohagane1955/70/9/70_9_1022/_article"
+    ],
+    "source_supported_mechanism": [
+      "Primetals describes zoned secondary spray cooling and the importance of nozzle operating range and uniformity. Published continuous-casting control work uses actual water flow and casting speed to regulate secondary water."
+    ],
+    "engineering_additions": [
+      "This is a Level1 three-zone supervisory example, not a thermal-solidification model or a vendor recipe. Speed bands0.8/1.2m/min, zone flows and2–6bar pressure require qualification for grade, section, nozzle and caster. Grade/cooling-table identity is checked before and during operation.",
+      "Independent inner flow controllers own valves and PID. The illustrative plant uses200ms first-order tracking; actual flow feedback gates casting permission. Cross-band changes enter bounded settling. Casting speed is supplied by the upstream controller; this program does not command strand motion or molten-steel pouring.",
+      "The dedicated abnormal-stop circuit must implement the independently qualified emergency cooling demand even when normal automation or SafetyOK is lost. These setpoints are an interface request, not proof of physical water delivery or an emergency operating recommendation. A site hazard analysis governs actual pumps, stored energy, backup supply and caster coordination.",
+      "EndCast does not mean the hot strand has left. TailClearVerified, HotMetalPresent, CastActive and independent release confirmation must agree before water shutdown. Missing tail clearance can keep residual cooling active indefinitely. No safety property forces cooling off after a fixed campaign timer.",
+      "WorkpiecePresent identifies an active campaign request; CycleDone and GoodCount indicate completion of this supervisory operation, not metallurgical product acceptance. Tests use shortened event schedules solely to exercise control transitions; production campaigns may run indefinitely.",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

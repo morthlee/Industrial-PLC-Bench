@@ -1,0 +1,41 @@
+{
+  "id": "thermoplastic_enclosure_ultrasonic_weld-01c0c516d534",
+  "title": "带能量导向筋的热塑壳体能量模式超声焊接",
+  "family": "thermoplastic_enclosure_ultrasonic_weld",
+  "root_family": "thermoplastic_enclosure_ultrasonic_weld",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "upgrade_15_parent"
+  ],
+  "metrics": {
+    "loc_noncomment": 322,
+    "function_blocks": 2,
+    "declared_states": 13,
+    "declared_transitions": 26,
+    "sustained_states": 0,
+    "retained_process_latches": 7,
+    "input_scalars": 32,
+    "real_inputs": 3,
+    "output_scalars": 21,
+    "global_fault_guards": 23
+  },
+  "verification_counts": {
+    "functional_scenarios": 48,
+    "functional_scans": 2827,
+    "lean_trace_theorems": 43,
+    "lean_safety_theorems": 18,
+    "lean_projection_theorems": 34,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 15
+  },
+  "sha256": {
+    "contract.json": "b0bbf65eecb6b71d4fca07466f1c259ff95c1478fb0c415578029e3d3f83aec8",
+    "reference.st": "c5da5032180dd97ffc56b94564b0d6f69f1517a26ecd6facc9819f573af51f8f",
+    "vectors.txt.gz": "4073340def42454ffdef0b6e22dc9f3421737a62bc9ce870fe32698e6cfdc67f",
+    "model.smv": "76f6a42687b29c4a5453aab08bb71c13ad289a55625facc3fde636e3af2d1429"
+  }
+}

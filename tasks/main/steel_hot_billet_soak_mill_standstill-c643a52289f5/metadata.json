@@ -1,0 +1,43 @@
+{
+  "id": "steel_hot_billet_soak_mill_standstill-c643a52289f5",
+  "title": "热装钢坯均热、轧线停顿保温及同坯出炉放行",
+  "family": "steel_hot_billet_soak_mill_standstill",
+  "root_family": "steel_hot_billet_soak_mill_standstill",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "process_manufacturing",
+  "regime": "continuous_operation",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 281,
+    "function_blocks": 2,
+    "declared_states": 6,
+    "declared_transitions": 10,
+    "sustained_states": 1,
+    "retained_process_latches": 6,
+    "input_scalars": 41,
+    "real_inputs": 5,
+    "output_scalars": 22,
+    "global_fault_guards": 18
+  },
+  "verification_counts": {
+    "functional_scenarios": 47,
+    "functional_scans": 55189,
+    "lean_trace_theorems": 43,
+    "lean_safety_theorems": 20,
+    "lean_projection_theorems": 34,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 19
+  },
+  "sha256": {
+    "contract.json": "e81066d0abef7beb3319951e599d3ef0b4d62c2ac71ed4971cf19500061e653e",
+    "reference.st": "8b740703977793c6af664a56fbd8e3a2029d355d7089b7e1966a726c69c6b492",
+    "vectors.txt.gz": "eadd474a5bff807c86707038c294c2d591104df7d9494940992d3c9237b23a06",
+    "model.smv": "169b9e5e8e89be6a5d7914fce7b23816d8afa10998a5c88754907d4c341c86d6",
+    "public_spec.md": "6f4ed433948db7c8537ce6b65c960a3520dfd37e4c7ae58abfac38e216bccabd"
+  }
+}

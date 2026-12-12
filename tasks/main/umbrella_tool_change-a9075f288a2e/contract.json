@@ -1,0 +1,459 @@
+{
+  "id": "umbrella_tool_change-a9075f288a2e",
+  "title": "伞形刀库支承交接与自动换刀",
+  "family": "umbrella_tool_change",
+  "root_family": "umbrella_tool_change",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "伞形刀库支承交接与自动换刀（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：刀盘移入支承旧刀 → 松刀 → 主轴上升把旧刀留在刀盘 → 刀盘索引 → 主轴接取新刀 → 拉紧确认 → 刀盘退出。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "SpindleStopped": "BOOL",
+    "SpindleOriented": "BOOL",
+    "ZAtChangeHeight": "BOOL",
+    "ZClear": "BOOL",
+    "ShuttleOut": "BOOL",
+    "ShuttleAtSpindle": "BOOL",
+    "SpindleClamped": "BOOL",
+    "SpindleReleased": "BOOL",
+    "SpindleToolPresent": "BOOL",
+    "OldPocketLoaded": "BOOL",
+    "NewPocketLoaded": "BOOL",
+    "CarouselBusy": "BOOL",
+    "MagazineAlarm": "BOOL",
+    "CurrentPocket": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "OrientCmd": "BOOL",
+    "ShuttleInCmd": "BOOL",
+    "ShuttleOutCmd": "BOOL",
+    "ToolReleaseCmd": "BOOL",
+    "ToolClampCmd": "BOOL",
+    "ZUpCmd": "BOOL",
+    "ZDownCmd": "BOOL",
+    "IndexExecute": "BOOL",
+    "IndexAbort": "BOOL",
+    "NewToolConfirmed": "BOOL",
+    "TargetPocket": "DINT"
+  },
+  "industrial_contract": {
+    "family": "umbrella_tool_change",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "old_pocket": 1,
+      "new_pocket": 2
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "SpindleStopped": "BOOL",
+      "SpindleOriented": "BOOL",
+      "ZAtChangeHeight": "BOOL",
+      "ZClear": "BOOL",
+      "ShuttleOut": "BOOL",
+      "ShuttleAtSpindle": "BOOL",
+      "SpindleClamped": "BOOL",
+      "SpindleReleased": "BOOL",
+      "SpindleToolPresent": "BOOL",
+      "OldPocketLoaded": "BOOL",
+      "NewPocketLoaded": "BOOL",
+      "CarouselBusy": "BOOL",
+      "MagazineAlarm": "BOOL",
+      "CurrentPocket": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "OrientCmd": "BOOL",
+      "ShuttleInCmd": "BOOL",
+      "ShuttleOutCmd": "BOOL",
+      "ToolReleaseCmd": "BOOL",
+      "ToolClampCmd": "BOOL",
+      "ZUpCmd": "BOOL",
+      "ZDownCmd": "BOOL",
+      "IndexExecute": "BOOL",
+      "IndexAbort": "BOOL",
+      "NewToolConfirmed": "BOOL",
+      "TargetPocket": "DINT"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "OrientCmd": "State in (10,20,30,40,50,60,70,80,100) and SpindleStopped",
+      "ShuttleInCmd": "State in (20,30,40,50,60,70,80)",
+      "ShuttleOutCmd": "State == 100 and ZAtChangeHeight and SpindleClamped and SpindleToolPresent and not CarouselBusy",
+      "ToolReleaseCmd": "State in (30,40,50,60,70) and ShuttleAtSpindle and SpindleStopped and SpindleOriented",
+      "ToolClampCmd": "State == 80 and ZAtChangeHeight and SpindleToolPresent",
+      "ZUpCmd": "State == 40 and ShuttleAtSpindle and SpindleReleased and not CarouselBusy",
+      "ZDownCmd": "State == 70 and ShuttleAtSpindle and SpindleReleased and not CarouselBusy and CurrentPocket == 2",
+      "IndexExecute": "State == 50 and ZClear and ShuttleAtSpindle and SpindleReleased and not SpindleToolPresent",
+      "IndexAbort": "State == 999",
+      "TargetPocket": "2",
+      "NewToolConfirmed": "State == 90"
+    },
+    "initial_latches": {
+      "Transferred": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort; inspect supported tool state"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic task period"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "air supply lost; no automatic tool recovery"
+      },
+      {
+        "if": "MagazineAlarm",
+        "code": 6,
+        "meaning": "magazine drive fault"
+      },
+      {
+        "if": "(ShuttleOut and ShuttleAtSpindle) or (ZAtChangeHeight and ZClear) or (SpindleClamped and SpindleReleased)",
+        "code": 10,
+        "meaning": "conflicting position or drawbar switches"
+      },
+      {
+        "if": "State not in (0,90,999) and not SpindleStopped",
+        "code": 11,
+        "meaning": "unexpected spindle rotation"
+      },
+      {
+        "if": "State in (20,30,40,50,60,70,80,100) and not SpindleOriented",
+        "code": 12,
+        "meaning": "spindle orientation lost"
+      },
+      {
+        "if": "State in (30,40,50,60,70,80) and not ShuttleAtSpindle",
+        "code": 13,
+        "meaning": "tool support shuttle lost"
+      },
+      {
+        "if": "State in (40,50,60,70) and not SpindleReleased",
+        "code": 14,
+        "meaning": "drawbar did not remain released"
+      },
+      {
+        "if": "State in (50,60) and (not ZClear or SpindleToolPresent)",
+        "code": 15,
+        "meaning": "spindle not clear of magazine before indexing"
+      },
+      {
+        "if": "State in (20,30,80,100) and not ZAtChangeHeight",
+        "code": 16,
+        "meaning": "tool change height lost"
+      },
+      {
+        "if": "State in (10,20,30,80,100) and not SpindleToolPresent",
+        "code": 17,
+        "meaning": "expected spindle tool missing"
+      },
+      {
+        "if": "State in (10,20,100) and not SpindleClamped",
+        "code": 18,
+        "meaning": "tool clamping lost"
+      },
+      {
+        "if": "State in (70,80,100) and CurrentPocket != 2",
+        "code": 19,
+        "meaning": "incorrect pickup pocket"
+      },
+      {
+        "if": "State in (60,70) and not NewPocketLoaded",
+        "code": 20,
+        "meaning": "requested tool absent"
+      },
+      {
+        "if": "State not in (50,60,999) and CarouselBusy",
+        "code": 21,
+        "meaning": "unexpected carousel motion"
+      },
+      {
+        "if": "State in (50,60) and not OldPocketLoaded",
+        "code": 22,
+        "meaning": "old tool retention lost after deposit"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "旧刀在主轴且对应空刀位可用",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and SpindleStopped and ZAtChangeHeight and ShuttleOut and SpindleClamped and SpindleToolPresent and CurrentPocket == 1 and not OldPocketLoaded and NewPocketLoaded and not CarouselBusy",
+            "goto": 10,
+            "set": {
+              "Transferred": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "主轴定向",
+        "transitions": [
+          {
+            "if": "SpindleOriented",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "刀盘移入支承旧刀",
+        "transitions": [
+          {
+            "if": "ShuttleAtSpindle",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "释放主轴拉刀机构",
+        "transitions": [
+          {
+            "if": "SpindleReleased",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "主轴上升退出旧刀",
+        "transitions": [
+          {
+            "if": "ZClear and not SpindleToolPresent and OldPocketLoaded",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "请求刀盘索引并等Busy",
+        "transitions": [
+          {
+            "if": "CarouselBusy",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "目标刀位静止确认",
+        "transitions": [
+          {
+            "if": "not CarouselBusy and CurrentPocket == 2 and NewPocketLoaded",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "主轴下降接取新刀",
+        "transitions": [
+          {
+            "if": "ZAtChangeHeight and SpindleToolPresent",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "新刀拉紧确认",
+        "transitions": [
+          {
+            "if": "SpindleClamped",
+            "goto": 100,
+            "set": {
+              "Transferred": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "100": {
+        "name": "刀盘退出工作区",
+        "transitions": [
+          {
+            "if": "ShuttleOut and Transferred",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "200"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "换刀完成交回加工许可",
+        "transitions": [
+          {
+            "if": "CycleAck",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "SafetyOK and AirOK and not MagazineAlarm and SpindleStopped and ZAtChangeHeight and not ZClear and ShuttleOut and not ShuttleAtSpindle and SpindleClamped and not SpindleReleased and SpindleToolPresent and not CarouselBusy",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State != 90 or Transferred"
+    ],
+    "invariants": [
+      "not (ShuttleInCmd and ShuttleOutCmd)",
+      "not (ToolReleaseCmd and ToolClampCmd)",
+      "not (ZUpCmd and ZDownCmd)",
+      "not ToolReleaseCmd or (ShuttleAtSpindle and SpindleStopped and SpindleOriented)",
+      "not IndexExecute or (ZClear and ShuttleAtSpindle and SpindleReleased and not SpindleToolPresent)",
+      "not ZDownCmd or (CurrentPocket == 2 and not CarouselBusy and SpindleReleased)",
+      "not ShuttleOutCmd or (SpindleClamped and SpindleToolPresent and ZAtChangeHeight)",
+      "not NewToolConfirmed or Transferred",
+      "not Fault or not (ShuttleInCmd or ShuttleOutCmd or ZUpCmd or ZDownCmd or IndexExecute or ToolReleaseCmd)"
+    ],
+    "mechanism": "刀盘移入支承旧刀 → 松刀 → 主轴上升把旧刀留在刀盘 → 刀盘索引 → 主轴接取新刀 → 拉紧确认 → 刀盘退出。",
+    "sources": [
+      "https://legacy-aem.haascnc.com/content/haascnc/en/service/online-manuals/mill-tool-changer---service-manual/tool-changer-overviews.html"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://legacy-aem.haascnc.com/content/haascnc/en/service/online-manuals/mill-tool-changer---service-manual/tool-changer-overviews.html"
+    ],
+    "source_supported_mechanism": "umbrella changer shuttle/carousel arrangement, pocket indexing and position feedback",
+    "engineering_additions": [
+      "engineering supervisory exchange sequence, not Haas firmware or service instructions",
+      "one exchange from pocket 1 to 2; spindle axes and drawbar delegated to dedicated motion hardware",
+      "spring-retained drawbar and magazine fingers support tools on power loss",
+      "WorkpiecePresent is part of the common interface but tool exchange does not require a workpiece",
+      "automatic recovery of a half-completed tool exchange is prohibited; reset requires inspected safe geometry",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

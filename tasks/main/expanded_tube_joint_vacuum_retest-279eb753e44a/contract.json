@@ -1,0 +1,818 @@
+{
+  "id": "expanded_tube_joint_vacuum_retest-279eb753e44a",
+  "title": "胀接管板接头环隙真空检漏、物理转位复测与隔离",
+  "family": "expanded_tube_joint_vacuum_retest",
+  "root_family": "expanded_tube_joint_vacuum_retest",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "胀接管板接头环隙真空检漏、物理转位复测与隔离（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：非焊接胀接管—管板接头环隙真空筛查：夹持 → 管内封堵与管板面环形密封 → 抽空并实际隔离 → 新记录定时保压 → 破真空、松密封并实际撤出；首次疑漏在工件外将测试头旋转45度并重新就位，仅确认一次；再次疑漏隔离，无自动重胀。夹具不得封堵被测接头路径。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "ExpandedJointQualified": "BOOL",
+    "TubeClean": "BOOL",
+    "SheetFaceUsable": "BOOL",
+    "NonWeldedJoint": "BOOL",
+    "NoOverlappingFlare": "BOOL",
+    "SealSetQualified": "BOOL",
+    "JointAccessQualified": "BOOL",
+    "TesterQualified": "BOOL",
+    "CalibrationValid": "BOOL",
+    "AirOK": "BOOL",
+    "HeadHome": "BOOL",
+    "HeadSeated": "BOOL",
+    "SealOpen": "BOOL",
+    "SealClosed": "BOOL",
+    "VacuumIsolated": "BOOL",
+    "IndexLocked": "BOOL",
+    "IndexMoving": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "RecordAccepted": "BOOL",
+    "FullWindowCovered": "BOOL",
+    "HandlingPermission": "BOOL",
+    "VacuumKPa": "REAL",
+    "SealPressureBar": "REAL",
+    "IndexAngleDeg": "REAL",
+    "RecordMinVacuumKPa": "REAL",
+    "RecordMaxLossKPa": "REAL",
+    "ResultRecipe": "DINT",
+    "ResultRound": "DINT",
+    "RecordHoldMs": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "HeadSeatCmd": "BOOL",
+    "HeadRetractCmd": "BOOL",
+    "SealCloseCmd": "BOOL",
+    "SealOpenCmd": "BOOL",
+    "VacuumOnCmd": "BOOL",
+    "VentCmd": "BOOL",
+    "Index45Cmd": "BOOL",
+    "IndexZeroCmd": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "RetestRecovered": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedRecipe": "DINT",
+    "RequestedRound": "DINT"
+  },
+  "industrial_contract": {
+    "family": "expanded_tube_joint_vacuum_retest",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "ExpandedJointQualified": "BOOL",
+      "TubeClean": "BOOL",
+      "SheetFaceUsable": "BOOL",
+      "NonWeldedJoint": "BOOL",
+      "NoOverlappingFlare": "BOOL",
+      "SealSetQualified": "BOOL",
+      "JointAccessQualified": "BOOL",
+      "TesterQualified": "BOOL",
+      "CalibrationValid": "BOOL",
+      "AirOK": "BOOL",
+      "HeadHome": "BOOL",
+      "HeadSeated": "BOOL",
+      "SealOpen": "BOOL",
+      "SealClosed": "BOOL",
+      "VacuumIsolated": "BOOL",
+      "IndexLocked": "BOOL",
+      "IndexMoving": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "RecordAccepted": "BOOL",
+      "FullWindowCovered": "BOOL",
+      "HandlingPermission": "BOOL",
+      "VacuumKPa": "REAL",
+      "SealPressureBar": "REAL",
+      "IndexAngleDeg": "REAL",
+      "RecordMinVacuumKPa": "REAL",
+      "RecordMaxLossKPa": "REAL",
+      "ResultRecipe": "DINT",
+      "ResultRound": "DINT",
+      "RecordHoldMs": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "HeadSeatCmd": "BOOL",
+      "HeadRetractCmd": "BOOL",
+      "SealCloseCmd": "BOOL",
+      "SealOpenCmd": "BOOL",
+      "VacuumOnCmd": "BOOL",
+      "VentCmd": "BOOL",
+      "Index45Cmd": "BOOL",
+      "IndexZeroCmd": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "RetestRecovered": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedRecipe": "DINT",
+      "RequestedRound": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "已胀接且符合适用条件的管板接头装夹，测试密封必须包围接头环隙",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and ExpandedJointQualified and TubeClean and SheetFaceUsable and NonWeldedJoint and NoOverlappingFlare and SealSetQualified and JointAccessQualified and TesterQualified and CalibrationValid and WorkpiecePresent and ClampOpen and not ClampClosed and HeadHome and not HeadSeated and SealOpen and not SealClosed and SealPressureBar <= 0.2 and VacuumKPa <= 1.0 and VacuumIsolated and UnitReady and not UnitBusy and not UnitDone and IndexLocked and not IndexMoving and IndexAngleDeg >= 0.0 and IndexAngleDeg <= 0.5",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "RetestUsed": "False",
+              "FirstFailed": "False",
+              "RejectLatched": "False",
+              "SeatedSeen": "False",
+              "SealedSeen": "False",
+              "Evacuated": "False",
+              "IsolatedSeen": "False",
+              "TestStarted": "False",
+              "TestSeen": "False",
+              "TestGood": "False",
+              "TestCleared": "False",
+              "Vented": "False",
+              "SealReleased": "False",
+              "HeadReturned": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "独立固定管板，夹具不跨接或封堵被测泄漏路径",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 20,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "管内密封未胀紧时将测试头端面轻压到管板表面",
+        "transitions": [
+          {
+            "if": "HeadSeated and not HeadHome",
+            "goto": 25,
+            "set": {
+              "SeatedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "胀紧管内密封并将外环贴紧管板，独立确认实际密封气压",
+        "transitions": [
+          {
+            "if": "SealClosed and not SealOpen and SealPressureBar >= 4.0 and SealPressureBar <= 7.0",
+            "goto": 30,
+            "set": {
+              "SealedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "抽空管内封堵与管板面密封之间包含接头的腔体",
+        "transitions": [
+          {
+            "if": "VacuumKPa >= 55.0",
+            "goto": 40,
+            "set": {
+              "Evacuated": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "切断真空源，独立确认隔离阀关闭后才开始测量",
+        "transitions": [
+          {
+            "if": "VacuumIsolated and UnitReady and not UnitBusy and not UnitDone",
+            "goto": 45,
+            "set": {
+              "IsolatedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "请求本轮新隔离保压记录",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 50,
+            "set": {
+              "TestStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "完整新记录判定；首次疑漏必须安全撤出并转位复测",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted and RecordMinVacuumKPa >= 50.0 and RecordMaxLossKPa <= 2.0",
+            "goto": 55,
+            "set": {
+              "TestSeen": "True",
+              "TestGood": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy and RetestUsed",
+            "goto": 55,
+            "set": {
+              "TestSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 55,
+            "set": {
+              "TestSeen": "True",
+              "FirstFailed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "清除本轮结果，禁止旧记录参与确认轮",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 60,
+            "set": {
+              "TestCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "受控破真空，不能直接带真空拔出测试头",
+        "transitions": [
+          {
+            "if": "VacuumKPa <= 1.0 and VacuumIsolated",
+            "goto": 65,
+            "set": {
+              "Vented": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "泄放密封缸并确认实际密封松开和低压",
+        "transitions": [
+          {
+            "if": "SealOpen and not SealClosed and SealPressureBar <= 0.2",
+            "goto": 70,
+            "set": {
+              "SealReleased": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "密封和真空均释放后退出测试头，等待实际回零",
+        "transitions": [
+          {
+            "if": "HeadHome and not HeadSeated and SealOpen and not SealClosed and SealPressureBar <= 0.2 and VacuumKPa <= 1.0 and VacuumIsolated and UnitReady and not UnitBusy and not UnitDone",
+            "goto": 75,
+            "set": {
+              "HeadReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "首次疑漏进入唯一一次45度重新就位；其余结果进入结束",
+        "transitions": [
+          {
+            "if": "FirstFailed and not RetestUsed and not TestGood and not RejectLatched",
+            "goto": 100,
+            "set": {}
+          },
+          {
+            "if": "TestGood or RejectLatched",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "100": {
+        "name": "测试头在工件外旋转45度且锁定，保持管板夹紧",
+        "transitions": [
+          {
+            "if": "IndexLocked and not IndexMoving and IndexAngleDeg >= 44.5 and IndexAngleDeg <= 45.5",
+            "goto": 20,
+            "set": {
+              "RetestUsed": "True",
+              "SeatedSeen": "False",
+              "SealedSeen": "False",
+              "Evacuated": "False",
+              "IsolatedSeen": "False",
+              "TestStarted": "False",
+              "TestSeen": "False",
+              "TestGood": "False",
+              "TestCleared": "False",
+              "Vented": "False",
+              "SealReleased": "False",
+              "HeadReturned": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "200"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "在工件外将测试头转回原位并锁定",
+        "transitions": [
+          {
+            "if": "IndexLocked and not IndexMoving and IndexAngleDeg >= 0.0 and IndexAngleDeg <= 0.5",
+            "goto": 85,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "工具完全退出且所有能量释放后松开管板夹具",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and TestGood and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "规定真空筛查合格，复测恢复单独标识",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "两轮疑漏隔离待人工诊断和修理，不自动重胀",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10, 20, 25, 30, 40, 45, 50, 55, 60, 65, 70, 75, 100, 80) or (State == 999 and Retained and not ClampOpen)",
+      "ClampOpenCmd": "State == 85 and HeadHome and not HeadSeated and SealOpen and not SealClosed and SealPressureBar <= 0.2 and VacuumKPa <= 1.0 and VacuumIsolated and UnitReady and not UnitBusy and not UnitDone and IndexLocked and not IndexMoving and IndexAngleDeg >= 0.0 and IndexAngleDeg <= 0.5 and HandlingPermission",
+      "HeadSeatCmd": "State in (20,25,30,40,45,50,55,60,65) and WorkpiecePresent and ClampClosed and not ClampOpen and ((IndexLocked and not IndexMoving and IndexAngleDeg >= 0.0 and IndexAngleDeg <= 0.5 and not RetestUsed) or (IndexLocked and not IndexMoving and IndexAngleDeg >= 44.5 and IndexAngleDeg <= 45.5 and RetestUsed))",
+      "HeadRetractCmd": "State == 70 and SealOpen and not SealClosed and SealPressureBar <= 0.2 and VacuumKPa <= 1.0 and VacuumIsolated and UnitReady and not UnitBusy and not UnitDone",
+      "SealCloseCmd": "State in (25,30,40,45,50,55,60) or (State == 999 and (VacuumKPa > 1.0 or SealPressureBar > 0.2) and not SealOpen)",
+      "SealOpenCmd": "State == 65 and VacuumKPa <= 1.0 and VacuumIsolated and UnitReady and not UnitBusy and not UnitDone",
+      "VacuumOnCmd": "State == 30 and WorkpiecePresent and ClampClosed and not ClampOpen and HeadSeated and not HeadHome and SealClosed and not SealOpen and SealPressureBar >= 4.0 and SealPressureBar <= 7.0",
+      "VentCmd": "State in (60,65,70,75,80,85,90,91,100,999)",
+      "Index45Cmd": "State == 100 and HeadHome and not HeadSeated and SealOpen and not SealClosed and SealPressureBar <= 0.2 and VacuumKPa <= 1.0 and VacuumIsolated and UnitReady and not UnitBusy and not UnitDone and WorkpiecePresent and ClampClosed and not ClampOpen",
+      "IndexZeroCmd": "State == 80 and HeadHome and not HeadSeated and SealOpen and not SealClosed and SealPressureBar <= 0.2 and VacuumKPa <= 1.0 and VacuumIsolated and UnitReady and not UnitBusy and not UnitDone and WorkpiecePresent and ClampClosed and not ClampOpen",
+      "UnitExecute": "State == 45 and WorkpiecePresent and ClampClosed and not ClampOpen and HeadSeated and not HeadHome and SealClosed and not SealOpen and SealPressureBar >= 4.0 and SealPressureBar <= 7.0 and VacuumIsolated and UnitReady and not UnitBusy and not UnitDone",
+      "UnitAck": "State == 55",
+      "UnitAbort": "State == 999",
+      "RequestedRecipe": "72",
+      "RequestedRound": "2 if RetestUsed else 1",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "RetestRecovered": "State == 90 and RetestUsed and FirstFailed",
+      "Quarantine": "RejectLatched or (State == 999 and TestStarted)",
+      "UnloadPermit": "State in (90,91) and HeadHome and not HeadSeated and SealOpen and not SealClosed and SealPressureBar <= 0.2 and VacuumKPa <= 1.0 and VacuumIsolated and UnitReady and not UnitBusy and not UnitDone and IndexLocked and not IndexMoving and IndexAngleDeg >= 0.0 and IndexAngleDeg <= 0.5 and ClampOpen and not ClampClosed and HandlingPermission"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "RetestUsed": false,
+      "FirstFailed": false,
+      "RejectLatched": false,
+      "SeatedSeen": false,
+      "SealedSeen": false,
+      "Evacuated": false,
+      "IsolatedSeen": false,
+      "TestStarted": false,
+      "TestSeen": false,
+      "TestGood": false,
+      "TestCleared": false,
+      "Vented": false,
+      "SealReleased": false,
+      "HeadReturned": false
+    },
+    "proof_invariants": [
+      "State not in (20, 25, 30, 40, 45, 50, 55, 60, 65, 70, 75, 100, 80, 85) or Retained",
+      "not RetestUsed or FirstFailed",
+      "not (TestGood and RejectLatched)",
+      "State not in (20,25,30,40,45,50) or not TestGood",
+      "State not in (20,25,30,40,45,50) or not RejectLatched",
+      "State not in (55,60,65,70,75,80,85,90,91) or TestGood or FirstFailed",
+      "State != 100 or (FirstFailed and not RetestUsed and not TestGood and not RejectLatched)",
+      "State not in (80,85,90,91) or TestGood or RejectLatched",
+      "State != 90 or (TestGood and not RejectLatched and not Retained)",
+      "State != 91 or (RejectLatched and RetestUsed and FirstFailed and not Retained)",
+      "not RejectLatched or RetestUsed",
+      "State not in (25, 30, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 91) or SeatedSeen",
+      "State not in (30, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 91) or SealedSeen",
+      "State not in (40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 91) or Evacuated",
+      "State not in (45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 91) or IsolatedSeen",
+      "State not in (50, 55, 60, 65, 70, 75, 80, 85, 90, 91) or TestStarted",
+      "State not in (55, 60, 65, 70, 75, 80, 85, 90, 91) or TestSeen",
+      "State not in (60, 65, 70, 75, 80, 85, 90, 91) or TestCleared",
+      "State not in (65, 70, 75, 80, 85, 90, 91) or Vented",
+      "State not in (70, 75, 80, 85, 90, 91) or SealReleased",
+      "State not in (75, 80, 85, 90, 91) or HeadReturned",
+      "State != 100 or (TestSeen and TestCleared and Vented and SealReleased and HeadReturned)",
+      "State != 10 or not Retained",
+      "State != 10 or not RetestUsed",
+      "State != 10 or not FirstFailed",
+      "State != 10 or not RejectLatched",
+      "State != 10 or not SeatedSeen",
+      "State != 10 or not SealedSeen",
+      "State != 10 or not Evacuated",
+      "State != 10 or not IsolatedSeen",
+      "State != 10 or not TestStarted",
+      "State != 10 or not TestSeen",
+      "State != 10 or not TestGood",
+      "State != 10 or not TestCleared",
+      "State != 10 or not Vented",
+      "State != 10 or not SealReleased",
+      "State != 10 or not HeadReturned"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external protection lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (VacuumKPa == VacuumKPa and VacuumKPa <= 3.4028234663852886e38 and VacuumKPa >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "VacuumKPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SealPressureBar == SealPressureBar and SealPressureBar <= 3.4028234663852886e38 and SealPressureBar >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "SealPressureBar is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (IndexAngleDeg == IndexAngleDeg and IndexAngleDeg <= 3.4028234663852886e38 and IndexAngleDeg >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "IndexAngleDeg is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMinVacuumKPa == RecordMinVacuumKPa and RecordMinVacuumKPa <= 3.4028234663852886e38 and RecordMinVacuumKPa >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "RecordMinVacuumKPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMaxLossKPa == RecordMaxLossKPa and RecordMaxLossKPa <= 3.4028234663852886e38 and RecordMaxLossKPa >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "RecordMaxLossKPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or UnitAlarm",
+        "code": 5,
+        "meaning": "test supply or controller failed"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or HeadHome and HeadSeated or SealOpen and SealClosed or UnitBusy and UnitDone or IndexMoving and IndexLocked",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 40, 45, 50, 55, 60, 65, 70, 75, 100, 80, 85) and (not WorkpiecePresent or not (ExpandedJointQualified and TubeClean and SheetFaceUsable and NonWeldedJoint and NoOverlappingFlare and SealSetQualified and JointAccessQualified and TesterQualified and CalibrationValid))",
+        "code": 7,
+        "meaning": "part/preparation/qualified test path lost"
+      },
+      {
+        "if": "State in (20, 25, 30, 40, 45, 50, 55, 60, 65, 70, 75, 100, 80) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "part retention lost"
+      },
+      {
+        "if": "State in (20, 25, 30, 40, 45, 50, 55, 60, 65, 70, 75) and not ((IndexLocked and not IndexMoving and IndexAngleDeg >= 0.0 and IndexAngleDeg <= 0.5 and not RetestUsed) or (IndexLocked and not IndexMoving and IndexAngleDeg >= 44.5 and IndexAngleDeg <= 45.5 and RetestUsed))",
+        "code": 9,
+        "meaning": "test orientation changed or unlocked"
+      },
+      {
+        "if": "State in (25,30,40,45,50,55,60,65) and not (HeadSeated and not HeadHome)",
+        "code": 10,
+        "meaning": "test face unseated"
+      },
+      {
+        "if": "State in (30,40,45,50,55,60) and not (SealClosed and not SealOpen and SealPressureBar >= 4.0 and SealPressureBar <= 7.0)",
+        "code": 11,
+        "meaning": "seal loading lost"
+      },
+      {
+        "if": "State in (45,50,55) and not VacuumIsolated",
+        "code": 12,
+        "meaning": "vacuum source masks decay"
+      },
+      {
+        "if": "State in (70,75,80,85,90,91,100) and not (SealOpen and not SealClosed and SealPressureBar <= 0.2 and VacuumKPa <= 1.0 and VacuumIsolated)",
+        "code": 13,
+        "meaning": "motion or release before vent and unseal"
+      },
+      {
+        "if": "State in (0,10,75,80,85,90,91,100) and not (HeadHome and not HeadSeated and SealOpen and not SealClosed and SealPressureBar <= 0.2 and VacuumKPa <= 1.0 and VacuumIsolated and UnitReady and not UnitBusy and not UnitDone)",
+        "code": 14,
+        "meaning": "test tool not clear"
+      },
+      {
+        "if": "UnitBusy and State not in (45,50,55) or UnitDone and State not in (50,55)",
+        "code": 15,
+        "meaning": "stale/unrequested measurement"
+      },
+      {
+        "if": "State == 50 and not UnitBusy and not UnitDone",
+        "code": 16,
+        "meaning": "measurement disappeared"
+      },
+      {
+        "if": "UnitDone and (not RecordComplete or not FullWindowCovered or ResultRecipe != 72 or RecordHoldMs < 1000 or ResultRound != (2 if RetestUsed else 1))",
+        "code": 17,
+        "meaning": "incomplete or wrong-round record"
+      },
+      {
+        "if": "State not in (45,50,55,999) and not (UnitReady and not UnitBusy and not UnitDone)",
+        "code": 18,
+        "meaning": "uncleared measurement"
+      },
+      {
+        "if": "VacuumKPa < 0.0 or VacuumKPa > 90.0 or SealPressureBar < 0.0 or SealPressureBar > 7.5 or IndexAngleDeg < 0.0 or IndexAngleDeg > 46.0 or RecordMinVacuumKPa < 0.0 or RecordMinVacuumKPa > 90.0 or RecordMaxLossKPa < 0.0 or RecordMaxLossKPa > 90.0 or RecordHoldMs < 0 or RecordHoldMs > 5000",
+        "code": 19,
+        "meaning": "invalid or excessive physical feedback"
+      },
+      {
+        "if": "State in (0,10,85,90,91) and not (IndexLocked and not IndexMoving and IndexAngleDeg >= 0.0 and IndexAngleDeg <= 0.5)",
+        "code": 20,
+        "meaning": "home orientation not confirmed"
+      }
+    ],
+    "reset_guard": "(SafetyOK and AirOK and not UnitAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and HeadHome and not HeadSeated and SealOpen and not SealClosed and SealPressureBar <= 0.2 and VacuumKPa <= 1.0 and VacuumIsolated and UnitReady and not UnitBusy and not UnitDone and IndexLocked and not IndexMoving and IndexAngleDeg >= 0.0 and IndexAngleDeg <= 0.5) and (VacuumKPa == VacuumKPa and VacuumKPa <= 3.4028234663852886e38 and VacuumKPa >= -3.4028234663852886e38) and (SealPressureBar == SealPressureBar and SealPressureBar <= 3.4028234663852886e38 and SealPressureBar >= -3.4028234663852886e38) and (IndexAngleDeg == IndexAngleDeg and IndexAngleDeg <= 3.4028234663852886e38 and IndexAngleDeg >= -3.4028234663852886e38) and (RecordMinVacuumKPa == RecordMinVacuumKPa and RecordMinVacuumKPa <= 3.4028234663852886e38 and RecordMinVacuumKPa >= -3.4028234663852886e38) and (RecordMaxLossKPa == RecordMaxLossKPa and RecordMaxLossKPa <= 3.4028234663852886e38 and RecordMaxLossKPa >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (SealCloseCmd and SealOpenCmd)",
+      "not (VacuumOnCmd and VentCmd)",
+      "not (Index45Cmd and IndexZeroCmd)",
+      "not VacuumOnCmd or (WorkpiecePresent and ClampClosed and not ClampOpen and HeadSeated and not HeadHome and SealClosed and not SealOpen and SealPressureBar >= 4.0 and SealPressureBar <= 7.0 and SeatedSeen and SealedSeen)",
+      "not UnitExecute or (Evacuated and IsolatedSeen and WorkpiecePresent and ClampClosed and not ClampOpen and SealClosed and not SealOpen and SealPressureBar >= 4.0 and SealPressureBar <= 7.0 and VacuumIsolated)",
+      "not HeadRetractCmd or (TestSeen and TestCleared and Vented and SealReleased and SealOpen and not SealClosed and SealPressureBar <= 0.2 and VacuumKPa <= 1.0 and VacuumIsolated)",
+      "not Index45Cmd or (FirstFailed and not RetestUsed and HeadReturned and HeadHome and not HeadSeated and SealOpen and not SealClosed and SealPressureBar <= 0.2 and VacuumKPa <= 1.0 and VacuumIsolated and UnitReady and not UnitBusy and not UnitDone)",
+      "not ClampOpenCmd or (HeadReturned and TestSeen and TestCleared and Vented and SealReleased and HeadHome and not HeadSeated and SealOpen and not SealClosed and SealPressureBar <= 0.2 and VacuumKPa <= 1.0 and VacuumIsolated and UnitReady and not UnitBusy and not UnitDone and IndexLocked and not IndexMoving and IndexAngleDeg >= 0.0 and IndexAngleDeg <= 0.5)",
+      "not QualityOK or (TestGood and TestSeen and Evacuated and IsolatedSeen and Vented and HeadReturned and not RejectLatched)",
+      "not QualityNOK or (RetestUsed and FirstFailed and RejectLatched)",
+      "not Fault or (VentCmd and UnitAbort and not VacuumOnCmd and not UnitExecute and not HeadRetractCmd and not Index45Cmd and not IndexZeroCmd and not ClampOpenCmd)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "acquire_vacuum_kpa": 55.0,
+      "minimum_record_vacuum_kpa": 50.0,
+      "maximum_record_loss_kpa": 2.0,
+      "hold_ms": 1000,
+      "safe_vacuum_kpa": 1.0,
+      "safe_seal_pressure_bar": 0.2,
+      "confirmation_angle_deg": [
+        44.5,
+        45.5
+      ],
+      "maximum_confirmation_rounds": 1
+    },
+    "sources": [
+      "https://valves.curtisswright.com/sites/default/files/EST-Group/Products/Pop-A-Plug/G-650-Vacuum-Joint-Testing-Tool/DC2070-Operating-Procedures-G650-Test-Gun.pdf",
+      "https://valves.curtisswright.com/sites/default/files/EST-Group/Products/Pop-A-Plug/G-650-Vacuum-Joint-Testing-Tool/MK0009-G-650-Vacuum-Joint-Tester-Literature.pdf"
+    ],
+    "mechanism": "非焊接胀接管—管板接头环隙真空筛查：夹持 → 管内封堵与管板面环形密封 → 抽空并实际隔离 → 新记录定时保压 → 破真空、松密封并实际撤出；首次疑漏在工件外将测试头旋转45度并重新就位，仅确认一次；再次疑漏隔离，无自动重胀。夹具不得封堵被测接头路径。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://valves.curtisswright.com/sites/default/files/EST-Group/Products/Pop-A-Plug/G-650-Vacuum-Joint-Testing-Tool/DC2070-Operating-Procedures-G650-Test-Gun.pdf",
+      "https://valves.curtisswright.com/sites/default/files/EST-Group/Products/Pop-A-Plug/G-650-Vacuum-Joint-Testing-Tool/MK0009-G-650-Vacuum-Joint-Tester-Literature.pdf"
+    ],
+    "source_supported_mechanism": [
+      "The joint tester seals inside the tube and against the tubesheet face, then evacuates the enclosed joint region; vacuum loss identifies a suspect joint. Welded joints, overlapping flares and severely eroded sheets are excluded",
+      "Clean ends and suitable seals are required. A suspect result is checked after releasing the cylinder/vacuum, removing the head and rotating it approximately45degrees; persistent indications are marked for repair"
+    ],
+    "engineering_additions": [
+      "This automated fixture implements the documented physical principle using qualified independent actuators and sensors; it does not assert that a manual G650 exposes PLC commands or automatic positioning",
+      "The seal within the tube and the outer ring on the sheet must enclose the tube-to-sheet annulus. Fixture qualification must show that neither clamps, seals, deposits nor temporary plugs bridge or mask the leakage path; this is not a test that plugs both ends of the tube",
+      "The metrology controller obtains a fresh per-round full-window minimum vacuum and maximum vacuum loss while a separately observed isolation valve disconnects the source. It owns calibrated continuous sampling and the1000ms interval; PLC scans do not infer fine leak rates from sparse samples",
+      "55kPa vacuum acquisition, minimum50kPa vacuum, maximum2kPa loss over1000ms,4–7bar seal load and45+/-0.5degree confirmation orientation are qualified illustrative settings, not OEM acceptance limits. Vacuum uses positive magnitude below local atmosphere",
+      "Explicit controlled venting and seal-pressure release replace manual rocking. Only actual vacuum<=1kPa, seal pressure<=0.2bar, seal-open feedback and a cleared test transaction permit withdrawal. A mechanical head support and independent pneumatic protection handle power/fault loss",
+      "A first suspected leak always receives one physical withdrawal/reorientation/reseat and fresh confirmation. A good second record is marked RetestRecovered; a second suspect is quarantined. Invalid/incomplete data or a stalled fixture fault instead of repeating. No third attempt or automatic re-expansion is allowed",
+      "The result is a qualified vacuum screening decision, not a pressure-vessel strength certificate or proof of a specific mass leak rate. The plant models actuator/feedback sequencing, not elastomer mechanics, gas thermodynamics or actual field calibration",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

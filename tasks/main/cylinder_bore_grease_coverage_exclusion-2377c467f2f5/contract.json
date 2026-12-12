@@ -1,0 +1,788 @@
+{
+  "id": "cylinder_bore_grease_coverage_exclusion-2377c467f2f5",
+  "title": "缸筒定量涂脂后独立覆盖检查及粘接端面禁涂判定",
+  "family": "cylinder_bore_grease_coverage_exclusion",
+  "root_family": "cylinder_bore_grease_metering",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "缸筒定量涂脂后独立覆盖检查及粘接端面禁涂判定（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：清洁缸筒夹紧 → 本件累计流量计清零握手 → 适配器插入 → 粗流量定量供脂并记录实际流动 → 接近目标切细流量 → 到量关阀 → 等待无流无压 → 最终累计体积判定 → 适配器退出 → 松夹分流；不自动补脂。 适配器无流无压退回后保留夹紧，由独立标定的检测单元采集指定内孔润滑区完整视图；覆盖不足隔离，不自动补脂。 同时检测设计要求干燥的独立粘接端面，禁涂区沾脂即使内孔覆盖充分仍隔离。 清除检测事务且检测头物理退出后才松夹。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "AdapterHome": "BOOL",
+    "AdapterIn": "BOOL",
+    "AxisStopped": "BOOL",
+    "BoreClean": "BOOL",
+    "GreaseMatched": "BOOL",
+    "AdapterQualified": "BOOL",
+    "SupplyReady": "BOOL",
+    "MeterReady": "BOOL",
+    "MeterBusy": "BOOL",
+    "MeterDone": "BOOL",
+    "MeterAlarm": "BOOL",
+    "ValveClosed": "BOOL",
+    "FlowValid": "BOOL",
+    "DispenseAlarm": "BOOL",
+    "MeterRecipe": "DINT",
+    "ShotVolumeMl": "REAL",
+    "FlowMlS": "REAL",
+    "TipPressureMPa": "REAL",
+    "InspectReady": "BOOL",
+    "InspectBusy": "BOOL",
+    "InspectDone": "BOOL",
+    "InspectAlarm": "BOOL",
+    "InspectClear": "BOOL",
+    "ReferenceValid": "BOOL",
+    "AllViewsComplete": "BOOL",
+    "InspectRecipe": "DINT",
+    "CoatedAreaPct": "REAL",
+    "BondLandGreaseAreaMm2": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "MeterReset": "BOOL",
+    "MeterAck": "BOOL",
+    "AdapterAdvance": "BOOL",
+    "AdapterReturn": "BOOL",
+    "DispenseOpen": "BOOL",
+    "FineFlow": "BOOL",
+    "AbortCmd": "BOOL",
+    "Quarantine": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "MeterRequest": "DINT",
+    "InspectExecute": "BOOL",
+    "InspectAck": "BOOL",
+    "InspectAbort": "BOOL",
+    "InspectRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "cylinder_bore_grease_coverage_exclusion",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "AdapterHome": "BOOL",
+      "AdapterIn": "BOOL",
+      "AxisStopped": "BOOL",
+      "BoreClean": "BOOL",
+      "GreaseMatched": "BOOL",
+      "AdapterQualified": "BOOL",
+      "SupplyReady": "BOOL",
+      "MeterReady": "BOOL",
+      "MeterBusy": "BOOL",
+      "MeterDone": "BOOL",
+      "MeterAlarm": "BOOL",
+      "ValveClosed": "BOOL",
+      "FlowValid": "BOOL",
+      "DispenseAlarm": "BOOL",
+      "MeterRecipe": "DINT",
+      "ShotVolumeMl": "REAL",
+      "FlowMlS": "REAL",
+      "TipPressureMPa": "REAL",
+      "InspectReady": "BOOL",
+      "InspectBusy": "BOOL",
+      "InspectDone": "BOOL",
+      "InspectAlarm": "BOOL",
+      "InspectClear": "BOOL",
+      "ReferenceValid": "BOOL",
+      "AllViewsComplete": "BOOL",
+      "InspectRecipe": "DINT",
+      "CoatedAreaPct": "REAL",
+      "BondLandGreaseAreaMm2": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "MeterReset": "BOOL",
+      "MeterAck": "BOOL",
+      "AdapterAdvance": "BOOL",
+      "AdapterReturn": "BOOL",
+      "DispenseOpen": "BOOL",
+      "FineFlow": "BOOL",
+      "AbortCmd": "BOOL",
+      "Quarantine": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "MeterRequest": "DINT",
+      "InspectExecute": "BOOL",
+      "InspectAck": "BOOL",
+      "InspectAbort": "BOOL",
+      "InspectRequest": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "装入清洁缸筒，匹配润滑脂与内孔涂布适配器",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and AdapterHome and not AdapterIn and AxisStopped and ValveClosed and FlowMlS <= 0.01 and TipPressureMPa <= 0.1 and MeterReady and not MeterBusy and not MeterDone and BoreClean and GreaseMatched and AdapterQualified and InspectReady and not InspectBusy and not InspectDone and InspectClear",
+            "goto": 10,
+            "set": {
+              "Zeroed": "False",
+              "ShotStarted": "False",
+              "FlowSeen": "False",
+              "FineEntered": "False",
+              "DoseQualified": "False",
+              "RejectLatched": "False",
+              "CoverageQualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧缸筒，禁止夹持过程出脂",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "请求本件累计体积清零，旧计量不能授权新件",
+        "transitions": [
+          {
+            "if": "MeterBusy",
+            "goto": 21,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "21": {
+        "name": "必须获得本次清零完成且累计量近零",
+        "transitions": [
+          {
+            "if": "MeterDone and not MeterBusy and ShotVolumeMl <= 0.001",
+            "goto": 22,
+            "set": {
+              "Zeroed": "True"
+            }
+          },
+          {
+            "if": "MeterDone and not MeterBusy",
+            "goto": 999,
+            "set": {
+              "Error": "221"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "121"
+            }
+          }
+        ]
+      },
+      "22": {
+        "name": "清除计量复位应答",
+        "transitions": [
+          {
+            "if": "MeterReady and not MeterBusy and not MeterDone",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "122"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "阀关且出口无压时插入已验证涂布适配器",
+        "transitions": [
+          {
+            "if": "AdapterIn and not AdapterHome and AxisStopped",
+            "goto": 40,
+            "set": {
+              "ShotStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "粗流量供脂并记录本件实际流动，接近目标后减速",
+        "transitions": [
+          {
+            "if": "ShotVolumeMl >= 4.5 and FlowSeen",
+            "goto": 41,
+            "set": {
+              "FineEntered": "True"
+            }
+          },
+          {
+            "if": "FlowMlS >= 0.5 and FlowMlS <= 5.0 and not FlowSeen",
+            "goto": 40,
+            "set": {
+              "FlowSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "41": {
+        "name": "细流量接近5ml目标，到量立即关阀",
+        "transitions": [
+          {
+            "if": "ShotVolumeMl >= 5.0",
+            "goto": 45,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "141"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "关阀保持适配器，等待流动停止及出口卸压",
+        "transitions": [
+          {
+            "if": "ValveClosed and FlowMlS <= 0.01 and TipPressureMPa <= 0.1 and ElapsedMs >= 200",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "用停止流动后的最终累计体积作质量判定",
+        "transitions": [
+          {
+            "if": "ShotVolumeMl >= 4.9 and ShotVolumeMl <= 5.1",
+            "goto": 60,
+            "set": {
+              "DoseQualified": "True"
+            }
+          },
+          {
+            "if": "True",
+            "goto": 60,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "无流无压后退出适配器，不自动追加第二次供脂",
+        "transitions": [
+          {
+            "if": "AdapterHome and not AdapterIn and AxisStopped and RejectLatched",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "AdapterHome and not AdapterIn and AxisStopped and DoseQualified and not RejectLatched",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "适配器回原位后松夹分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and DoseQualified and not RejectLatched and CoverageQualified",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "本件定量涂脂完成，涂布分布依赖合格适配器",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "累计量NOK隔离，不自动补脂",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "70": {
+        "name": "保持夹紧，请求独立内孔润滑区覆盖检查及粘接端面禁涂区检查",
+        "transitions": [
+          {
+            "if": "InspectBusy",
+            "goto": 71,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "71": {
+        "name": "完整视区的新结果判定，计量合格不能替代覆盖合格",
+        "transitions": [
+          {
+            "if": "InspectDone and not InspectBusy and CoatedAreaPct >= 98.0 and BondLandGreaseAreaMm2 <= 0.5",
+            "goto": 72,
+            "set": {
+              "CoverageQualified": "True"
+            }
+          },
+          {
+            "if": "InspectDone and not InspectBusy",
+            "goto": 72,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "171"
+            }
+          }
+        ]
+      },
+      "72": {
+        "name": "清本件检测应答并确认检测头退出，之后才松夹",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectClear",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "172"
+            }
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "(State in (10,20,21,22,30,40,41,45,50,60)) or State in (70,71,72)",
+      "ClampOpenCmd": "State == 80 and AdapterHome and not AdapterIn and AxisStopped and ValveClosed and FlowMlS <= 0.01 and TipPressureMPa <= 0.1 and MeterReady and not MeterBusy and not MeterDone and InspectReady and not InspectBusy and not InspectDone and InspectClear",
+      "MeterReset": "State == 20 and ClampClosed and AdapterHome and not AdapterIn and AxisStopped and ValveClosed and FlowMlS <= 0.01 and TipPressureMPa <= 0.1 and InspectReady and not InspectBusy and not InspectDone and InspectClear",
+      "MeterAck": "State == 22",
+      "AdapterAdvance": "State == 30 and ClampClosed and WorkpiecePresent and Zeroed and ValveClosed and FlowMlS <= 0.01 and TipPressureMPa <= 0.1 and MeterReady and not MeterBusy and not MeterDone and InspectReady and not InspectBusy and not InspectDone and InspectClear",
+      "AdapterReturn": "State == 60 and ClampClosed and WorkpiecePresent and ValveClosed and FlowMlS <= 0.01 and TipPressureMPa <= 0.1 and MeterReady and not MeterBusy and not MeterDone and InspectReady and not InspectBusy and not InspectDone and InspectClear",
+      "DispenseOpen": "State in (40,41) and AdapterIn and not AdapterHome and AxisStopped and ClampClosed and WorkpiecePresent and Zeroed and BoreClean and GreaseMatched and AdapterQualified and MeterReady and not MeterBusy and not MeterDone and InspectReady and not InspectBusy and not InspectDone and InspectClear",
+      "FineFlow": "State == 41",
+      "AbortCmd": "State == 999",
+      "Quarantine": "RejectLatched or (State == 999 and ShotStarted)",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "MeterRequest": "8",
+      "InspectExecute": "State == 70 and ClampClosed and WorkpiecePresent and AdapterHome and not AdapterIn and AxisStopped and ValveClosed and FlowMlS <= 0.01 and TipPressureMPa <= 0.1 and ReferenceValid and not InspectAlarm",
+      "InspectAck": "State == 72",
+      "InspectAbort": "State == 999",
+      "InspectRequest": "12"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (ShotVolumeMl == ShotVolumeMl and ShotVolumeMl <= 3.4028234663852886e38 and ShotVolumeMl >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ShotVolumeMl is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (FlowMlS == FlowMlS and FlowMlS <= 3.4028234663852886e38 and FlowMlS >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "FlowMlS is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (TipPressureMPa == TipPressureMPa and TipPressureMPa <= 3.4028234663852886e38 and TipPressureMPa >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "TipPressureMPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CoatedAreaPct == CoatedAreaPct and CoatedAreaPct <= 3.4028234663852886e38 and CoatedAreaPct >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "CoatedAreaPct is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (BondLandGreaseAreaMm2 == BondLandGreaseAreaMm2 and BondLandGreaseAreaMm2 <= 3.4028234663852886e38 and BondLandGreaseAreaMm2 >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "BondLandGreaseAreaMm2 is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not SupplyReady or MeterAlarm or DispenseAlarm or not FlowValid",
+        "code": 5,
+        "meaning": "dispensing or measurement unavailable"
+      },
+      {
+        "if": "(ClampClosed and ClampOpen) or (AdapterHome and AdapterIn)",
+        "code": 6,
+        "meaning": "contradictory position feedback"
+      },
+      {
+        "if": "State in (10,20,21,22,30,40,41,45,50,60) and not WorkpiecePresent",
+        "code": 7,
+        "meaning": "component lost"
+      },
+      {
+        "if": "State in (20,21,22,30,40,41,45,50,60) and not ClampClosed",
+        "code": 8,
+        "meaning": "fixture lost"
+      },
+      {
+        "if": "State in (10,20,21,22,30,40,41,45,50,60) and not (BoreClean and GreaseMatched and AdapterQualified)",
+        "code": 9,
+        "meaning": "cleanliness, grease or adapter qualification lost"
+      },
+      {
+        "if": "State in (40,41,45,50) and not (AdapterIn and not AdapterHome and AxisStopped)",
+        "code": 10,
+        "meaning": "adapter must remain inserted during flow and settling"
+      },
+      {
+        "if": "State in (0,10,20,21,22,80,90,91) and not (AdapterHome and not AdapterIn and AxisStopped)",
+        "code": 11,
+        "meaning": "adapter not clear for handling or zeroing"
+      },
+      {
+        "if": "State not in (40,41,45,999) and not (ValveClosed and FlowMlS <= 0.01 and TipPressureMPa <= 0.1)",
+        "code": 12,
+        "meaning": "flow or residual pressure blocks repositioning"
+      },
+      {
+        "if": "ShotVolumeMl < 0.0 or ShotVolumeMl > 6.0 or FlowMlS < 0.0 or FlowMlS > 5.0 or TipPressureMPa < 0.0 or TipPressureMPa > 3.0",
+        "code": 13,
+        "meaning": "invalid or excessive process measurement"
+      },
+      {
+        "if": "State in (40,41) and ShotVolumeMl >= 4.5 and not FlowSeen",
+        "code": 14,
+        "meaning": "target reached without fresh flow history"
+      },
+      {
+        "if": "State == 41 and FlowMlS > 1.5",
+        "code": 15,
+        "meaning": "fine-flow regulation failed"
+      },
+      {
+        "if": "State in (40,41) and ElapsedMs >= 500 and FlowMlS < 0.5",
+        "code": 16,
+        "meaning": "blocked or empty delivery"
+      },
+      {
+        "if": "MeterBusy and MeterDone",
+        "code": 17,
+        "meaning": "contradictory meter transaction"
+      },
+      {
+        "if": "MeterBusy and State not in (20,21,22)",
+        "code": 18,
+        "meaning": "unrequested counter reset"
+      },
+      {
+        "if": "MeterDone and State not in (21,22)",
+        "code": 19,
+        "meaning": "stale zero result"
+      },
+      {
+        "if": "State == 21 and not MeterBusy and not MeterDone",
+        "code": 20,
+        "meaning": "zero transaction disappeared"
+      },
+      {
+        "if": "State in (21,22) and MeterDone and MeterRecipe != 8",
+        "code": 21,
+        "meaning": "wrong reset recipe"
+      },
+      {
+        "if": "State not in (20,21,22,999) and not (MeterReady and not MeterBusy and not MeterDone)",
+        "code": 22,
+        "meaning": "reset must be cleared before dispensing"
+      },
+      {
+        "if": "State in (22,30) and ShotVolumeMl > 0.001",
+        "code": 23,
+        "meaning": "meter drift or leakage after zero before dosing"
+      },
+      {
+        "if": "InspectAlarm or not ReferenceValid",
+        "code": 700,
+        "meaning": "calibrated coating inspection unavailable"
+      },
+      {
+        "if": "InspectBusy and InspectDone",
+        "code": 701,
+        "meaning": "contradictory inspection transaction"
+      },
+      {
+        "if": "InspectBusy and State not in (70,71,72)",
+        "code": 702,
+        "meaning": "unrequested inspection"
+      },
+      {
+        "if": "InspectDone and State not in (71,72)",
+        "code": 703,
+        "meaning": "stale inspection cannot qualify this cylinder"
+      },
+      {
+        "if": "State == 71 and not InspectBusy and not InspectDone",
+        "code": 704,
+        "meaning": "inspection transaction disappeared"
+      },
+      {
+        "if": "State in (71,72) and InspectDone and (InspectRecipe != 12 or not AllViewsComplete)",
+        "code": 705,
+        "meaning": "wrong recipe or incomplete defined surface coverage"
+      },
+      {
+        "if": "State in (70,71,72) and (not (ClampClosed and WorkpiecePresent) or not (AdapterHome and not AdapterIn and AxisStopped) or not (ValveClosed and FlowMlS <= 0.01 and TipPressureMPa <= 0.1))",
+        "code": 706,
+        "meaning": "fixture or safe dispensing clearance lost during inspection"
+      },
+      {
+        "if": "State not in (70,71,72,999) and not (InspectReady and not InspectBusy and not InspectDone and InspectClear)",
+        "code": 707,
+        "meaning": "uncleared inspection blocks dosing and handling"
+      },
+      {
+        "if": "CoatedAreaPct < 0.0 or CoatedAreaPct > 100.0 or BondLandGreaseAreaMm2 < 0.0",
+        "code": 708,
+        "meaning": "invalid inspection measurement"
+      }
+    ],
+    "initial_latches": {
+      "Zeroed": false,
+      "ShotStarted": false,
+      "FlowSeen": false,
+      "FineEntered": false,
+      "DoseQualified": false,
+      "RejectLatched": false,
+      "CoverageQualified": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and SupplyReady and not MeterAlarm and not DispenseAlarm and FlowValid and ClampOpen and not ClampClosed and not WorkpiecePresent and AdapterHome and not AdapterIn and AxisStopped and ValveClosed and FlowMlS <= 0.01 and TipPressureMPa <= 0.1 and MeterReady and not MeterBusy and not MeterDone and InspectReady and not InspectBusy and not InspectDone and InspectClear and ReferenceValid and not InspectAlarm) and (ShotVolumeMl == ShotVolumeMl and ShotVolumeMl <= 3.4028234663852886e38 and ShotVolumeMl >= -3.4028234663852886e38) and (FlowMlS == FlowMlS and FlowMlS <= 3.4028234663852886e38 and FlowMlS >= -3.4028234663852886e38) and (TipPressureMPa == TipPressureMPa and TipPressureMPa <= 3.4028234663852886e38 and TipPressureMPa >= -3.4028234663852886e38) and (CoatedAreaPct == CoatedAreaPct and CoatedAreaPct <= 3.4028234663852886e38 and CoatedAreaPct >= -3.4028234663852886e38) and (BondLandGreaseAreaMm2 == BondLandGreaseAreaMm2 and BondLandGreaseAreaMm2 <= 3.4028234663852886e38 and BondLandGreaseAreaMm2 >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (22,30,40,41,45,50,60,80,90,91) or Zeroed",
+      "State not in (40,41,45,50,60,80,90,91) or ShotStarted",
+      "State not in (41,45,50,60,80,90,91) or (FlowSeen and FineEntered)",
+      "State not in (60,80,90,91) or DoseQualified or RejectLatched",
+      "State != 90 or (DoseQualified and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State not in (70,71,72) or (Zeroed and ShotStarted and FlowSeen and FineEntered and DoseQualified)",
+      "State not in (72,80) or CoverageQualified or RejectLatched",
+      "State != 90 or CoverageQualified"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (AdapterAdvance and AdapterReturn)",
+      "not (MeterReset and MeterAck)",
+      "not DispenseOpen or (Zeroed and ShotStarted and ClampClosed and AdapterIn and not AdapterHome and AxisStopped and MeterReady and not MeterBusy and not MeterDone)",
+      "not (AdapterAdvance or AdapterReturn or ClampOpenCmd) or (ValveClosed and FlowMlS <= 0.01 and TipPressureMPa <= 0.1)",
+      "not QualityOK or (Zeroed and ShotStarted and FlowSeen and FineEntered and DoseQualified and not RejectLatched)",
+      "not Fault or (AbortCmd and not DispenseOpen and not AdapterAdvance and not AdapterReturn and not ClampOpenCmd)",
+      "not InspectExecute or (ClampClosed and WorkpiecePresent and AdapterHome and not AdapterIn and AxisStopped and ValveClosed and FlowMlS <= 0.01 and TipPressureMPa <= 0.1 and DoseQualified)",
+      "not (InspectExecute and InspectAck)",
+      "not QualityOK or CoverageQualified",
+      "not (DispenseOpen or AdapterAdvance or AdapterReturn or ClampOpenCmd) or (InspectReady and not InspectBusy and not InspectDone and InspectClear)",
+      "not Fault or InspectAbort"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "coarse_to_fine_ml": 4.5,
+      "stop_ml": 5.0,
+      "final_volume_ml": [
+        4.9,
+        5.1
+      ],
+      "settle_min_ms": 200,
+      "scope": "Illustrative integration recipe; component-specific grease, adapter, flowmeter and valve response require external qualification",
+      "coverage_min_pct": 98.0,
+      "inspection_recipe": 12,
+      "bond_land_grease_area_max_mm2": 0.5
+    },
+    "mechanism": "清洁缸筒夹紧 → 本件累计流量计清零握手 → 适配器插入 → 粗流量定量供脂并记录实际流动 → 接近目标切细流量 → 到量关阀 → 等待无流无压 → 最终累计体积判定 → 适配器退出 → 松夹分流；不自动补脂。 适配器无流无压退回后保留夹紧，由独立标定的检测单元采集指定内孔润滑区完整视图；覆盖不足隔离，不自动补脂。 同时检测设计要求干燥的独立粘接端面，禁涂区沾脂即使内孔覆盖充分仍隔离。 清除检测事务且检测头物理退出后才松夹。",
+    "sources": [
+      "https://productportal.dopag.com/metering-dispensing/metering-units/",
+      "https://www.dopag.com/en-gb/products/metering-components-pumps/metering-valves/greasing-station/",
+      "https://www.keyence.com/ss/products/vision/visionbasics/examples/auto_other.jsp"
+    ],
+    "process_family": "cylinder_bore_grease_metering",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://productportal.dopag.com/metering-dispensing/metering-units/",
+      "https://www.dopag.com/en-gb/products/metering-components-pumps/metering-valves/greasing-station/",
+      "https://www.keyence.com/ss/products/vision/visionbasics/examples/auto_other.jsp"
+    ],
+    "source_supported_mechanism": [
+      "PLC metering units combine flow regulation, gear flow measurement and dispensing valves; near-target flow is reduced before closing at target",
+      "A part-specific greasing adapter can apply lubricant to a cylinder inner surface",
+      "Machine vision can inspect grease application area and distinguish insufficient application from simple presence"
+    ],
+    "engineering_additions": [
+      "Automatic fixture/adapter motion and fresh counter-reset handshake are engineered integration, not manufacturer PLC interfaces",
+      "5ml, 4.5ml changeover, 4.9-5.1ml acceptance, flow/pressure and time limits are illustrative externally qualified recipe values",
+      "Meter measures delivered grease after air-free priming; upstream supply conditioning, sensor calibration, adapter distribution and grease compatibility are externally qualified",
+      "Outlet pressure decays through a qualified shutoff/unload module; no pressure-rated connection is opened by this PLC",
+      "Final-volume-low is an injected inconsistent measurement fault; finite plausible bad final readings reject, without claiming that true delivered volume can disappear",
+      "Quantity acceptance does not certify film distribution or lubrication life; no automatic top-up after a suspect cycle",
+      "A qualified separate inspection module acquires complete specified bore lubrication regions using calibrated multi-view optics; a single external camera is not assumed to see the entire bore",
+      "Ready/Busy/Done/Ack and physical InspectClear are engineered integration signals, not vendor register claims",
+      "98 percent coverage and optional 0.5 square mm grease on a distinct dry bonding land are illustrative drawing acceptance rules, not manufacturer recommendations",
+      "Dry bonding land is a separate specified assembly surface, not a lubricated dynamic seal contact; contamination detection capability requires material and optical qualification",
+      "Dispense-volume NOK bypasses inspection; inspection NOK rejects without automatic re-dosing; a cleared transaction alone does not prove the head physically withdrawn",
+      "Area coverage does not certify film thickness, adhesion strength, lubrication life or hidden surface defects",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

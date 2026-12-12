@@ -1,0 +1,44 @@
+{
+  "id": "automatic_blind_riveting-a9b15403aed7",
+  "title": "薄板总成自动抽芯铆接与逐枚废芯回收",
+  "family": "automatic_blind_riveting",
+  "root_family": "automatic_blind_riveting",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "contract40_pool",
+    "core_21"
+  ],
+  "metrics": {
+    "loc_noncomment": 350,
+    "function_blocks": 2,
+    "declared_states": 15,
+    "declared_transitions": 32,
+    "sustained_states": 0,
+    "retained_process_latches": 4,
+    "input_scalars": 37,
+    "real_inputs": 3,
+    "output_scalars": 20,
+    "global_fault_guards": 30
+  },
+  "verification_counts": {
+    "functional_scenarios": 46,
+    "functional_scans": 2525,
+    "lean_trace_theorems": 39,
+    "lean_safety_theorems": 18,
+    "lean_projection_theorems": 30,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 15
+  },
+  "sha256": {
+    "contract.json": "0d65339213acf40ccc3e64e1313ec5aa06b52322076bbfd7c6488a2dd410d0e0",
+    "reference.st": "1c834ecf2c1b5a0d0a30b5a5f1bd4e5b65e0a5739823abfea0910c5c31d72bb5",
+    "vectors.txt.gz": "f6376b6d787aed9fbd4bce7be7b24ac99301c7344e50446d808054326df993aa",
+    "model.smv": "3f922880da8b6d5c917d9a5299c798f8a43956035752162e8935dfb086fe0147",
+    "public_spec.md": "ee0ea0b4cf6473456ee679ccbc00001fd913eecdaf525d4063da0eeaa8d11321"
+  }
+}

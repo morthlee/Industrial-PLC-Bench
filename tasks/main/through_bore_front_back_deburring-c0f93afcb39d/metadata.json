@@ -1,0 +1,40 @@
+{
+  "id": "through_bore_front_back_deburring-c0f93afcb39d",
+  "title": "预制通孔弹簧刀片双侧去毛刺及不停转穿孔退出",
+  "family": "through_bore_front_back_deburring",
+  "root_family": "through_bore_front_back_deburring",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 374,
+    "function_blocks": 2,
+    "declared_states": 12,
+    "declared_transitions": 24,
+    "sustained_states": 0,
+    "retained_process_latches": 6,
+    "input_scalars": 26,
+    "real_inputs": 4,
+    "output_scalars": 19,
+    "global_fault_guards": 28
+  },
+  "verification_counts": {
+    "functional_scenarios": 46,
+    "functional_scans": 2972,
+    "lean_trace_theorems": 40,
+    "lean_safety_theorems": 22,
+    "lean_projection_theorems": 31,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 19
+  },
+  "sha256": {
+    "contract.json": "cc4aa5a9703de36ffddee1b41fd5f4ad332e989a33bf6b643340e183288dde41",
+    "reference.st": "998e426929cf600d8f2317d959dc7e8a758323b77dd84afb3d122766a473b86f",
+    "vectors.txt.gz": "3678a645d10adee483b61b636bb5e858962174b86cf9f2f30dfe082a5294ef03",
+    "model.smv": "2b0112dc3993cf36c3b8903aecdfd140a8f29344dc8725df1316970c7697fc5f"
+  }
+}

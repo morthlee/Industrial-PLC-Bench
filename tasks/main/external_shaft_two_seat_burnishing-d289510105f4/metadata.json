@@ -1,0 +1,40 @@
+{
+  "id": "external_shaft_two_seat_burnishing-d289510105f4",
+  "title": "双轴颈滚压与卸载跨退刀槽",
+  "family": "external_shaft_two_seat_burnishing",
+  "root_family": "external_shaft_roller_burnishing",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 445,
+    "function_blocks": 2,
+    "declared_states": 16,
+    "declared_transitions": 30,
+    "sustained_states": 0,
+    "retained_process_latches": 8,
+    "input_scalars": 25,
+    "real_inputs": 3,
+    "output_scalars": 21,
+    "global_fault_guards": 34
+  },
+  "verification_counts": {
+    "functional_scenarios": 48,
+    "functional_scans": 4131,
+    "lean_trace_theorems": 44,
+    "lean_safety_theorems": 23,
+    "lean_projection_theorems": 35,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 20
+  },
+  "sha256": {
+    "contract.json": "e1ad82b7dda67cd834a2a1c2cc587e02a707e9a4388a951553f09ba28945bae3",
+    "reference.st": "499ad7faaf7fc1bf9c296d2d2f9fd77266def2fb2cb41da79fc9ae0e4723eca3",
+    "vectors.txt.gz": "46782150de32ac778aa096dfdf51e22fb290b2cc5d600aaecbbf0d0aebf664dd",
+    "model.smv": "6bdca70e2028f61d7df841747a4e46ad305a94077d289d666ceed25a8181f3bc"
+  }
+}

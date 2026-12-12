@@ -1,0 +1,40 @@
+{
+  "id": "wire_sealed_quality_after_crimp-1010a8324bbe",
+  "title": "先剥线后装圈：压后端子光检",
+  "family": "wire_sealed_quality_after_crimp",
+  "root_family": "wire_strip_crimp",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 533,
+    "function_blocks": 2,
+    "declared_states": 20,
+    "declared_transitions": 46,
+    "sustained_states": 0,
+    "retained_process_latches": 4,
+    "input_scalars": 40,
+    "real_inputs": 4,
+    "output_scalars": 28,
+    "global_fault_guards": 39
+  },
+  "verification_counts": {
+    "functional_scenarios": 64,
+    "functional_scans": 3209,
+    "lean_trace_theorems": 47,
+    "lean_safety_theorems": 34,
+    "lean_projection_theorems": 38,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 31
+  },
+  "sha256": {
+    "contract.json": "b0a2a5b1ce908313ed451f6811d4ecc85ebd4171b3f69741362157564c966c12",
+    "reference.st": "8e8983598274cc3b9a1c399530335df6a7f545a46a2afe9597659c1a124bc1af",
+    "vectors.txt.gz": "ab7d7b76162c33a29e3eadab3d045a8c16ad89654ef9321b21be96b19f75089c",
+    "model.smv": "7d2c040bb74f0544b3cfb5bf6d087e31d1a9e0c249fba2a57d49c9c441e0abf7"
+  }
+}

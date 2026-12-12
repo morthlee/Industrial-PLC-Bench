@@ -1,0 +1,40 @@
+{
+  "id": "serialized_laser_mark_readback-f352edc1a39a",
+  "title": "零件一次激光打码、序号锁定及独立内容质量读回",
+  "family": "serialized_laser_mark_readback",
+  "root_family": "serialized_laser_mark_readback",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 367,
+    "function_blocks": 2,
+    "declared_states": 14,
+    "declared_transitions": 29,
+    "sustained_states": 0,
+    "retained_process_latches": 13,
+    "input_scalars": 45,
+    "real_inputs": 1,
+    "output_scalars": 24,
+    "global_fault_guards": 22
+  },
+  "verification_counts": {
+    "functional_scenarios": 65,
+    "functional_scans": 4871,
+    "lean_trace_theorems": 52,
+    "lean_safety_theorems": 18,
+    "lean_projection_theorems": 43,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 15
+  },
+  "sha256": {
+    "contract.json": "7aa5390d146b2849b3ac9b61bdbcb344b86522f68dc0b1788923ac26792c1b27",
+    "reference.st": "6b11b3581aeb51cc0faedacfb5a7c113c4e9622b371f2a94aa2cbe0b6e4a5a37",
+    "vectors.txt.gz": "1f6b388cc9f9bb2ec718a82036a37b5cefa31894a06308a7d040368e2d177abd",
+    "model.smv": "6c3d31ad80e939b725ac9e3c0ed41fc23b99db121d46a07868b1751153d2d75e"
+  }
+}

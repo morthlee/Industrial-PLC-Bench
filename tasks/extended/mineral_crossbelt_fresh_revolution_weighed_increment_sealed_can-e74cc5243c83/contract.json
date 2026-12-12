@@ -1,0 +1,612 @@
+{
+  "id": "mineral_crossbelt_fresh_revolution_weighed_increment_sealed_can-e74cc5243c83",
+  "title": "矿物带式输送新鲜一周取样、增量称重与同编号封罐",
+  "family": "mineral_crossbelt_fresh_revolution_weighed_increment_sealed_can",
+  "root_family": "mineral_crossbelt_fresh_revolution_weighed_increment_sealed_can",
+  "cohort": "extended",
+  "domain": "process_manufacturing",
+  "regime": "cyclic",
+  "requirements": "矿物带式输送新鲜一周取样、增量称重与同编号封罐（流程工业，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：矿物带式输送取样：空罐编号锁定与空称斗去零，旋转取样刀从停泊位离开、加速进入料流、完整穿过并返回停泊，停止后稳定称量增量，开门卸空至同一收样罐、关门、封罐并按增量质量分流。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "RecipeQualified": "BOOL",
+    "InstrumentsHealthy": "BOOL",
+    "ConveyorRunning": "BOOL",
+    "ConveyorStopped": "BOOL",
+    "MaterialPresent": "BOOL",
+    "CutZoneReady": "BOOL",
+    "CutterParked": "BOOL",
+    "CutterRunning": "BOOL",
+    "CutterStopped": "BOOL",
+    "InCutZone": "BOOL",
+    "AfterCutZone": "BOOL",
+    "RevolutionDone": "BOOL",
+    "CanPresent": "BOOL",
+    "CanLocked": "BOOL",
+    "CanSealed": "BOOL",
+    "GateOpen": "BOOL",
+    "GateClosed": "BOOL",
+    "HopperEmpty": "BOOL",
+    "WeightStable": "BOOL",
+    "ZeroDone": "BOOL",
+    "ChuteClear": "BOOL",
+    "BeltMps": "REAL",
+    "CutterTipMps": "REAL",
+    "HopperKg": "REAL",
+    "CanId": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "CanLockCmd": "BOOL",
+    "ZeroCmd": "BOOL",
+    "CutterCycleRequest": "BOOL",
+    "CutterAbort": "BOOL",
+    "ConveyorStopRequest": "BOOL",
+    "DischargeCmd": "BOOL",
+    "SealCanCmd": "BOOL",
+    "SampleAccepted": "BOOL",
+    "SampleRejected": "BOOL",
+    "SampleCanId": "DINT"
+  },
+  "industrial_contract": {
+    "family": "mineral_crossbelt_fresh_revolution_weighed_increment_sealed_can",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "RecipeQualified": "BOOL",
+      "InstrumentsHealthy": "BOOL",
+      "ConveyorRunning": "BOOL",
+      "ConveyorStopped": "BOOL",
+      "MaterialPresent": "BOOL",
+      "CutZoneReady": "BOOL",
+      "CutterParked": "BOOL",
+      "CutterRunning": "BOOL",
+      "CutterStopped": "BOOL",
+      "InCutZone": "BOOL",
+      "AfterCutZone": "BOOL",
+      "RevolutionDone": "BOOL",
+      "CanPresent": "BOOL",
+      "CanLocked": "BOOL",
+      "CanSealed": "BOOL",
+      "GateOpen": "BOOL",
+      "GateClosed": "BOOL",
+      "HopperEmpty": "BOOL",
+      "WeightStable": "BOOL",
+      "ZeroDone": "BOOL",
+      "ChuteClear": "BOOL",
+      "BeltMps": "REAL",
+      "CutterTipMps": "REAL",
+      "HopperKg": "REAL",
+      "CanId": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "CanLockCmd": "BOOL",
+      "ZeroCmd": "BOOL",
+      "CutterCycleRequest": "BOOL",
+      "CutterAbort": "BOOL",
+      "ConveyorStopRequest": "BOOL",
+      "DischargeCmd": "BOOL",
+      "SealCanCmd": "BOOL",
+      "SampleAccepted": "BOOL",
+      "SampleRejected": "BOOL",
+      "SampleCanId": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "接收空收样罐并锁存编号，必须确认停泊、空斗和旧完成信号已清除",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and RecipeQualified and InstrumentsHealthy and CanPresent and ChuteClear and ConveyorRunning and not ConveyorStopped and MaterialPresent and CutZoneReady and BeltMps >= 0.8 and BeltMps <= 1.0 and CutterParked and CutterStopped and not CutterRunning and not InCutZone and GateClosed and not GateOpen and HopperEmpty and WeightStable and HopperKg <= 0.05 and CanId > 0 and not CanSealed and not ZeroDone and not RevolutionDone and not AfterCutZone",
+            "goto": 10,
+            "set": {
+              "HeldCanId": "CanId",
+              "Zeroed": "False",
+              "Departed": "False",
+              "Entered": "False",
+              "Passed": "False",
+              "Returned": "False",
+              "Braked": "False",
+              "Weighed": "False",
+              "WeightOK": "False",
+              "Drained": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "锁紧收样罐，防止取样中途换罐",
+        "transitions": [
+          {
+            "if": "CanLocked",
+            "goto": 15,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "空斗新去零握手，近零稳定质量及运行料流确认后才允许取样",
+        "transitions": [
+          {
+            "if": "ZeroDone and WeightStable and HopperEmpty and HopperKg <= 0.05 and ConveyorRunning and not ConveyorStopped and MaterialPresent and CutZoneReady and BeltMps >= 0.8 and BeltMps <= 1.0",
+            "goto": 20,
+            "set": {
+              "Zeroed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "向资格化旋转驱动请求一周取样，先观察确实离开停泊位",
+        "transitions": [
+          {
+            "if": "not CutterParked and CutterRunning and not CutterStopped and not InCutZone and not AfterCutZone",
+            "goto": 30,
+            "set": {
+              "Departed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "加速段后进入带面取样区，检查实际刀尖速度",
+        "transitions": [
+          {
+            "if": "InCutZone and not AfterCutZone and CutterRunning and not CutterStopped and CutterTipMps >= 2.0 and CutterTipMps <= 2.5",
+            "goto": 40,
+            "set": {
+              "Entered": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "连续穿过料流，看到离开取样区及后区反馈才算完成截取",
+        "transitions": [
+          {
+            "if": "not InCutZone and AfterCutZone",
+            "goto": 50,
+            "set": {
+              "Passed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "回到停泊位并收到本周旋转完成，随后撤销循环请求",
+        "transitions": [
+          {
+            "if": "CutterParked and RevolutionDone and not InCutZone",
+            "goto": 60,
+            "set": {
+              "Returned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "确认旋转机构确实停止，禁止边转边向收样罐卸料",
+        "transitions": [
+          {
+            "if": "CutterParked and CutterStopped and not CutterRunning and not InCutZone",
+            "goto": 65,
+            "set": {
+              "Braked": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "停泊后等待至少500ms，称重稳定后锁存本增量有效性",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 500 and WeightStable and HopperKg >= 1.0 and HopperKg <= 3.0",
+            "goto": 70,
+            "set": {
+              "Weighed": "True",
+              "WeightOK": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 500 and WeightStable and (HopperKg < 1.0 or HopperKg > 3.0)",
+            "goto": 70,
+            "set": {
+              "Weighed": "True",
+              "WeightOK": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "向已锁紧的本编号收样罐开卸料门，等待门实际打开",
+        "transitions": [
+          {
+            "if": "GateOpen and not GateClosed",
+            "goto": 75,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "卸空称量斗，空斗开关与残余质量同时确认",
+        "transitions": [
+          {
+            "if": "HopperEmpty and HopperKg <= 0.05",
+            "goto": 80,
+            "set": {
+              "Drained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "关闭卸料门，实际关闭后才能封罐",
+        "transitions": [
+          {
+            "if": "GateClosed and not GateOpen",
+            "goto": 85,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "封闭本次收样罐，锁存合格或隔离标识，禁止自动补取样",
+        "transitions": [
+          {
+            "if": "CanSealed and WeightOK",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "CanSealed and not WeightOK",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "本增量流程完成，等待收样罐交接",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent and not CanPresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "质量窗口外的增量封罐隔离，等待人工处置",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent and not CanPresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "CanLockCmd": "State in (10,15,20,30,40,50,60,65,70,75,80,85) or (State == 999 and not GateClosed)",
+      "ZeroCmd": "State == 15",
+      "CutterCycleRequest": "State in (20,30,40,50)",
+      "CutterAbort": "State == 999",
+      "ConveyorStopRequest": "State == 999",
+      "DischargeCmd": "State in (70,75)",
+      "SealCanCmd": "State == 85",
+      "SampleAccepted": "State == 90",
+      "SampleRejected": "State == 91",
+      "SampleCanId": "HeldCanId if State in (90,91) else 0"
+    },
+    "initial_latches": {
+      "Zeroed": false,
+      "Departed": false,
+      "Entered": false,
+      "Passed": false,
+      "Returned": false,
+      "Braked": false,
+      "Weighed": false,
+      "WeightOK": false,
+      "Drained": false,
+      "HeldCanId": 0
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external protective permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (BeltMps == BeltMps and BeltMps <= 3.4028234663852886e38 and BeltMps >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "BeltMps is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CutterTipMps == CutterTipMps and CutterTipMps <= 3.4028234663852886e38 and CutterTipMps >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "CutterTipMps is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (HopperKg == HopperKg and HopperKg <= 3.4028234663852886e38 and HopperKg >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "HopperKg is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "State in (10,15,20,30,40,50,60,65,70,75,80,85) and (not (RecipeQualified and InstrumentsHealthy and CanPresent and ChuteClear) or CanId != HeldCanId)",
+        "code": 5,
+        "meaning": "receiver, instrument, route or bound identity lost"
+      },
+      {
+        "if": "State in (15,20,30,40,50,60,65,70,75,80,85) and not CanLocked",
+        "code": 6,
+        "meaning": "receiver no longer locked"
+      },
+      {
+        "if": "State in (20,30,40,50) and not (ConveyorRunning and not ConveyorStopped and MaterialPresent and CutZoneReady and BeltMps >= 0.8 and BeltMps <= 1.0)",
+        "code": 7,
+        "meaning": "qualified conveyor stream lost"
+      },
+      {
+        "if": "State == 40 and not (CutterRunning and not CutterStopped and CutterTipMps >= 2.0 and CutterTipMps <= 2.5)",
+        "code": 8,
+        "meaning": "cutting velocity or drive lost during increment"
+      },
+      {
+        "if": "State == 30 and InCutZone and not (CutterRunning and not CutterStopped and CutterTipMps >= 2.0 and CutterTipMps <= 2.5)",
+        "code": 16,
+        "meaning": "cutter entered material outside qualified velocity"
+      },
+      {
+        "if": "State == 40 and not InCutZone and not AfterCutZone",
+        "code": 17,
+        "meaning": "cut position lost before exit-sector confirmation"
+      },
+      {
+        "if": "State in (30,40) and CutterParked",
+        "code": 9,
+        "meaning": "park feedback before completed cross-stream passage"
+      },
+      {
+        "if": "State in (10,15,20,30,40) and RevolutionDone",
+        "code": 10,
+        "meaning": "stale or premature revolution done"
+      },
+      {
+        "if": "State in (10,15,20,30,40,50,60,65,85) and not (GateClosed and not GateOpen)",
+        "code": 11,
+        "meaning": "discharge gate not isolated before capture or sealing"
+      },
+      {
+        "if": "State in (65,70,75,80,85) and not (CutterParked and CutterStopped and not CutterRunning and not InCutZone)",
+        "code": 12,
+        "meaning": "cutter moved during weighing or unloading"
+      },
+      {
+        "if": "State in (10,15,20,30,40,50,60,65,70,75,80) and CanSealed",
+        "code": 13,
+        "meaning": "receiver sealed before transfer completed"
+      },
+      {
+        "if": "(CutterRunning and CutterStopped) or (ConveyorRunning and ConveyorStopped) or (GateOpen and GateClosed)",
+        "code": 14,
+        "meaning": "contradictory equipment feedback"
+      },
+      {
+        "if": "BeltMps < 0.0 or BeltMps > 3.0 or CutterTipMps < 0.0 or CutterTipMps > 5.0 or HopperKg < 0.0 or HopperKg > 5.0",
+        "code": 15,
+        "meaning": "outside sensor envelope"
+      }
+    ],
+    "reset_guard": "(SafetyOK and InstrumentsHealthy and CutterParked and CutterStopped and not CutterRunning and not InCutZone and GateClosed and not GateOpen and ConveyorStopped and not ConveyorRunning) and (BeltMps == BeltMps and BeltMps <= 3.4028234663852886e38 and BeltMps >= -3.4028234663852886e38) and (CutterTipMps == CutterTipMps and CutterTipMps <= 3.4028234663852886e38 and CutterTipMps >= -3.4028234663852886e38) and (HopperKg == HopperKg and HopperKg <= 3.4028234663852886e38 and HopperKg >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (10,15,20,30,40,50,60,65,70,75,80,85,90,91) or HeldCanId > 0",
+      "State not in (20,30,40,50,60,65,70,75,80,85,90,91) or Zeroed",
+      "State not in (30,40,50,60,65,70,75,80,85,90,91) or Departed",
+      "State not in (40,50,60,65,70,75,80,85,90,91) or Entered",
+      "State not in (50,60,65,70,75,80,85,90,91) or Passed",
+      "State not in (60,65,70,75,80,85,90,91) or Returned",
+      "State not in (65,70,75,80,85,90,91) or Braked",
+      "State not in (70,75,80,85,90,91) or Weighed",
+      "State not in (80,85,90,91) or Drained",
+      "State != 90 or WeightOK",
+      "State != 91 or not WeightOK"
+    ],
+    "invariants": [
+      "not CutterCycleRequest or (Zeroed and CanLocked and CanId == HeldCanId and ConveyorRunning and not ConveyorStopped and MaterialPresent and CutZoneReady and BeltMps >= 0.8 and BeltMps <= 1.0 and GateClosed and not GateOpen)",
+      "State != 40 or (CutterRunning and not CutterStopped and CutterTipMps >= 2.0 and CutterTipMps <= 2.5 and InCutZone and not CutterParked)",
+      "not DischargeCmd or (Passed and Returned and Braked and Weighed and CanLocked and CanId == HeldCanId and CutterParked and CutterStopped and not CutterRunning and not InCutZone)",
+      "not SealCanCmd or (Drained and GateClosed and not GateOpen and CutterParked and CutterStopped and not CutterRunning and not InCutZone)",
+      "not SampleAccepted or (Drained and Weighed and WeightOK and SampleCanId > 0)",
+      "not SampleRejected or (Drained and Weighed and not WeightOK and SampleCanId > 0)",
+      "not Fault or (CutterAbort and ConveyorStopRequest and not CutterCycleRequest and not DischargeCmd and not SealCanCmd and not SampleAccepted and not SampleRejected)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 10000,
+      "settle_min_ms": 500,
+      "belt_mps_window": [
+        0.8,
+        1.0
+      ],
+      "cut_tip_mps_window": [
+        2.0,
+        2.5
+      ],
+      "increment_kg_window": [
+        1.0,
+        3.0
+      ],
+      "empty_kg_max": 0.05
+    },
+    "mechanism": "矿物带式输送取样：空罐编号锁定与空称斗去零，旋转取样刀从停泊位离开、加速进入料流、完整穿过并返回停泊，停止后稳定称量增量，开门卸空至同一收样罐、关门、封罐并按增量质量分流。",
+    "sources": [
+      "https://www.mclanahan.com/products/cross-belt-sampling-systems",
+      "https://www.mclanahan.com/blog/manual-vs-automatic-sampling-why-aggregate-producers-should-consider-a-cross-belt-sampling-system"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public cross-belt sampling mechanism plus offline collector-cell contract; not OEM software",
+    "sources": [
+      "https://www.mclanahan.com/products/cross-belt-sampling-systems",
+      "https://www.mclanahan.com/blog/manual-vs-automatic-sampling-why-aggregate-producers-should-consider-a-cross-belt-sampling-system"
+    ],
+    "source_supported_mechanism": [
+      "McLanahan describes a complete 360-degree cutter revolution: leave parked position, accelerate, traverse the conveyed material, stop back at park and discharge the increment.",
+      "The manufacturer discusses cutter tip velocity exceeding belt speed; a minimum ratio of1.5 is commonly used, with application-dependent design."
+    ],
+    "engineering_additions": [
+      "This case captures one increment, not an ISO/ASTM-compliant lot composite or proof of unbiased representative sampling. Qualified mechanical cut geometry, trajectory, conveyor protection and drive braking remain external assumptions.",
+      "Belt0.8..1.0m/s and cutter2.0..2.5m/s define this fixed operating window, with at least2x tip/belt speed while cutting. These are illustrative commissioning values, not OEM defaults. All numeric inputs retain exact binary32 semantics.",
+      "Identity-locked collector, fresh empty-hopper zero handshake, weighed1..3kg increment,500ms settling,50g residual limit,gate feedback and can seal are local integration requirements. Valid and rejected increments both transfer to a contained labeled receiver; no automatic retry or topping up.",
+      "Fault requests coordinated conveyor stop and cutter abort; reset requires conveyor stopped and cutter parked. This supervisor does not replace safety-rated protective control.",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

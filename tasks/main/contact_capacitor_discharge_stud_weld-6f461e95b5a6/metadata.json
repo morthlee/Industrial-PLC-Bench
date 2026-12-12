@@ -1,0 +1,40 @@
+{
+  "id": "contact_capacitor_discharge_stud_weld-6f461e95b5a6",
+  "title": "薄板接触式电容放电螺柱焊及储能清除交接",
+  "family": "contact_capacitor_discharge_stud_weld",
+  "root_family": "contact_capacitor_discharge_stud_weld",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 418,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 35,
+    "sustained_states": 0,
+    "retained_process_latches": 14,
+    "input_scalars": 45,
+    "real_inputs": 6,
+    "output_scalars": 20,
+    "global_fault_guards": 27
+  },
+  "verification_counts": {
+    "functional_scenarios": 83,
+    "functional_scans": 5314,
+    "lean_trace_theorems": 49,
+    "lean_safety_theorems": 23,
+    "lean_projection_theorems": 40,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 20
+  },
+  "sha256": {
+    "contract.json": "a893a5ffb4d6fc81b8e7dfb32d7748b6836ed9d747bb6082be2919e6be97e2ad",
+    "reference.st": "6be7f1f3e5faa676b0b5527053a4bedb048ca837b7b5d10352315bb66d10fec7",
+    "vectors.txt.gz": "23945d48d41c872ae00a02609ea6c34fc7990b461d9550c35f65184e052edc78",
+    "model.smv": "b554b829b2f3d60ba9742d7c9dd98f0cab6987b929d42f7a90a656184cd9cf3b"
+  }
+}

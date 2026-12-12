@@ -1,0 +1,76 @@
+{
+  "benchmark": "Industrial-PLC-Bench",
+  "version": "1.0.0",
+  "main_benchmark": {
+    "programs": 250,
+    "base_processes": 101,
+    "substantive_variants": 149,
+    "domains": {
+      "discrete": 241,
+      "process_manufacturing": 9
+    },
+    "base_process_domains": {
+      "discrete": 92,
+      "process_manufacturing": 9
+    },
+    "regimes": {
+      "cyclic": 245,
+      "continuous_operation": 5
+    },
+    "structural_stats": {
+      "loc": {
+        "min": 192,
+        "median": 433.0,
+        "max": 922
+      },
+      "declared_states": {
+        "min": 6,
+        "median": 18.0,
+        "max": 41
+      },
+      "declared_transitions": {
+        "min": 10,
+        "median": 37.0,
+        "max": 90
+      },
+      "retained_process_latches": {
+        "min": 0,
+        "median": 7.0,
+        "max": 31
+      },
+      "input_scalars": {
+        "min": 12,
+        "median": 38.0,
+        "max": 96
+      },
+      "real_inputs": {
+        "min": 0,
+        "median": 4.0,
+        "max": 21
+      },
+      "output_scalars": {
+        "min": 12,
+        "median": 24.0,
+        "max": 35
+      },
+      "global_fault_guards": {
+        "min": 10,
+        "median": 34.0,
+        "max": 64
+      }
+    },
+    "verification_assets": {
+      "scenarios": 17358,
+      "scans": 2269337,
+      "lean_checks": 29981,
+      "ctl_checks": 5879
+    }
+  },
+  "extended_suite": {
+    "programs": 10,
+    "base_processes": 10,
+    "scenarios": 371,
+    "scans": 107649,
+    "ctl_checks": 84
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "drilling-05053e70ab42",
+  "title": "夹紧式钻孔工作站",
+  "family": "drilling",
+  "root_family": "drilling",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "upgrade_15_parent"
+  ],
+  "metrics": {
+    "loc_noncomment": 207,
+    "function_blocks": 2,
+    "declared_states": 10,
+    "declared_transitions": 20,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 17,
+    "real_inputs": 0,
+    "output_scalars": 13,
+    "global_fault_guards": 12
+  },
+  "verification_counts": {
+    "functional_scenarios": 12,
+    "functional_scans": 593,
+    "lean_trace_theorems": 30,
+    "lean_safety_theorems": 12,
+    "lean_projection_theorems": 21,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 9
+  },
+  "sha256": {
+    "contract.json": "83d3ff655a4f12d7b743e00e6b4d9bb8802cb97ee6e1f7a78c70df73ad063336",
+    "reference.st": "45f5042f783f7ddca322d8871d382285101a7e1a780c37183d58c305b6625734",
+    "vectors.txt.gz": "949da0c14018a29bf811e0dcc904b8561becef4f8bac706060248e5e22ffe821",
+    "model.smv": "7fd55b85e90e6bc8b7a6e2c11433184941478f41de7e25215d852430a5d641de",
+    "public_spec.md": "095fbf4e0e8e2fce29b54fedaec10f6f4a17a6c4de6a823afea90e580178b6b1"
+  }
+}

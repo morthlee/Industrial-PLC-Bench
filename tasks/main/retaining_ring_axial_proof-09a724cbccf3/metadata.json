@@ -1,0 +1,41 @@
+{
+  "id": "retaining_ring_axial_proof-09a724cbccf3",
+  "title": "外挡圈装配后轴向保持试验",
+  "family": "retaining_ring_axial_proof",
+  "root_family": "external_retaining_ring",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "upgrade_15_child"
+  ],
+  "metrics": {
+    "loc_noncomment": 430,
+    "function_blocks": 2,
+    "declared_states": 19,
+    "declared_transitions": 42,
+    "sustained_states": 0,
+    "retained_process_latches": 8,
+    "input_scalars": 44,
+    "real_inputs": 7,
+    "output_scalars": 29,
+    "global_fault_guards": 36
+  },
+  "verification_counts": {
+    "functional_scenarios": 77,
+    "functional_scans": 3964,
+    "lean_trace_theorems": 52,
+    "lean_safety_theorems": 32,
+    "lean_projection_theorems": 43,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 29
+  },
+  "sha256": {
+    "contract.json": "8689f8bce48fdd550f7f72748e8b0a4b3da012282988c5e71f1ed8463d2c0dd0",
+    "reference.st": "e24ecc96bdf7e06d7b19f3d23576dc08495a8f00bcae34d77fa84c0c36da25fa",
+    "vectors.txt.gz": "be94364aacb56bc9d69c690e1caa24d54a27fd542e993390e9f24d5dabbd00be",
+    "model.smv": "c1d0a137c3867a62e423c2630baf3a65fd87c6f9f2bebefc70f8d9da6c896a6e"
+  }
+}

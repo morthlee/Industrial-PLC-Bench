@@ -1,0 +1,40 @@
+{
+  "id": "wire_sealed_quality_after_acd_strip_crimp-1b89b32dcd17",
+  "title": "先剥线后装圈：导体刀触监测＋压前裸线光检＋压后端子光检",
+  "family": "wire_sealed_quality_after_acd_strip_crimp",
+  "root_family": "wire_strip_crimp",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 576,
+    "function_blocks": 2,
+    "declared_states": 23,
+    "declared_transitions": 56,
+    "sustained_states": 0,
+    "retained_process_latches": 6,
+    "input_scalars": 42,
+    "real_inputs": 4,
+    "output_scalars": 29,
+    "global_fault_guards": 43
+  },
+  "verification_counts": {
+    "functional_scenarios": 68,
+    "functional_scans": 3254,
+    "lean_trace_theorems": 50,
+    "lean_safety_theorems": 39,
+    "lean_projection_theorems": 41,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 36
+  },
+  "sha256": {
+    "contract.json": "e25659f2875079df8e90180ffdc9e246bfcc116fa47be024b095eee690969740",
+    "reference.st": "716918ed879ba3795025d3ae46f8869d9a76a0f798d237d1271bf9254fce9791",
+    "vectors.txt.gz": "0825e99f896f1c8191aab5bb8acc6b4a4443d1701c605d92543f62ebd0bc3ef8",
+    "model.smv": "033d2e7eff42cd79e71096e1d901785549163a1130261ff02c690dbe1e8f4098"
+  }
+}

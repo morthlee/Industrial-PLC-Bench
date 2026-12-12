@@ -1,0 +1,155 @@
+{
+  "split": "core_21",
+  "paper_name": "Core-21",
+  "count": 21,
+  "description": "21 core formal synthesis tasks from contract40_pool (19 discrete, 2 cyclic process).",
+  "tasks": [
+    {
+      "id": "steel_slab_hydraulic_descaling_head_tail-1458012370a1",
+      "root_family": "steel_slab_hydraulic_descaling_head_tail",
+      "domain": "process_manufacturing",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/steel_slab_hydraulic_descaling_head_tail-1458012370a1"
+    },
+    {
+      "id": "industrial_wastewater_batch_neutralization-7a6b3a87d1df",
+      "root_family": "industrial_wastewater_batch_neutralization",
+      "domain": "process_manufacturing",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/industrial_wastewater_batch_neutralization-7a6b3a87d1df"
+    },
+    {
+      "id": "fine_boring-08d7b4e10c64",
+      "root_family": "fine_boring",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/fine_boring-08d7b4e10c64"
+    },
+    {
+      "id": "double_pulse_projection_weld-c988d7b1335f",
+      "root_family": "double_pulse_projection_weld",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/double_pulse_projection_weld-c988d7b1335f"
+    },
+    {
+      "id": "loading-303f1f3ae2b9",
+      "root_family": "loading",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/loading-303f1f3ae2b9"
+    },
+    {
+      "id": "torque_angle_fastening-f851b0cf897a",
+      "root_family": "torque_angle_fastening",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/torque_angle_fastening-f851b0cf897a"
+    },
+    {
+      "id": "adhesive_base_purge_prime-a170598c4d3f",
+      "root_family": "adhesive_base_purge_prime",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/adhesive_base_purge_prime-a170598c4d3f"
+    },
+    {
+      "id": "shouldered_tangential_thread_rolling-05fdf504edc5",
+      "root_family": "shouldered_tangential_thread_rolling",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/shouldered_tangential_thread_rolling-05fdf504edc5"
+    },
+    {
+      "id": "housing_roller_closure-c36f65d71114",
+      "root_family": "housing_roller_closure",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/housing_roller_closure-c36f65d71114"
+    },
+    {
+      "id": "keyway_punch_broaching-75cb709dd50c",
+      "root_family": "keyway_punch_broaching",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/keyway_punch_broaching-75cb709dd50c"
+    },
+    {
+      "id": "dual_stop_escapement-a1b9602adcba",
+      "root_family": "dual_stop_escapement",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/dual_stop_escapement-a1b9602adcba"
+    },
+    {
+      "id": "chip_break_drilling-6e003a049c27",
+      "root_family": "chip_break_drilling",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/chip_break_drilling-6e003a049c27"
+    },
+    {
+      "id": "external_retaining_ring-583ae4ea4c60",
+      "root_family": "external_retaining_ring",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/external_retaining_ring-583ae4ea4c60"
+    },
+    {
+      "id": "lathe_bar_feed-dbb13cd81e1f",
+      "root_family": "lathe_bar_feed",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/lathe_bar_feed-dbb13cd81e1f"
+    },
+    {
+      "id": "oriented_spin_weld-fccc4a8a3a67",
+      "root_family": "oriented_spin_weld",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/oriented_spin_weld-fccc4a8a3a67"
+    },
+    {
+      "id": "automatic_blind_riveting-a9b15403aed7",
+      "root_family": "automatic_blind_riveting",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/automatic_blind_riveting-a9b15403aed7"
+    },
+    {
+      "id": "automatic_thread_go_nogo-f1ac74891837",
+      "root_family": "automatic_thread_go_nogo",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/automatic_thread_go_nogo-f1ac74891837"
+    },
+    {
+      "id": "wire_strip_crimp-ebc1b7e9df8b",
+      "root_family": "wire_strip_crimp",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/wire_strip_crimp-ebc1b7e9df8b"
+    },
+    {
+      "id": "tapping-cd588ea5e883",
+      "root_family": "tapping",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/tapping-cd588ea5e883"
+    },
+    {
+      "id": "synchronized_dual_spindle_fastening-bce64405d4a6",
+      "root_family": "synchronized_dual_spindle_fastening",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/synchronized_dual_spindle_fastening-bce64405d4a6"
+    },
+    {
+      "id": "umbrella_tool_change-a9075f288a2e",
+      "root_family": "umbrella_tool_change",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/umbrella_tool_change-a9075f288a2e"
+    }
+  ]
+}

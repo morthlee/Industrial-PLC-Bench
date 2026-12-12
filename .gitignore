@@ -1,0 +1,26 @@
+# Build and compilation artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.o
+*.out
+*.exe
+
+# MATIEC / C simulation temporary files
+build/
+tmp/
+.eval_tmp/
+POUS.c
+POUS.h
+Globals.h
+GLOBALS.h
+LOCATED_VARIABLES.h
+STD_CONF.c
+STD_CONF.h
+STD_RESS.c
+STD_RESS.h
+
+# OS / Editor
+.DS_Store
+Thumbs.db

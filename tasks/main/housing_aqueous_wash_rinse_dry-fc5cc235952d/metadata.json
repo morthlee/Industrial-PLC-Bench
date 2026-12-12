@@ -1,0 +1,41 @@
+{
+  "id": "housing_aqueous_wash_rinse_dry-fc5cc235952d",
+  "title": "机加工壳体水基清洗、漂洗、干燥与安全卸料",
+  "family": "housing_aqueous_wash_rinse_dry",
+  "root_family": "housing_aqueous_wash_rinse_dry",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 430,
+    "function_blocks": 2,
+    "declared_states": 20,
+    "declared_transitions": 43,
+    "sustained_states": 0,
+    "retained_process_latches": 16,
+    "input_scalars": 36,
+    "real_inputs": 5,
+    "output_scalars": 17,
+    "global_fault_guards": 26
+  },
+  "verification_counts": {
+    "functional_scenarios": 81,
+    "functional_scans": 16135,
+    "lean_trace_theorems": 48,
+    "lean_safety_theorems": 20,
+    "lean_projection_theorems": 127,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 17
+  },
+  "sha256": {
+    "contract.json": "79c1f9532887cb4257d5afb198c35b27472631b1967048ea4e3955af94c4b299",
+    "reference.st": "f39ff42d5e6e66b11ac7e7a72fbc88bcfaf417ec03b139bd7730e49b9d059c7e",
+    "vectors.txt.gz": "79f32d46c3bd4a3e79e9a91bac3a7dfb93582b86977dbc161cbd2316c5d4e51b",
+    "model.smv": "75bc41e6804b11218e5de5a047233f5d790cfcbcb25bed166f220f2e14fa0b0b"
+  }
+}

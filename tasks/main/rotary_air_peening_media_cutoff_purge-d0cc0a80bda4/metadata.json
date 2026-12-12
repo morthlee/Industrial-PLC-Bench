@@ -1,0 +1,43 @@
+{
+  "id": "rotary_air_peening_media_cutoff_purge-d0cc0a80bda4",
+  "title": "旋转工件气力喷丸、停料清扫和余能隔离",
+  "family": "rotary_air_peening_media_cutoff_purge",
+  "root_family": "rotary_air_peening_media_cutoff_purge",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "heldout_10"
+  ],
+  "metrics": {
+    "loc_noncomment": 292,
+    "function_blocks": 2,
+    "declared_states": 12,
+    "declared_transitions": 22,
+    "sustained_states": 0,
+    "retained_process_latches": 7,
+    "input_scalars": 26,
+    "real_inputs": 3,
+    "output_scalars": 18,
+    "global_fault_guards": 21
+  },
+  "verification_counts": {
+    "functional_scenarios": 41,
+    "functional_scans": 27419,
+    "lean_trace_theorems": 40,
+    "lean_safety_theorems": 17,
+    "lean_projection_theorems": 31,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 14
+  },
+  "sha256": {
+    "contract.json": "c79ee98fe9ceac58f74f3732e61671e0e7de29a5e78a8e3342c25bfdb8008536",
+    "reference.st": "a80a922163c313e5fbefcd8c2587b76b0c5f1f20ceffa5484fde85bae87968c9",
+    "vectors.txt.gz": "bf14c94653f106e222dc3453803981246628e297cbf7cf6c626da11dff995c80",
+    "model.smv": "0c19f655cae85d8a0c1547120880cea4e8ee855f6bf5e4e7a512ec7ba11a82cc",
+    "public_spec.md": "f9c11e32d428eacbe73db344096f994876ec56565c30746fcde4fbc44623ad60"
+  }
+}

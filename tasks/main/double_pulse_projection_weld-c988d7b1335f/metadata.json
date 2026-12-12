@@ -1,0 +1,42 @@
+{
+  "id": "double_pulse_projection_weld-c988d7b1335f",
+  "title": "凸点总成双脉冲电阻焊接",
+  "family": "double_pulse_projection_weld",
+  "root_family": "double_pulse_projection_weld",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool",
+    "core_21"
+  ],
+  "metrics": {
+    "loc_noncomment": 311,
+    "function_blocks": 2,
+    "declared_states": 14,
+    "declared_transitions": 29,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 22,
+    "real_inputs": 3,
+    "output_scalars": 18,
+    "global_fault_guards": 17
+  },
+  "verification_counts": {
+    "functional_scenarios": 34,
+    "functional_scans": 1285,
+    "lean_trace_theorems": 35,
+    "lean_safety_theorems": 21,
+    "lean_projection_theorems": 26,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 18
+  },
+  "sha256": {
+    "contract.json": "8c2306ee5d8370bf6f937ae6c963aedfadd0f418f43cedbe1cc9247052db3986",
+    "reference.st": "1765ebfe8133b92fceeb3b97b79c4284d1b3dd2c89121e867e27e26b8c08d0c7",
+    "vectors.txt.gz": "2fd2431d03f30cc8318becfdb6d8fedef1fc1078e6eaf962ad77769f1fb8e800",
+    "model.smv": "5dd810a7ca50cf9ba6d6d5faea2cd86e6e42b428e05d8ba78716082c6a078741"
+  }
+}

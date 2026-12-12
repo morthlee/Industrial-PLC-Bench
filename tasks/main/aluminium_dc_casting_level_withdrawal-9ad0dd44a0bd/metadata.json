@@ -1,0 +1,43 @@
+{
+  "id": "aluminium_dc_casting_level_withdrawal-9ad0dd44a0bd",
+  "title": "铝锭直接水冷铸造液位、下引与尾部冷却协调",
+  "family": "aluminium_dc_casting_level_withdrawal",
+  "root_family": "aluminium_dc_casting_level_withdrawal",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "process_manufacturing",
+  "regime": "continuous_operation",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 403,
+    "function_blocks": 2,
+    "declared_states": 10,
+    "declared_transitions": 17,
+    "sustained_states": 1,
+    "retained_process_latches": 11,
+    "input_scalars": 44,
+    "real_inputs": 8,
+    "output_scalars": 21,
+    "global_fault_guards": 25
+  },
+  "verification_counts": {
+    "functional_scenarios": 64,
+    "functional_scans": 43794,
+    "lean_trace_theorems": 47,
+    "lean_safety_theorems": 24,
+    "lean_projection_theorems": 38,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 23
+  },
+  "sha256": {
+    "contract.json": "19360c156c28a2b27f5c778c673deb5921855dc032c1d1a29fbcc649f9101f9d",
+    "reference.st": "9e629e89127b674cc2aae9c10d9d49db636751958dd359059c752dfb277737ce",
+    "vectors.txt.gz": "d37082aa3941b727035c815cbc396dd5181b1b6d826764e13c2174dde6f0005f",
+    "model.smv": "c22384c54324f82989e3de2a504cc3a209f65bd434cdd289a2b13ddc7aa4796c",
+    "public_spec.md": "ed2ae7ec63e1ca81f48f4dca9464aca345da064daa6a9f08dc91ded645c5b07a"
+  }
+}

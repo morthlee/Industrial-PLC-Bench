@@ -1,0 +1,40 @@
+{
+  "id": "tanged_thread_insert_assembly-ce8944f9b097",
+  "title": "有柄钢丝螺套安装、折柄及废柄回收",
+  "family": "tanged_thread_insert_assembly",
+  "root_family": "tanged_thread_insert_assembly",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 405,
+    "function_blocks": 2,
+    "declared_states": 18,
+    "declared_transitions": 41,
+    "sustained_states": 0,
+    "retained_process_latches": 4,
+    "input_scalars": 40,
+    "real_inputs": 4,
+    "output_scalars": 20,
+    "global_fault_guards": 35
+  },
+  "verification_counts": {
+    "functional_scenarios": 55,
+    "functional_scans": 2505,
+    "lean_trace_theorems": 39,
+    "lean_safety_theorems": 23,
+    "lean_projection_theorems": 30,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 20
+  },
+  "sha256": {
+    "contract.json": "8c316918bf3855975d7ddeb7f67df07fea882e8ccea298a61d638429df127579",
+    "reference.st": "673b878b7cb60d8f9c23030f055cde6415f68f2748c61054b6f614cc7dab84fb",
+    "vectors.txt.gz": "f56f6f14aa55ef37dceb6c4431f9981860d1e7a06b195a667dd731fc9dab8e76",
+    "model.smv": "db4bed91779340b2c10cb09564bc282894c1f1d7e37938805ff4377479ea04a7"
+  }
+}

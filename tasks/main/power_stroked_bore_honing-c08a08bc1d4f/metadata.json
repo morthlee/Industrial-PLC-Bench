@@ -1,0 +1,40 @@
+{
+  "id": "power_stroked_bore_honing-c08a08bc1d4f",
+  "title": "通孔动力往复珩磨、磨条实际收缩与独立孔径终检",
+  "family": "power_stroked_bore_honing",
+  "root_family": "power_stroked_bore_honing",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 516,
+    "function_blocks": 2,
+    "declared_states": 21,
+    "declared_transitions": 43,
+    "sustained_states": 0,
+    "retained_process_latches": 20,
+    "input_scalars": 61,
+    "real_inputs": 7,
+    "output_scalars": 30,
+    "global_fault_guards": 33
+  },
+  "verification_counts": {
+    "functional_scenarios": 99,
+    "functional_scans": 9207,
+    "lean_trace_theorems": 65,
+    "lean_safety_theorems": 26,
+    "lean_projection_theorems": 56,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 23
+  },
+  "sha256": {
+    "contract.json": "03e81f8b91fe9fda77699f965961aa411741be7775ad23f1653d15ba543c9a5b",
+    "reference.st": "df5887ee477869c8d3358fbc96532e3d0f13dcf964d107f116b417d4c2bf27c9",
+    "vectors.txt.gz": "7b36b0e62148157eb95babd3feae0ca788209c5d5014a5f007f92cffd007e3a7",
+    "model.smv": "8fe527a1e82162e65b9bf45f3eeb5d5b8059d79f9ef8a165187bfdfcbdaa0ede"
+  }
+}

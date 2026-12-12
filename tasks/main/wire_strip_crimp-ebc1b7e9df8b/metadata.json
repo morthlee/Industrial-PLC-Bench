@@ -1,0 +1,45 @@
+{
+  "id": "wire_strip_crimp-ebc1b7e9df8b",
+  "title": "卷带端子剥线压接单元",
+  "family": "wire_strip_crimp",
+  "root_family": "wire_strip_crimp",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "contract40_pool",
+    "core_21",
+    "upgrade_15_parent"
+  ],
+  "metrics": {
+    "loc_noncomment": 350,
+    "function_blocks": 2,
+    "declared_states": 13,
+    "declared_transitions": 27,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 25,
+    "real_inputs": 3,
+    "output_scalars": 20,
+    "global_fault_guards": 19
+  },
+  "verification_counts": {
+    "functional_scenarios": 33,
+    "functional_scans": 1495,
+    "lean_trace_theorems": 37,
+    "lean_safety_theorems": 20,
+    "lean_projection_theorems": 28,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 17
+  },
+  "sha256": {
+    "contract.json": "409811f13e22be59942caf32d561157e9511a596b5076b0ffa259b17b3ee9eb3",
+    "reference.st": "c33f16ad54cbfe325e88d510f66ac80dd8b093a75863e60beb7ef48a98323b47",
+    "vectors.txt.gz": "1bd54191053923384f439052f240b1bde3f15913afa18ef1a0024cae1869cab4",
+    "model.smv": "3ea5a70c115661a931781c6c0ecc7d74bfc196893e167717d03d7bc991e7f34d",
+    "public_spec.md": "f993d316dce7627470da3862352efeffabda0efaeaa7dce6db58c68632db14ab"
+  }
+}

@@ -1,0 +1,514 @@
+{
+  "id": "machined_parts_package_checkweigh_identity_confirmed_reject-d9e55d66ce16",
+  "title": "机加工零件包装检重、编号绑定与实际剔除确认",
+  "family": "machined_parts_package_checkweigh_identity_confirmed_reject",
+  "root_family": "machined_parts_package_checkweigh_identity_confirmed_reject",
+  "cohort": "extended",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "机加工零件包装检重、编号绑定与实际剔除确认（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：机加工小零件包装的单件检重分选：新Busy/Done称重事务、编号与稳定报告绑定、重量分类锁存、互斥合格输送/剔除、合格出口或隔离路径先遮挡再清空、剔除器实际回位后才计数，未确认剔除时停线隔离。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "RecipeQualified": "BOOL",
+    "ScaleHealthy": "BOOL",
+    "PackagePresent": "BOOL",
+    "ScaleReady": "BOOL",
+    "ScaleBusy": "BOOL",
+    "ScaleDone": "BOOL",
+    "ScaleReportValid": "BOOL",
+    "WeightStable": "BOOL",
+    "PusherHome": "BOOL",
+    "PusherOut": "BOOL",
+    "AirOK": "BOOL",
+    "RejectBinLocked": "BOOL",
+    "RejectBinFull": "BOOL",
+    "GoodExitPhoto": "BOOL",
+    "RejectPhoto": "BOOL",
+    "PackageId": "DINT",
+    "ScaleReportId": "DINT",
+    "WeightKg": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "WeighRequest": "BOOL",
+    "WeighAck": "BOOL",
+    "WeighAbort": "BOOL",
+    "GoodConveyorCmd": "BOOL",
+    "RejectExtendCmd": "BOOL",
+    "StopLineCmd": "BOOL",
+    "PackageAccepted": "BOOL",
+    "PackageRejected": "BOOL",
+    "RequestedPackageId": "DINT",
+    "DispositionPackageId": "DINT"
+  },
+  "industrial_contract": {
+    "family": "machined_parts_package_checkweigh_identity_confirmed_reject",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "RecipeQualified": "BOOL",
+      "ScaleHealthy": "BOOL",
+      "PackagePresent": "BOOL",
+      "ScaleReady": "BOOL",
+      "ScaleBusy": "BOOL",
+      "ScaleDone": "BOOL",
+      "ScaleReportValid": "BOOL",
+      "WeightStable": "BOOL",
+      "PusherHome": "BOOL",
+      "PusherOut": "BOOL",
+      "AirOK": "BOOL",
+      "RejectBinLocked": "BOOL",
+      "RejectBinFull": "BOOL",
+      "GoodExitPhoto": "BOOL",
+      "RejectPhoto": "BOOL",
+      "PackageId": "DINT",
+      "ScaleReportId": "DINT",
+      "WeightKg": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "WeighRequest": "BOOL",
+      "WeighAck": "BOOL",
+      "WeighAbort": "BOOL",
+      "GoodConveyorCmd": "BOOL",
+      "RejectExtendCmd": "BOOL",
+      "StopLineCmd": "BOOL",
+      "PackageAccepted": "BOOL",
+      "PackageRejected": "BOOL",
+      "RequestedPackageId": "DINT",
+      "DispositionPackageId": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "单件包装位占用，确认称台与两条出口为空闲并锁存包装编号",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and PackagePresent and PackageId > 0 and RecipeQualified and ScaleHealthy and ScaleReady and not ScaleBusy and not ScaleDone and PusherHome and not PusherOut and AirOK and RejectBinLocked and not RejectBinFull and not GoodExitPhoto and not RejectPhoto",
+            "goto": 10,
+            "set": {
+              "HeldId": "PackageId",
+              "BusySeen": "False",
+              "Measured": "False",
+              "WeightAccepted": "False",
+              "WeightRejected": "False",
+              "Pushed": "False",
+              "GoodPassSeen": "False",
+              "RejectPassSeen": "False",
+              "RouteConfirmed": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "请求本包装称重，必须先观察新的Busy且无旧完成位",
+        "transitions": [
+          {
+            "if": "ScaleBusy and not ScaleDone",
+            "goto": 15,
+            "set": {
+              "BusySeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "接受同编号稳定称重报告并锁存重量分类，不以称重分类代替物理分选确认",
+        "transitions": [
+          {
+            "if": "ScaleDone and not ScaleBusy and ScaleReportValid and WeightStable and ScaleReportId == HeldId and WeightKg >= 0.95 and WeightKg <= 1.05",
+            "goto": 20,
+            "set": {
+              "Measured": "True",
+              "WeightAccepted": "True"
+            }
+          },
+          {
+            "if": "ScaleDone and not ScaleBusy and ScaleReportValid and WeightStable and ScaleReportId == HeldId and not (WeightKg >= 0.95 and WeightKg <= 1.05)",
+            "goto": 20,
+            "set": {
+              "Measured": "True",
+              "WeightRejected": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "确认并清除称重记录后按锁存结果选择互斥路线",
+        "transitions": [
+          {
+            "if": "ScaleReady and not ScaleBusy and not ScaleDone and WeightAccepted",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ScaleReady and not ScaleBusy and not ScaleDone and WeightRejected",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "放行合格品，必须观察到合格出口遮挡且称重位已空",
+        "transitions": [
+          {
+            "if": "GoodExitPhoto and not PackagePresent",
+            "goto": 35,
+            "set": {
+              "GoodPassSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "合格出口恢复无遮挡后才确认此包装放行完成",
+        "transitions": [
+          {
+            "if": "not GoodExitPhoto and not PackagePresent",
+            "goto": 90,
+            "set": {
+              "RouteConfirmed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "禁止合格输送，伸出剔除器并等待实际到位",
+        "transitions": [
+          {
+            "if": "PusherOut and not PusherHome",
+            "goto": 45,
+            "set": {
+              "Pushed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "保持剔除器到位，等待隔离路径遮挡及称重位已空",
+        "transitions": [
+          {
+            "if": "RejectPhoto and not PackagePresent",
+            "goto": 50,
+            "set": {
+              "RejectPassSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "撤销伸出并确认剔除器实际回原位及隔离路径清空，才记一次不合格品",
+        "transitions": [
+          {
+            "if": "PusherHome and not PusherOut and not RejectPhoto and not PackagePresent",
+            "goto": 91,
+            "set": {
+              "RouteConfirmed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "本包装已确认通过合格出口，等待人工或上位周期确认",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent and not PackagePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "本包装已确认进入隔离路径，禁止自动重新称重或放行",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent and not PackagePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "WeighRequest": "State == 10",
+      "WeighAck": "State == 20",
+      "WeighAbort": "State == 999",
+      "GoodConveyorCmd": "State in (30,35)",
+      "RejectExtendCmd": "State in (40,45)",
+      "StopLineCmd": "State == 999",
+      "PackageAccepted": "State == 90",
+      "PackageRejected": "State == 91",
+      "RequestedPackageId": "HeldId if State in (10,15,20) else 0",
+      "DispositionPackageId": "HeldId if State in (90,91) else 0"
+    },
+    "initial_latches": {
+      "BusySeen": false,
+      "Measured": false,
+      "WeightAccepted": false,
+      "WeightRejected": false,
+      "Pushed": false,
+      "GoodPassSeen": false,
+      "RejectPassSeen": false,
+      "RouteConfirmed": false,
+      "HeldId": 0
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "protective permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (WeightKg == WeightKg and WeightKg <= 3.4028234663852886e38 and WeightKg >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "WeightKg is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "State in (10, 15, 20, 30, 35, 40, 45, 50) and (not (RecipeQualified and ScaleHealthy) or PackageId != HeldId or not (AirOK and RejectBinLocked and not RejectBinFull))",
+        "code": 5,
+        "meaning": "instrument, identity or controlled reject capacity lost"
+      },
+      {
+        "if": "PusherHome and PusherOut",
+        "code": 6,
+        "meaning": "contradictory pusher feedback"
+      },
+      {
+        "if": "ScaleBusy and ScaleDone",
+        "code": 7,
+        "meaning": "contradictory weighing handshake"
+      },
+      {
+        "if": "State in (10,15,20,30,35) and not (PusherHome and not PusherOut)",
+        "code": 8,
+        "meaning": "pusher not safely retracted during weighing or good discharge"
+      },
+      {
+        "if": "State in (10,15,20) and (not PackagePresent or GoodExitPhoto or RejectPhoto)",
+        "code": 9,
+        "meaning": "package left weighing position or an outlet is already occupied"
+      },
+      {
+        "if": "State == 10 and ScaleDone",
+        "code": 10,
+        "meaning": "stale result before fresh busy"
+      },
+      {
+        "if": "State == 15 and not ScaleBusy and not ScaleDone",
+        "code": 11,
+        "meaning": "weighing transaction disappeared"
+      },
+      {
+        "if": "State == 15 and ScaleDone and (not ScaleReportValid or not WeightStable or ScaleReportId != HeldId)",
+        "code": 12,
+        "meaning": "invalid, unstable or wrong-package report"
+      },
+      {
+        "if": "State in (30,35,40,45,50) and not (ScaleReady and not ScaleBusy and not ScaleDone)",
+        "code": 13,
+        "meaning": "scale not idle during disposition"
+      },
+      {
+        "if": "State in (30,35) and RejectPhoto",
+        "code": 14,
+        "meaning": "accepted package seen on reject route"
+      },
+      {
+        "if": "State in (40,45,50) and GoodExitPhoto",
+        "code": 15,
+        "meaning": "rejected package seen on good route"
+      },
+      {
+        "if": "State == 40 and RejectPhoto",
+        "code": 16,
+        "meaning": "reject sensor already occupied before confirmed pusher stroke"
+      },
+      {
+        "if": "State == 45 and (not PusherOut or PusherHome)",
+        "code": 17,
+        "meaning": "pusher withdrew before rejection confirmation"
+      },
+      {
+        "if": "WeightKg < 0.0 or WeightKg > 2.0",
+        "code": 18,
+        "meaning": "outside pilot scale envelope"
+      }
+    ],
+    "reset_guard": "(SafetyOK and RecipeQualified and ScaleHealthy and ScaleReady and not ScaleBusy and not ScaleDone and PusherHome and not PusherOut and AirOK and RejectBinLocked and not RejectBinFull and not PackagePresent and not GoodExitPhoto and not RejectPhoto) and (WeightKg == WeightKg and WeightKg <= 3.4028234663852886e38 and WeightKg >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (10, 15, 20, 30, 35, 40, 45, 50, 90, 91) or HeldId > 0",
+      "State not in (15,20,30,35,40,45,50,90,91) or BusySeen",
+      "State not in (20,30,35,40,45,50,90,91) or Measured",
+      "State not in (20,30,35,40,45,50,90,91) or (WeightAccepted != WeightRejected)",
+      "State not in (30,35,90) or WeightAccepted",
+      "State not in (40,45,50,91) or WeightRejected",
+      "State not in (45,50,91) or Pushed",
+      "State not in (35,90) or GoodPassSeen",
+      "State not in (50,91) or RejectPassSeen",
+      "State not in (90,91) or RouteConfirmed",
+      "not WeightAccepted or not WeightRejected",
+      "State in (0,20,30,35,90,999) or not WeightAccepted",
+      "State in (0,20,40,45,50,91,999) or not WeightRejected"
+    ],
+    "invariants": [
+      "not GoodConveyorCmd or (Measured and WeightAccepted and not WeightRejected and PusherHome and not PusherOut and ScaleReady and not ScaleBusy and not ScaleDone)",
+      "not RejectExtendCmd or (Measured and WeightRejected and not WeightAccepted and AirOK and RejectBinLocked and not RejectBinFull and ScaleReady and not ScaleBusy and not ScaleDone)",
+      "not (GoodConveyorCmd and RejectExtendCmd)",
+      "not WeighRequest or (PackagePresent and HeldId > 0 and PackageId == HeldId and PusherHome and not PusherOut)",
+      "not PackageAccepted or (Measured and WeightAccepted and GoodPassSeen and RouteConfirmed and DispositionPackageId > 0)",
+      "not PackageRejected or (Measured and WeightRejected and Pushed and RejectPassSeen and RouteConfirmed and DispositionPackageId > 0)",
+      "not Fault or (StopLineCmd and WeighAbort and not WeighRequest and not WeighAck and not GoodConveyorCmd and not RejectExtendCmd and not PackageAccepted and not PackageRejected)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 10000,
+      "weight_low_kg": 0.95,
+      "weight_high_kg": 1.05,
+      "scale_envelope_kg": [
+        0.0,
+        2.0
+      ]
+    },
+    "mechanism": "机加工小零件包装的单件检重分选：新Busy/Done称重事务、编号与稳定报告绑定、重量分类锁存、互斥合格输送/剔除、合格出口或隔离路径先遮挡再清空、剔除器实际回位后才计数，未确认剔除时停线隔离。",
+    "sources": [
+      "https://www.mt.com/gb/en/home/library/know-how/product-inspection/PI-Guides/checkweighing-guide/checkweighing-wiki.html",
+      "https://www.mt.com/dam/product_organizations/pi/Service/Compliance/catalogue/PI_TestSamples_Catalogue_EN.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public weighing/reject principles with an offline single-package supervisory integration contract",
+    "sources": [
+      "https://www.mt.com/gb/en/home/library/know-how/product-inspection/PI-Guides/checkweighing-guide/checkweighing-wiki.html",
+      "https://www.mt.com/dam/product_organizations/pi/Service/Compliance/catalogue/PI_TestSamples_Catalogue_EN.pdf"
+    ],
+    "source_supported_mechanism": [
+      "METTLER TOLEDO explains checkweighing classification and photo-eye-controlled rejection; its testing catalogue calls for rejection confirmation and fail-safe checks."
+    ],
+    "engineering_additions": [
+      "This station handles one packaged machined-parts kit at a time. An upstream singulator prevents another package entering until cycle acknowledgement; multi-package conveyor tracking is outside this contract.",
+      "Busy/Done/Ack, DINT package/report identifiers, stable report checks, spring-return pusher and fresh obstructed/clear outlet sequences are explicit local integration requirements, not a vendor PLC program.",
+      "0.95..1.05kg accepted gross mass,0..2kg instrument range and10s stage timeout are illustrative pilot settings; no legal-metrology or commercial speed claim.",
+      "Scale reports and photo-eyes must come from qualified independent equipment. Routing confirmation does not establish scale calibration, package contents or reject-bin physical security.",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "split": "ext_10",
+  "paper_name": "Ext-10",
+  "count": 10,
+  "description": "10 extended manufacturing processes outside the 101 base families (inspected during verifier refinement).",
+  "tasks": [
+    {
+      "id": "compressed_air_offline_adsorber_regeneration-efb6ab3b15be",
+      "root_family": "compressed_air_offline_adsorber_regeneration",
+      "domain": "process_manufacturing",
+      "regime": "cyclic",
+      "task_dir": "tasks/extended/compressed_air_offline_adsorber_regeneration-efb6ab3b15be"
+    },
+    {
+      "id": "centrifugal_pump_prime_metered_transfer-2923b4ec1598",
+      "root_family": "centrifugal_pump_prime_metered_transfer",
+      "domain": "process_manufacturing",
+      "regime": "cyclic",
+      "task_dir": "tasks/extended/centrifugal_pump_prime_metered_transfer-2923b4ec1598"
+    },
+    {
+      "id": "disc_stack_separator_total_discharge_requalification-00ad652c379b",
+      "root_family": "disc_stack_separator_total_discharge_requalification",
+      "domain": "process_manufacturing",
+      "regime": "cyclic",
+      "task_dir": "tasks/extended/disc_stack_separator_total_discharge_requalification-00ad652c379b"
+    },
+    {
+      "id": "coating_pipeline_pig_recovery_isolation_unload-af096f59d637",
+      "root_family": "coating_pipeline_pig_recovery_isolation_unload",
+      "domain": "process_manufacturing",
+      "regime": "cyclic",
+      "task_dir": "tasks/extended/coating_pipeline_pig_recovery_isolation_unload-af096f59d637"
+    },
+    {
+      "id": "aluminium_melt_sample_milling_argon_oes_identity_disposition-a044d4b295ca",
+      "root_family": "aluminium_melt_sample_milling_argon_oes_identity_disposition",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/extended/aluminium_melt_sample_milling_argon_oes_identity_disposition-a044d4b295ca"
+    },
+    {
+      "id": "machined_parts_package_checkweigh_identity_confirmed_reject-d9e55d66ce16",
+      "root_family": "machined_parts_package_checkweigh_identity_confirmed_reject",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/extended/machined_parts_package_checkweigh_identity_confirmed_reject-d9e55d66ce16"
+    },
+    {
+      "id": "mineral_crossbelt_fresh_revolution_weighed_increment_sealed_can-e74cc5243c83",
+      "root_family": "mineral_crossbelt_fresh_revolution_weighed_increment_sealed_can",
+      "domain": "process_manufacturing",
+      "regime": "cyclic",
+      "task_dir": "tasks/extended/mineral_crossbelt_fresh_revolution_weighed_increment_sealed_can-e74cc5243c83"
+    },
+    {
+      "id": "metal_plate_abrasive_waterjet_fresh_path_flush_bleed_release-73d4b5fa1db9",
+      "root_family": "metal_plate_abrasive_waterjet_fresh_path_flush_bleed_release",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/extended/metal_plate_abrasive_waterjet_fresh_path_flush_bleed_release-73d4b5fa1db9"
+    },
+    {
+      "id": "powder_coating_fresh_external_clean_gun_transfer_reclaim_purge-1923cef56cc4",
+      "root_family": "powder_coating_fresh_external_clean_gun_transfer_reclaim_purge",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/extended/powder_coating_fresh_external_clean_gun_transfer_reclaim_purge-1923cef56cc4"
+    },
+    {
+      "id": "pcb_stencil_fresh_alignment_pressure_stroke_separation_release-0b6891244550",
+      "root_family": "pcb_stencil_fresh_alignment_pressure_stroke_separation_release",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/extended/pcb_stencil_fresh_alignment_pressure_stroke_separation_release-0b6891244550"
+    }
+  ]
+}

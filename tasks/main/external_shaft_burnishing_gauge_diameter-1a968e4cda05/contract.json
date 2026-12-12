@@ -1,0 +1,757 @@
+{
+  "id": "external_shaft_burnishing_gauge_diameter-1a968e4cda05",
+  "title": "轴颈滚压后单截面外径验收",
+  "family": "external_shaft_burnishing_gauge_diameter",
+  "root_family": "external_shaft_roller_burnishing",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "轴颈滚压后单截面外径验收（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：外圆单滚轮滚压完成并卸力、轴向返回、停主轴和润滑后保持同件夹紧；在测量表面和温度条件满足时请求独立新测量，核对一个截面外径，保存结果、应答并等待测头净空后松夹。尺寸NOK隔离，不自动再次滚压；尺寸合格不替代粗糙度或疲劳寿命验收。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "RollerClear": "BOOL",
+    "AxialHome": "BOOL",
+    "AxisStopped": "BOOL",
+    "SpindleStopped": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveFault": "BOOL",
+    "ToolQualified": "BOOL",
+    "SurfacePrepared": "BOOL",
+    "ForceValid": "BOOL",
+    "LubeReady": "BOOL",
+    "LubeFlow": "BOOL",
+    "RollingForceN": "REAL",
+    "AxialPositionMm": "REAL",
+    "SpindleRpm": "REAL",
+    "GaugeReady": "BOOL",
+    "GaugeBusy": "BOOL",
+    "GaugeDone": "BOOL",
+    "GaugeAlarm": "BOOL",
+    "GaugeClear": "BOOL",
+    "GaugeReferenceValid": "BOOL",
+    "MeasurementSurfaceReady": "BOOL",
+    "GaugeRecipe": "DINT",
+    "DiameterMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "LubeCmd": "BOOL",
+    "SpindleRun": "BOOL",
+    "RollerLoad": "BOOL",
+    "RollerRetract": "BOOL",
+    "AxialFeed": "BOOL",
+    "AxialReturn": "BOOL",
+    "MotionAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "ForceSetpointN": "REAL",
+    "SpeedSetpointRpm": "REAL",
+    "EndPositionMm": "REAL",
+    "GaugeExecute": "BOOL",
+    "GaugeAck": "BOOL",
+    "GaugeAbort": "BOOL",
+    "GaugeRequest": "DINT",
+    "QualityNOK": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "external_shaft_burnishing_gauge_diameter",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "RollerClear": "BOOL",
+      "AxialHome": "BOOL",
+      "AxisStopped": "BOOL",
+      "SpindleStopped": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveFault": "BOOL",
+      "ToolQualified": "BOOL",
+      "SurfacePrepared": "BOOL",
+      "ForceValid": "BOOL",
+      "LubeReady": "BOOL",
+      "LubeFlow": "BOOL",
+      "RollingForceN": "REAL",
+      "AxialPositionMm": "REAL",
+      "SpindleRpm": "REAL",
+      "GaugeReady": "BOOL",
+      "GaugeBusy": "BOOL",
+      "GaugeDone": "BOOL",
+      "GaugeAlarm": "BOOL",
+      "GaugeClear": "BOOL",
+      "GaugeReferenceValid": "BOOL",
+      "MeasurementSurfaceReady": "BOOL",
+      "GaugeRecipe": "DINT",
+      "DiameterMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "LubeCmd": "BOOL",
+      "SpindleRun": "BOOL",
+      "RollerLoad": "BOOL",
+      "RollerRetract": "BOOL",
+      "AxialFeed": "BOOL",
+      "AxialReturn": "BOOL",
+      "MotionAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "ForceSetpointN": "REAL",
+      "SpeedSetpointRpm": "REAL",
+      "EndPositionMm": "REAL",
+      "GaugeExecute": "BOOL",
+      "GaugeAck": "BOOL",
+      "GaugeAbort": "BOOL",
+      "GaugeRequest": "DINT",
+      "QualityNOK": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "(State in (10,15,20,25,30,35,40,50,60)) or State in (210,211,212,213)",
+      "ClampOpenCmd": "State == 80 and RollerClear and ForceValid and RollingForceN <= 50.0 and AxialHome and AxisStopped and AxialPositionMm <= 0.05 and SpindleStopped and SpindleRpm <= 1.0 and not LubeFlow and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone",
+      "LubeCmd": "State in (15,20,25,30,35,40,50)",
+      "SpindleRun": "State in (20,25,30,35,40)",
+      "RollerLoad": "State in (25,30) and ClampClosed and WorkpiecePresent and LubeFlow and not SpindleStopped and SpindleRpm >= 450.0 and SpindleRpm <= 550.0",
+      "RollerRetract": "(State in (35,40,50,60,80,90)) or State in (210,211,212,213,91)",
+      "AxialFeed": "State == 30 and ClampClosed and WorkpiecePresent and LubeFlow and not SpindleStopped and SpindleRpm >= 450.0 and SpindleRpm <= 550.0 and not RollerClear and ForceValid and RollingForceN >= 900.0 and RollingForceN <= 1100.0",
+      "AxialReturn": "State == 40 and ClampClosed and WorkpiecePresent and LubeFlow and not SpindleStopped and SpindleRpm >= 450.0 and SpindleRpm <= 550.0 and RollerClear and ForceValid and RollingForceN <= 50.0",
+      "MotionAbort": "State == 999",
+      "QualityOK": "State == 90",
+      "ForceSetpointN": "1000.0",
+      "SpeedSetpointRpm": "500.0",
+      "EndPositionMm": "20.0",
+      "GaugeExecute": "State == 210 and ClampClosed and WorkpiecePresent and RollerClear and ForceValid and RollingForceN <= 50.0 and AxialHome and AxisStopped and AxialPositionMm <= 0.05 and SpindleStopped and SpindleRpm <= 1.0 and not LubeFlow and GaugeReferenceValid and MeasurementSurfaceReady and not GaugeAlarm",
+      "GaugeAck": "State == 212",
+      "GaugeAbort": "State == 999",
+      "GaugeRequest": "1",
+      "QualityNOK": "State == 91"
+    },
+    "states": {
+      "0": {
+        "name": "核对本件预车表面、滚轮和原位",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and ToolQualified and SurfacePrepared and RollerClear and ForceValid and RollingForceN <= 50.0 and AxialHome and AxisStopped and AxialPositionMm <= 0.05 and SpindleStopped and SpindleRpm <= 1.0 and not LubeFlow and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone",
+            "goto": 10,
+            "set": {
+              "ForceEstablished": "False",
+              "TraverseComplete": "False",
+              "ForceRemoved": "False",
+              "ReturnComplete": "False",
+              "DimensionQualified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧预车轴颈",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 15,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "建立润滑供给",
+        "transitions": [
+          {
+            "if": "LubeFlow",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "主轴达到滚压工作转速",
+        "transitions": [
+          {
+            "if": "not SpindleStopped and SpindleRpm >= 450.0 and SpindleRpm <= 550.0",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "径向加载弹簧滚轮并核对实际力",
+        "transitions": [
+          {
+            "if": "not RollerClear and ForceValid and RollingForceN >= 900.0 and RollingForceN <= 1100.0",
+            "goto": 30,
+            "set": {
+              "ForceEstablished": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "保持力和转速沿轴向连续滚压至终点",
+        "transitions": [
+          {
+            "if": "AxialPositionMm >= 20.0 and AxisStopped",
+            "goto": 35,
+            "set": {
+              "TraverseComplete": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "轴向停在终点，先卸除径向力并退出滚轮",
+        "transitions": [
+          {
+            "if": "RollerClear and ForceValid and RollingForceN <= 50.0",
+            "goto": 40,
+            "set": {
+              "ForceRemoved": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "滚轮完全脱离后轴向返回起点",
+        "transitions": [
+          {
+            "if": "AxialHome and AxisStopped and AxialPositionMm <= 0.05",
+            "goto": 50,
+            "set": {
+              "ReturnComplete": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "机构回原位后停止主轴",
+        "transitions": [
+          {
+            "if": "SpindleStopped and SpindleRpm <= 1.0",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "停止润滑并确认供给关闭",
+        "transitions": [
+          {
+            "if": "not LubeFlow",
+            "goto": 210,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "所有能量和机构已清除后松夹",
+        "transitions": [
+          {
+            "if": "ClampOpen and RollerClear and ForceValid and RollingForceN <= 50.0 and AxialHome and AxisStopped and AxialPositionMm <= 0.05 and SpindleStopped and SpindleRpm <= 1.0 and not LubeFlow and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and RollerClear and ForceValid and RollingForceN <= 50.0 and AxialHome and AxisStopped and AxialPositionMm <= 0.05 and SpindleStopped and SpindleRpm <= 1.0 and not LubeFlow and DimensionQualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "本件滚压过程完成等待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "210": {
+        "name": "滚轮退出且工件停止，等待清洁温度条件后请求本件测量",
+        "transitions": [
+          {
+            "if": "GaugeBusy",
+            "goto": 211,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "310"
+            }
+          }
+        ]
+      },
+      "211": {
+        "name": "取得本件新尺寸结果并保存质量判定",
+        "transitions": [
+          {
+            "if": "GaugeDone and not GaugeBusy and DiameterMm >= 29.99 and DiameterMm <= 30.01",
+            "goto": 212,
+            "set": {
+              "DimensionQualified": "True"
+            }
+          },
+          {
+            "if": "GaugeDone and not GaugeBusy",
+            "goto": 212,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "311"
+            }
+          }
+        ]
+      },
+      "212": {
+        "name": "应答测量并等待测头实际退出",
+        "transitions": [
+          {
+            "if": "GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone",
+            "goto": 213,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "312"
+            }
+          }
+        ]
+      },
+      "213": {
+        "name": "测量结果已隔离且机构净空，交给松夹分流",
+        "transitions": [
+          {
+            "if": "DimensionQualified or RejectLatched",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "313"
+            }
+          }
+        ]
+      },
+      "91": {
+        "name": "尺寸不合格隔离，不自动重新滚压",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (RollingForceN == RollingForceN and RollingForceN <= 3.4028234663852886e38 and RollingForceN >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "RollingForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (AxialPositionMm == AxialPositionMm and AxialPositionMm <= 3.4028234663852886e38 and AxialPositionMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "AxialPositionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SpindleRpm == SpindleRpm and SpindleRpm <= 3.4028234663852886e38 and SpindleRpm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "SpindleRpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (DiameterMm == DiameterMm and DiameterMm <= 3.4028234663852886e38 and DiameterMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "DiameterMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "fixture supply lost"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "conflicting clamp feedback"
+      },
+      {
+        "if": "not DriveReady or DriveFault or not LubeReady",
+        "code": 7,
+        "meaning": "motion/lubrication subsystem unavailable"
+      },
+      {
+        "if": "State in (10,15,20,25,30,35,40,50,60) and not WorkpiecePresent",
+        "code": 8,
+        "meaning": "part lost"
+      },
+      {
+        "if": "State in (15,20,25,30,35,40,50,60) and not ClampClosed",
+        "code": 9,
+        "meaning": "datum/workholding lost"
+      },
+      {
+        "if": "not ForceValid",
+        "code": 10,
+        "meaning": "force measurement invalid"
+      },
+      {
+        "if": "State in (10,15,20,25,30) and (not ToolQualified or not SurfacePrepared)",
+        "code": 11,
+        "meaning": "wrong roller or unqualified pre-machined surface"
+      },
+      {
+        "if": "State in (20,25,30,35,40,50) and not LubeFlow",
+        "code": 12,
+        "meaning": "lubrication lost"
+      },
+      {
+        "if": "State in (25,30,35,40) and not (not SpindleStopped and SpindleRpm >= 450.0 and SpindleRpm <= 550.0)",
+        "code": 13,
+        "meaning": "rotation outside process window"
+      },
+      {
+        "if": "State == 30 and not (not RollerClear and ForceValid and RollingForceN >= 900.0 and RollingForceN <= 1100.0)",
+        "code": 14,
+        "meaning": "rolling force lost during traverse"
+      },
+      {
+        "if": "State in (0,10,15,20,40,50,60,80,90,91) and not (RollerClear and ForceValid and RollingForceN <= 50.0)",
+        "code": 15,
+        "meaning": "roller must be unloaded and clear"
+      },
+      {
+        "if": "State in (0,10,15,20,25,50,60,80,90,91) and not (AxialHome and AxisStopped and AxialPositionMm <= 0.05)",
+        "code": 16,
+        "meaning": "axis left home outside permitted traverse"
+      },
+      {
+        "if": "State == 35 and (AxialPositionMm < 20.0 or not AxisStopped)",
+        "code": 17,
+        "meaning": "axial motion during radial unloading"
+      },
+      {
+        "if": "AxialHome and AxialPositionMm > 0.05",
+        "code": 18,
+        "meaning": "conflicting home/position feedback"
+      },
+      {
+        "if": "SpindleStopped and SpindleRpm > 1.0",
+        "code": 19,
+        "meaning": "conflicting stopped/speed feedback"
+      },
+      {
+        "if": "State in (0,10,15,60,80,90,91) and not SpindleStopped",
+        "code": 20,
+        "meaning": "unexpected rotation"
+      },
+      {
+        "if": "State in (0,10,80,90,91) and LubeFlow",
+        "code": 21,
+        "meaning": "unexpected lubrication during handling"
+      },
+      {
+        "if": "RollingForceN < 0.0 or RollingForceN > 1200.0",
+        "code": 22,
+        "meaning": "rolling force outside equipment limit"
+      },
+      {
+        "if": "AxialPositionMm < 0.0 or AxialPositionMm > 20.5 or SpindleRpm < 0.0",
+        "code": 23,
+        "meaning": "invalid machine coordinate/speed"
+      },
+      {
+        "if": "GaugeAlarm or not GaugeReferenceValid",
+        "code": 600,
+        "meaning": "measurement controller or reference unavailable"
+      },
+      {
+        "if": "GaugeBusy and GaugeDone",
+        "code": 601,
+        "meaning": "contradictory gauge transaction"
+      },
+      {
+        "if": "GaugeBusy and State not in (210,211,212)",
+        "code": 602,
+        "meaning": "unrequested gauge movement"
+      },
+      {
+        "if": "GaugeDone and State not in (211,212)",
+        "code": 603,
+        "meaning": "stale result cannot qualify this workpiece"
+      },
+      {
+        "if": "State == 211 and not GaugeBusy and not GaugeDone",
+        "code": 604,
+        "meaning": "current gauge transaction vanished"
+      },
+      {
+        "if": "State in (211,212) and GaugeDone and GaugeRecipe != 1",
+        "code": 605,
+        "meaning": "result recipe mismatch"
+      },
+      {
+        "if": "State in (210,211,212,213) and not (ClampClosed and WorkpiecePresent and RollerClear and ForceValid and RollingForceN <= 50.0 and AxialHome and AxisStopped and AxialPositionMm <= 0.05 and SpindleStopped and SpindleRpm <= 1.0 and not LubeFlow)",
+        "code": 606,
+        "meaning": "measurement fixture or stopped machining envelope lost"
+      },
+      {
+        "if": "State not in (210,211,212,999) and not (GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone)",
+        "code": 607,
+        "meaning": "gauge blocks machining or release"
+      },
+      {
+        "if": "State in (211,212,213) and not MeasurementSurfaceReady",
+        "code": 608,
+        "meaning": "surface/temperature condition invalidated during measurement"
+      },
+      {
+        "if": "DiameterMm < 0.0",
+        "code": 609,
+        "meaning": "invalid signed dimension"
+      }
+    ],
+    "initial_latches": {
+      "ForceEstablished": false,
+      "TraverseComplete": false,
+      "ForceRemoved": false,
+      "ReturnComplete": false,
+      "DimensionQualified": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and ClampOpen and not ClampClosed and DriveReady and not DriveFault and LubeReady and ToolQualified and SurfacePrepared and RollerClear and ForceValid and RollingForceN <= 50.0 and AxialHome and AxisStopped and AxialPositionMm <= 0.05 and SpindleStopped and SpindleRpm <= 1.0 and not LubeFlow and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone and GaugeReferenceValid and MeasurementSurfaceReady and not GaugeAlarm) and (RollingForceN == RollingForceN and RollingForceN <= 3.4028234663852886e38 and RollingForceN >= -3.4028234663852886e38) and (AxialPositionMm == AxialPositionMm and AxialPositionMm <= 3.4028234663852886e38 and AxialPositionMm >= -3.4028234663852886e38) and (SpindleRpm == SpindleRpm and SpindleRpm <= 3.4028234663852886e38 and SpindleRpm >= -3.4028234663852886e38) and (DiameterMm == DiameterMm and DiameterMm <= 3.4028234663852886e38 and DiameterMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (30,35,40,50,60,80,90) or ForceEstablished",
+      "State not in (35,40,50,60,80,90) or TraverseComplete",
+      "State not in (40,50,60,80,90) or ForceRemoved",
+      "State not in (50,60,80,90) or ReturnComplete",
+      "State not in (210,211,212,213,91) or (ForceEstablished and TraverseComplete and ForceRemoved and ReturnComplete)",
+      "State not in (212,213,80) or DimensionQualified or RejectLatched",
+      "State != 90 or DimensionQualified",
+      "State != 91 or RejectLatched"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (RollerLoad and RollerRetract)",
+      "not (AxialFeed and AxialReturn)",
+      "not AxialFeed or (ClampClosed and WorkpiecePresent and LubeFlow and not SpindleStopped and SpindleRpm >= 450.0 and SpindleRpm <= 550.0 and not RollerClear and ForceValid and RollingForceN >= 900.0 and RollingForceN <= 1100.0)",
+      "not AxialReturn or (TraverseComplete and ForceRemoved and RollerClear and ForceValid and RollingForceN <= 50.0)",
+      "not ClampOpenCmd or (RollerClear and ForceValid and RollingForceN <= 50.0 and AxialHome and AxisStopped and AxialPositionMm <= 0.05 and SpindleStopped and SpindleRpm <= 1.0 and not LubeFlow)",
+      "not QualityOK or (ForceEstablished and TraverseComplete and ForceRemoved and ReturnComplete)",
+      "not Fault or (MotionAbort and not AxialFeed and not AxialReturn and not RollerLoad and not SpindleRun)",
+      "not GaugeExecute or (ClampClosed and WorkpiecePresent and RollerClear and ForceValid and RollingForceN <= 50.0 and AxialHome and AxisStopped and AxialPositionMm <= 0.05 and SpindleStopped and SpindleRpm <= 1.0 and not LubeFlow and GaugeReferenceValid and MeasurementSurfaceReady and not GaugeAlarm)",
+      "not (GaugeExecute and GaugeAck)",
+      "not (RollerLoad or AxialFeed or AxialReturn or SpindleRun or LubeCmd or ClampOpenCmd) or (GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone)",
+      "not (GaugeExecute and (RollerLoad or AxialFeed or AxialReturn or SpindleRun or LubeCmd))",
+      "not QualityOK or DimensionQualified",
+      "not QualityNOK or RejectLatched",
+      "not Fault or GaugeAbort"
+    ],
+    "recipe": {
+      "transition_timeout_ms": 4000,
+      "scan_ms": 50,
+      "force_n": 1000.0,
+      "force_window_n": [
+        900.0,
+        1100.0
+      ],
+      "spindle_rpm": 500.0,
+      "travel_mm": 20.0,
+      "scope": "Illustrative shaft station settings; material, feed law and surface results need process qualification",
+      "diameter_window_mm": [
+        29.99,
+        30.01
+      ],
+      "gauge_recipe": 1
+    },
+    "mechanism": "外圆单滚轮滚压完成并卸力、轴向返回、停主轴和润滑后保持同件夹紧；在测量表面和温度条件满足时请求独立新测量，核对一个截面外径，保存结果、应答并等待测头净空后松夹。尺寸NOK隔离，不自动再次滚压；尺寸合格不替代粗糙度或疲劳寿命验收。",
+    "sources": [
+      "https://www.ecoroll.com/products/single-roller-tools/eg5-cylindrical-and-conical-outer-surfaces-plane-surfaces-and-bores.html",
+      "https://www.ecoroll.com/us/products/process-monitoring.html",
+      "https://www.marposs.com/eng/product/horizontal-bench-for-shaft-inspection"
+    ],
+    "process_family": "external_shaft_roller_burnishing",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.ecoroll.com/products/single-roller-tools/eg5-cylindrical-and-conical-outer-surfaces-plane-surfaces-and-bores.html",
+      "https://www.ecoroll.com/us/products/process-monitoring.html",
+      "https://www.marposs.com/eng/product/horizontal-bench-for-shaft-inspection"
+    ],
+    "source_supported_mechanism": [
+      "Single-roller tools finish external cylindrical surfaces on lathes using spring-loaded rolling contact",
+      "The manufacturer describes lubrication and optional rolling-force measurement/process monitoring",
+      "Public shaft gauging stations inspect outside diameters and taper during or after production"
+    ],
+    "engineering_additions": [
+      "The selected cell, signals and PLC handshake are engineering design, not a vendor PLC interface",
+      "A separate motion controller owns force regulation, feed per revolution, direction and geometrical path",
+      "Prepared material, roughness, roller geometry and setup are externally qualified before SurfacePrepared/ToolQualified",
+      "ForceValid means a fresh calibrated measurement suitable for this control loop; no assumption that wireless logging is a safety controller",
+      "The 1000N force, 500rpm, 20mm travel and timeouts are illustrative setup values, not vendor process recommendations",
+      "Completion records a supervised process; surface roughness, fatigue strength and dimensional acceptance need independent metrology",
+      "Workholding is retained externally during a fault; supervised recovery unloads the roller and restores the safe reset position",
+      "Separate automatic gauge positioner/controller in the same fixture is an engineering integration, not a claim that the cited bench installs directly in this lathe",
+      "Stopped, unloaded and lubrication-off measurement envelope; MeasurementSurfaceReady externally confirms cleaning, thermal settling and surface suitability",
+      "30mm diameter +/-0.01mm and +/-5um section-difference windows are illustrative drawing requirements; no certified tolerance grade claimed",
+      "The section-difference value is independently calibrated measurement feedback; two diameters do not establish full cylindricity",
+      "Only this workpiece fresh recipe-matched transaction can qualify dimensions; measurement clear is required before release",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

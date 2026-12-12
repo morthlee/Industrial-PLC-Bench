@@ -1,0 +1,40 @@
+{
+  "id": "spring_loading_unloading_force_gap-a4c6a775ee0f",
+  "title": "压缩弹簧同高度加载卸载力差检查",
+  "family": "spring_loading_unloading_force_gap",
+  "root_family": "compression_spring_two_height_force",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 469,
+    "function_blocks": 2,
+    "declared_states": 21,
+    "declared_transitions": 45,
+    "sustained_states": 0,
+    "retained_process_latches": 22,
+    "input_scalars": 35,
+    "real_inputs": 4,
+    "output_scalars": 19,
+    "global_fault_guards": 29
+  },
+  "verification_counts": {
+    "functional_scenarios": 83,
+    "functional_scans": 5340,
+    "lean_trace_theorems": 56,
+    "lean_safety_theorems": 22,
+    "lean_projection_theorems": 144,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 19
+  },
+  "sha256": {
+    "contract.json": "713f0389901c4e5abe21e8adc247272bdae7957d7416b9d0b3c2ed808d5c516d",
+    "reference.st": "ad18271385b9a86a65c1f4bc0c76ab1b0214962146f46b224975c18eef2214b0",
+    "vectors.txt.gz": "30d534359d998b5935b2d2b5ba91cd0994ce6908c61d4d6346245e28a172f4d8",
+    "model.smv": "42babcb44bc48be838b5ae34696bc471c806085dffbd0dfc20ba95117a9ed5e5"
+  }
+}

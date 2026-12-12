@@ -1,0 +1,40 @@
+{
+  "id": "indexed_two_friction_bushings_surface-ad0d7b2ba315",
+  "title": "钢管支架双孔套独立热熔钻、逐孔几何及可达表面检查",
+  "family": "indexed_two_friction_bushings_surface",
+  "root_family": "collared_friction_drilling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 663,
+    "function_blocks": 2,
+    "declared_states": 24,
+    "declared_transitions": 54,
+    "sustained_states": 0,
+    "retained_process_latches": 17,
+    "input_scalars": 80,
+    "real_inputs": 13,
+    "output_scalars": 32,
+    "global_fault_guards": 60
+  },
+  "verification_counts": {
+    "functional_scenarios": 173,
+    "functional_scans": 18832,
+    "lean_trace_theorems": 64,
+    "lean_safety_theorems": 40,
+    "lean_projection_theorems": 223,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 37
+  },
+  "sha256": {
+    "contract.json": "c5f76563f7d70a985e2ae211025a81bbe710acc0c5be6f8f5075501b2b70a49f",
+    "reference.st": "0e18ababd0dbb57100ce70dd46476a476c049e227462aaf92b4a0fe9410950c4",
+    "vectors.txt.gz": "aa20bc6199d1dda99716aa783c471c5c48d726ccecc925b6de90ed69e1ff3075",
+    "model.smv": "119a2a046e576c50ed0bc5f0968c7792d4e04aff69996e9a6fb68e0516d623bc"
+  }
+}

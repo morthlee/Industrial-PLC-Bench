@@ -1,0 +1,45 @@
+{
+  "id": "external_retaining_ring-583ae4ea4c60",
+  "title": "锥芯导向外挡圈自动入槽",
+  "family": "external_retaining_ring",
+  "root_family": "external_retaining_ring",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "contract40_pool",
+    "core_21",
+    "upgrade_15_parent"
+  ],
+  "metrics": {
+    "loc_noncomment": 297,
+    "function_blocks": 2,
+    "declared_states": 14,
+    "declared_transitions": 29,
+    "sustained_states": 0,
+    "retained_process_latches": 3,
+    "input_scalars": 27,
+    "real_inputs": 3,
+    "output_scalars": 21,
+    "global_fault_guards": 22
+  },
+  "verification_counts": {
+    "functional_scenarios": 35,
+    "functional_scans": 1476,
+    "lean_trace_theorems": 39,
+    "lean_safety_theorems": 20,
+    "lean_projection_theorems": 30,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 17
+  },
+  "sha256": {
+    "contract.json": "fc53b938eb2117cdd5645af9652b13318a574aa4a6a45a572bc6c7f183772923",
+    "reference.st": "395ed42d98dc624a3543f083a6bb1f0639b5198b4f3cc740de8f204863d05869",
+    "vectors.txt.gz": "fa41c5ffd6388ba6b9879622cb1f983cdb396a003ef32d288dbde6e95e3af50e",
+    "model.smv": "8a3dc8d6fd615c469b3da64e995ff64935f20248cd9cb1a00a97eb605c109695",
+    "public_spec.md": "ca430a4765ac7ca065cf955dff2b7ab2178295c7e20666b4be1d2304b8e09a6d"
+  }
+}

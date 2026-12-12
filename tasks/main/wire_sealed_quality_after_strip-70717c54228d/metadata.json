@@ -1,0 +1,40 @@
+{
+  "id": "wire_sealed_quality_after_strip-70717c54228d",
+  "title": "先剥线后装圈：压前裸线光检",
+  "family": "wire_sealed_quality_after_strip",
+  "root_family": "wire_strip_crimp",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 504,
+    "function_blocks": 2,
+    "declared_states": 20,
+    "declared_transitions": 45,
+    "sustained_states": 0,
+    "retained_process_latches": 4,
+    "input_scalars": 40,
+    "real_inputs": 4,
+    "output_scalars": 28,
+    "global_fault_guards": 39
+  },
+  "verification_counts": {
+    "functional_scenarios": 64,
+    "functional_scans": 3149,
+    "lean_trace_theorems": 47,
+    "lean_safety_theorems": 35,
+    "lean_projection_theorems": 38,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 32
+  },
+  "sha256": {
+    "contract.json": "340e170f817cc47e045265cc793c038829c5f768e63b582234d3a62d6651027a",
+    "reference.st": "3c5ac6de694802aed91a201c380c817b8f2a0307bc296476adbcc851fb4942cb",
+    "vectors.txt.gz": "e19f12e5743a51862560da36539828a555900226400fd6548aaeb250230d0274",
+    "model.smv": "25cca395845b51b75b4a64a6266a16c8b37e95577c9b487e863733cfb3447fe2"
+  }
+}

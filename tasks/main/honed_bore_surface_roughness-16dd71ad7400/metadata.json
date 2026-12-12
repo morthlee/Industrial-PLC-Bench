@@ -1,0 +1,40 @@
+{
+  "id": "honed_bore_surface_roughness-16dd71ad7400",
+  "title": "珩磨后内孔粗糙度判定",
+  "family": "honed_bore_surface_roughness",
+  "root_family": "power_stroked_bore_honing",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 523,
+    "function_blocks": 2,
+    "declared_states": 25,
+    "declared_transitions": 53,
+    "sustained_states": 0,
+    "retained_process_latches": 30,
+    "input_scalars": 88,
+    "real_inputs": 13,
+    "output_scalars": 35,
+    "global_fault_guards": 48
+  },
+  "verification_counts": {
+    "functional_scenarios": 167,
+    "functional_scans": 15044,
+    "lean_trace_theorems": 80,
+    "lean_safety_theorems": 38,
+    "lean_projection_theorems": 71,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 35
+  },
+  "sha256": {
+    "contract.json": "a5e00d086cc448a8e5079aaa0e88b21e6b00018eaff4f30fe327714ecccdb53b",
+    "reference.st": "ba7b4ad633b16371538895358b72bda1986d70d5c1877931823cefa5dfce087f",
+    "vectors.txt.gz": "45c8ecc177f86463125016a7e2c0a5ace81168bae909a4f97f14df06c7679d00",
+    "model.smv": "2a5736b6ef2fe4deac6e3d937270ac203b7bd9ff13c1629f3e46700e728dd1d8"
+  }
+}

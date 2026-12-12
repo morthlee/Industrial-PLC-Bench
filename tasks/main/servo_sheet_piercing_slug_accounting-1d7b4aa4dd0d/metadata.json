@@ -1,0 +1,40 @@
+{
+  "id": "servo_sheet_piercing_slug_accounting-1d7b4aa4dd0d",
+  "title": "伺服单孔冲裁、保持压料退冲头及唯一废料清空确认",
+  "family": "servo_sheet_piercing_slug_accounting",
+  "root_family": "servo_sheet_piercing_slug_accounting",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 384,
+    "function_blocks": 2,
+    "declared_states": 15,
+    "declared_transitions": 29,
+    "sustained_states": 0,
+    "retained_process_latches": 13,
+    "input_scalars": 50,
+    "real_inputs": 7,
+    "output_scalars": 23,
+    "global_fault_guards": 26
+  },
+  "verification_counts": {
+    "functional_scenarios": 85,
+    "functional_scans": 5628,
+    "lean_trace_theorems": 51,
+    "lean_safety_theorems": 24,
+    "lean_projection_theorems": 42,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 21
+  },
+  "sha256": {
+    "contract.json": "f06d991709bf71c69eaa037f052c52203144a5fc466f7a8f54fe66eae9964892",
+    "reference.st": "ab20cdaf643f04680a11d73684d565ed9e31e3309ff474307617ae3f5b576332",
+    "vectors.txt.gz": "547742c2063fc33f3c546163032d39ed3acef795cd05190105887cbacea9e6d5",
+    "model.smv": "80b55240fbd071a8c6e7273ff96cb7778d014bf77883a09a2d68c9ae42f64f03"
+  }
+}

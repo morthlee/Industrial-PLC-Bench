@@ -1,0 +1,655 @@
+{
+  "id": "metal_plate_abrasive_waterjet_fresh_path_flush_bleed_release-73d4b5fa1db9",
+  "title": "钢铝板磨料水射流新任务切割、断料冲洗与零压释放",
+  "family": "metal_plate_abrasive_waterjet_fresh_path_flush_bleed_release",
+  "root_family": "metal_plate_abrasive_waterjet_fresh_path_flush_bleed_release",
+  "cohort": "extended",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "钢铝板磨料水射流新任务切割、断料冲洗与零压释放（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：钢/铝板磨料水射流切割监督：实际压力、水流及磨料成立后启动新CNC任务；同任务路径结束并停轴，先断料冲水、再停泵卸压，喷头停放后释放工件。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "RecipeQualified": "BOOL",
+    "PathQualified": "BOOL",
+    "GuardClosed": "BOOL",
+    "GuardLocked": "BOOL",
+    "FixtureClamped": "BOOL",
+    "FixtureReleased": "BOOL",
+    "PumpReady": "BOOL",
+    "PumpStopped": "BOOL",
+    "PumpTrip": "BOOL",
+    "WaterSupplyOK": "BOOL",
+    "BleedOpen": "BOOL",
+    "JetClosed": "BOOL",
+    "JetFlowOK": "BOOL",
+    "AbrasiveGateClosed": "BOOL",
+    "AbrasiveFlowOK": "BOOL",
+    "HeadAtStart": "BOOL",
+    "HeadParked": "BOOL",
+    "AxisStopped": "BOOL",
+    "CncReady": "BOOL",
+    "CncBusy": "BOOL",
+    "CncDone": "BOOL",
+    "CncValid": "BOOL",
+    "CncAlarm": "BOOL",
+    "PathComplete": "BOOL",
+    "RecoveredSafe": "BOOL",
+    "PressureBar": "REAL",
+    "AbrasiveGps": "REAL",
+    "JobId": "DINT",
+    "CompletedJobId": "DINT",
+    "SegmentsDone": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "GuardLockRequest": "BOOL",
+    "FixtureClampRequest": "BOOL",
+    "PumpRun": "BOOL",
+    "JetOpenRequest": "BOOL",
+    "AbrasiveFeed": "BOOL",
+    "PathStart": "BOOL",
+    "PathAck": "BOOL",
+    "BleedRequest": "BOOL",
+    "HeadParkRequest": "BOOL",
+    "FixtureReleaseRequest": "BOOL",
+    "Abort": "BOOL",
+    "Quarantine": "BOOL",
+    "PlateHandover": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "metal_plate_abrasive_waterjet_fresh_path_flush_bleed_release",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "RecipeQualified": "BOOL",
+      "PathQualified": "BOOL",
+      "GuardClosed": "BOOL",
+      "GuardLocked": "BOOL",
+      "FixtureClamped": "BOOL",
+      "FixtureReleased": "BOOL",
+      "PumpReady": "BOOL",
+      "PumpStopped": "BOOL",
+      "PumpTrip": "BOOL",
+      "WaterSupplyOK": "BOOL",
+      "BleedOpen": "BOOL",
+      "JetClosed": "BOOL",
+      "JetFlowOK": "BOOL",
+      "AbrasiveGateClosed": "BOOL",
+      "AbrasiveFlowOK": "BOOL",
+      "HeadAtStart": "BOOL",
+      "HeadParked": "BOOL",
+      "AxisStopped": "BOOL",
+      "CncReady": "BOOL",
+      "CncBusy": "BOOL",
+      "CncDone": "BOOL",
+      "CncValid": "BOOL",
+      "CncAlarm": "BOOL",
+      "PathComplete": "BOOL",
+      "RecoveredSafe": "BOOL",
+      "PressureBar": "REAL",
+      "AbrasiveGps": "REAL",
+      "JobId": "DINT",
+      "CompletedJobId": "DINT",
+      "SegmentsDone": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "GuardLockRequest": "BOOL",
+      "FixtureClampRequest": "BOOL",
+      "PumpRun": "BOOL",
+      "JetOpenRequest": "BOOL",
+      "AbrasiveFeed": "BOOL",
+      "PathStart": "BOOL",
+      "PathAck": "BOOL",
+      "BleedRequest": "BOOL",
+      "HeadParkRequest": "BOOL",
+      "FixtureReleaseRequest": "BOOL",
+      "Abort": "BOOL",
+      "Quarantine": "BOOL",
+      "PlateHandover": "BOOL"
+    },
+    "states": {
+      "0": {
+        "name": "合格钢或铝板切割程序准备，泵卸压、喷头在合格起切点",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and JobId > 0 and RecipeQualified and PathQualified and GuardClosed and GuardLocked and PumpReady and WaterSupplyOK and CncReady and not CncBusy and not CncDone and PumpStopped and JetClosed and BleedOpen and PressureBar == 0.0 and AbrasiveGateClosed and not AbrasiveFlowOK and AbrasiveGps == 0.0 and HeadAtStart and AxisStopped and FixtureReleased and not FixtureClamped",
+            "goto": 10,
+            "set": {
+              "HeldJob": "JobId",
+              "Clamped": "False",
+              "PressureSeen": "False",
+              "JetSeen": "False",
+              "AbrasiveSeen": "False",
+              "PathSeen": "False",
+              "PathAccepted": "False",
+              "PathCleared": "False",
+              "AbrasiveIsolated": "False",
+              "Flushed": "False",
+              "Depressurized": "False",
+              "Parked": "False",
+              "Released": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "实际夹紧板材",
+        "transitions": [
+          {
+            "if": "FixtureClamped and not FixtureReleased",
+            "goto": 20,
+            "set": {
+              "Clamped": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "喷头关闭条件下建立已批准切割压力",
+        "transitions": [
+          {
+            "if": "not PumpStopped and not BleedOpen and PressureBar >= 2800.0 and PressureBar <= 3200.0 and JetClosed",
+            "goto": 30,
+            "set": {
+              "PressureSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "起切点开启水射流，等实际水流",
+        "transitions": [
+          {
+            "if": "JetFlowOK and not JetClosed",
+            "goto": 35,
+            "set": {
+              "JetSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "开启磨料并等实测供料窗口",
+        "transitions": [
+          {
+            "if": "not AbrasiveGateClosed and AbrasiveFlowOK and AbrasiveGps >= 4.0 and AbrasiveGps <= 6.0",
+            "goto": 40,
+            "set": {
+              "AbrasiveSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "向独立CNC模块发起新路径，必须先出现Busy且计数清零",
+        "transitions": [
+          {
+            "if": "CncBusy and not CncDone and SegmentsDone == 0",
+            "goto": 45,
+            "set": {
+              "PathSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "持续水压和磨料许可下等待同任务完整路径记录",
+        "transitions": [
+          {
+            "if": "CncDone and not CncBusy and CncValid and CompletedJobId == HeldJob and PathComplete and SegmentsDone == 4 and AxisStopped",
+            "goto": 50,
+            "set": {
+              "PathAccepted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "确认切割记录清除，CNC已停止后进入关磨料顺序",
+        "transitions": [
+          {
+            "if": "CncReady and not CncBusy and not CncDone and AxisStopped",
+            "goto": 60,
+            "set": {
+              "PathCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "先关闭磨料，实测无料后才开始清水冲洗计时",
+        "transitions": [
+          {
+            "if": "AbrasiveGateClosed and not AbrasiveFlowOK and AbrasiveGps == 0.0",
+            "goto": 65,
+            "set": {
+              "AbrasiveIsolated": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "保持实际清水流冲洗2秒；此阶段不再切割移动",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 2000",
+            "goto": 70,
+            "set": {
+              "Flushed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "关喷头、停泵并请求卸压，等待实测零压",
+        "transitions": [
+          {
+            "if": "PumpStopped and JetClosed and BleedOpen and PressureBar == 0.0",
+            "goto": 80,
+            "set": {
+              "Depressurized": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "仅在卸压后请求喷头停放并等待实际停止",
+        "transitions": [
+          {
+            "if": "HeadParked and AxisStopped",
+            "goto": 85,
+            "set": {
+              "Parked": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "保持零压与喷头停放后释放夹具",
+        "transitions": [
+          {
+            "if": "FixtureReleased and not FixtureClamped",
+            "goto": 90,
+            "set": {
+              "Released": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "移交已完成监督顺序的板件，尺寸质量另行检验",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "GuardLockRequest": "State != 0",
+      "FixtureClampRequest": "State in (10,20,30,35,40,45,50,60,65,70,80,999)",
+      "PumpRun": "State in (20,30,35,40,45,50,60,65) and Clamped and FixtureClamped and not FixtureReleased and RecipeQualified and PathQualified and GuardClosed and GuardLocked and PumpReady and WaterSupplyOK",
+      "JetOpenRequest": "State in (30,35,40,45,50,60,65) and Clamped and PressureSeen and FixtureClamped and not FixtureReleased and not PumpStopped and not BleedOpen and PressureBar >= 2800.0 and PressureBar <= 3200.0",
+      "AbrasiveFeed": "State in (35,40,45,50) and JetSeen and JetFlowOK and not JetClosed and not PumpStopped and not BleedOpen and PressureBar >= 2800.0 and PressureBar <= 3200.0",
+      "PathStart": "State == 40 and AbrasiveSeen and HeadAtStart and CncReady and not CncBusy and not CncDone and not PumpStopped and not BleedOpen and PressureBar >= 2800.0 and PressureBar <= 3200.0 and not AbrasiveGateClosed and AbrasiveFlowOK and AbrasiveGps >= 4.0 and AbrasiveGps <= 6.0 and JetFlowOK and not JetClosed",
+      "PathAck": "State == 50",
+      "BleedRequest": "State in (0,10,70,80,85,90,999)",
+      "HeadParkRequest": "State == 80 and Depressurized and PumpStopped and JetClosed and BleedOpen and PressureBar == 0.0",
+      "FixtureReleaseRequest": "State == 85 and Parked and HeadParked and AxisStopped and PumpStopped and JetClosed and BleedOpen and PressureBar == 0.0",
+      "Abort": "State == 999",
+      "Quarantine": "State == 999",
+      "PlateHandover": "State == 90 and PathAccepted and Flushed and Depressurized and Parked and Released and PumpStopped and JetClosed and BleedOpen and PressureBar == 0.0 and HeadParked and AxisStopped"
+    },
+    "initial_latches": {
+      "Clamped": false,
+      "PressureSeen": false,
+      "JetSeen": false,
+      "AbrasiveSeen": false,
+      "PathSeen": false,
+      "PathAccepted": false,
+      "PathCleared": false,
+      "AbrasiveIsolated": false,
+      "Flushed": false,
+      "Depressurized": false,
+      "Parked": false,
+      "Released": false,
+      "HeldJob": 0
+    },
+    "proof_invariants": [
+      "State not in (20, 30, 35, 40, 45, 50, 60, 65, 70, 80, 85, 90) or Clamped",
+      "State not in (30, 35, 40, 45, 50, 60, 65, 70, 80, 85, 90) or PressureSeen",
+      "State not in (35, 40, 45, 50, 60, 65, 70, 80, 85, 90) or JetSeen",
+      "State not in (40, 45, 50, 60, 65, 70, 80, 85, 90) or AbrasiveSeen",
+      "State not in (45, 50, 60, 65, 70, 80, 85, 90) or PathSeen",
+      "State not in (50, 60, 65, 70, 80, 85, 90) or PathAccepted",
+      "State not in (60, 65, 70, 80, 85, 90) or PathCleared",
+      "State not in (65, 70, 80, 85, 90) or AbrasiveIsolated",
+      "State not in (70, 80, 85, 90) or Flushed",
+      "State not in (80, 85, 90) or Depressurized",
+      "State not in (85, 90) or Parked",
+      "State not in (90,) or Released"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent protective permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (PressureBar == PressureBar and PressureBar <= 3.4028234663852886e38 and PressureBar >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PressureBar is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (AbrasiveGps == AbrasiveGps and AbrasiveGps <= 3.4028234663852886e38 and AbrasiveGps >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "AbrasiveGps is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "State in (10, 20, 30, 35, 40, 45, 50, 60, 65, 70, 80, 85) and (not WorkpiecePresent or JobId != HeldJob or not (RecipeQualified and PathQualified and GuardClosed and GuardLocked and PumpReady and WaterSupplyOK))",
+        "code": 5,
+        "meaning": "identity or qualified setup lost"
+      },
+      {
+        "if": "PumpTrip or CncAlarm",
+        "code": 6,
+        "meaning": "equipment trip"
+      },
+      {
+        "if": "PressureBar < 0.0 or PressureBar > 3500.0 or AbrasiveGps < 0.0 or AbrasiveGps > 20.0 or SegmentsDone < 0 or SegmentsDone > 4",
+        "code": 7,
+        "meaning": "measurement outside declared envelope"
+      },
+      {
+        "if": "FixtureClamped and FixtureReleased or JetClosed and JetFlowOK or CncBusy and CncDone",
+        "code": 8,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (20,30,35,40,45,50,60,65,70,80) and (not FixtureClamped or FixtureReleased)",
+        "code": 9,
+        "meaning": "plate clamping lost"
+      },
+      {
+        "if": "State in (30,35,40,45,50,60,65) and not (not PumpStopped and not BleedOpen and PressureBar >= 2800.0 and PressureBar <= 3200.0)",
+        "code": 10,
+        "meaning": "cut/flush pressure lost"
+      },
+      {
+        "if": "State in (35,40,45,50,60,65) and (not JetFlowOK or JetClosed)",
+        "code": 11,
+        "meaning": "actual waterjet lost"
+      },
+      {
+        "if": "State in (40,45,50) and not (not AbrasiveGateClosed and AbrasiveFlowOK and AbrasiveGps >= 4.0 and AbrasiveGps <= 6.0)",
+        "code": 12,
+        "meaning": "abrasive supply outside recipe"
+      },
+      {
+        "if": "State in (0,10,80,85,90) and not (PumpStopped and JetClosed and BleedOpen and PressureBar == 0.0)",
+        "code": 13,
+        "meaning": "pressure or water not safely isolated"
+      },
+      {
+        "if": "State in (0,10,20,30,65,70,80,85,90) and not (AbrasiveGateClosed and not AbrasiveFlowOK and AbrasiveGps == 0.0)",
+        "code": 14,
+        "meaning": "unexpected abrasive supply"
+      },
+      {
+        "if": "State in (0,10,20,30,35,50,60,65,70,85,90) and not AxisStopped",
+        "code": 15,
+        "meaning": "unexpected axis movement"
+      },
+      {
+        "if": "State in (10,20,30,35) and not HeadAtStart",
+        "code": 16,
+        "meaning": "head not at qualified initial point"
+      },
+      {
+        "if": "CncBusy and State not in (40,45,999) or CncDone and State not in (45,50,999)",
+        "code": 17,
+        "meaning": "stale or unsolicited path transaction"
+      },
+      {
+        "if": "State == 45 and not CncBusy and not CncDone",
+        "code": 18,
+        "meaning": "path transaction disappeared"
+      },
+      {
+        "if": "State == 45 and CncDone and not (CncDone and not CncBusy and CncValid and CompletedJobId == HeldJob and PathComplete and SegmentsDone == 4 and AxisStopped)",
+        "code": 19,
+        "meaning": "invalid or unrelated path completion"
+      },
+      {
+        "if": "State not in (40,45,50,999) and not (CncReady and not CncBusy and not CncDone)",
+        "code": 20,
+        "meaning": "path module not idle"
+      },
+      {
+        "if": "State in (85,90) and (not HeadParked or not AxisStopped)",
+        "code": 21,
+        "meaning": "head left park before handover"
+      },
+      {
+        "if": "State == 85 and not (PumpStopped and JetClosed and BleedOpen and PressureBar == 0.0) and (FixtureReleased or not FixtureClamped)",
+        "code": 22,
+        "meaning": "fixture released before isolation"
+      }
+    ],
+    "reset_guard": "(SafetyOK and RecoveredSafe and PumpStopped and JetClosed and BleedOpen and PressureBar == 0.0 and CncReady and not CncBusy and not CncDone and AbrasiveGateClosed and not AbrasiveFlowOK and AbrasiveGps == 0.0 and AxisStopped and not PumpTrip and not CncAlarm) and (PressureBar == PressureBar and PressureBar <= 3.4028234663852886e38 and PressureBar >= -3.4028234663852886e38) and (AbrasiveGps == AbrasiveGps and AbrasiveGps <= 3.4028234663852886e38 and AbrasiveGps >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Clamped": "False",
+        "PressureSeen": "False",
+        "JetSeen": "False",
+        "AbrasiveSeen": "False",
+        "PathSeen": "False",
+        "PathAccepted": "False",
+        "PathCleared": "False",
+        "AbrasiveIsolated": "False",
+        "Flushed": "False",
+        "Depressurized": "False",
+        "Parked": "False",
+        "Released": "False"
+      }
+    },
+    "invariants": [
+      "not PumpRun or (Clamped and FixtureClamped and not FixtureReleased)",
+      "not JetOpenRequest or (PressureSeen and not PumpStopped and not BleedOpen and PressureBar >= 2800.0 and PressureBar <= 3200.0)",
+      "not AbrasiveFeed or (JetSeen and JetFlowOK and not JetClosed)",
+      "not PathStart or (AbrasiveSeen and not PumpStopped and not BleedOpen and PressureBar >= 2800.0 and PressureBar <= 3200.0 and not AbrasiveGateClosed and AbrasiveFlowOK and AbrasiveGps >= 4.0 and AbrasiveGps <= 6.0)",
+      "not HeadParkRequest or (Depressurized and PumpStopped and JetClosed and BleedOpen and PressureBar == 0.0)",
+      "not FixtureReleaseRequest or (Parked and HeadParked and AxisStopped and PumpStopped and JetClosed and BleedOpen and PressureBar == 0.0)",
+      "not PlateHandover or (PathAccepted and Flushed and Depressurized and Parked and Released)",
+      "not Fault or (Abort and Quarantine and BleedRequest and FixtureClampRequest and not PumpRun and not JetOpenRequest and not AbrasiveFeed and not PathStart and not FixtureReleaseRequest)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 60000,
+      "pressure_bar": [
+        2800.0,
+        3200.0
+      ],
+      "abrasive_g_per_second": [
+        4.0,
+        6.0
+      ],
+      "flush_ms": 2000,
+      "path_segments": 4,
+      "maximum_path_ms": 60000
+    },
+    "mechanism": "钢/铝板磨料水射流切割监督：实际压力、水流及磨料成立后启动新CNC任务；同任务路径结束并停轴，先断料冲水、再停泵卸压，喷头停放后释放工件。",
+    "sources": [
+      "https://www.omax.com/en/media-center/tips/waterjet-steel-aluminum/",
+      "https://knowledgebase.omax.com/protomax/content/401434/nozzle.htm",
+      "https://xnet.hypertherm.com/Xnet/library/download/?file=HYP219761"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public abrasive-waterjet mechanism with authored supervisory contract",
+    "sources": [
+      "https://www.omax.com/en/media-center/tips/waterjet-steel-aluminum/",
+      "https://knowledgebase.omax.com/protomax/content/401434/nozzle.htm",
+      "https://xnet.hypertherm.com/Xnet/library/download/?file=HYP219761"
+    ],
+    "source_supported_mechanism": [
+      "OMAX describes steel/aluminium erosion cutting using high-pressure water and garnet mixed in the nozzle. Hypertherm describes pressure relief through the pump bleed-down valve on shutdown."
+    ],
+    "engineering_additions": [
+      "All named PLC IO, fresh Busy/Done/ACK transactions, job identity, four-segment evidence and fixture/home sequencing are authored integration assumptions, not proprietary OMAX or Hypertherm control code.",
+      "The 2800..3200 bar window,4..6 g/s abrasive feed,2 s water flush and60 s path deadline are illustrative qualified-recipe inputs. No cutting speed, stock thickness, dimensional accuracy or cleaning efficacy is inferred from the cited pages.",
+      "An independently qualified CNC handles geometry, piercing and motion within its approved program. Fixed IO tapes test supervisory contracts, not fluid dynamics or material removal.",
+      "Pressure protection, enclosure, emergency stop, fail-safe bleed-down and fixture retention are independently qualified hardware functions. ST verification does not certify physical machine safety.",
+      "PlateHandover denotes completion of the specified supervisory sequence; part geometry and edge quality require separate inspection.",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "centrifugal_pump_prime_metered_transfer-2923b4ec1598",
+  "title": "非自吸离心泵灌泵排气与计量输送",
+  "family": "centrifugal_pump_prime_metered_transfer",
+  "root_family": "centrifugal_pump_prime_metered_transfer",
+  "cohort": "extended",
+  "is_variant": false,
+  "domain": "process_manufacturing",
+  "regime": "cyclic",
+  "splits": [
+    "ext_10"
+  ],
+  "metrics": {
+    "loc_noncomment": 310,
+    "function_blocks": 2,
+    "declared_states": 11,
+    "declared_transitions": 20,
+    "sustained_states": 0,
+    "retained_process_latches": 9,
+    "input_scalars": 30,
+    "real_inputs": 5,
+    "output_scalars": 14,
+    "global_fault_guards": 18
+  },
+  "verification_counts": {
+    "functional_scenarios": 45,
+    "functional_scans": 2807,
+    "lean_trace_theorems": 38,
+    "lean_safety_theorems": 18,
+    "lean_projection_theorems": 29,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 8
+  },
+  "sha256": {
+    "contract.json": "f303b87494dd6e81602467665723d3444ef744b008863f52ed8738859f7319dd",
+    "reference.st": "a870c2dd0ed87aeca87d9e6e8120ed24f816e1c35f17216f67fa71a0ccdce8f5",
+    "vectors.txt.gz": "2dca287bd2d41c6cba24a068f7eb9076004abb947307264785f9d497a6262224",
+    "model.smv": "08405150007bc88800867e3f687c84bbcbb2489a98add654878183f50e751e9a"
+  }
+}

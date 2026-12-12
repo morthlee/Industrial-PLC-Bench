@@ -1,0 +1,40 @@
+{
+  "id": "hose_assembly_projectile_cleaning-1ab848f1e282",
+  "title": "软管总成清洁弹丸穿通确认与端部防污染封护",
+  "family": "hose_assembly_projectile_cleaning",
+  "root_family": "hose_assembly_projectile_cleaning",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 378,
+    "function_blocks": 2,
+    "declared_states": 15,
+    "declared_transitions": 31,
+    "sustained_states": 0,
+    "retained_process_latches": 7,
+    "input_scalars": 38,
+    "real_inputs": 2,
+    "output_scalars": 22,
+    "global_fault_guards": 36
+  },
+  "verification_counts": {
+    "functional_scenarios": 53,
+    "functional_scans": 2793,
+    "lean_trace_theorems": 44,
+    "lean_safety_theorems": 19,
+    "lean_projection_theorems": 35,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 16
+  },
+  "sha256": {
+    "contract.json": "cf877b9bff19fca5ce568528bbf97bca5b9a0366239dc6780c1bdae44316866c",
+    "reference.st": "596daf1b4352bdddd698885e74a42e8300859fbf695d52e62490f7afb3440c04",
+    "vectors.txt.gz": "b3f4d437b7db098fb6cd80efea53a50ef1ed97b40c7b017c1ed7d0623e476673",
+    "model.smv": "b067956c0645040db7fda493672c0d7ee51c1a322c2b9ab79f645195db4adea4"
+  }
+}

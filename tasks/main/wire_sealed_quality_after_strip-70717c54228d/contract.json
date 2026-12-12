@@ -1,0 +1,893 @@
+{
+  "id": "wire_sealed_quality_after_strip-70717c54228d",
+  "title": "先剥线后装圈：压前裸线光检",
+  "family": "wire_sealed_quality_after_strip",
+  "root_family": "wire_strip_crimp",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "先剥线后装圈：压前裸线光检（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：夹线 → 切绝缘/拉脱并检剥长 → 开刀吹废皮 → 转移裸线入端子 → 单次压接及高度/力判定 → 净空返回并分流。 本工件允许剥线后装密封圈：剥长及排废皮通过后装圈。 装圈单元必须完成并退出，取得本件合格位置并清除结果后才继续；装入失败不压接，已装圈在后续工序丢失或移位则锁存故障。  裸线光检取得本次合格结果并清除后才允许转移压接。 密封圈在已选剥线顺序内完成装入和退头，随后裸线光检/压后光检按所选配置执行；光检期间继续监督密封圈保留与位置。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "GripOpen": "BOOL",
+    "GripClosed": "BOOL",
+    "BladeOpen": "BOOL",
+    "BladeClosed": "BOOL",
+    "CarriageHome": "BOOL",
+    "AtStripEnd": "BOOL",
+    "AtCrimp": "BOOL",
+    "SlugClear": "BOOL",
+    "TerminalReady": "BOOL",
+    "PressHome": "BOOL",
+    "PressDone": "BOOL",
+    "PressReady": "BOOL",
+    "PressAlarm": "BOOL",
+    "AirOK": "BOOL",
+    "StripLengthMm": "REAL",
+    "CrimpHeightMm": "REAL",
+    "PeakForceN": "REAL",
+    "SealReady": "BOOL",
+    "SealBusy": "BOOL",
+    "SealDone": "BOOL",
+    "SealHome": "BOOL",
+    "SealAlarm": "BOOL",
+    "SealStock": "BOOL",
+    "TrackMatched": "BOOL",
+    "SealOnWire": "BOOL",
+    "SealPositionMm": "REAL",
+    "VisionReady": "BOOL",
+    "VisionBusy": "BOOL",
+    "VisionDone": "BOOL",
+    "VisionOK": "BOOL",
+    "VisionAlarm": "BOOL",
+    "VisionJob": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "GripCloseCmd": "BOOL",
+    "GripOpenCmd": "BOOL",
+    "BladeCloseCmd": "BOOL",
+    "BladeOpenCmd": "BOOL",
+    "StripPullCmd": "BOOL",
+    "SlugBlowCmd": "BOOL",
+    "TransferCmd": "BOOL",
+    "CrimpExecute": "BOOL",
+    "PressAck": "BOOL",
+    "CarriageReturnCmd": "BOOL",
+    "AbortCmd": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "SealExecute": "BOOL",
+    "SealAck": "BOOL",
+    "SealAbort": "BOOL",
+    "TargetSealPositionMm": "REAL",
+    "VisionExecute": "BOOL",
+    "VisionAck": "BOOL",
+    "VisionAbort": "BOOL",
+    "VisionJobRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "wire_sealed_quality_after_strip",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "strip_length_mm": [
+        4.8,
+        5.2
+      ],
+      "crimp_height_mm": [
+        1.2,
+        1.3
+      ],
+      "peak_force_n": [
+        800.0,
+        1400.0
+      ],
+      "slug_blow_ms": 200,
+      "seal_position_mm": [
+        5.8,
+        6.2
+      ],
+      "seal_order": "after",
+      "seal_timeout_ms": 3000,
+      "quality_configuration": [
+        "strip"
+      ],
+      "inspection_timeout_ms": 3000
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "GripOpen": "BOOL",
+      "GripClosed": "BOOL",
+      "BladeOpen": "BOOL",
+      "BladeClosed": "BOOL",
+      "CarriageHome": "BOOL",
+      "AtStripEnd": "BOOL",
+      "AtCrimp": "BOOL",
+      "SlugClear": "BOOL",
+      "TerminalReady": "BOOL",
+      "PressHome": "BOOL",
+      "PressDone": "BOOL",
+      "PressReady": "BOOL",
+      "PressAlarm": "BOOL",
+      "AirOK": "BOOL",
+      "StripLengthMm": "REAL",
+      "CrimpHeightMm": "REAL",
+      "PeakForceN": "REAL",
+      "SealReady": "BOOL",
+      "SealBusy": "BOOL",
+      "SealDone": "BOOL",
+      "SealHome": "BOOL",
+      "SealAlarm": "BOOL",
+      "SealStock": "BOOL",
+      "TrackMatched": "BOOL",
+      "SealOnWire": "BOOL",
+      "SealPositionMm": "REAL",
+      "VisionReady": "BOOL",
+      "VisionBusy": "BOOL",
+      "VisionDone": "BOOL",
+      "VisionOK": "BOOL",
+      "VisionAlarm": "BOOL",
+      "VisionJob": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "GripCloseCmd": "BOOL",
+      "GripOpenCmd": "BOOL",
+      "BladeCloseCmd": "BOOL",
+      "BladeOpenCmd": "BOOL",
+      "StripPullCmd": "BOOL",
+      "SlugBlowCmd": "BOOL",
+      "TransferCmd": "BOOL",
+      "CrimpExecute": "BOOL",
+      "PressAck": "BOOL",
+      "CarriageReturnCmd": "BOOL",
+      "AbortCmd": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "SealExecute": "BOOL",
+      "SealAck": "BOOL",
+      "SealAbort": "BOOL",
+      "TargetSealPositionMm": "REAL",
+      "VisionExecute": "BOOL",
+      "VisionAck": "BOOL",
+      "VisionAbort": "BOOL",
+      "VisionJobRequest": "DINT"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "GripCloseCmd": "State in (10,20,30,40,45,50,60,65,70) or State in (200,201,202,203) or State in (46,47,48)",
+      "GripOpenCmd": "State == 80 and CarriageHome and BladeOpen and PressHome",
+      "BladeCloseCmd": "State in (20,30) and GripClosed and PressHome",
+      "BladeOpenCmd": "State in (40,45,50,60,65,70,80) or State in (200,201,202,203) or State in (46,47,48)",
+      "StripPullCmd": "State == 30 and BladeClosed and GripClosed and PressHome",
+      "SlugBlowCmd": "State == 45 and BladeOpen and PressHome",
+      "TransferCmd": "State == 50 and Stripped and SlugClear and BladeOpen and GripClosed and PressHome",
+      "CrimpExecute": "State == 60 and Stripped and SlugClear and BladeOpen and GripClosed and AtCrimp and TerminalReady",
+      "PressAck": "State == 65 and PressHome",
+      "CarriageReturnCmd": "State == 70 and BladeOpen and PressHome",
+      "AbortCmd": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "SealExecute": "State == 200 and GripClosed and BladeOpen and PressHome and AtStripEnd and SealReady and SealHome and SealStock",
+      "SealAck": "State == 202 or (CycleAck and State in (0,90,91))",
+      "SealAbort": "State == 999",
+      "TargetSealPositionMm": "6.0 if State in (200,201) else 0.0",
+      "VisionExecute": "((State == 46 and AtStripEnd)) and GripClosed and BladeOpen and PressHome and WorkpiecePresent",
+      "VisionAck": "State in (48,)",
+      "VisionAbort": "State == 999",
+      "VisionJobRequest": "1 if State in (46,47,48) else (0)"
+    },
+    "initial_latches": {
+      "Stripped": false,
+      "Qualified": false,
+      "Sealed": false,
+      "StripOptPassed": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "guard or independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort strip/crimp and inspect wire"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (StripLengthMm == StripLengthMm and StripLengthMm <= 3.4028234663852886e38 and StripLengthMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "StripLengthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CrimpHeightMm == CrimpHeightMm and CrimpHeightMm <= 3.4028234663852886e38 and CrimpHeightMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "CrimpHeightMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakForceN == PeakForceN and PeakForceN <= 3.4028234663852886e38 and PeakForceN >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "PeakForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SealPositionMm == SealPositionMm and SealPositionMm <= 3.4028234663852886e38 and SealPositionMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "SealPositionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not PressReady or PressAlarm",
+        "code": 5,
+        "meaning": "air/terminator unavailable"
+      },
+      {
+        "if": "(GripOpen and GripClosed) or (BladeOpen and BladeClosed)",
+        "code": 10,
+        "meaning": "contradictory gripping/blade feedback"
+      },
+      {
+        "if": "(CarriageHome and (AtStripEnd or AtCrimp)) or (AtStripEnd and AtCrimp)",
+        "code": 11,
+        "meaning": "contradictory wire carriage positions"
+      },
+      {
+        "if": "State in (20,30,40,45,50,60,65,70) and not GripClosed",
+        "code": 12,
+        "meaning": "wire slipped out of gripper"
+      },
+      {
+        "if": "State in (10,20,30,40,45,50,60,65,70) and not WorkpiecePresent",
+        "code": 13,
+        "meaning": "wire missing"
+      },
+      {
+        "if": "State in (10,20,30,40,45,50,65,70,80,90,91) and not PressHome",
+        "code": 14,
+        "meaning": "press not clear for wire/strip motion"
+      },
+      {
+        "if": "State in (45,50,60,65,70,80) and not BladeOpen",
+        "code": 15,
+        "meaning": "strip blades not clear"
+      },
+      {
+        "if": "State == 30 and not BladeClosed",
+        "code": 16,
+        "meaning": "insulation cut lost during pull"
+      },
+      {
+        "if": "State in (50,60) and (not TerminalReady or not SlugClear)",
+        "code": 17,
+        "meaning": "terminal unavailable or insulation slug remains"
+      },
+      {
+        "if": "State == 60 and not AtCrimp",
+        "code": 18,
+        "meaning": "wire insertion position lost"
+      },
+      {
+        "if": "State in (10,20,30,40,45,50) and PressDone",
+        "code": 19,
+        "meaning": "stale press result before current crimp request"
+      },
+      {
+        "if": "StripLengthMm < 0.0 or CrimpHeightMm < 0.0 or PeakForceN < 0.0 or PeakForceN > 2000.0",
+        "code": 20,
+        "meaning": "invalid feedback or crimp overload"
+      },
+      {
+        "if": "SealAlarm or not TrackMatched",
+        "code": 450,
+        "meaning": "seal module alarm or wrong article-specific feed track"
+      },
+      {
+        "if": "SealBusy and SealDone",
+        "code": 451,
+        "meaning": "contradictory seal result"
+      },
+      {
+        "if": "SealBusy and State not in (200,201,202)",
+        "code": 452,
+        "meaning": "unsolicited seal-unit motion"
+      },
+      {
+        "if": "SealDone and State not in (201,202)",
+        "code": 453,
+        "meaning": "stale seal completion"
+      },
+      {
+        "if": "State not in (200,201,202,999) and not SealHome",
+        "code": 454,
+        "meaning": "seal insertion tool obstructs stripping, transfer or release"
+      },
+      {
+        "if": "State in (200,201,202,203) and (not GripClosed or not BladeOpen or not PressHome or not WorkpiecePresent or not AtStripEnd)",
+        "code": 455,
+        "meaning": "wire datum or clear tooling lost during seal installation"
+      },
+      {
+        "if": "State == 200 and not SealBusy and not SealDone and not SealStock",
+        "code": 456,
+        "meaning": "no seal available for the requested loading operation"
+      },
+      {
+        "if": "State == 201 and not SealBusy and not SealDone",
+        "code": 457,
+        "meaning": "seal operation vanished without result"
+      },
+      {
+        "if": "Sealed and State in (20,30,40,45,50,60,65,70) and (not SealOnWire or SealPositionMm < 5.8 or SealPositionMm > 6.2)",
+        "code": 458,
+        "meaning": "installed seal slipped or was lost during subsequent processing"
+      },
+      {
+        "if": "SealPositionMm < 0.0",
+        "code": 459,
+        "meaning": "invalid seal-position measurement"
+      },
+      {
+        "if": "State in (46,47,48) and (VisionBusy or VisionDone) and VisionJob != 1",
+        "code": 421,
+        "meaning": "optical result belongs to a different inspection stage"
+      },
+      {
+        "if": "State in (46,47,48) and not AtStripEnd",
+        "code": 431,
+        "meaning": "wire left the current optical inspection datum"
+      },
+      {
+        "if": "VisionAlarm",
+        "code": 440,
+        "meaning": "inspection unit alarm"
+      },
+      {
+        "if": "VisionBusy and VisionDone",
+        "code": 441,
+        "meaning": "contradictory vision handshake"
+      },
+      {
+        "if": "VisionBusy and not (State in (46,47,48))",
+        "code": 442,
+        "meaning": "unsolicited optical operation"
+      },
+      {
+        "if": "VisionDone and not (State in (47,48))",
+        "code": 443,
+        "meaning": "stale vision result at request or during other operation"
+      },
+      {
+        "if": "State in (47,) and not VisionBusy and not VisionDone",
+        "code": 444,
+        "meaning": "optical task disappeared without result"
+      },
+      {
+        "if": "State in (46,47,48) and (not GripClosed or not BladeOpen or not PressHome or not WorkpiecePresent)",
+        "code": 445,
+        "meaning": "held-wire/clear-tool conditions lost during optical inspection"
+      },
+      {
+        "if": "Sealed and State in (46,47,48) and (not SealOnWire or SealPositionMm < 5.8 or SealPositionMm > 6.2)",
+        "code": 460,
+        "meaning": "seal presence/position lost while optical inspection holds the wire"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "线端定位且压机上位",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and GripOpen and BladeOpen and CarriageHome and PressHome and TerminalReady and not PressDone and SealReady and SealHome and SealStock and TrackMatched and not SealBusy and not SealDone and not SealOnWire and VisionReady and not VisionBusy and not VisionDone and not VisionAlarm",
+            "goto": 10,
+            "set": {
+              "Stripped": "False",
+              "Qualified": "False",
+              "Sealed": "False",
+              "StripOptPassed": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹持导线",
+        "transitions": [
+          {
+            "if": "GripClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "闭合剥线刀切入绝缘层",
+        "transitions": [
+          {
+            "if": "BladeClosed",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "轴向拉脱绝缘并检查剥长",
+        "transitions": [
+          {
+            "if": "AtStripEnd and StripLengthMm >= 4.8 and StripLengthMm <= 5.2",
+            "goto": 40,
+            "set": {
+              "Stripped": "True"
+            }
+          },
+          {
+            "if": "AtStripEnd",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "打开刀片释放废皮",
+        "transitions": [
+          {
+            "if": "BladeOpen",
+            "goto": 45,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "吹走废皮再决定是否允许压接",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 200 and SlugClear and Stripped",
+            "goto": 200,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 200 and SlugClear",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "裸线端转移至端子筒",
+        "transitions": [
+          {
+            "if": "AtCrimp",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "单次压接及新结果判定",
+        "transitions": [
+          {
+            "if": "PressDone and PressHome and CrimpHeightMm >= 1.2 and CrimpHeightMm <= 1.3 and PeakForceN >= 800.0 and PeakForceN <= 1400.0",
+            "goto": 65,
+            "set": {
+              "Qualified": "True"
+            }
+          },
+          {
+            "if": "PressDone and PressHome",
+            "goto": 65,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "确认并清除压接结果",
+        "transitions": [
+          {
+            "if": "not PressDone",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "压机与刀片净空后返回导线",
+        "transitions": [
+          {
+            "if": "CarriageHome",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "松开夹线并分流",
+        "transitions": [
+          {
+            "if": "GripOpen and Stripped and Qualified and Sealed and SealOnWire and SealPositionMm >= 5.8 and SealPositionMm <= 6.2 and StripOptPassed",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "GripOpen",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "剥长及压接窗口合格",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "剥线或压接结果不合格隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "200": {
+        "name": "夹持并定位线端，启动密封圈装入单元",
+        "transitions": [
+          {
+            "if": "SealBusy",
+            "goto": 201,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "201": {
+        "name": "装入后头部退出，检查密封圈位置",
+        "transitions": [
+          {
+            "if": "SealDone and not SealBusy and SealHome and SealOnWire and SealPositionMm >= 5.8 and SealPositionMm <= 6.2",
+            "goto": 202,
+            "set": {
+              "Sealed": "True"
+            }
+          },
+          {
+            "if": "SealDone and not SealBusy and SealHome",
+            "goto": 202,
+            "set": {
+              "Sealed": "False",
+              "Qualified": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "301"
+            }
+          }
+        ]
+      },
+      "202": {
+        "name": "确认结果并收回模块操作权限",
+        "transitions": [
+          {
+            "if": "SealReady and not SealDone and not SealBusy and SealHome",
+            "goto": 203,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "302"
+            }
+          }
+        ]
+      },
+      "203": {
+        "name": "密封圈合格则继续，否则不压接并退回隔离",
+        "transitions": [
+          {
+            "if": "Sealed",
+            "goto": 46,
+            "set": {}
+          },
+          {
+            "if": "not Sealed",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "303"
+            }
+          }
+        ]
+      },
+      "46": {
+        "name": "压前裸线光检请求并等待当前任务Busy",
+        "transitions": [
+          {
+            "if": "VisionBusy",
+            "goto": 47,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "146"
+            }
+          }
+        ]
+      },
+      "47": {
+        "name": "读取带正确任务编号的新鲜结果",
+        "transitions": [
+          {
+            "if": "VisionDone and not VisionBusy and VisionOK",
+            "goto": 48,
+            "set": {
+              "StripOptPassed": "True"
+            }
+          },
+          {
+            "if": "VisionDone and not VisionBusy",
+            "goto": 48,
+            "set": {
+              "Stripped": "False",
+              "Qualified": "False",
+              "StripOptPassed": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "147"
+            }
+          }
+        ]
+      },
+      "48": {
+        "name": "清除结果后继续或隔离",
+        "transitions": [
+          {
+            "if": "VisionReady and not VisionDone and not VisionBusy and StripOptPassed",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "VisionReady and not VisionDone and not VisionBusy",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "148"
+            }
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and PressReady and not PressAlarm and PressHome and not PressDone and GripOpen and not GripClosed and BladeOpen and not BladeClosed and CarriageHome and not AtStripEnd and not AtCrimp and SealReady and SealHome and not SealBusy and not SealDone and not SealAlarm and TrackMatched and VisionReady and not VisionBusy and not VisionDone and not VisionAlarm) and (StripLengthMm == StripLengthMm and StripLengthMm <= 3.4028234663852886e38 and StripLengthMm >= -3.4028234663852886e38) and (CrimpHeightMm == CrimpHeightMm and CrimpHeightMm <= 3.4028234663852886e38 and CrimpHeightMm >= -3.4028234663852886e38) and (PeakForceN == PeakForceN and PeakForceN <= 3.4028234663852886e38 and PeakForceN >= -3.4028234663852886e38) and (SealPositionMm == SealPositionMm and SealPositionMm <= 3.4028234663852886e38 and SealPositionMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "not Qualified or Stripped",
+      "State not in (50,60,65,90) or Stripped",
+      "State != 90 or Qualified",
+      "State not in (50,60,65,90) or Sealed",
+      "State not in (200,201,202,203) or Stripped",
+      "State not in (50,60,65,66,67,68,90) or StripOptPassed",
+      "State not in (46,47) or Stripped",
+      "State != 48 or not StripOptPassed or Stripped",
+      "not (State in (46,47,48)) or Sealed"
+    ],
+    "invariants": [
+      "not (GripCloseCmd and GripOpenCmd)",
+      "not (BladeCloseCmd and BladeOpenCmd)",
+      "not (TransferCmd and CarriageReturnCmd)",
+      "not StripPullCmd or (BladeClosed and GripClosed and PressHome)",
+      "not CrimpExecute or (Stripped and BladeOpen and GripClosed and AtCrimp and TerminalReady and SlugClear and WorkpiecePresent)",
+      "not TransferCmd or (BladeOpen and PressHome and Stripped)",
+      "not CarriageReturnCmd or (BladeOpen and PressHome)",
+      "not GripOpenCmd or (CarriageHome and BladeOpen and PressHome)",
+      "not QualityOK or (Stripped and Qualified)",
+      "not Fault or (AbortCmd and not CrimpExecute and not TransferCmd and not StripPullCmd and not CarriageReturnCmd)",
+      "not SealExecute or (GripClosed and BladeOpen and PressHome and AtStripEnd and SealHome and SealStock)",
+      "not (SealExecute and SealAck)",
+      "not SealExecute or not (BladeCloseCmd or StripPullCmd or TransferCmd or CrimpExecute or CarriageReturnCmd)",
+      "not (BladeCloseCmd or StripPullCmd or TransferCmd or CrimpExecute or CarriageReturnCmd or GripOpenCmd) or (SealHome and not SealBusy and not SealDone)",
+      "not CrimpExecute or Sealed",
+      "not QualityOK or Sealed",
+      "not CrimpExecute or StripOptPassed",
+      "not QualityOK or StripOptPassed",
+      "not VisionExecute or (GripClosed and BladeOpen and PressHome and WorkpiecePresent)",
+      "not (VisionExecute and VisionAck)",
+      "not VisionExecute or not (CrimpExecute or StripPullCmd or TransferCmd or CarriageReturnCmd)",
+      "not (CrimpExecute or TransferCmd or CarriageReturnCmd or GripOpenCmd) or (not VisionBusy and not VisionDone)",
+      "not VisionExecute or (Sealed and SealHome and not SealBusy and not SealDone)",
+      "not SealExecute or not (VisionExecute or VisionBusy or VisionDone)"
+    ],
+    "mechanism": "夹线 → 切绝缘/拉脱并检剥长 → 开刀吹废皮 → 转移裸线入端子 → 单次压接及高度/力判定 → 净空返回并分流。 本工件允许剥线后装密封圈：剥长及排废皮通过后装圈。 装圈单元必须完成并退出，取得本件合格位置并清除结果后才继续；装入失败不压接，已装圈在后续工序丢失或移位则锁存故障。  裸线光检取得本次合格结果并清除后才允许转移压接。 密封圈在已选剥线顺序内完成装入和退头，随后裸线光检/压后光检按所选配置执行；光检期间继续监督密封圈保留与位置。",
+    "sources": [
+      "https://www.te.com/en/products/application-tooling/benchtop-crimping-machines/amp-3k-40-and-5k-40-terminators.html",
+      "https://www.te.com/en/products/application-tooling/intersection/crimp-quality-monitoring-cqm.html",
+      "https://www.te.com/content/dam/te-com/documents/application-tooling/global/gatd-br-CQM-PRO-en-0226-final.pdf",
+      "https://www.komaxgroup.com/en/products/wire-processing/higher-automation-platforms/process-modules/s1441",
+      "https://www.komaxgroup.com/en/stories/optimize-performance-easier-than-ever-with-komax-hmi",
+      "https://www.komaxgroup.com/en/stories/fully-automatic-quality-monitoring-parameterization-is-a-must",
+      "https://www.komaxgroup.com/en/products/testing-and-quality-tools/cable-and-harness-quality-tools/integrated-quality-monitoring/q1250-scalable"
+    ],
+    "process_family": "wire_strip_crimp",
+    "seal_schedule": "after",
+    "quality_options": [
+      "strip"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.te.com/en/products/application-tooling/benchtop-crimping-machines/amp-3k-40-and-5k-40-terminators.html",
+      "https://www.te.com/en/products/application-tooling/intersection/crimp-quality-monitoring-cqm.html",
+      "https://www.te.com/content/dam/te-com/documents/application-tooling/global/gatd-br-CQM-PRO-en-0226-final.pdf",
+      "https://www.komaxgroup.com/en/products/wire-processing/higher-automation-platforms/process-modules/s1441",
+      "https://www.komaxgroup.com/en/stories/optimize-performance-easier-than-ever-with-komax-hmi",
+      "https://www.komaxgroup.com/en/stories/fully-automatic-quality-monitoring-parameterization-is-a-must",
+      "https://www.komaxgroup.com/en/products/testing-and-quality-tools/cable-and-harness-quality-tools/integrated-quality-monitoring/q1250-scalable"
+    ],
+    "source_supported_mechanism": "Public wire-production systems provide article-specific seal insertion order, blade/conductor contact monitoring and optical strip/crimp quality inspection",
+    "engineering_additions": [
+      "Combines separately documented process mechanisms; no claim of an OEM-approved hardware combination or register map",
+      "The seal installer shares the physical held-wire carriage with stripping and crimping; it must withdraw and clear its result before blade, transfer or optical activity",
+      "For after-stripping articles, the explicit order is valid strip and cleared slug, seal insertion, optional bare-wire optical gate, transfer and crimp, optional terminal optical gate",
+      "Before-stripping seal order requires an article-specific requirement; it is not selected merely to increase dataset size",
+      "Fixed optical heads share one serialized inspection controller; optics/recipes must expose the conductor and terminal despite the fitted seal, which needs physical integration validation",
+      "A dedicated sensor supplies seal position and presence; it remains supervised during optical tasks, so an OK image cannot override a displaced seal",
+      "Blade contact and pre-crimp optical NOK prohibit crimping; post-crimp optical NOK segregates the part after exactly one crimp",
+      "I/O handshakes, 6 mm seal placement and numeric tolerances are illustrative integration choices; no claim of waterproofing, calibrated vision accuracy, electrical continuity or pull strength",
+      "Servo motion, press stroke completion and safety stopping are performed by dedicated guarded units; the PLC is a supervisor",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

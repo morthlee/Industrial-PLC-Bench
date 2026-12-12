@@ -1,0 +1,42 @@
+{
+  "id": "steel_slab_hydraulic_descaling_head_tail-1458012370a1",
+  "title": "热轧板坯高压水除鳞及头尾跟踪",
+  "family": "steel_slab_hydraulic_descaling_head_tail",
+  "root_family": "steel_slab_hydraulic_descaling_head_tail",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "process_manufacturing",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool",
+    "core_21"
+  ],
+  "metrics": {
+    "loc_noncomment": 346,
+    "function_blocks": 2,
+    "declared_states": 11,
+    "declared_transitions": 20,
+    "sustained_states": 0,
+    "retained_process_latches": 7,
+    "input_scalars": 30,
+    "real_inputs": 3,
+    "output_scalars": 16,
+    "global_fault_guards": 22
+  },
+  "verification_counts": {
+    "functional_scenarios": 37,
+    "functional_scans": 2336,
+    "lean_trace_theorems": 38,
+    "lean_safety_theorems": 16,
+    "lean_projection_theorems": 29,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 13
+  },
+  "sha256": {
+    "contract.json": "1d35e2b562624dfc0a5ddca35c6a43f6a3d1667bc9a2999f5978a5fe8b587965",
+    "reference.st": "23d7a3ff932fccec938d53cbece7823e15a27625000f30339881fe161168c348",
+    "vectors.txt.gz": "d5bddb19a5f26f7fff674abfff9cd1e8517ae7db875f8b69016a30af4301de80",
+    "model.smv": "508523deae3b46af930b90d105fcb441492be4183ba3b47ba4e365d320c3adce"
+  }
+}

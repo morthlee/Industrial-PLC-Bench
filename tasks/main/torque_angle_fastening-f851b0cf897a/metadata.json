@@ -1,0 +1,45 @@
+{
+  "id": "torque_angle_fastening-f851b0cf897a",
+  "title": "总成扭矩控制与转角监测拧紧工位",
+  "family": "torque_angle_fastening",
+  "root_family": "torque_angle_fastening",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "contract40_pool",
+    "core_21",
+    "upgrade_15_parent"
+  ],
+  "metrics": {
+    "loc_noncomment": 293,
+    "function_blocks": 2,
+    "declared_states": 10,
+    "declared_transitions": 19,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 21,
+    "real_inputs": 2,
+    "output_scalars": 17,
+    "global_fault_guards": 18
+  },
+  "verification_counts": {
+    "functional_scenarios": 23,
+    "functional_scans": 824,
+    "lean_trace_theorems": 34,
+    "lean_safety_theorems": 16,
+    "lean_projection_theorems": 25,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 13
+  },
+  "sha256": {
+    "contract.json": "fed1bcc38137467c57d561fa5b8dcdc7551466eff7a0ebdd8eab147750ba0d30",
+    "reference.st": "41a9f0108081463f40e960fe783f15f40aa4accec009ce40ba50b204448051e2",
+    "vectors.txt.gz": "ceb118a3233121db28d1563c9b2128254ad8a8fa2bdef8c4c2aaa150bf333f04",
+    "model.smv": "857b6b3fed8056fa325bdc1268fe65f7e86101f9843864ceb0fc1ceb2701fb9b",
+    "public_spec.md": "0b8837e302f5af3bdf5422a4e6d26fb83101d9b8fc7bf2a51d9f1a4fc5016e17"
+  }
+}

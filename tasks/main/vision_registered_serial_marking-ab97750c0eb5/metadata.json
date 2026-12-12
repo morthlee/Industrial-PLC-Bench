@@ -1,0 +1,40 @@
+{
+  "id": "vision_registered_serial_marking-ab97750c0eb5",
+  "title": "视觉定位快照绑定与一次序号打码读回",
+  "family": "vision_registered_serial_marking",
+  "root_family": "serialized_laser_mark_readback",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 567,
+    "function_blocks": 2,
+    "declared_states": 22,
+    "declared_transitions": 49,
+    "sustained_states": 0,
+    "retained_process_latches": 23,
+    "input_scalars": 71,
+    "real_inputs": 4,
+    "output_scalars": 33,
+    "global_fault_guards": 38
+  },
+  "verification_counts": {
+    "functional_scenarios": 112,
+    "functional_scans": 7403,
+    "lean_trace_theorems": 71,
+    "lean_safety_theorems": 29,
+    "lean_projection_theorems": 62,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 26
+  },
+  "sha256": {
+    "contract.json": "e11ba930e84b547a671e2f2f581fb1708d8e98538debd216e177dfe89bafbb71",
+    "reference.st": "931a6b71f66b446af0bc2d5f7757a529a9d38fa8ba2d2fe9b062434b90982c8e",
+    "vectors.txt.gz": "0e443483fe2399aefc182b8778ba9540874b3b025a55ba2c10806587583ee04b",
+    "model.smv": "c3ee44723721fd9fbff86264a2eb46c2ab8191b8590b842aa71e2d5a1d67fa61"
+  }
+}

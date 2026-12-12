@@ -1,0 +1,41 @@
+{
+  "id": "drilling_tsc-92448420466f",
+  "title": "主轴中心冷却钻孔：压力联锁和停泵吹扫",
+  "family": "drilling_tsc",
+  "root_family": "drilling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "upgrade_15_child"
+  ],
+  "metrics": {
+    "loc_noncomment": 269,
+    "function_blocks": 2,
+    "declared_states": 13,
+    "declared_transitions": 25,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 23,
+    "real_inputs": 1,
+    "output_scalars": 14,
+    "global_fault_guards": 23
+  },
+  "verification_counts": {
+    "functional_scenarios": 22,
+    "functional_scans": 1315,
+    "lean_trace_theorems": 31,
+    "lean_safety_theorems": 17,
+    "lean_projection_theorems": 22,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 14
+  },
+  "sha256": {
+    "contract.json": "08c3d45c0ed60779d8f073d3b0528d1a94a0445266f2262fa895903e4d59c724",
+    "reference.st": "0ffd452494901d42768f44557390f40338346eaa716125bffd7ae6958bd42b4b",
+    "vectors.txt.gz": "fc77deeed1331d579ba05d622dffc1de2574c62823211802b5fd5dce06d5638e",
+    "model.smv": "271fdbdc182a9d8fb332ec58902029d86c4d3a636f4369f0f03dabaf7aa45261"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "tapping_check_after-ca790e8e69aa",
+  "title": "专用刚性攻丝单元：退丝后断刀检查",
+  "family": "tapping_check_after",
+  "root_family": "tapping",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "upgrade_15_child"
+  ],
+  "metrics": {
+    "loc_noncomment": 310,
+    "function_blocks": 2,
+    "declared_states": 14,
+    "declared_transitions": 28,
+    "sustained_states": 0,
+    "retained_process_latches": 3,
+    "input_scalars": 24,
+    "real_inputs": 2,
+    "output_scalars": 20,
+    "global_fault_guards": 27
+  },
+  "verification_counts": {
+    "functional_scenarios": 34,
+    "functional_scans": 1309,
+    "lean_trace_theorems": 38,
+    "lean_safety_theorems": 23,
+    "lean_projection_theorems": 29,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 20
+  },
+  "sha256": {
+    "contract.json": "8e990fdfe3ce9954e09a869f9f9a5ba8ce13899244af7939d193c10da46e1144",
+    "reference.st": "1186518caf95462f60915d767e649515f41eba1a3405a63806c285ab3b0d0683",
+    "vectors.txt.gz": "bd568a12e7cac7b627f09ed2dabda2f7e3e4626625b9cbac5b934182ab360c63",
+    "model.smv": "583d2062beae40bdb67f93747d31e23450bda5b341cc8b36a2ed2b870c983923"
+  }
+}

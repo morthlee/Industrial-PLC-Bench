@@ -1,0 +1,615 @@
+{
+  "id": "copper_brass_induction_brazing-dd654c52ddbe",
+  "title": "铜管黄铜接头感应钎焊与断电冷却检查",
+  "family": "copper_brass_induction_brazing",
+  "root_family": "copper_brass_induction_brazing",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "铜管黄铜接头感应钎焊与断电冷却检查（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：配装铜管和黄铜接头，预放钎料并加助焊剂 → 夹紧定位 → 接头对中感应线圈 → 限时加热和温度带保持 → 确认断电 → 线圈退出 → 水冷并确认低温 → 排液及表面检查 → 松夹与分流。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "JointLocated": "BOOL",
+    "FillerPresent": "BOOL",
+    "FluxPresent": "BOOL",
+    "CoilHome": "BOOL",
+    "CoilInPosition": "BOOL",
+    "CoilCoolingFlow": "BOOL",
+    "RFReady": "BOOL",
+    "RFActive": "BOOL",
+    "RFAlarm": "BOOL",
+    "TemperatureValid": "BOOL",
+    "QuenchFlow": "BOOL",
+    "InspectionReady": "BOOL",
+    "InspectionBusy": "BOOL",
+    "InspectionDone": "BOOL",
+    "SurfaceOK": "BOOL",
+    "JointTempC": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "CoilInCmd": "BOOL",
+    "CoilOutCmd": "BOOL",
+    "HeatCmd": "BOOL",
+    "PowerOffCmd": "BOOL",
+    "QuenchCmd": "BOOL",
+    "InspectCmd": "BOOL",
+    "InspectionAck": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "TargetTempC": "REAL"
+  },
+  "industrial_contract": {
+    "family": "copper_brass_induction_brazing",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "JointLocated": "BOOL",
+      "FillerPresent": "BOOL",
+      "FluxPresent": "BOOL",
+      "CoilHome": "BOOL",
+      "CoilInPosition": "BOOL",
+      "CoilCoolingFlow": "BOOL",
+      "RFReady": "BOOL",
+      "RFActive": "BOOL",
+      "RFAlarm": "BOOL",
+      "TemperatureValid": "BOOL",
+      "QuenchFlow": "BOOL",
+      "InspectionReady": "BOOL",
+      "InspectionBusy": "BOOL",
+      "InspectionDone": "BOOL",
+      "SurfaceOK": "BOOL",
+      "JointTempC": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "CoilInCmd": "BOOL",
+      "CoilOutCmd": "BOOL",
+      "HeatCmd": "BOOL",
+      "PowerOffCmd": "BOOL",
+      "QuenchCmd": "BOOL",
+      "InspectCmd": "BOOL",
+      "InspectionAck": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "TargetTempC": "REAL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,30,40,50,60,70,80,82,84,86)",
+      "ClampOpenCmd": "State == 88 and CoilHome and not RFActive and not QuenchFlow and JointTempC <= 45.0",
+      "CoilInCmd": "State == 20 and ClampClosed and not RFActive",
+      "CoilOutCmd": "State == 60 and not RFActive",
+      "HeatCmd": "State in (30,40)",
+      "PowerOffCmd": "State not in (30,40)",
+      "QuenchCmd": "State == 70 and CoilHome and not RFActive",
+      "InspectCmd": "State == 82 and Cooled and not QuenchFlow and JointTempC <= 45.0",
+      "InspectionAck": "State == 86 or (CycleAck and State in (0,90,91))",
+      "TargetTempC": "732.0 if State in (30,40) else 0.0",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 90000,
+      "heat_min_ms": 60000,
+      "heat_timeout_ms": 90000,
+      "target_c": 732.0,
+      "temperature_band_c": [
+        720.0,
+        750.0
+      ],
+      "wetting_hold_ms": 1000,
+      "quench_timeout_ms": 30000,
+      "handover_max_c": 45.0
+    },
+    "initial_latches": {
+      "Prepared": false,
+      "Brazed": false,
+      "Cooled": false,
+      "SurfacePassed": false,
+      "RejectLatched": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent guarded thermal-cell safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort; hot assembly remains contained"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid task interval"
+      },
+      {
+        "if": "not (JointTempC == JointTempC and JointTempC <= 3.4028234663852886e38 and JointTempC >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "JointTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "fixture pneumatic supply unavailable"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory fixture feedback"
+      },
+      {
+        "if": "CoilHome and CoilInPosition",
+        "code": 7,
+        "meaning": "contradictory coil position"
+      },
+      {
+        "if": "RFAlarm or not RFReady or not CoilCoolingFlow",
+        "code": 8,
+        "meaning": "generator or its independent cooling circuit unavailable"
+      },
+      {
+        "if": "not TemperatureValid or JointTempC < 0.0 or JointTempC > 800.0",
+        "code": 9,
+        "meaning": "invalid pyrometry or hard thermal limit"
+      },
+      {
+        "if": "State in (20,30,40,50,60,70,80,82,84,86) and not ClampClosed",
+        "code": 10,
+        "meaning": "fixture retention lost"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60,70,80,82,84,86) and (not WorkpiecePresent or not JointLocated)",
+        "code": 11,
+        "meaning": "assembly or joint datum lost"
+      },
+      {
+        "if": "State in (10,20) and (not FillerPresent or not FluxPresent)",
+        "code": 12,
+        "meaning": "preplaced filler or flux missing before heating"
+      },
+      {
+        "if": "State in (30,40) and not CoilInPosition",
+        "code": 13,
+        "meaning": "joint not aligned within heating coil"
+      },
+      {
+        "if": "State in (0,10,20,60,70,80,82,84,86,88,90,91) and RFActive",
+        "code": 14,
+        "meaning": "RF remains or becomes active outside permitted heating/off-confirmation phases"
+      },
+      {
+        "if": "State == 30 and ElapsedMs >= 500 and not RFActive",
+        "code": 15,
+        "meaning": "generator did not confirm heating"
+      },
+      {
+        "if": "State == 40 and not RFActive",
+        "code": 16,
+        "meaning": "power lost during controlled braze dwell"
+      },
+      {
+        "if": "State == 50 and ElapsedMs >= 500 and RFActive",
+        "code": 17,
+        "meaning": "power-off confirmation timed out"
+      },
+      {
+        "if": "State in (70,80,82,84,86,88) and not CoilHome",
+        "code": 18,
+        "meaning": "coil not clear for cooling, inspection or release"
+      },
+      {
+        "if": "QuenchFlow and (RFActive or State in (10,20,30,40,50,60))",
+        "code": 19,
+        "meaning": "quench flow before coil withdrawal or with energized coil"
+      },
+      {
+        "if": "State == 70 and ElapsedMs >= 500 and not QuenchFlow",
+        "code": 20,
+        "meaning": "cooling water did not establish flow"
+      },
+      {
+        "if": "State in (82,84,86,88) and (JointTempC > 45.0 or QuenchFlow)",
+        "code": 21,
+        "meaning": "part reheated or spray remains active after cooling"
+      },
+      {
+        "if": "State == 82 and InspectionDone",
+        "code": 22,
+        "meaning": "stale surface-inspection result"
+      },
+      {
+        "if": "State == 84 and not InspectionBusy and not InspectionDone",
+        "code": 23,
+        "meaning": "inspection vanished without result"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "冷态接头、钎料和助焊剂准备",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and JointLocated and FillerPresent and FluxPresent and ClampOpen and CoilHome and not RFActive and not QuenchFlow and JointTempC <= 45.0 and InspectionReady and not InspectionBusy and not InspectionDone",
+            "goto": 10,
+            "set": {
+              "Prepared": "False",
+              "Brazed": "False",
+              "Cooled": "False",
+              "SurfacePassed": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧已配装的管接头",
+        "transitions": [
+          {
+            "if": "ClampClosed and JointLocated and FillerPresent and FluxPresent",
+            "goto": 20,
+            "set": {
+              "Prepared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "线圈移动到接头中心",
+        "transitions": [
+          {
+            "if": "CoilInPosition",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "加热六十秒并确认工艺温度",
+        "transitions": [
+          {
+            "if": "JointTempC > 750.0",
+            "goto": 50,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000 and JointTempC >= 720.0 and RFActive",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 90000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "温度带内完成短时润湿保持",
+        "transitions": [
+          {
+            "if": "JointTempC < 720.0 or JointTempC > 750.0",
+            "goto": 50,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 1000",
+            "goto": 50,
+            "set": {
+              "Brazed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "切断功率并确认RF停止",
+        "transitions": [
+          {
+            "if": "not RFActive",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "断电后退出线圈",
+        "transitions": [
+          {
+            "if": "CoilHome and not RFActive",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "在隔离冷却区水冷并检查温度",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 1000 and QuenchFlow and JointTempC <= 45.0",
+            "goto": 80,
+            "set": {
+              "Cooled": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "停水排液后准备表面检查或隔离",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 1000 and not QuenchFlow and JointTempC <= 45.0 and RejectLatched",
+            "goto": 88,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 1000 and not QuenchFlow and JointTempC <= 45.0 and InspectionReady and not InspectionBusy and not InspectionDone",
+            "goto": 82,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "82": {
+        "name": "请求本件表面连续性检查",
+        "transitions": [
+          {
+            "if": "InspectionBusy",
+            "goto": 84,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "182"
+            }
+          }
+        ]
+      },
+      "84": {
+        "name": "接收当前检查结果",
+        "transitions": [
+          {
+            "if": "InspectionDone and not InspectionBusy and SurfaceOK",
+            "goto": 86,
+            "set": {
+              "SurfacePassed": "True"
+            }
+          },
+          {
+            "if": "InspectionDone and not InspectionBusy",
+            "goto": 86,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "184"
+            }
+          }
+        ]
+      },
+      "86": {
+        "name": "确认清除本件检查结果",
+        "transitions": [
+          {
+            "if": "InspectionReady and not InspectionBusy and not InspectionDone",
+            "goto": 88,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "186"
+            }
+          }
+        ]
+      },
+      "88": {
+        "name": "冷态且线圈净空后松夹分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and Brazed and Cooled and SurfacePassed and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen",
+            "goto": 91,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "188"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "工艺温度及表面检查通过待转运",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "工艺偏差或表面缺陷隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and RFReady and not RFAlarm and CoilCoolingFlow and TemperatureValid and CoilHome and not CoilInPosition and not RFActive and not QuenchFlow and ClampOpen and not ClampClosed and JointTempC >= 0.0 and JointTempC <= 45.0 and InspectionReady and not InspectionBusy and not InspectionDone) and (JointTempC == JointTempC and JointTempC <= 3.4028234663852886e38 and JointTempC >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (20,30,40,50,60,70,80,82,84,86,88,90,91) or Prepared",
+      "State not in (80,82,84,86,88,90,91) or Cooled",
+      "State != 90 or (Prepared and Brazed and Cooled and SurfacePassed and not RejectLatched)"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (CoilInCmd and CoilOutCmd)",
+      "not (HeatCmd and QuenchCmd)",
+      "not HeatCmd or (Prepared and ClampClosed and JointLocated and CoilInPosition and CoilCoolingFlow and not QuenchFlow)",
+      "not CoilOutCmd or not RFActive",
+      "not QuenchCmd or (CoilHome and not RFActive and ClampClosed)",
+      "not ClampOpenCmd or (Cooled and CoilHome and not RFActive and not QuenchFlow and JointTempC <= 45.0)",
+      "not QualityOK or (Brazed and Cooled and SurfacePassed and not RejectLatched)",
+      "not Fault or (PowerOffCmd and not HeatCmd and not QuenchCmd and not CoilOutCmd and not ClampOpenCmd)"
+    ],
+    "mechanism": "配装铜管和黄铜接头，预放钎料并加助焊剂 → 夹紧定位 → 接头对中感应线圈 → 限时加热和温度带保持 → 确认断电 → 线圈退出 → 水冷并确认低温 → 排液及表面检查 → 松夹与分流。",
+    "sources": [
+      "https://ultraflexpower.com/induction-heating-applications/induction-brazing/induction-brazing-of-copper-tubing-and-brass-fitting/"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://ultraflexpower.com/induction-heating-applications/induction-brazing/induction-brazing-of-copper-tubing-and-brass-fitting/"
+    ],
+    "source_supported_mechanism": "Public copper/brass joint example uses preformed silver filler, flux, centered induction coil, approximately 732 C and 60 s heating followed by water cooling",
+    "engineering_additions": [
+      "Automated fixture/coil axes, pyrometry, cooling-flow feedback and surface-inspection handshake are additional cell-design assumptions, not supplier PLC firmware",
+      "732 C and 60 seconds are source example conditions; the 720–750 C band, one-second dwell, limits and 45 C automated handover criterion are engineering recipes needing product validation",
+      "Lumped heating/cooling rates exercise actual elapsed scans; they are not a calibrated electromagnetic or metallurgical model",
+      "The dedicated generator performs temperature regulation; the PLC supervises permission, setpoint, time and feedback",
+      "Preplaced filler and flux are verified before heating and can be consumed during heating; their prior presence is retained as preparation evidence",
+      "Surface continuity acceptance does not establish joint penetration or strength; the source used destructive cross-sectioning, which this cell does not replace",
+      "Independent RF isolation, guarded cooling/splash containment and mechanical clamp retention are hardware assumptions; faults leave hot parts contained for external recovery",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

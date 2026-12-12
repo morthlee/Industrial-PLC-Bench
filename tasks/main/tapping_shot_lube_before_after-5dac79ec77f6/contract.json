@@ -1,0 +1,915 @@
+{
+  "id": "tapping_shot_lube_before_after-5dac79ec77f6",
+  "title": "短孔刚性攻丝：定量喷油＋前后验刀",
+  "family": "tapping_shot_lube_before_after",
+  "root_family": "tapping",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "短孔刚性攻丝：定量喷油＋前后验刀（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：预钻孔工件夹紧 → 向具备刚性攻丝能力的专用单元发送请求 → Busy 握手 → 由运动控制器执行主轴/轴进给同步、反转退丝 → Done 与回零确认 → 松夹。PLC 不用普通正反转输出冒充刚性攻丝同步。 接触测量单元独立移动探头，丝锥始终保持退出并静止；攻丝与测量均采用新Busy/Done/Ack握手。 开工前验刀失败时禁止攻丝，松夹隔离预钻孔工件。 完全退丝并应答攻丝单元后再次检查丝锥，断刀时隔离当前螺纹件，不自动重攻。 本案例加工短小螺纹孔，攻丝前单次定量润滑；喷油完成并核验油量，清结果、停喷和喷嘴退出后才可攻丝，欠量/过量禁止加工并隔离。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "TapReady": "BOOL",
+    "TapBusy": "BOOL",
+    "TapDone": "BOOL",
+    "ToolHome": "BOOL",
+    "TapAlarm": "BOOL",
+    "TorqueNm": "REAL",
+    "TapStopped": "BOOL",
+    "CheckEnabled": "BOOL",
+    "CheckBusy": "BOOL",
+    "CheckDone": "BOOL",
+    "CheckClear": "BOOL",
+    "CheckAlarm": "BOOL",
+    "ToolLengthMm": "REAL",
+    "OilNozzleHome": "BOOL",
+    "OilNozzleAtTap": "BOOL",
+    "DoseEnabled": "BOOL",
+    "DoseBusy": "BOOL",
+    "DoseDone": "BOOL",
+    "DoseAlarm": "BOOL",
+    "TankOK": "BOOL",
+    "SprayStopped": "BOOL",
+    "DeliveredMl": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "TapExecute": "BOOL",
+    "TapAbort": "BOOL",
+    "PitchMmCmd": "REAL",
+    "SpeedRpmCmd": "REAL",
+    "FeedMmMinCmd": "REAL",
+    "TapAck": "BOOL",
+    "CheckExecute": "BOOL",
+    "CheckAck": "BOOL",
+    "CheckAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "OilNozzleExtendCmd": "BOOL",
+    "OilNozzleRetractCmd": "BOOL",
+    "DoseExecute": "BOOL",
+    "DoseAck": "BOOL",
+    "DoseAbort": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "tapping_shot_lube_before_after",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "pitch_mm": 1.0,
+      "spindle_rpm": 300,
+      "feed_mm_min": 300.0,
+      "max_torque_nm": 8.0,
+      "tool_length_window_mm": [
+        59.8,
+        60.2
+      ],
+      "measurement_timeout_ms": 3000,
+      "inspection_schedule": [
+        "before",
+        "after"
+      ],
+      "delivered_oil_ml": [
+        0.02,
+        0.03
+      ],
+      "lubrication_scope": "short small tapped hole; separate shot-dose controller and retractable nozzle"
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "TapReady": "BOOL",
+      "TapBusy": "BOOL",
+      "TapDone": "BOOL",
+      "ToolHome": "BOOL",
+      "TapAlarm": "BOOL",
+      "TorqueNm": "REAL",
+      "TapStopped": "BOOL",
+      "CheckEnabled": "BOOL",
+      "CheckBusy": "BOOL",
+      "CheckDone": "BOOL",
+      "CheckClear": "BOOL",
+      "CheckAlarm": "BOOL",
+      "ToolLengthMm": "REAL",
+      "OilNozzleHome": "BOOL",
+      "OilNozzleAtTap": "BOOL",
+      "DoseEnabled": "BOOL",
+      "DoseBusy": "BOOL",
+      "DoseDone": "BOOL",
+      "DoseAlarm": "BOOL",
+      "TankOK": "BOOL",
+      "SprayStopped": "BOOL",
+      "DeliveredMl": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "TapExecute": "BOOL",
+      "TapAbort": "BOOL",
+      "PitchMmCmd": "REAL",
+      "SpeedRpmCmd": "REAL",
+      "FeedMmMinCmd": "REAL",
+      "TapAck": "BOOL",
+      "CheckExecute": "BOOL",
+      "CheckAck": "BOOL",
+      "CheckAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "OilNozzleExtendCmd": "BOOL",
+      "OilNozzleRetractCmd": "BOOL",
+      "DoseExecute": "BOOL",
+      "DoseAck": "BOOL",
+      "DoseAbort": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "(State in (10,20,30,40,41,42,200,201,202,203,210,211,212,213)) or State in (220,221,222,223,224,225)",
+      "ClampOpenCmd": "State == 50 and ToolHome and TapStopped and not TapBusy and not TapDone and CheckClear and not CheckBusy and not CheckDone and OilNozzleHome and not OilNozzleAtTap and not DoseBusy and not DoseDone and SprayStopped",
+      "TapExecute": "State == 20",
+      "TapAbort": "State == 999",
+      "PitchMmCmd": "1.0",
+      "SpeedRpmCmd": "300.0 if State in (20,30,40) else 0.0",
+      "FeedMmMinCmd": "300.0 if State in (20,30,40) else 0.0",
+      "TapAck": "State == 41",
+      "CheckExecute": "State in (200,210) and ToolHome and TapStopped and not TapBusy and not TapDone and ClampClosed and WorkpiecePresent and OilNozzleHome and not OilNozzleAtTap and not DoseBusy and not DoseDone and SprayStopped",
+      "CheckAck": "State in (202,212)",
+      "CheckAbort": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "OilNozzleExtendCmd": "State == 220 and ToolHome and TapStopped and not TapBusy and not TapDone and ClampClosed and WorkpiecePresent and CheckClear and not CheckBusy and not CheckDone",
+      "DoseExecute": "State == 221 and OilNozzleAtTap and ToolHome and TapStopped and not TapBusy and not TapDone and ClampClosed and WorkpiecePresent and CheckClear and not CheckBusy and not CheckDone",
+      "DoseAck": "State == 223",
+      "DoseAbort": "State == 999",
+      "OilNozzleRetractCmd": "State == 224 and not DoseBusy and not DoseDone and SprayStopped and ToolHome and TapStopped and not TapBusy and not TapDone and ClampClosed and WorkpiecePresent and CheckClear and not CheckBusy and not CheckDone"
+    },
+    "initial_latches": {
+      "Machined": false,
+      "RejectLatched": false,
+      "PreChecked": false,
+      "PostChecked": false,
+      "Lubed": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety-chain permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator cycle abort; supervised recovery required"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost during cycle"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic task period"
+      },
+      {
+        "if": "not (TorqueNm == TorqueNm and TorqueNm <= 3.4028234663852886e38 and TorqueNm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "TorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ToolLengthMm == ToolLengthMm and ToolLengthMm <= 3.4028234663852886e38 and ToolLengthMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ToolLengthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (DeliveredMl == DeliveredMl and DeliveredMl <= 3.4028234663852886e38 and DeliveredMl >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "DeliveredMl is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "pneumatic supply lost; clamp mechanically retained"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory clamp sensors"
+      },
+      {
+        "if": "TapAlarm",
+        "code": 20,
+        "meaning": "tapping unit alarm; no PLC-initiated reversal"
+      },
+      {
+        "if": "State in (20,30,40) and not ClampClosed",
+        "code": 21,
+        "meaning": "clamp lost during tapping"
+      },
+      {
+        "if": "State in (10,20,30,40) and not WorkpiecePresent",
+        "code": 22,
+        "meaning": "workpiece missing; includes loss during fixture clamping"
+      },
+      {
+        "if": "State in (20,30,40) and TorqueNm > 8.0",
+        "code": 23,
+        "meaning": "torque limit exceeded"
+      },
+      {
+        "if": "State == 20 and TapDone and not TapBusy",
+        "code": 24,
+        "meaning": "stale Done without Busy acknowledgement"
+      },
+      {
+        "if": "State == 30 and not TapBusy and not TapDone",
+        "code": 25,
+        "meaning": "cycle vanished without completion"
+      },
+      {
+        "if": "not CheckEnabled or CheckAlarm",
+        "code": 400,
+        "meaning": "measurement permission lost or controller alarm"
+      },
+      {
+        "if": "CheckBusy and CheckDone",
+        "code": 401,
+        "meaning": "contradictory measurement handshake"
+      },
+      {
+        "if": "State in (201,211) and not CheckBusy and not CheckDone",
+        "code": 402,
+        "meaning": "measurement disappeared without result"
+      },
+      {
+        "if": "CheckBusy and not (State in (200,210,201,211,202,212))",
+        "code": 403,
+        "meaning": "unsolicited probe motion"
+      },
+      {
+        "if": "CheckDone and not (State in (201,211,202,212))",
+        "code": 404,
+        "meaning": "stale tool-check result"
+      },
+      {
+        "if": "State in (0,10,20,30,40,41,42,50,90,91,203,213) and (not CheckClear or CheckBusy)",
+        "code": 405,
+        "meaning": "probe obstructs tapping, restart or release"
+      },
+      {
+        "if": "State in (200,201,202,203,210,211,212,213,10,41,42,50) and (not ToolHome or not TapStopped or TapBusy)",
+        "code": 406,
+        "meaning": "withdrawn stopped tap required for measurement or handover"
+      },
+      {
+        "if": "State in (20,30,40,41,42,200,201,202,203,210,211,212,213) and not ClampClosed",
+        "code": 407,
+        "meaning": "fixture datum lost during tap/check"
+      },
+      {
+        "if": "State in (10,20,30,40,41,42,200,201,202,203,210,211,212,213) and not WorkpiecePresent",
+        "code": 408,
+        "meaning": "part lost before controlled release; includes loss during fixture clamping"
+      },
+      {
+        "if": "ToolLengthMm < 0.0",
+        "code": 409,
+        "meaning": "negative tool measurement invalid"
+      },
+      {
+        "if": "TapBusy and TapDone",
+        "code": 410,
+        "meaning": "contradictory tapping handshake"
+      },
+      {
+        "if": "TapBusy and State not in (20,30)",
+        "code": 411,
+        "meaning": "unsolicited tapping motion"
+      },
+      {
+        "if": "TapDone and State not in (30,40,41)",
+        "code": 412,
+        "meaning": "stale tapping completion"
+      },
+      {
+        "if": "not DoseEnabled or DoseAlarm or not TankOK",
+        "code": 430,
+        "meaning": "lubrication controller/supply unavailable"
+      },
+      {
+        "if": "(OilNozzleHome and OilNozzleAtTap) or (DoseBusy and DoseDone)",
+        "code": 431,
+        "meaning": "contradictory nozzle or dose feedback"
+      },
+      {
+        "if": "State in (220,221,222,223,224,225) and (not ToolHome or not TapStopped or TapBusy or TapDone or not ClampClosed or not WorkpiecePresent or not CheckClear or CheckBusy or CheckDone)",
+        "code": 432,
+        "meaning": "lubrication requires clamped part, stationary withdrawn tap and probe clearance"
+      },
+      {
+        "if": "State in (221,222,223) and not OilNozzleAtTap",
+        "code": 433,
+        "meaning": "nozzle left dosing position"
+      },
+      {
+        "if": "State in (0,10,20,30,40,41,42,50,90,91,200,201,202,203,210,211,212,213,225) and not (OilNozzleHome and not OilNozzleAtTap and not DoseBusy and not DoseDone and SprayStopped)",
+        "code": 434,
+        "meaning": "lubrication hardware must be fully clear before tapping, tool check or release"
+      },
+      {
+        "if": "DoseBusy and State not in (221,222,223)",
+        "code": 435,
+        "meaning": "unsolicited lubricant delivery"
+      },
+      {
+        "if": "DoseDone and State not in (222,223)",
+        "code": 436,
+        "meaning": "stale lubricant result"
+      },
+      {
+        "if": "State == 222 and not DoseBusy and not DoseDone",
+        "code": 437,
+        "meaning": "dose vanished without completion"
+      },
+      {
+        "if": "DeliveredMl < 0.0",
+        "code": 438,
+        "meaning": "negative measured delivery volume"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "等待攻丝单元就绪",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and ToolHome and TapReady and not TapBusy and not TapDone and not TapAlarm and TapStopped and CheckEnabled and CheckClear and not CheckBusy and not CheckDone and not CheckAlarm and OilNozzleHome and not OilNozzleAtTap and not DoseBusy and not DoseDone and SprayStopped and DoseEnabled and not DoseAlarm and TankOK",
+            "goto": 10,
+            "set": {
+              "Machined": "False",
+              "RejectLatched": "False",
+              "PreChecked": "False",
+              "PostChecked": "False",
+              "Lubed": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧",
+        "transitions": [
+          {
+            "if": "ClampClosed and WorkpiecePresent",
+            "goto": 200,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "发送一次攻丝请求并等待 Busy",
+        "transitions": [
+          {
+            "if": "TapBusy",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "等待驱动内部同步攻入/反转退丝完成",
+        "transitions": [
+          {
+            "if": "TapDone and not TapBusy",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "等待专用攻丝单元退丝回零并停止",
+        "transitions": [
+          {
+            "if": "ToolHome and TapStopped",
+            "goto": 41,
+            "set": {
+              "Machined": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "检查装置及攻丝单元均已退出，松夹并分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and Machined and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "攻丝完成/等待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "200": {
+        "name": "静止且完全退出的丝锥交给接触测量单元，等待新Busy",
+        "transitions": [
+          {
+            "if": "CheckBusy",
+            "goto": 201,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "201": {
+        "name": "本次刀长测量完成，记录合格或隔离结果",
+        "transitions": [
+          {
+            "if": "CheckDone and not CheckBusy and ToolLengthMm >= 59.8 and ToolLengthMm <= 60.2",
+            "goto": 202,
+            "set": {
+              "PreChecked": "True"
+            }
+          },
+          {
+            "if": "CheckDone and not CheckBusy",
+            "goto": 202,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "301"
+            }
+          }
+        ]
+      },
+      "202": {
+        "name": "应答测量，等待探头退出和Done清除",
+        "transitions": [
+          {
+            "if": "not CheckDone and not CheckBusy and CheckClear",
+            "goto": 203,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "302"
+            }
+          }
+        ]
+      },
+      "203": {
+        "name": "测量权限归还后分流",
+        "transitions": [
+          {
+            "if": "RejectLatched",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "PreChecked",
+            "goto": 220,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "303"
+            }
+          }
+        ]
+      },
+      "210": {
+        "name": "静止且完全退出的丝锥交给接触测量单元，等待新Busy",
+        "transitions": [
+          {
+            "if": "CheckBusy",
+            "goto": 211,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "310"
+            }
+          }
+        ]
+      },
+      "211": {
+        "name": "本次刀长测量完成，记录合格或隔离结果",
+        "transitions": [
+          {
+            "if": "CheckDone and not CheckBusy and ToolLengthMm >= 59.8 and ToolLengthMm <= 60.2",
+            "goto": 212,
+            "set": {
+              "PostChecked": "True"
+            }
+          },
+          {
+            "if": "CheckDone and not CheckBusy",
+            "goto": 212,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "311"
+            }
+          }
+        ]
+      },
+      "212": {
+        "name": "应答测量，等待探头退出和Done清除",
+        "transitions": [
+          {
+            "if": "not CheckDone and not CheckBusy and CheckClear",
+            "goto": 213,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "312"
+            }
+          }
+        ]
+      },
+      "213": {
+        "name": "测量权限归还后分流",
+        "transitions": [
+          {
+            "if": "RejectLatched",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "PostChecked",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "313"
+            }
+          }
+        ]
+      },
+      "41": {
+        "name": "应答本次攻丝结果，确认Done清除且驱动重新就绪",
+        "transitions": [
+          {
+            "if": "not TapBusy and not TapDone and TapReady",
+            "goto": 42,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "141"
+            }
+          }
+        ]
+      },
+      "42": {
+        "name": "攻丝权限已归还，进入后检或松夹",
+        "transitions": [
+          {
+            "if": "Machined",
+            "goto": 210,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "142"
+            }
+          }
+        ]
+      },
+      "91": {
+        "name": "工件隔离，禁止自动重复攻丝",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "220": {
+        "name": "静止丝锥前定量喷油嘴进入",
+        "transitions": [
+          {
+            "if": "OilNozzleAtTap",
+            "goto": 221,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "320"
+            }
+          }
+        ]
+      },
+      "221": {
+        "name": "请求单次定量润滑并等待本次Busy",
+        "transitions": [
+          {
+            "if": "DoseBusy",
+            "goto": 222,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "321"
+            }
+          }
+        ]
+      },
+      "222": {
+        "name": "等待定量喷油完成并检查本次实测体积",
+        "transitions": [
+          {
+            "if": "DoseDone and not DoseBusy and DeliveredMl >= 0.02 and DeliveredMl <= 0.03",
+            "goto": 223,
+            "set": {
+              "Lubed": "True"
+            }
+          },
+          {
+            "if": "DoseDone and not DoseBusy",
+            "goto": 223,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "322"
+            }
+          }
+        ]
+      },
+      "223": {
+        "name": "应答喷油结果并确认喷雾停止",
+        "transitions": [
+          {
+            "if": "not DoseBusy and not DoseDone and SprayStopped",
+            "goto": 224,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "323"
+            }
+          }
+        ]
+      },
+      "224": {
+        "name": "喷嘴退出，等待回位",
+        "transitions": [
+          {
+            "if": "OilNozzleHome and not OilNozzleAtTap",
+            "goto": 225,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "324"
+            }
+          }
+        ]
+      },
+      "225": {
+        "name": "油量不合格直接隔离，否则才允许攻丝",
+        "transitions": [
+          {
+            "if": "RejectLatched",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "Lubed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "325"
+            }
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and ToolHome and not TapBusy and not TapAlarm and ClampOpen and not ClampClosed and not TapDone and TapReady and TapStopped and CheckEnabled and not CheckAlarm and CheckClear and not CheckBusy and not CheckDone and OilNozzleHome and not OilNozzleAtTap and not DoseBusy and not DoseDone and SprayStopped and DoseEnabled and not DoseAlarm and TankOK) and (TorqueNm == TorqueNm and TorqueNm <= 3.4028234663852886e38 and TorqueNm >= -3.4028234663852886e38) and (ToolLengthMm == ToolLengthMm and ToolLengthMm <= 3.4028234663852886e38 and ToolLengthMm >= -3.4028234663852886e38) and (DeliveredMl == DeliveredMl and DeliveredMl <= 3.4028234663852886e38 and DeliveredMl >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not TapExecute or (ClampClosed and WorkpiecePresent)",
+      "not ClampOpenCmd or (ToolHome and not TapBusy)",
+      "not Fault or not Busy",
+      "not TapExecute or PreChecked",
+      "not QualityOK or PostChecked",
+      "not (TapExecute and TapAck)",
+      "not (CheckExecute and CheckAck)",
+      "not (TapExecute or TapAck or ClampOpenCmd) or (CheckClear and not CheckBusy and not CheckDone)",
+      "not CheckExecute or (ToolHome and TapStopped and not TapBusy and not TapDone and ClampClosed and WorkpiecePresent)",
+      "not TapAck or (ToolHome and TapStopped and not TapBusy)",
+      "not ClampOpenCmd or (TapStopped and not TapDone)",
+      "not (CheckExecute or CheckAck) or (not TapExecute and not TapAck and SpeedRpmCmd == 0.0 and FeedMmMinCmd == 0.0)",
+      "not QualityOK or (Machined and not RejectLatched)",
+      "not QualityNOK or RejectLatched",
+      "not TapExecute or (Lubed and OilNozzleHome and not OilNozzleAtTap and not DoseBusy and not DoseDone and SprayStopped)",
+      "not QualityOK or Lubed",
+      "not (OilNozzleExtendCmd and OilNozzleRetractCmd)",
+      "not (DoseExecute and DoseAck)",
+      "not (OilNozzleExtendCmd or DoseExecute or OilNozzleRetractCmd) or (ToolHome and TapStopped and not TapBusy and not TapDone and ClampClosed and WorkpiecePresent and CheckClear and not CheckBusy and not CheckDone)",
+      "not DoseExecute or OilNozzleAtTap",
+      "not OilNozzleRetractCmd or (not DoseBusy and not DoseDone and SprayStopped)",
+      "not (CheckExecute or CheckAck or TapAck or ClampOpenCmd) or (OilNozzleHome and not OilNozzleAtTap and not DoseBusy and not DoseDone and SprayStopped)"
+    ],
+    "mechanism": "预钻孔工件夹紧 → 向具备刚性攻丝能力的专用单元发送请求 → Busy 握手 → 由运动控制器执行主轴/轴进给同步、反转退丝 → Done 与回零确认 → 松夹。PLC 不用普通正反转输出冒充刚性攻丝同步。 接触测量单元独立移动探头，丝锥始终保持退出并静止；攻丝与测量均采用新Busy/Done/Ack握手。 开工前验刀失败时禁止攻丝，松夹隔离预钻孔工件。 完全退丝并应答攻丝单元后再次检查丝锥，断刀时隔离当前螺纹件，不自动重攻。 本案例加工短小螺纹孔，攻丝前单次定量润滑；喷油完成并核验油量，清结果、停喷和喷嘴退出后才可攻丝，欠量/过量禁止加工并隔离。",
+    "sources": [
+      "https://www.haascnc.com/service/troubleshooting-and-how-to/reference-documents/mill---rigid-tapping-.alarm%3Dngc_650-0000.html",
+      "https://www.renishaw.com/en/tool-setting-software--6251",
+      "https://unist.com/knowledge-base/understanding-continuous-mode-and-shot-mode-operation-on-uni-max-systems",
+      "https://unist.com/uploads/manuals/Uni-Max_ST_Manual-V1.3.pdf?v=1772212887"
+    ],
+    "process_family": "tapping",
+    "inspection_options": [
+      "before",
+      "after"
+    ],
+    "proof_invariants": [
+      "State != 90 or (Machined and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "not (State in (41,42,210,211,212,213)) or Machined",
+      "State != 50 or Machined or RejectLatched",
+      "not (State in (20,30,40,41,42,90,210,211,212,213)) or PreChecked",
+      "State != 50 or RejectLatched or PreChecked",
+      "State != 90 or PostChecked",
+      "State != 50 or RejectLatched or PostChecked",
+      "State not in (20,30,40,41,42,90) or Lubed",
+      "State != 50 or RejectLatched or Lubed",
+      "not (State in (220,221,222,223,224,225)) or PreChecked",
+      "State not in (210,211,212,213) or Lubed"
+    ],
+    "lubrication": "metered shot before short-hole rigid tapping",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.haascnc.com/service/troubleshooting-and-how-to/reference-documents/mill---rigid-tapping-.alarm%3Dngc_650-0000.html",
+      "https://www.renishaw.com/en/tool-setting-software--6251",
+      "https://unist.com/knowledge-base/understanding-continuous-mode-and-shot-mode-operation-on-uni-max-systems",
+      "https://unist.com/uploads/manuals/Uni-Max_ST_Manual-V1.3.pdf?v=1772212887"
+    ],
+    "source_supported_mechanism": [
+      "Shot-mode lubricant dosing for intermittent short-hole tapping",
+      "Dedicated synchronized tapping and contact tool inspection"
+    ],
+    "engineering_additions": [
+      "Retractable nozzle, measured-volume transducer and fresh dose Busy/Done/Ack are engineered integration interfaces, not claimed stock Uni-Max I/O",
+      "0.02–0.03ml shot, 200ms dosing and simulated nozzle motion are illustrative engineered values; tool/material-specific lubrication must be qualified",
+      "Scope is small short holes; this shot recipe is not applied to deep/large tapping where repeated or continuous lubrication may be required",
+      "Tap controller owns spindle/Z synchronization; external contact probe moves only while the tap is stationary and withdrawn",
+      "Lubrication and intact-tool acceptance do not establish thread-gauge or dimensional conformity",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,719 @@
+{
+  "id": "robotic_two_pass_panel_hemming-851401cd63bd",
+  "title": "机器人两道滚边装配内外薄板组件与独立卸载净空",
+  "family": "robotic_two_pass_panel_hemming",
+  "root_family": "robotic_two_pass_panel_hemming",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "机器人两道滚边装配内外薄板组件与独立卸载净空（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：内外薄板定位于合格胎模并夹紧 → 新预滚边轨迹及力包络 → 实际卸载滚轮、清记录、机器人返回 → 新终滚边轨迹及独立力包络 → 实际卸载、清记录、机器人返回 → 净空许可松夹分流。预滚边NOK跳过终滚边，两阶段NOK均禁止自动重复滚压。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "OuterLocated": "BOOL",
+    "InnerLocated": "BOOL",
+    "NestQualified": "BOOL",
+    "FlangePrepared": "BOOL",
+    "RollerQualified": "BOOL",
+    "PathQualified": "BOOL",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "RobotSafetyPermit": "BOOL",
+    "RobotReady": "BOOL",
+    "RobotBusy": "BOOL",
+    "RobotDone": "BOOL",
+    "RobotAlarm": "BOOL",
+    "HeadHome": "BOOL",
+    "AxesStopped": "BOOL",
+    "RollerClear": "BOOL",
+    "RecordComplete": "BOOL",
+    "PathCoverageComplete": "BOOL",
+    "ForceEnvelopeComplete": "BOOL",
+    "RollerRotationAccepted": "BOOL",
+    "ProfileAccepted": "BOOL",
+    "HandlingPermission": "BOOL",
+    "ResultPass": "DINT",
+    "ResultRecipe": "DINT",
+    "OuterThicknessMm": "REAL",
+    "LiveForceN": "REAL",
+    "RecordedMinForceN": "REAL",
+    "RecordedMaxForceN": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "PassExecute": "BOOL",
+    "RollPermit": "BOOL",
+    "RelieveCmd": "BOOL",
+    "RecordAck": "BOOL",
+    "AbortCmd": "BOOL",
+    "ForceOffCmd": "BOOL",
+    "ProcessOK": "BOOL",
+    "ProcessNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "RequestedPass": "DINT",
+    "RequestedRecipe": "DINT"
+  },
+  "industrial_contract": {
+    "family": "robotic_two_pass_panel_hemming",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "OuterLocated": "BOOL",
+      "InnerLocated": "BOOL",
+      "NestQualified": "BOOL",
+      "FlangePrepared": "BOOL",
+      "RollerQualified": "BOOL",
+      "PathQualified": "BOOL",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "RobotSafetyPermit": "BOOL",
+      "RobotReady": "BOOL",
+      "RobotBusy": "BOOL",
+      "RobotDone": "BOOL",
+      "RobotAlarm": "BOOL",
+      "HeadHome": "BOOL",
+      "AxesStopped": "BOOL",
+      "RollerClear": "BOOL",
+      "RecordComplete": "BOOL",
+      "PathCoverageComplete": "BOOL",
+      "ForceEnvelopeComplete": "BOOL",
+      "RollerRotationAccepted": "BOOL",
+      "ProfileAccepted": "BOOL",
+      "HandlingPermission": "BOOL",
+      "ResultPass": "DINT",
+      "ResultRecipe": "DINT",
+      "OuterThicknessMm": "REAL",
+      "LiveForceN": "REAL",
+      "RecordedMinForceN": "REAL",
+      "RecordedMaxForceN": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "PassExecute": "BOOL",
+      "RollPermit": "BOOL",
+      "RelieveCmd": "BOOL",
+      "RecordAck": "BOOL",
+      "AbortCmd": "BOOL",
+      "ForceOffCmd": "BOOL",
+      "ProcessOK": "BOOL",
+      "ProcessNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "RequestedPass": "DINT",
+      "RequestedRecipe": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "合格外板翻边及内板定位于支承胎模，机器人和滚轮净空",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and OuterLocated and InnerLocated and NestQualified and FlangePrepared and RollerQualified and PathQualified and OuterThicknessMm >= 0.75 and OuterThicknessMm <= 0.85 and ClampOpen and not ClampClosed and RobotReady and not RobotBusy and not RobotDone and RollerClear and LiveForceN <= 30.0 and AxesStopped and HeadHome and HandlingPermission",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "PreStarted": "False",
+              "PreSeen": "False",
+              "PreQualified": "False",
+              "PreRelieved": "False",
+              "PreCleared": "False",
+              "PreParked": "False",
+              "FinalStarted": "False",
+              "FinalSeen": "False",
+              "FinalQualified": "False",
+              "FinalRelieved": "False",
+              "FinalCleared": "False",
+              "FinalParked": "False",
+              "ReleaseVerified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧内外板并确认保持",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "启动本件预滚边轨迹与力控制配方51",
+        "transitions": [
+          {
+            "if": "RobotBusy",
+            "goto": 25,
+            "set": {
+              "PreStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "接收本件完整预滚边路径和接触力包络",
+        "transitions": [
+          {
+            "if": "RobotDone and not RobotBusy and RecordedMinForceN >= 300.0 and RecordedMaxForceN <= 600.0 and ProfileAccepted and RollerRotationAccepted",
+            "goto": 30,
+            "set": {
+              "PreSeen": "True",
+              "PreQualified": "True"
+            }
+          },
+          {
+            "if": "RobotDone and not RobotBusy",
+            "goto": 30,
+            "set": {
+              "PreSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "预滚边结束后保持夹紧，卸除滚轮接触载荷并确认实际离开",
+        "transitions": [
+          {
+            "if": "RollerClear and LiveForceN <= 30.0 and AxesStopped",
+            "goto": 35,
+            "set": {
+              "PreRelieved": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "实际卸力后应答预滚边记录",
+        "transitions": [
+          {
+            "if": "RobotReady and not RobotBusy and not RobotDone",
+            "goto": 40,
+            "set": {
+              "PreCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "独立确认机器人返回，预滚边NOK禁止终滚边",
+        "transitions": [
+          {
+            "if": "RobotReady and not RobotBusy and not RobotDone and RollerClear and LiveForceN <= 30.0 and AxesStopped and HeadHome and RejectLatched",
+            "goto": 70,
+            "set": {
+              "PreParked": "True"
+            }
+          },
+          {
+            "if": "RobotReady and not RobotBusy and not RobotDone and RollerClear and LiveForceN <= 30.0 and AxesStopped and HeadHome and PreQualified and not RejectLatched",
+            "goto": 45,
+            "set": {
+              "PreParked": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "启动本件终滚边轨迹与独立配方52",
+        "transitions": [
+          {
+            "if": "RobotBusy",
+            "goto": 50,
+            "set": {
+              "FinalStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "接收本件完整终滚边路径和接触力包络",
+        "transitions": [
+          {
+            "if": "RobotDone and not RobotBusy and RecordedMinForceN >= 800.0 and RecordedMaxForceN <= 1200.0 and ProfileAccepted and RollerRotationAccepted",
+            "goto": 55,
+            "set": {
+              "FinalSeen": "True",
+              "FinalQualified": "True"
+            }
+          },
+          {
+            "if": "RobotDone and not RobotBusy",
+            "goto": 55,
+            "set": {
+              "FinalSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "终滚边结束后卸载滚轮，Done不代表实际离开",
+        "transitions": [
+          {
+            "if": "RollerClear and LiveForceN <= 30.0 and AxesStopped",
+            "goto": 60,
+            "set": {
+              "FinalRelieved": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "实际卸载后应答终滚边新记录",
+        "transitions": [
+          {
+            "if": "RobotReady and not RobotBusy and not RobotDone",
+            "goto": 65,
+            "set": {
+              "FinalCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "等待机器人和滚轮实际返回胎模外",
+        "transitions": [
+          {
+            "if": "RobotReady and not RobotBusy and not RobotDone and RollerClear and LiveForceN <= 30.0 and AxesStopped and HeadHome",
+            "goto": 70,
+            "set": {
+              "FinalParked": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "合格和NOK均核对净空、低残余力与独立搬运许可",
+        "transitions": [
+          {
+            "if": "RobotReady and not RobotBusy and not RobotDone and RollerClear and LiveForceN <= 30.0 and AxesStopped and HeadHome and HandlingPermission",
+            "goto": 75,
+            "set": {
+              "ReleaseVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "实际净空持续成立时松夹并分流板件",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and FinalQualified and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "两道滚边过程记录合格，进入图纸规定的最终检验",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "预滚边或终滚边NOK隔离，禁止自动重复滚压",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70) or (State == 999 and Retained and not ClampOpen)",
+      "ClampOpenCmd": "State == 75 and RobotReady and not RobotBusy and not RobotDone and RollerClear and LiveForceN <= 30.0 and AxesStopped and HeadHome and HandlingPermission",
+      "PassExecute": "State in (20,45) and ClampClosed and WorkpiecePresent and OuterLocated and InnerLocated and NestQualified and FlangePrepared and RollerQualified and PathQualified and OuterThicknessMm >= 0.75 and OuterThicknessMm <= 0.85 and RobotSafetyPermit and RobotReady and not RobotBusy and not RobotDone and RollerClear and LiveForceN <= 30.0 and AxesStopped and HeadHome",
+      "RollPermit": "State in (20,25,45,50) and ClampClosed and WorkpiecePresent and OuterLocated and InnerLocated and NestQualified and FlangePrepared and RollerQualified and PathQualified and OuterThicknessMm >= 0.75 and OuterThicknessMm <= 0.85 and RobotSafetyPermit",
+      "RelieveCmd": "State in (30,55) and ClampClosed and RobotSafetyPermit and RobotDone and not RobotBusy",
+      "RecordAck": "State in (35,60) and RollerClear and LiveForceN <= 30.0 and AxesStopped",
+      "AbortCmd": "State == 999",
+      "ForceOffCmd": "State not in (20,25,45,50)",
+      "RequestedPass": "1 if State in (20,25,30,35,40) else (2 if State in (45,50,55,60,65) else 0)",
+      "RequestedRecipe": "51 if State in (20,25,30,35,40) else (52 if State in (45,50,55,60,65) else 0)",
+      "ProcessOK": "State == 90",
+      "ProcessNOK": "State == 91",
+      "Quarantine": "State == 91"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external guarded-cell safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (OuterThicknessMm == OuterThicknessMm and OuterThicknessMm <= 3.4028234663852886e38 and OuterThicknessMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "OuterThicknessMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LiveForceN == LiveForceN and LiveForceN <= 3.4028234663852886e38 and LiveForceN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "LiveForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordedMinForceN == RecordedMinForceN and RecordedMinForceN <= 3.4028234663852886e38 and RecordedMinForceN >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "RecordedMinForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordedMaxForceN == RecordedMaxForceN and RecordedMaxForceN <= 3.4028234663852886e38 and RecordedMaxForceN >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "RecordedMaxForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not RobotSafetyPermit or RobotAlarm",
+        "code": 5,
+        "meaning": "roller supply or independent robot safety permission lost"
+      },
+      {
+        "if": "ClampOpen and ClampClosed",
+        "code": 6,
+        "meaning": "contradictory clamp feedback"
+      },
+      {
+        "if": "RobotBusy and RobotDone",
+        "code": 7,
+        "meaning": "contradictory robot transaction"
+      },
+      {
+        "if": "State in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70) and not ClampClosed",
+        "code": 8,
+        "meaning": "panel retention lost before safe release"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70) and not (WorkpiecePresent and OuterLocated and InnerLocated and NestQualified and FlangePrepared and RollerQualified and PathQualified and OuterThicknessMm >= 0.75 and OuterThicknessMm <= 0.85)",
+        "code": 9,
+        "meaning": "inner/outer panel, qualified die, tooling or path lost"
+      },
+      {
+        "if": "RobotBusy and State not in (20,25,30,35,45,50,55,60)",
+        "code": 10,
+        "meaning": "unrequested robot pass"
+      },
+      {
+        "if": "RobotDone and State not in (25,30,35,50,55,60)",
+        "code": 11,
+        "meaning": "stale pass result"
+      },
+      {
+        "if": "State in (25,50) and not RobotBusy and not RobotDone",
+        "code": 12,
+        "meaning": "active pass transaction disappeared"
+      },
+      {
+        "if": "State in (25,30,35) and RobotDone and (ResultPass != 1 or ResultRecipe != 51)",
+        "code": 13,
+        "meaning": "prehem record belongs to wrong pass or recipe"
+      },
+      {
+        "if": "State in (50,55,60) and RobotDone and (ResultPass != 2 or ResultRecipe != 52)",
+        "code": 14,
+        "meaning": "final hem record belongs to wrong pass or recipe"
+      },
+      {
+        "if": "State in (25,30,35,50,55,60) and RobotDone and (not RecordComplete or not PathCoverageComplete or not ForceEnvelopeComplete)",
+        "code": 15,
+        "meaning": "incomplete path or contact-force record"
+      },
+      {
+        "if": "(State in (0,10,70,75,90,91) or (State in (20,45) and not RobotBusy)) and (not HeadHome or not AxesStopped or not RollerClear or LiveForceN > 30.0)",
+        "code": 16,
+        "meaning": "physical clearance required before request acceptance and outside active process"
+      },
+      {
+        "if": "State in (35,40,60,65) and (not RollerClear or LiveForceN > 30.0)",
+        "code": 17,
+        "meaning": "roller recontacts panel after unloading"
+      },
+      {
+        "if": "State == 75 and not (RobotReady and not RobotBusy and not RobotDone and RollerClear and LiveForceN <= 30.0 and AxesStopped and HeadHome and HandlingPermission)",
+        "code": 18,
+        "meaning": "release clearance or handling permission lost"
+      },
+      {
+        "if": "OuterThicknessMm < 0.0 or OuterThicknessMm > 5.0 or LiveForceN < 0.0 or LiveForceN > 1800.0 or RecordedMinForceN < 0.0 or RecordedMinForceN > RecordedMaxForceN or RecordedMaxForceN > 3000.0",
+        "code": 19,
+        "meaning": "invalid feedback or live force hard limit"
+      }
+    ],
+    "initial_latches": {
+      "Retained": false,
+      "PreStarted": false,
+      "PreSeen": false,
+      "PreQualified": false,
+      "PreRelieved": false,
+      "PreCleared": false,
+      "PreParked": false,
+      "FinalStarted": false,
+      "FinalSeen": false,
+      "FinalQualified": false,
+      "FinalRelieved": false,
+      "FinalCleared": false,
+      "FinalParked": false,
+      "ReleaseVerified": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and RobotSafetyPermit and not RobotAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and RobotReady and not RobotBusy and not RobotDone and RollerClear and LiveForceN <= 30.0 and AxesStopped and HeadHome and HandlingPermission) and (OuterThicknessMm == OuterThicknessMm and OuterThicknessMm <= 3.4028234663852886e38 and OuterThicknessMm >= -3.4028234663852886e38) and (LiveForceN == LiveForceN and LiveForceN <= 3.4028234663852886e38 and LiveForceN >= -3.4028234663852886e38) and (RecordedMinForceN == RecordedMinForceN and RecordedMinForceN <= 3.4028234663852886e38 and RecordedMinForceN >= -3.4028234663852886e38) and (RecordedMaxForceN == RecordedMaxForceN and RecordedMaxForceN <= 3.4028234663852886e38 and RecordedMaxForceN >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "proof_invariants": [
+      "State not in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75) or Retained",
+      "State not in (45,50) or not RejectLatched",
+      "State not in (0,90,91) or not Retained",
+      "State not in (25,30,35,40,45,50,55,60,65,70,75,90,91) or PreStarted",
+      "State not in (30,35,40,45,50,55,60,65,70,75,90,91) or PreSeen",
+      "State not in (30,35,40) or PreQualified or RejectLatched",
+      "State not in (35,40,45,50,55,60,65,70,75,90,91) or PreRelieved",
+      "State not in (40,45,50,55,60,65,70,75,90,91) or PreCleared",
+      "State not in (45,50,55,60,65) or (PreStarted and PreSeen and PreQualified and PreRelieved and PreCleared and PreParked)",
+      "State not in (50,55,60,65) or FinalStarted",
+      "State not in (55,60,65) or FinalSeen",
+      "State not in (55,60,65) or FinalQualified or RejectLatched",
+      "State not in (60,65) or FinalRelieved",
+      "State != 65 or FinalCleared",
+      "State not in (70,75,90,91) or PreParked",
+      "State not in (70,75,90,91) or RejectLatched or (PreStarted and PreSeen and PreQualified and PreRelieved and PreCleared and PreParked and FinalStarted and FinalSeen and FinalQualified and FinalRelieved and FinalCleared and FinalParked)",
+      "State not in (75,90,91) or ReleaseVerified",
+      "State != 90 or (PreStarted and PreSeen and PreQualified and PreRelieved and PreCleared and PreParked and FinalStarted and FinalSeen and FinalQualified and FinalRelieved and FinalCleared and FinalParked and not RejectLatched)",
+      "State != 91 or RejectLatched"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (RollPermit and ForceOffCmd)",
+      "not PassExecute or (Retained and ClampClosed and WorkpiecePresent and OuterLocated and InnerLocated and NestQualified and FlangePrepared and RollerQualified and PathQualified and OuterThicknessMm >= 0.75 and OuterThicknessMm <= 0.85 and RobotReady and not RobotBusy and not RobotDone and RollerClear and LiveForceN <= 30.0 and AxesStopped and HeadHome)",
+      "not (PassExecute and RequestedPass == 2) or (PreStarted and PreSeen and PreQualified and PreRelieved and PreCleared and PreParked and not RejectLatched)",
+      "not RelieveCmd or (ClampClosed and RobotDone and not RobotBusy and (PreSeen or FinalSeen))",
+      "not RecordAck or (RollerClear and LiveForceN <= 30.0 and AxesStopped and (PreRelieved or FinalRelieved))",
+      "not ClampOpenCmd or (ReleaseVerified and RobotReady and not RobotBusy and not RobotDone and RollerClear and LiveForceN <= 30.0 and AxesStopped and HeadHome and HandlingPermission)",
+      "not ProcessOK or (PreStarted and PreSeen and PreQualified and PreRelieved and PreCleared and PreParked and FinalStarted and FinalSeen and FinalQualified and FinalRelieved and FinalCleared and FinalParked and ReleaseVerified and not RejectLatched)",
+      "not Fault or ((not Retained or ClampOpen or ClampCloseCmd) and AbortCmd and ForceOffCmd and not PassExecute and not RollPermit and not RelieveCmd and not ClampOpenCmd)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 30000,
+      "pass_timeout_ms": 30000,
+      "handling_timeout_ms": 5000,
+      "outer_thickness_mm": [
+        0.75,
+        0.85
+      ],
+      "prehem_force_n": [
+        300.0,
+        600.0
+      ],
+      "final_force_n": [
+        800.0,
+        1200.0
+      ],
+      "unloaded_force_n": 30.0,
+      "live_force_hard_limit_n": 1800.0
+    },
+    "mechanism": "内外薄板定位于合格胎模并夹紧 → 新预滚边轨迹及力包络 → 实际卸载滚轮、清记录、机器人返回 → 新终滚边轨迹及独立力包络 → 实际卸载、清记录、机器人返回 → 净空许可松夹分流。预滚边NOK跳过终滚边，两阶段NOK均禁止自动重复滚压。",
+    "sources": [
+      "https://www.kuka.com/en-gb/applications/other-robot-applications/hemming-automation",
+      "https://one.robotics.abb.com/en/Accessories-%26-Ecosystem/p/ABB-Roller-Hemming-Head"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.kuka.com/en-gb/applications/other-robot-applications/hemming-automation",
+      "https://one.robotics.abb.com/en/Accessories-%26-Ecosystem/p/ABB-Roller-Hemming-Head"
+    ],
+    "source_supported_mechanism": [
+      "Robotic roller hemming forms a flange to join sheet-metal components supported on a hemming die",
+      "Industrial robot-mounted hemming heads support programmable paths and controlled forming force for steel or aluminum panels"
+    ],
+    "engineering_additions": [
+      "Example task: a qualified0.8mm steel outer panel wraps a prepared flange around an inner reinforcement on a supported access-panel edge. Material, flange height/radius, roller geometry, path collision clearance and clamp locations require application trials; no adhesive step is assumed",
+      "Two qualified trajectories perform progressive prehemming then final closing. Dedicated robot/roller controls own interpolation, roller contact, high-rate force regulation and controlled unloading. PLC recipes51/52 and Busy/Done/Ack are declared integration adapters, not vendor firmware",
+      "Illustrative contact-only record windows300-600N and800-1200N, live hard limit1800N and unloaded<=30N are engineering recipe assumptions. Entry/exit segments are handled by the qualified robot profile; complete force-envelope and path coverage records must be fresh for each pass and part",
+      "A complete normal Done record can arrive while the roller still loads the panel and robot axes are not yet stopped. Explicit unload feedback precedes record acknowledgement; actual head return is separately required before the next pass or unclamping",
+      "Prehem NOK bypasses final forming. Final NOK and prehem NOK both follow actual unloading/parking and guarded handoff; no automatic extra rolling pass or reversal attempts to repair a damaged flange",
+      "ProcessOK certifies only the declared two-pass process records. It does not certify seam gap, roll-in, cosmetic surface, inner/outer alignment or joint strength; drawing-specific downstream metrology and mechanical qualification remain required",
+      "Independent guarded-cell safety equipment controls robot safe motion and hazardous energy. Abort/ForceOff are supervisory requests; they are not safety functions. Retain an already confirmed clamp on hard fault and require guarded recovery; never initiate clamping on a startup diagnostic fault",
+      "Simulated1.5s passes exercise the PLC handshake and path order, not sheet plasticity or validated manufacturing cycle time. Each real pass retains30s timeout and unload/handshake/parking retains5s timeout",
+      "Actual open-clamp feedback suppresses fault-state closing even on the same scan as physical release. Normal/NOK completion and guarded reset clear the previous retention flag, preventing an old cycle from requesting a new clamp closure",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

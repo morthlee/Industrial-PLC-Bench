@@ -1,0 +1,716 @@
+{
+  "id": "hose_assembly_projectile_cleaning-1ab848f1e282",
+  "title": "软管总成清洁弹丸穿通确认与端部防污染封护",
+  "family": "hose_assembly_projectile_cleaning",
+  "root_family": "hose_assembly_projectile_cleaning",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "软管总成清洁弹丸穿通确认与端部防污染封护（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：单个匹配弹丸和新软管总成已准备 → 夹紧约束 → 本件出口计数清零 → 入口喷嘴与接收器锁定 → 本次压力建立及弹丸离口 → 唯一弹丸穿通并捕获 → 关阀卸压 → 断开接头 → 新事务封护两端 → 封盖工具净空 → 松夹；失踪或卡阻不自动再次发射。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirQualityOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "NozzleLocked": "BOOL",
+    "CatcherLocked": "BOOL",
+    "ConnectionsClear": "BOOL",
+    "ContainmentClosed": "BOOL",
+    "ProjectileLoaded": "BOOL",
+    "OneProjectileOnly": "BOOL",
+    "ProjectileMatched": "BOOL",
+    "HoseQualified": "BOOL",
+    "CatcherEmpty": "BOOL",
+    "ProjectileCaught": "BOOL",
+    "ResetReady": "BOOL",
+    "ResetBusy": "BOOL",
+    "ResetDone": "BOOL",
+    "CounterValid": "BOOL",
+    "LaunchValveClosed": "BOOL",
+    "CapsReady": "BOOL",
+    "CapsBusy": "BOOL",
+    "CapsDone": "BOOL",
+    "CapsAlarm": "BOOL",
+    "LeftCapPresent": "BOOL",
+    "RightCapPresent": "BOOL",
+    "CapHeadClear": "BOOL",
+    "ExitCount": "DINT",
+    "ResetRecipe": "DINT",
+    "CapsRecipe": "DINT",
+    "SupplyPressureMPa": "REAL",
+    "HosePressureMPa": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "CounterReset": "BOOL",
+    "CounterAck": "BOOL",
+    "ConnectCmd": "BOOL",
+    "DisconnectCmd": "BOOL",
+    "LaunchCmd": "BOOL",
+    "VentCmd": "BOOL",
+    "CapsExecute": "BOOL",
+    "CapsAck": "BOOL",
+    "AbortCmd": "BOOL",
+    "Quarantine": "BOOL",
+    "CleaningComplete": "BOOL",
+    "ResetRequest": "DINT",
+    "CapsRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "hose_assembly_projectile_cleaning",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirQualityOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "NozzleLocked": "BOOL",
+      "CatcherLocked": "BOOL",
+      "ConnectionsClear": "BOOL",
+      "ContainmentClosed": "BOOL",
+      "ProjectileLoaded": "BOOL",
+      "OneProjectileOnly": "BOOL",
+      "ProjectileMatched": "BOOL",
+      "HoseQualified": "BOOL",
+      "CatcherEmpty": "BOOL",
+      "ProjectileCaught": "BOOL",
+      "ResetReady": "BOOL",
+      "ResetBusy": "BOOL",
+      "ResetDone": "BOOL",
+      "CounterValid": "BOOL",
+      "LaunchValveClosed": "BOOL",
+      "CapsReady": "BOOL",
+      "CapsBusy": "BOOL",
+      "CapsDone": "BOOL",
+      "CapsAlarm": "BOOL",
+      "LeftCapPresent": "BOOL",
+      "RightCapPresent": "BOOL",
+      "CapHeadClear": "BOOL",
+      "ExitCount": "DINT",
+      "ResetRecipe": "DINT",
+      "CapsRecipe": "DINT",
+      "SupplyPressureMPa": "REAL",
+      "HosePressureMPa": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "CounterReset": "BOOL",
+      "CounterAck": "BOOL",
+      "ConnectCmd": "BOOL",
+      "DisconnectCmd": "BOOL",
+      "LaunchCmd": "BOOL",
+      "VentCmd": "BOOL",
+      "CapsExecute": "BOOL",
+      "CapsAck": "BOOL",
+      "AbortCmd": "BOOL",
+      "Quarantine": "BOOL",
+      "CleaningComplete": "BOOL",
+      "ResetRequest": "DINT",
+      "CapsRequest": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "新软管总成及单个匹配清洁弹丸已准备，接收器清空",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and ProjectileLoaded and CatcherEmpty and not ProjectileCaught and not LeftCapPresent and not RightCapPresent and ProjectileMatched and HoseQualified and OneProjectileOnly and ConnectionsClear and not NozzleLocked and not CatcherLocked and LaunchValveClosed and HosePressureMPa <= 0.02 and ResetReady and not ResetBusy and not ResetDone and CapsReady and not CapsBusy and not CapsDone and CapHeadClear",
+            "goto": 10,
+            "set": {
+              "CounterZeroed": "False",
+              "ShotStarted": "False",
+              "PressureSeen": "False",
+              "Departed": "False",
+              "Captured": "False",
+              "Depressurized": "False",
+              "Capped": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "独立夹具约束软管，连接前确认固定",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 15,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "请求本件出口计数器清零",
+        "transitions": [
+          {
+            "if": "ResetBusy",
+            "goto": 16,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "16": {
+        "name": "本次完成结果须计数零且接收器无旧弹丸",
+        "transitions": [
+          {
+            "if": "ResetDone and not ResetBusy and ExitCount == 0 and CatcherEmpty and not ProjectileCaught",
+            "goto": 17,
+            "set": {
+              "CounterZeroed": "True"
+            }
+          },
+          {
+            "if": "ResetDone and not ResetBusy",
+            "goto": 999,
+            "set": {
+              "Error": "216"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "116"
+            }
+          }
+        ]
+      },
+      "17": {
+        "name": "清计数器应答后连接两端",
+        "transitions": [
+          {
+            "if": "ResetReady and not ResetBusy and not ResetDone",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "117"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "入口喷嘴及接收器两端锁定，排出物保持包容",
+        "transitions": [
+          {
+            "if": "NozzleLocked and CatcherLocked and not ConnectionsClear",
+            "goto": 30,
+            "set": {
+              "ShotStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "建立本次清洁气流压力并确认弹丸离开发射口",
+        "transitions": [
+          {
+            "if": "not ProjectileLoaded and PressureSeen",
+            "goto": 31,
+            "set": {
+              "Departed": "True"
+            }
+          },
+          {
+            "if": "HosePressureMPa >= 0.3 and not PressureSeen",
+            "goto": 30,
+            "set": {
+              "PressureSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "31": {
+        "name": "等一个弹丸实际出管并被捕获，禁止用发射次数代替到达",
+        "transitions": [
+          {
+            "if": "ExitCount == 1 and ProjectileCaught and not CatcherEmpty",
+            "goto": 40,
+            "set": {
+              "Captured": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "131"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "捕获后关发射阀卸压，保持两端锁定",
+        "transitions": [
+          {
+            "if": "LaunchValveClosed and HosePressureMPa <= 0.02",
+            "goto": 50,
+            "set": {
+              "Depressurized": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "卸压且发射阀关闭后断开清洁接头",
+        "transitions": [
+          {
+            "if": "ConnectionsClear and not NozzleLocked and not CatcherLocked",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "请求合格防污染端盖单元封护两端",
+        "transitions": [
+          {
+            "if": "CapsBusy",
+            "goto": 61,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "61": {
+        "name": "本件端盖结果必须两端均在位",
+        "transitions": [
+          {
+            "if": "CapsDone and not CapsBusy and LeftCapPresent and RightCapPresent",
+            "goto": 62,
+            "set": {
+              "Capped": "True"
+            }
+          },
+          {
+            "if": "CapsDone and not CapsBusy",
+            "goto": 999,
+            "set": {
+              "Error": "261"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "161"
+            }
+          }
+        ]
+      },
+      "62": {
+        "name": "清封盖结果并等封盖工具退出",
+        "transitions": [
+          {
+            "if": "CapsReady and not CapsBusy and not CapsDone and CapHeadClear",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "162"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "两端封护且接头工具净空后松夹",
+        "transitions": [
+          {
+            "if": "ClampOpen",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "本件弹丸穿通及防污染封护完成",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,15,16,17,20,30,31,40,50,60,61,62)",
+      "ClampOpenCmd": "State == 80 and ConnectionsClear and not NozzleLocked and not CatcherLocked and LaunchValveClosed and HosePressureMPa <= 0.02 and CapsReady and not CapsBusy and not CapsDone and CapHeadClear and LeftCapPresent and RightCapPresent",
+      "CounterReset": "State == 15 and ClampClosed and ConnectionsClear and not NozzleLocked and not CatcherLocked and LaunchValveClosed and HosePressureMPa <= 0.02",
+      "CounterAck": "State == 17",
+      "ConnectCmd": "State == 20 and ClampClosed and WorkpiecePresent and ProjectileLoaded and CounterZeroed and LaunchValveClosed and HosePressureMPa <= 0.02 and CapsReady and not CapsBusy and not CapsDone and CapHeadClear",
+      "DisconnectCmd": "State == 50 and Depressurized and Captured and ClampClosed and LaunchValveClosed and HosePressureMPa <= 0.02 and CapsReady and not CapsBusy and not CapsDone and CapHeadClear",
+      "LaunchCmd": "State in (30,31) and ClampClosed and WorkpiecePresent and ContainmentClosed and NozzleLocked and CatcherLocked and not ConnectionsClear and CounterZeroed and ProjectileMatched and HoseQualified and OneProjectileOnly and ResetReady and not ResetBusy and not ResetDone and CapsReady and not CapsBusy and not CapsDone and CapHeadClear",
+      "VentCmd": "State in (40,999)",
+      "CapsExecute": "State == 60 and Captured and Depressurized and ClampClosed and WorkpiecePresent and ConnectionsClear and not NozzleLocked and not CatcherLocked and LaunchValveClosed and HosePressureMPa <= 0.02",
+      "CapsAck": "State == 62",
+      "AbortCmd": "State == 999",
+      "Quarantine": "State == 999 and ShotStarted",
+      "CleaningComplete": "State == 90",
+      "ResetRequest": "9",
+      "CapsRequest": "9"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (SupplyPressureMPa == SupplyPressureMPa and SupplyPressureMPa <= 3.4028234663852886e38 and SupplyPressureMPa >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "SupplyPressureMPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (HosePressureMPa == HosePressureMPa and HosePressureMPa <= 3.4028234663852886e38 and HosePressureMPa >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "HosePressureMPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirQualityOK or not CounterValid or CapsAlarm or SupplyPressureMPa < 0.55 or SupplyPressureMPa > 0.75",
+        "code": 5,
+        "meaning": "air, exit sensing or capping unavailable"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory clamp sensors"
+      },
+      {
+        "if": "ConnectionsClear and (NozzleLocked or CatcherLocked)",
+        "code": 7,
+        "meaning": "contradictory connection feedback"
+      },
+      {
+        "if": "State in (10,15,16,17,20,30,31,40,50,60,61,62) and not WorkpiecePresent",
+        "code": 8,
+        "meaning": "hose assembly lost"
+      },
+      {
+        "if": "State in (15,16,17,20,30,31,40,50,60,61,62) and not ClampClosed",
+        "code": 9,
+        "meaning": "restraint lost"
+      },
+      {
+        "if": "State in (10,15,16,17,20,30,31,40,50,60,61,62) and not (ProjectileMatched and HoseQualified and OneProjectileOnly)",
+        "code": 10,
+        "meaning": "hose rating, projectile identity or single-feed validity lost"
+      },
+      {
+        "if": "State in (20,30,31,40,50) and not ContainmentClosed",
+        "code": 11,
+        "meaning": "exit containment lost"
+      },
+      {
+        "if": "State in (30,31,40) and not (NozzleLocked and CatcherLocked and not ConnectionsClear)",
+        "code": 12,
+        "meaning": "pressurized connection unlocked"
+      },
+      {
+        "if": "State in (0,10,15,16,17,60,61,62,80,90) and not (ConnectionsClear and not NozzleLocked and not CatcherLocked)",
+        "code": 13,
+        "meaning": "connection tooling obstructs handling/capping"
+      },
+      {
+        "if": "State not in (30,31,40,999) and not (LaunchValveClosed and HosePressureMPa <= 0.02)",
+        "code": 14,
+        "meaning": "residual pressure or open launch valve outside firing"
+      },
+      {
+        "if": "HosePressureMPa < 0.0 or HosePressureMPa > 0.75 or ExitCount < 0 or ExitCount > 1",
+        "code": 15,
+        "meaning": "invalid or excessive pressure/count"
+      },
+      {
+        "if": "State in (10,15,16,17,20) and not ProjectileLoaded",
+        "code": 16,
+        "meaning": "projectile missing before firing"
+      },
+      {
+        "if": "State in (17,20,30) and (ExitCount != 0 or ProjectileCaught or not CatcherEmpty)",
+        "code": 17,
+        "meaning": "old or impossible early exit result"
+      },
+      {
+        "if": "State == 30 and not ProjectileLoaded and not PressureSeen",
+        "code": 18,
+        "meaning": "departure without fresh pressure history"
+      },
+      {
+        "if": "State in (31,40,50,60,61,62,80) and ProjectileLoaded",
+        "code": 19,
+        "meaning": "second projectile or inconsistent departure"
+      },
+      {
+        "if": "State in (40,50,60,61,62,80) and (ExitCount != 1 or not ProjectileCaught or CatcherEmpty)",
+        "code": 20,
+        "meaning": "captured projectile evidence lost"
+      },
+      {
+        "if": "State in (10,15,16,17,20,30,31,40,50) and (LeftCapPresent or RightCapPresent)",
+        "code": 21,
+        "meaning": "end cap obstructs cleaning path"
+      },
+      {
+        "if": "ResetBusy and ResetDone",
+        "code": 22,
+        "meaning": "contradictory counter reset"
+      },
+      {
+        "if": "ResetBusy and State not in (15,16,17)",
+        "code": 23,
+        "meaning": "unrequested counter reset"
+      },
+      {
+        "if": "ResetDone and State not in (16,17)",
+        "code": 24,
+        "meaning": "stale counter result"
+      },
+      {
+        "if": "State == 16 and not ResetBusy and not ResetDone",
+        "code": 25,
+        "meaning": "counter transaction disappeared"
+      },
+      {
+        "if": "State in (16,17) and ResetDone and ResetRecipe != 9",
+        "code": 26,
+        "meaning": "wrong counter recipe"
+      },
+      {
+        "if": "State not in (15,16,17,999) and not (ResetReady and not ResetBusy and not ResetDone)",
+        "code": 27,
+        "meaning": "counter transaction not cleared"
+      },
+      {
+        "if": "CapsBusy and CapsDone",
+        "code": 28,
+        "meaning": "contradictory capping transaction"
+      },
+      {
+        "if": "CapsBusy and State not in (60,61,62)",
+        "code": 29,
+        "meaning": "unrequested capping"
+      },
+      {
+        "if": "CapsDone and State not in (61,62)",
+        "code": 30,
+        "meaning": "stale capping result"
+      },
+      {
+        "if": "State == 61 and not CapsBusy and not CapsDone",
+        "code": 31,
+        "meaning": "capping disappeared"
+      },
+      {
+        "if": "State in (61,62) and CapsDone and CapsRecipe != 9",
+        "code": 32,
+        "meaning": "wrong cap recipe"
+      },
+      {
+        "if": "State not in (60,61,62,999) and not (CapsReady and not CapsBusy and not CapsDone and CapHeadClear)",
+        "code": 33,
+        "meaning": "capping head blocks cleaning or release"
+      },
+      {
+        "if": "State in (62,80,90) and (not LeftCapPresent or not RightCapPresent)",
+        "code": 34,
+        "meaning": "finished end protection lost"
+      }
+    ],
+    "initial_latches": {
+      "CounterZeroed": false,
+      "ShotStarted": false,
+      "PressureSeen": false,
+      "Departed": false,
+      "Captured": false,
+      "Depressurized": false,
+      "Capped": false
+    },
+    "reset_guard": "(SafetyOK and AirQualityOK and CounterValid and not CapsAlarm and SupplyPressureMPa >= 0.55 and SupplyPressureMPa <= 0.75 and ClampOpen and not ClampClosed and not WorkpiecePresent and ConnectionsClear and not NozzleLocked and not CatcherLocked and LaunchValveClosed and HosePressureMPa <= 0.02 and ResetReady and not ResetBusy and not ResetDone and CapsReady and not CapsBusy and not CapsDone and CapHeadClear) and (SupplyPressureMPa == SupplyPressureMPa and SupplyPressureMPa <= 3.4028234663852886e38 and SupplyPressureMPa >= -3.4028234663852886e38) and (HosePressureMPa == HosePressureMPa and HosePressureMPa <= 3.4028234663852886e38 and HosePressureMPa >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (17,20,30,31,40,50,60,61,62,80,90) or CounterZeroed",
+      "State not in (30,31,40,50,60,61,62,80,90) or ShotStarted",
+      "State not in (31,40,50,60,61,62,80,90) or (Departed and PressureSeen)",
+      "State not in (40,50,60,61,62,80,90) or Captured",
+      "State not in (50,60,61,62,80,90) or Depressurized",
+      "State not in (62,80,90) or Capped"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (ConnectCmd and DisconnectCmd)",
+      "not (CounterReset and CounterAck)",
+      "not (CapsExecute and CapsAck)",
+      "not (LaunchCmd and VentCmd)",
+      "not LaunchCmd or (CounterZeroed and ShotStarted and ClampClosed and ContainmentClosed and NozzleLocked and CatcherLocked and not ConnectionsClear)",
+      "not DisconnectCmd or (Captured and Depressurized and LaunchValveClosed and HosePressureMPa <= 0.02)",
+      "not CapsExecute or (Captured and Depressurized and ConnectionsClear and not NozzleLocked and not CatcherLocked and LaunchValveClosed and HosePressureMPa <= 0.02)",
+      "not CleaningComplete or (CounterZeroed and ShotStarted and PressureSeen and Departed and Captured and Depressurized and Capped)",
+      "not Fault or (AbortCmd and VentCmd and not LaunchCmd and not DisconnectCmd and not ClampOpenCmd)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 4000,
+      "supply_pressure_mpa": [
+        0.55,
+        0.75
+      ],
+      "depressurized_max_mpa": 0.02,
+      "target_exit_count": 1
+    },
+    "mechanism": "单个匹配弹丸和新软管总成已准备 → 夹紧约束 → 本件出口计数清零 → 入口喷嘴与接收器锁定 → 本次压力建立及弹丸离口 → 唯一弹丸穿通并捕获 → 关阀卸压 → 断开接头 → 新事务封护两端 → 封盖工具净空 → 松夹；失踪或卡阻不自动再次发射。",
+    "sources": [
+      "https://ultracleantech.com/product/uc-pvs-g5-projectile-verification-system/",
+      "https://ultracleantech.com/product/uc-pc-projectile-catcher/",
+      "https://ultracleantech.com/wp-content/uploads/2025/07/Ultra-clean-Vol-25.2.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://ultracleantech.com/product/uc-pvs-g5-projectile-verification-system/",
+      "https://ultracleantech.com/product/uc-pc-projectile-catcher/",
+      "https://ultracleantech.com/wp-content/uploads/2025/07/Ultra-clean-Vol-25.2.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Pneumatic projectile cleaning of hose assemblies uses an outlet verification/counting system to confirm the projectile leaves the line",
+      "A dedicated catcher contains the expelled projectile and contamination; end protection avoids subsequent contamination"
+    ],
+    "engineering_additions": [
+      "Matched single new projectile is loaded upstream outside the cycle; fixture, hose routing, pressure ratings and end connections are externally qualified",
+      "Counter reset, departure/pressure sensors, automated two-end coupling and capping interfaces are engineered integration, not vendor register mappings",
+      "0.55-0.75MPa supply matches the cited verification-system range; 0.3MPa history and 0.02MPa release thresholds and timeouts are illustrative integration values",
+      "Qualified counter/receiver retain the current projectile exit and capture evidence until unloaded; no reuse of a prior count and no automatic second shot for a missing projectile",
+      "A qualified end-protection module applies clean compatible caps and verifies both ends; its detailed cap-fitting process is outside this supervisory scope",
+      "Exit and cap confirmation prove this declared process sequence, not a residual-particle ISO cleanliness class or hydraulic proof-pressure acceptance",
+      "Independent rated containment, retained clamps and fail-safe air isolation/dump are required; emergency recovery is supervised with no automatic disconnect",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

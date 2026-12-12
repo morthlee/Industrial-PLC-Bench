@@ -1,0 +1,40 @@
+{
+  "id": "tube_orbital_37deg_flaring-254fc71eae82",
+  "title": "液压管端挡块定位、润滑与37度旋转扩口",
+  "family": "tube_orbital_37deg_flaring",
+  "root_family": "tube_orbital_37deg_flaring",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 357,
+    "function_blocks": 2,
+    "declared_states": 16,
+    "declared_transitions": 31,
+    "sustained_states": 0,
+    "retained_process_latches": 9,
+    "input_scalars": 30,
+    "real_inputs": 2,
+    "output_scalars": 25,
+    "global_fault_guards": 24
+  },
+  "verification_counts": {
+    "functional_scenarios": 42,
+    "functional_scans": 2956,
+    "lean_trace_theorems": 49,
+    "lean_safety_theorems": 18,
+    "lean_projection_theorems": 40,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 15
+  },
+  "sha256": {
+    "contract.json": "f52f8793d2bd1434d476f565f8678417cfd724b968b6bf1967fc91c2c6d04ffe",
+    "reference.st": "45b9c396a9da5c5c89baa2be03b270eaa2dbcc6dc00722b2354c47af0bc14dcc",
+    "vectors.txt.gz": "9e5908813c42b0cf5539fd9716ca2abb04dbe5102f8dfe72a071c55e2800c2c1",
+    "model.smv": "a6d3547c5b228d4396aaa643907f8cb6825c09f06ec2547044c90c98654ad405"
+  }
+}

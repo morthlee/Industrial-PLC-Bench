@@ -1,0 +1,40 @@
+{
+  "id": "tapping_thread_gauge_after-37b08bd3ca42",
+  "title": "同夹装攻丝及螺纹通止规：后验刀",
+  "family": "tapping_thread_gauge_after",
+  "root_family": "tapping",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 817,
+    "function_blocks": 2,
+    "declared_states": 31,
+    "declared_transitions": 66,
+    "sustained_states": 0,
+    "retained_process_latches": 5,
+    "input_scalars": 44,
+    "real_inputs": 5,
+    "output_scalars": 28,
+    "global_fault_guards": 54
+  },
+  "verification_counts": {
+    "functional_scenarios": 55,
+    "functional_scans": 2626,
+    "lean_trace_theorems": 48,
+    "lean_safety_theorems": 40,
+    "lean_projection_theorems": 39,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 37
+  },
+  "sha256": {
+    "contract.json": "6a3190ae2d53e1cbc4c6295cab444b6aacf5d68d4d077822a937c21818f6947b",
+    "reference.st": "c05dc009988a61b4ab3c6ae8f0c217cc833b85500849253e533affd4db80f1f3",
+    "vectors.txt.gz": "3f8ab758302326474753d134c70e3ccea749f60c4562a2426fbeca5c2755c6e8",
+    "model.smv": "02cdb40c0bbc3b6cf85392851857d3db0ff0a1fc496759ef01f986dbb2605c31"
+  }
+}

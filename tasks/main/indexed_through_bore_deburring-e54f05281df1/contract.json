@@ -1,0 +1,765 @@
+{
+  "id": "indexed_through_bore_deburring-e54f05281df1",
+  "title": "双孔支架同夹装分度双侧去毛刺",
+  "family": "indexed_through_bore_deburring",
+  "root_family": "through_bore_front_back_deburring",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "双孔支架同夹装分度双侧去毛刺（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：双孔支架同夹装：第一预制孔独立前缘切削、旋转穿孔、背缘切削与旋转退出；停主轴停冷却并保存首孔历史后，保持夹紧分度锁定第二孔，清本孔历史再完成第二孔独立双侧切削。两孔完成后刀具净空、停转停冷却，保留夹紧返回装卸位再松夹。第二孔失败不得沿用首孔完成记录。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "HeadHome": "BOOL",
+    "AxisStopped": "BOOL",
+    "SpindleStopped": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "ToolQualified": "BOOL",
+    "BladeSetupValid": "BOOL",
+    "BorePathQualified": "BOOL",
+    "CoolantReady": "BOOL",
+    "CoolantFlow": "BOOL",
+    "CoolantReturnClear": "BOOL",
+    "DepthMm": "REAL",
+    "SpindleRpm": "REAL",
+    "TorqueNm": "REAL",
+    "CoolantPressureMPa": "REAL",
+    "IndexReady": "BOOL",
+    "IndexBusy": "BOOL",
+    "IndexDone": "BOOL",
+    "IndexAlarm": "BOOL",
+    "IndexLocked": "BOOL",
+    "IndexAtA": "BOOL",
+    "IndexAtB": "BOOL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "CoolantCmd": "BOOL",
+    "SpindleRun": "BOOL",
+    "FrontFeed": "BOOL",
+    "RapidThrough": "BOOL",
+    "BackFeed": "BOOL",
+    "RapidWithdraw": "BOOL",
+    "MotionAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "SpeedSetpointRpm": "REAL",
+    "MotionTargetMm": "REAL",
+    "IndexExecute": "BOOL",
+    "IndexAck": "BOOL",
+    "IndexAbort": "BOOL",
+    "IndexTarget": "DINT",
+    "HoleRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "indexed_through_bore_deburring",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "HeadHome": "BOOL",
+      "AxisStopped": "BOOL",
+      "SpindleStopped": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "ToolQualified": "BOOL",
+      "BladeSetupValid": "BOOL",
+      "BorePathQualified": "BOOL",
+      "CoolantReady": "BOOL",
+      "CoolantFlow": "BOOL",
+      "CoolantReturnClear": "BOOL",
+      "DepthMm": "REAL",
+      "SpindleRpm": "REAL",
+      "TorqueNm": "REAL",
+      "CoolantPressureMPa": "REAL",
+      "IndexReady": "BOOL",
+      "IndexBusy": "BOOL",
+      "IndexDone": "BOOL",
+      "IndexAlarm": "BOOL",
+      "IndexLocked": "BOOL",
+      "IndexAtA": "BOOL",
+      "IndexAtB": "BOOL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "CoolantCmd": "BOOL",
+      "SpindleRun": "BOOL",
+      "FrontFeed": "BOOL",
+      "RapidThrough": "BOOL",
+      "BackFeed": "BOOL",
+      "RapidWithdraw": "BOOL",
+      "MotionAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "SpeedSetpointRpm": "REAL",
+      "MotionTargetMm": "REAL",
+      "IndexExecute": "BOOL",
+      "IndexAck": "BOOL",
+      "IndexAbort": "BOOL",
+      "IndexTarget": "DINT",
+      "HoleRequest": "DINT"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "(State in (10,15,20,30,35,40,45,50,60)) or State in (200,201,202,203)",
+      "ClampOpenCmd": "State == 80 and HeadHome and AxisStopped and DepthMm <= 0.05 and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear and IndexReady and IndexLocked and not IndexBusy and not IndexDone and IndexAtA and not IndexAtB",
+      "CoolantCmd": "State in (15,20,30,35,40,45,50)",
+      "SpindleRun": "State in (20,30,35,40,45)",
+      "FrontFeed": "State == 30 and ClampClosed and WorkpiecePresent and ToolQualified and BladeSetupValid and BorePathQualified and not SpindleStopped and SpindleRpm >= 900.0 and SpindleRpm <= 1100.0 and CoolantFlow and CoolantPressureMPa >= 0.3 and CoolantPressureMPa <= 0.7",
+      "RapidThrough": "State == 35 and FrontComplete and ClampClosed and WorkpiecePresent and ToolQualified and BladeSetupValid and BorePathQualified and not SpindleStopped and SpindleRpm >= 900.0 and SpindleRpm <= 1100.0 and CoolantFlow and CoolantPressureMPa >= 0.3 and CoolantPressureMPa <= 0.7",
+      "BackFeed": "State == 40 and BeyondBack and ClampClosed and WorkpiecePresent and ToolQualified and BladeSetupValid and BorePathQualified and not SpindleStopped and SpindleRpm >= 900.0 and SpindleRpm <= 1100.0 and CoolantFlow and CoolantPressureMPa >= 0.3 and CoolantPressureMPa <= 0.7",
+      "RapidWithdraw": "State == 45 and BackComplete and ClampClosed and WorkpiecePresent and ToolQualified and BladeSetupValid and BorePathQualified and not SpindleStopped and SpindleRpm >= 900.0 and SpindleRpm <= 1100.0 and CoolantFlow and CoolantPressureMPa >= 0.3 and CoolantPressureMPa <= 0.7",
+      "MotionAbort": "State == 999",
+      "QualityOK": "State == 90",
+      "SpeedSetpointRpm": "1000.0",
+      "MotionTargetMm": "4.0 if State == 30 else (14.0 if State == 35 else (10.0 if State == 40 else 0.0))",
+      "IndexExecute": "State == 201 and HeadHome and AxisStopped and DepthMm <= 0.05 and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear and ClampClosed and WorkpiecePresent",
+      "IndexAck": "State == 203",
+      "IndexAbort": "State == 999",
+      "IndexTarget": "1 if SecondHole else 2",
+      "HoleRequest": "2 if SecondHole else 1"
+    },
+    "states": {
+      "0": {
+        "name": "预制通孔、刀片双向刃和无干涉孔道确认",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and ToolQualified and BladeSetupValid and BorePathQualified and HeadHome and AxisStopped and DepthMm <= 0.05 and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear and IndexReady and IndexLocked and not IndexBusy and not IndexDone and IndexAtA and not IndexAtB",
+            "goto": 10,
+            "set": {
+              "FrontEngaged": "False",
+              "FrontComplete": "False",
+              "BeyondBack": "False",
+              "BackEngaged": "False",
+              "BackComplete": "False",
+              "Withdrawn": "False",
+              "SecondHole": "False",
+              "FirstHoleComplete": "False",
+              "SecondHoleComplete": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧并保持孔轴定位",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 15,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "建立外部冷却和排屑供给",
+        "transitions": [
+          {
+            "if": "CoolantFlow and CoolantPressureMPa >= 0.3 and CoolantPressureMPa <= 0.7",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "达到恒定工作旋向和转速",
+        "transitions": [
+          {
+            "if": "not SpindleStopped and SpindleRpm >= 900.0 and SpindleRpm <= 1100.0",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "工作进给切除前孔口毛刺并让刀片收入孔内",
+        "transitions": [
+          {
+            "if": "DepthMm >= 4.0 and AxisStopped and FrontEngaged",
+            "goto": 35,
+            "set": {
+              "FrontComplete": "True"
+            }
+          },
+          {
+            "if": "not FrontEngaged and DepthMm >= 2.0 and TorqueNm >= 0.1",
+            "goto": 30,
+            "set": {
+              "FrontEngaged": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "主轴不停，快速穿过已核准的无干涉孔道至背面净空",
+        "transitions": [
+          {
+            "if": "DepthMm >= 14.0 and AxisStopped",
+            "goto": 40,
+            "set": {
+              "BeyondBack": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "保持同向旋转，反向工作进给切除背孔口毛刺",
+        "transitions": [
+          {
+            "if": "DepthMm <= 10.0 and AxisStopped and BackEngaged",
+            "goto": 45,
+            "set": {
+              "BackComplete": "True"
+            }
+          },
+          {
+            "if": "not BackEngaged and DepthMm <= 12.0 and TorqueNm >= 0.1",
+            "goto": 40,
+            "set": {
+              "BackEngaged": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "背缘切削完成后快速退出，保持旋转与冷却",
+        "transitions": [
+          {
+            "if": "HeadHome and AxisStopped and DepthMm <= 0.05",
+            "goto": 50,
+            "set": {
+              "Withdrawn": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "刀具完全退出后停止主轴",
+        "transitions": [
+          {
+            "if": "SpindleStopped and SpindleRpm <= 1.0",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "停冷却并确认残压和回液清除",
+        "transitions": [
+          {
+            "if": "not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear",
+            "goto": 200,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "双侧工序完成且机构净空后松夹",
+        "transitions": [
+          {
+            "if": "ClampOpen and HeadHome and AxisStopped and DepthMm <= 0.05 and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear and FirstHoleComplete and SecondHoleComplete",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "双侧去毛刺监督循环完成等待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "200": {
+        "name": "锁存本孔独立双面加工及退出历史",
+        "transitions": [
+          {
+            "if": "not SecondHole and FrontEngaged and FrontComplete and BeyondBack and BackEngaged and BackComplete and Withdrawn",
+            "goto": 201,
+            "set": {
+              "FirstHoleComplete": "True"
+            }
+          },
+          {
+            "if": "SecondHole and FrontEngaged and FrontComplete and BeyondBack and BackEngaged and BackComplete and Withdrawn",
+            "goto": 201,
+            "set": {
+              "SecondHoleComplete": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "201": {
+        "name": "孔外停转停冷却，保留夹紧请求下一位置",
+        "transitions": [
+          {
+            "if": "IndexBusy",
+            "goto": 202,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "301"
+            }
+          }
+        ]
+      },
+      "202": {
+        "name": "等待目标位置到位并机械锁定",
+        "transitions": [
+          {
+            "if": "IndexDone and not IndexBusy and IndexLocked and ((SecondHole and IndexAtA and not IndexAtB) or (not SecondHole and IndexAtB and not IndexAtA))",
+            "goto": 203,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "302"
+            }
+          }
+        ]
+      },
+      "203": {
+        "name": "应答位置结果，再加工第二孔或放行双孔完成件",
+        "transitions": [
+          {
+            "if": "IndexReady and IndexLocked and not IndexBusy and not IndexDone and SecondHole and IndexAtA and not IndexAtB",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "IndexReady and IndexLocked and not IndexBusy and not IndexDone and not SecondHole and IndexAtB and not IndexAtA",
+            "goto": 15,
+            "set": {
+              "SecondHole": "True",
+              "FrontEngaged": "False",
+              "FrontComplete": "False",
+              "BeyondBack": "False",
+              "BackEngaged": "False",
+              "BackComplete": "False",
+              "Withdrawn": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "303"
+            }
+          }
+        ]
+      }
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan time"
+      },
+      {
+        "if": "not (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "DepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SpindleRpm == SpindleRpm and SpindleRpm <= 3.4028234663852886e38 and SpindleRpm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "SpindleRpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (TorqueNm == TorqueNm and TorqueNm <= 3.4028234663852886e38 and TorqueNm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "TorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CoolantPressureMPa == CoolantPressureMPa and CoolantPressureMPa <= 3.4028234663852886e38 and CoolantPressureMPa >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "CoolantPressureMPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "fixture supply lost"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "conflicting clamp feedback"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm or not CoolantReady",
+        "code": 7,
+        "meaning": "motion/coolant unavailable"
+      },
+      {
+        "if": "State in (10,15,20,30,35,40,45,50,60) and not WorkpiecePresent",
+        "code": 8,
+        "meaning": "part lost"
+      },
+      {
+        "if": "State in (15,20,30,35,40,45,50,60) and not ClampClosed",
+        "code": 9,
+        "meaning": "fixture datum lost"
+      },
+      {
+        "if": "State in (10,15,20,30,35,40,45,50,60) and not (ToolQualified and BladeSetupValid and BorePathQualified)",
+        "code": 10,
+        "meaning": "blade, tool or through-bore path invalid"
+      },
+      {
+        "if": "State in (20,30,35,40,45,50) and not (CoolantFlow and CoolantPressureMPa >= 0.3 and CoolantPressureMPa <= 0.7)",
+        "code": 11,
+        "meaning": "cooling lost"
+      },
+      {
+        "if": "State in (30,35,40,45) and not (not SpindleStopped and SpindleRpm >= 900.0 and SpindleRpm <= 1100.0)",
+        "code": 12,
+        "meaning": "spindle speed lost during passage"
+      },
+      {
+        "if": "State in (0,10,15,20,50,60,80,90) and not (HeadHome and AxisStopped and DepthMm <= 0.05)",
+        "code": 13,
+        "meaning": "tool must be outside bore"
+      },
+      {
+        "if": "HeadHome and DepthMm > 0.05",
+        "code": 14,
+        "meaning": "home indication contradicts position"
+      },
+      {
+        "if": "SpindleStopped and SpindleRpm > 1.0",
+        "code": 15,
+        "meaning": "stopped indication contradicts speed"
+      },
+      {
+        "if": "DepthMm < 0.0 or DepthMm > 14.5 or SpindleRpm < 0.0",
+        "code": 16,
+        "meaning": "invalid machine coordinate/speed"
+      },
+      {
+        "if": "TorqueNm < 0.0 or TorqueNm > 2.0",
+        "code": 17,
+        "meaning": "invalid or excessive cutting load"
+      },
+      {
+        "if": "CoolantPressureMPa < 0.0 or CoolantPressureMPa > 0.8",
+        "code": 18,
+        "meaning": "coolant equipment limit"
+      },
+      {
+        "if": "State == 30 and (DepthMm > 4.5 or (DepthMm >= 3.0 and TorqueNm < 0.1))",
+        "code": 19,
+        "meaning": "front-edge engagement or stroke invalid"
+      },
+      {
+        "if": "State == 35 and DepthMm < 4.0",
+        "code": 20,
+        "meaning": "rapid passage started before front edge complete"
+      },
+      {
+        "if": "State == 40 and (DepthMm < 9.5 or (DepthMm <= 11.0 and TorqueNm < 0.1))",
+        "code": 21,
+        "meaning": "back-edge engagement or stroke invalid"
+      },
+      {
+        "if": "State == 45 and DepthMm > 10.5",
+        "code": 22,
+        "meaning": "rapid withdrawal started before back cut completed"
+      },
+      {
+        "if": "State in (0,10,15,60,80,90) and not SpindleStopped",
+        "code": 23,
+        "meaning": "unexpected rotation"
+      },
+      {
+        "if": "State in (0,10,80,90) and (CoolantFlow or CoolantPressureMPa > 0.05 or not CoolantReturnClear)",
+        "code": 24,
+        "meaning": "coolant not clear for handling"
+      },
+      {
+        "if": "IndexAlarm",
+        "code": 600,
+        "meaning": "fixture index controller alarm"
+      },
+      {
+        "if": "IndexAtA and IndexAtB",
+        "code": 601,
+        "meaning": "contradictory index coordinates"
+      },
+      {
+        "if": "IndexBusy and IndexDone",
+        "code": 602,
+        "meaning": "contradictory index transaction"
+      },
+      {
+        "if": "State in (10,15,20,30,35,40,45,50,60,200) and (not (IndexReady and IndexLocked and not IndexBusy and not IndexDone) or (SecondHole and not IndexAtB) or (not SecondHole and not IndexAtA))",
+        "code": 603,
+        "meaning": "bore datum/locking lost"
+      },
+      {
+        "if": "State in (200,201,202,203) and (not ClampClosed or not WorkpiecePresent or not (HeadHome and AxisStopped and DepthMm <= 0.05 and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear))",
+        "code": 604,
+        "meaning": "retained part/tool clearance lost during indexing"
+      },
+      {
+        "if": "IndexBusy and State not in (201,202,203)",
+        "code": 605,
+        "meaning": "unrequested fixture motion"
+      },
+      {
+        "if": "IndexDone and State not in (202,203)",
+        "code": 606,
+        "meaning": "stale index completion"
+      },
+      {
+        "if": "State == 202 and not IndexBusy and not IndexDone",
+        "code": 607,
+        "meaning": "current fixture index vanished"
+      },
+      {
+        "if": "State == 202 and IndexDone and (not IndexLocked or not ((SecondHole and IndexAtA and not IndexAtB) or (not SecondHole and IndexAtB and not IndexAtA)))",
+        "code": 608,
+        "meaning": "wrong or unlocked index result"
+      },
+      {
+        "if": "State in (0,80,90) and (not (IndexReady and IndexLocked and not IndexBusy and not IndexDone) or not IndexAtA or IndexAtB)",
+        "code": 609,
+        "meaning": "loading/release datum not restored"
+      }
+    ],
+    "initial_latches": {
+      "FrontEngaged": false,
+      "FrontComplete": false,
+      "BeyondBack": false,
+      "BackEngaged": false,
+      "BackComplete": false,
+      "Withdrawn": false,
+      "SecondHole": false,
+      "FirstHoleComplete": false,
+      "SecondHoleComplete": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and ClampOpen and not ClampClosed and DriveReady and not DriveAlarm and CoolantReady and ToolQualified and BladeSetupValid and BorePathQualified and HeadHome and AxisStopped and DepthMm <= 0.05 and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear and not IndexAlarm and IndexReady and IndexLocked and not IndexBusy and not IndexDone and IndexAtA and not IndexAtB) and (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38) and (SpindleRpm == SpindleRpm and SpindleRpm <= 3.4028234663852886e38 and SpindleRpm >= -3.4028234663852886e38) and (TorqueNm == TorqueNm and TorqueNm <= 3.4028234663852886e38 and TorqueNm >= -3.4028234663852886e38) and (CoolantPressureMPa == CoolantPressureMPa and CoolantPressureMPa <= 3.4028234663852886e38 and CoolantPressureMPa >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (35,40,45,50,60,80,90) or (FrontEngaged and FrontComplete)",
+      "State not in (40,45,50,60,80,90) or BeyondBack",
+      "State not in (45,50,60,80,90) or (BackEngaged and BackComplete)",
+      "State not in (50,60,80,90) or Withdrawn",
+      "not SecondHole or FirstHoleComplete",
+      "not SecondHoleComplete or (SecondHole and FirstHoleComplete)",
+      "State not in (200,201,202,203) or (FrontEngaged and FrontComplete and BeyondBack and BackEngaged and BackComplete and Withdrawn)",
+      "State not in (201,202,203) or (FirstHoleComplete and (not SecondHole or SecondHoleComplete))",
+      "State not in (80,90) or (FirstHoleComplete and SecondHoleComplete)"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not FrontFeed or not (RapidThrough or BackFeed or RapidWithdraw)",
+      "not RapidThrough or not (BackFeed or RapidWithdraw)",
+      "not (BackFeed and RapidWithdraw)",
+      "not (FrontFeed or RapidThrough or BackFeed or RapidWithdraw) or (ClampClosed and WorkpiecePresent and ToolQualified and BladeSetupValid and BorePathQualified and not SpindleStopped and SpindleRpm >= 900.0 and SpindleRpm <= 1100.0 and CoolantFlow and CoolantPressureMPa >= 0.3 and CoolantPressureMPa <= 0.7)",
+      "not RapidThrough or (FrontEngaged and FrontComplete)",
+      "not BackFeed or (FrontComplete and BeyondBack)",
+      "not RapidWithdraw or (BeyondBack and BackEngaged and BackComplete)",
+      "not ClampOpenCmd or (HeadHome and AxisStopped and DepthMm <= 0.05 and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear)",
+      "not QualityOK or (FrontEngaged and FrontComplete and BeyondBack and BackEngaged and BackComplete and Withdrawn)",
+      "not Fault or (MotionAbort and not FrontFeed and not RapidThrough and not BackFeed and not RapidWithdraw and not SpindleRun)",
+      "not IndexExecute or (HeadHome and AxisStopped and DepthMm <= 0.05 and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear and ClampClosed and WorkpiecePresent and FirstHoleComplete)",
+      "not (IndexExecute and IndexAck)",
+      "not QualityOK or (FirstHoleComplete and SecondHoleComplete)",
+      "not (FrontFeed or RapidThrough or BackFeed or RapidWithdraw) or (IndexReady and IndexLocked and not IndexBusy and not IndexDone and ((SecondHole and IndexAtB) or (not SecondHole and IndexAtA)))",
+      "not ClampOpenCmd or (IndexReady and IndexLocked and not IndexBusy and not IndexDone and IndexAtA and not IndexAtB)",
+      "not Fault or IndexAbort"
+    ],
+    "recipe": {
+      "transition_timeout_ms": 4000,
+      "scan_ms": 50,
+      "speed_rpm": 1000.0,
+      "front_pass_end_mm": 4.0,
+      "rear_clearance_mm": 14.0,
+      "rear_pass_end_mm": 10.0,
+      "scope": "Illustrative prequalified through-hole geometry and motion profiles, not vendor machining parameters",
+      "hole_count": 2,
+      "index_motion": "Positive-locked retained fixture A->B, then B->A after both bores; machining tool fully out, spindle stopped and coolant cleared on both moves"
+    },
+    "mechanism": "双孔支架同夹装：第一预制孔独立前缘切削、旋转穿孔、背缘切削与旋转退出；停主轴停冷却并保存首孔历史后，保持夹紧分度锁定第二孔，清本孔历史再完成第二孔独立双侧切削。两孔完成后刀具净空、停转停冷却，保留夹紧返回装卸位再松夹。第二孔失败不得沿用首孔完成记录。",
+    "sources": [
+      "https://www.heule.com/en/tools/deburring/cofa"
+    ],
+    "process_family": "through_bore_front_back_deburring",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.heule.com/en/tools/deburring/cofa"
+    ],
+    "source_supported_mechanism": [
+      "Spring-loaded COFA blades cut the front edge on forward working feed, traverse the bore, then cut the back edge on backward working feed",
+      "Rapid passage and withdrawal can retain spindle rotation; the workpiece need not be turned over"
+    ],
+    "engineering_additions": [
+      "Tool/blade selection, spring setting, machining allowance and hole path are externally qualified; this case excludes interfering internal grooves/cross-bores",
+      "A separate motion controller owns safe clearance coordinates, cutting versus rapid profiles, feed per revolution and the fixed spindle direction",
+      "0/4/14/10mm positions, 1000rpm, cooling/load windows and timeouts are illustrative integration choices, not HEULE cutting data",
+      "The passive blade movement is not a fabricated PLC sensor; its setup is externally qualified and both cutting phases have independent load/stroke history",
+      "Cutting-load observation and completed motion do not certify edge radius, burr absence or internal surface quality; these require independent inspection",
+      "Workholding and safe stopping under a fault are owned by external safety control; recovery from a tool in the bore is supervised, not automatic blind retraction",
+      "A bracket with two separately predrilled accessible through-bores and a retained A/B fixture is a concrete engineering task variant",
+      "A separate axis controller owns the validated collision-free index path and positive locking; the PLC does not implement servo interpolation",
+      "Every bore requires fresh front/back engagement and completed passage/withdrawal history",
+      "Both loaded index moves require the cutter outside, spindle stopped, coolant cleared and clamp retained; return to loading position precedes release",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

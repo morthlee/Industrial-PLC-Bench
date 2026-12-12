@@ -1,0 +1,1025 @@
+{
+  "id": "split_sleeve_fastener_hole_expansion-0b79f324e763",
+  "title": "一次性分瓣衬套紧固件孔冷挤压与前后孔径检查",
+  "family": "split_sleeve_fastener_hole_expansion",
+  "root_family": "split_sleeve_fastener_hole_expansion",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "一次性分瓣衬套紧固件孔冷挤压与前后孔径检查（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：匹配工具组的紧固件孔分瓣衬套冷挤压：前置孔径→实际量头返回→装入新润滑衬套→鼻帽实际贴合→单次拉拔→芯棒完全收回且卸力卸压→工具退出→用后衬套移除丢弃→独立后置孔径→松夹；NOK不重拉。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "BlankPrepared": "BOOL",
+    "MaterialQualified": "BOOL",
+    "FixtureQualified": "BOOL",
+    "StackQualified": "BOOL",
+    "MatchedTooling": "BOOL",
+    "MandrelWearChecked": "BOOL",
+    "NosecapQualified": "BOOL",
+    "ProcedureQualified": "BOOL",
+    "GuardLocked": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "ToolHome": "BOOL",
+    "NoseSeated": "BOOL",
+    "AxisStopped": "BOOL",
+    "MandrelForward": "BOOL",
+    "MandrelRetracted": "BOOL",
+    "SleeveOnMandrel": "BOOL",
+    "SleeveInHole": "BOOL",
+    "SleeveUnused": "BOOL",
+    "SleeveCodeMatched": "BOOL",
+    "DryFilmVerified": "BOOL",
+    "SleeveGone": "BOOL",
+    "DisposalVerified": "BOOL",
+    "EjectorHome": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "RecordAccepted": "BOOL",
+    "FullStrokeRecorded": "BOOL",
+    "GaugeReady": "BOOL",
+    "GaugeBusy": "BOOL",
+    "GaugeDone": "BOOL",
+    "GaugeAlarm": "BOOL",
+    "GaugeHome": "BOOL",
+    "GaugeRecordComplete": "BOOL",
+    "GaugeCoverageComplete": "BOOL",
+    "GaugeCalibrationValid": "BOOL",
+    "BoreCleanVerified": "BOOL",
+    "HandlingPermission": "BOOL",
+    "LiveForceKN": "REAL",
+    "HydraulicMPa": "REAL",
+    "PeakPullForceKN": "REAL",
+    "PullStrokeMm": "REAL",
+    "GaugeMinMm": "REAL",
+    "GaugeMaxMm": "REAL",
+    "ResultRecipe": "DINT",
+    "GaugeRecipe": "DINT",
+    "GaugeFeature": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "MandrelExtendCmd": "BOOL",
+    "SleeveLoadCmd": "BOOL",
+    "ToolInsertCmd": "BOOL",
+    "ToolReturnCmd": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "DepressurizeRequest": "BOOL",
+    "SleeveEjectCmd": "BOOL",
+    "EjectorReturnCmd": "BOOL",
+    "GaugeExecute": "BOOL",
+    "GaugeAck": "BOOL",
+    "GaugeAbort": "BOOL",
+    "MotionAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedRecipe": "DINT",
+    "GaugeRequestedRecipe": "DINT",
+    "GaugeRequestedFeature": "DINT"
+  },
+  "industrial_contract": {
+    "family": "split_sleeve_fastener_hole_expansion",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "BlankPrepared": "BOOL",
+      "MaterialQualified": "BOOL",
+      "FixtureQualified": "BOOL",
+      "StackQualified": "BOOL",
+      "MatchedTooling": "BOOL",
+      "MandrelWearChecked": "BOOL",
+      "NosecapQualified": "BOOL",
+      "ProcedureQualified": "BOOL",
+      "GuardLocked": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "ToolHome": "BOOL",
+      "NoseSeated": "BOOL",
+      "AxisStopped": "BOOL",
+      "MandrelForward": "BOOL",
+      "MandrelRetracted": "BOOL",
+      "SleeveOnMandrel": "BOOL",
+      "SleeveInHole": "BOOL",
+      "SleeveUnused": "BOOL",
+      "SleeveCodeMatched": "BOOL",
+      "DryFilmVerified": "BOOL",
+      "SleeveGone": "BOOL",
+      "DisposalVerified": "BOOL",
+      "EjectorHome": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "RecordAccepted": "BOOL",
+      "FullStrokeRecorded": "BOOL",
+      "GaugeReady": "BOOL",
+      "GaugeBusy": "BOOL",
+      "GaugeDone": "BOOL",
+      "GaugeAlarm": "BOOL",
+      "GaugeHome": "BOOL",
+      "GaugeRecordComplete": "BOOL",
+      "GaugeCoverageComplete": "BOOL",
+      "GaugeCalibrationValid": "BOOL",
+      "BoreCleanVerified": "BOOL",
+      "HandlingPermission": "BOOL",
+      "LiveForceKN": "REAL",
+      "HydraulicMPa": "REAL",
+      "PeakPullForceKN": "REAL",
+      "PullStrokeMm": "REAL",
+      "GaugeMinMm": "REAL",
+      "GaugeMaxMm": "REAL",
+      "ResultRecipe": "DINT",
+      "GaugeRecipe": "DINT",
+      "GaugeFeature": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "MandrelExtendCmd": "BOOL",
+      "SleeveLoadCmd": "BOOL",
+      "ToolInsertCmd": "BOOL",
+      "ToolReturnCmd": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "DepressurizeRequest": "BOOL",
+      "SleeveEjectCmd": "BOOL",
+      "EjectorReturnCmd": "BOOL",
+      "GaugeExecute": "BOOL",
+      "GaugeAck": "BOOL",
+      "GaugeAbort": "BOOL",
+      "MotionAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedRecipe": "DINT",
+      "GaugeRequestedRecipe": "DINT",
+      "GaugeRequestedFeature": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "核对匹配工具组、芯棒磨损、工件叠层与孔准备",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and BlankPrepared and MaterialQualified and FixtureQualified and StackQualified and MatchedTooling and MandrelWearChecked and NosecapQualified and ProcedureQualified and GuardLocked and GaugeCalibrationValid and ClampOpen and not ClampClosed and ToolHome and not NoseSeated and AxisStopped and LiveForceKN <= 0.1 and HydraulicMPa <= 0.1 and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and not SleeveOnMandrel and not SleeveInHole and SleeveGone and EjectorHome and SleeveUnused and SleeveCodeMatched and DryFilmVerified",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "PreStarted": "False",
+              "PreSeen": "False",
+              "PreGood": "False",
+              "PreCleared": "False",
+              "PreReturned": "False",
+              "SleeveLoaded": "False",
+              "Inserted": "False",
+              "PullStarted": "False",
+              "RecordSeen": "False",
+              "PullGood": "False",
+              "Unloaded": "False",
+              "RecordCleared": "False",
+              "ToolReturned": "False",
+              "SleeveDisposed": "False",
+              "PostStarted": "False",
+              "PostSeen": "False",
+              "PostGood": "False",
+              "PostCleared": "False",
+              "PostReturned": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "固定并支承待冷挤压孔的工件",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 15,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "独立起始孔径测量，实际量头进入",
+        "transitions": [
+          {
+            "if": "GaugeBusy",
+            "goto": 20,
+            "set": {
+              "PreStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "接收当前孔的完整起始尺寸记录",
+        "transitions": [
+          {
+            "if": "GaugeDone and not GaugeBusy and GaugeMinMm >= 8.0 and GaugeMaxMm <= 8.02",
+            "goto": 25,
+            "set": {
+              "PreSeen": "True",
+              "PreGood": "True"
+            }
+          },
+          {
+            "if": "GaugeDone and not GaugeBusy",
+            "goto": 25,
+            "set": {
+              "PreSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "清除起始孔径记录",
+        "transitions": [
+          {
+            "if": "GaugeReady and not GaugeBusy and not GaugeDone",
+            "goto": 30,
+            "set": {
+              "PreCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "量头实际退出；起始孔NOK不做冷挤压",
+        "transitions": [
+          {
+            "if": "GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and RejectLatched",
+            "goto": 130,
+            "set": {
+              "PreReturned": "True"
+            }
+          },
+          {
+            "if": "GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and PreGood and not RejectLatched",
+            "goto": 35,
+            "set": {
+              "PreReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "芯棒在空闲区伸出，装入匹配且未用的一次性润滑衬套",
+        "transitions": [
+          {
+            "if": "MandrelForward and not MandrelRetracted and SleeveOnMandrel and not SleeveGone and SleeveUnused and SleeveCodeMatched and DryFilmVerified",
+            "goto": 40,
+            "set": {
+              "SleeveLoaded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "芯棒及衬套插入孔，实际鼻帽贴合工作表面",
+        "transitions": [
+          {
+            "if": "NoseSeated and not ToolHome and AxisStopped and SleeveInHole",
+            "goto": 45,
+            "set": {
+              "Inserted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "发起本孔唯一拉拔周期",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 50,
+            "set": {
+              "PullStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "完整拉程记录决定工艺合格，NOK也必须安全卸载取套",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted and PeakPullForceKN >= 10.0 and PeakPullForceKN <= 16.0 and PullStrokeMm >= 25.0 and PullStrokeMm <= 27.0",
+            "goto": 55,
+            "set": {
+              "RecordSeen": "True",
+              "PullGood": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 55,
+            "set": {
+              "RecordSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "确认芯棒全部收进拉拔器且实际卸力卸压",
+        "transitions": [
+          {
+            "if": "MandrelRetracted and not MandrelForward and LiveForceKN <= 0.1 and HydraulicMPa <= 0.1 and AxisStopped",
+            "goto": 60,
+            "set": {
+              "Unloaded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "卸载后清除拉拔记录",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 65,
+            "set": {
+              "RecordCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "拉拔器实际离开孔并回安全位置",
+        "transitions": [
+          {
+            "if": "ToolHome and not NoseSeated and AxisStopped and LiveForceKN <= 0.1 and HydraulicMPa <= 0.1",
+            "goto": 70,
+            "set": {
+              "ToolReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "移除已用分瓣衬套并核对落入废料路径",
+        "transitions": [
+          {
+            "if": "SleeveGone and not SleeveOnMandrel and not SleeveInHole and DisposalVerified",
+            "goto": 75,
+            "set": {
+              "SleeveDisposed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "取套机构实际返回，衬套不能重复使用",
+        "transitions": [
+          {
+            "if": "EjectorHome",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "工艺NOK直接隔离；否则执行独立后置孔径测量",
+        "transitions": [
+          {
+            "if": "RejectLatched",
+            "goto": 130,
+            "set": {}
+          },
+          {
+            "if": "PullGood and not RejectLatched",
+            "goto": 110,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "110": {
+        "name": "本孔冷挤压后的独立新尺寸检查",
+        "transitions": [
+          {
+            "if": "GaugeBusy",
+            "goto": 115,
+            "set": {
+              "PostStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "210"
+            }
+          }
+        ]
+      },
+      "115": {
+        "name": "接收后置孔径完整记录",
+        "transitions": [
+          {
+            "if": "GaugeDone and not GaugeBusy and GaugeMinMm >= 8.04 and GaugeMaxMm <= 8.08",
+            "goto": 120,
+            "set": {
+              "PostSeen": "True",
+              "PostGood": "True"
+            }
+          },
+          {
+            "if": "GaugeDone and not GaugeBusy",
+            "goto": 120,
+            "set": {
+              "PostSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "215"
+            }
+          }
+        ]
+      },
+      "120": {
+        "name": "清除后置记录",
+        "transitions": [
+          {
+            "if": "GaugeReady and not GaugeBusy and not GaugeDone",
+            "goto": 125,
+            "set": {
+              "PostCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "220"
+            }
+          }
+        ]
+      },
+      "125": {
+        "name": "量头实际退出后才能松夹",
+        "transitions": [
+          {
+            "if": "GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome",
+            "goto": 130,
+            "set": {
+              "PostReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "225"
+            }
+          }
+        ]
+      },
+      "130": {
+        "name": "所有工具、衬套、量头及压力已清除，松夹分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and PreGood and PullGood and PostGood and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "230"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "本孔工艺与阶段孔径检查合格，最终配合孔和疲劳性能另行验收",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "隔离，不自动重复冷挤压或用同一衬套重试",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 110, 115, 120, 125) or (State == 999 and Retained and not ClampOpen)",
+      "ClampOpenCmd": "State == 130 and ToolHome and not NoseSeated and AxisStopped and LiveForceKN <= 0.1 and HydraulicMPa <= 0.1 and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and not SleeveOnMandrel and not SleeveInHole and SleeveGone and EjectorHome and HandlingPermission",
+      "MandrelExtendCmd": "State == 35 and WorkpiecePresent and ClampClosed and not ClampOpen and ToolHome and not NoseSeated and AxisStopped and LiveForceKN <= 0.1 and HydraulicMPa <= 0.1 and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and not SleeveInHole",
+      "SleeveLoadCmd": "State == 35 and WorkpiecePresent and ClampClosed and not ClampOpen and ToolHome and not NoseSeated and AxisStopped and LiveForceKN <= 0.1 and HydraulicMPa <= 0.1 and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and MandrelForward and not MandrelRetracted and not SleeveOnMandrel and not SleeveInHole and SleeveUnused and SleeveCodeMatched and DryFilmVerified",
+      "ToolInsertCmd": "State == 40 and WorkpiecePresent and ClampClosed and not ClampOpen and BlankPrepared and MaterialQualified and FixtureQualified and StackQualified and MatchedTooling and MandrelWearChecked and NosecapQualified and ProcedureQualified and GuardLocked and GaugeCalibrationValid and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and MandrelForward and not MandrelRetracted and SleeveOnMandrel and SleeveUnused and SleeveCodeMatched and DryFilmVerified and LiveForceKN <= 0.1 and HydraulicMPa <= 0.1",
+      "ToolReturnCmd": "State == 65 and WorkpiecePresent and ClampClosed and not ClampOpen and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and MandrelRetracted and not MandrelForward and LiveForceKN <= 0.1 and HydraulicMPa <= 0.1",
+      "UnitExecute": "State == 45 and WorkpiecePresent and ClampClosed and not ClampOpen and BlankPrepared and MaterialQualified and FixtureQualified and StackQualified and MatchedTooling and MandrelWearChecked and NosecapQualified and ProcedureQualified and GuardLocked and GaugeCalibrationValid and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and NoseSeated and not ToolHome and AxisStopped and MandrelForward and not MandrelRetracted and SleeveOnMandrel and SleeveInHole and SleeveUnused and SleeveCodeMatched and DryFilmVerified and LiveForceKN <= 0.1 and HydraulicMPa <= 0.1",
+      "UnitAck": "State == 60 and LiveForceKN <= 0.1 and HydraulicMPa <= 0.1",
+      "UnitAbort": "State == 999",
+      "DepressurizeRequest": "State not in (45,50)",
+      "SleeveEjectCmd": "State == 70 and WorkpiecePresent and ClampClosed and not ClampOpen and ToolHome and not NoseSeated and AxisStopped and LiveForceKN <= 0.1 and HydraulicMPa <= 0.1 and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and MandrelRetracted and not MandrelForward",
+      "EjectorReturnCmd": "State in (75,80,110,115,120,125,130,90,91)",
+      "GaugeExecute": "State in (15,110) and WorkpiecePresent and ClampClosed and not ClampOpen and ToolHome and not NoseSeated and AxisStopped and LiveForceKN <= 0.1 and HydraulicMPa <= 0.1 and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and not SleeveOnMandrel and not SleeveInHole and SleeveGone and EjectorHome and BoreCleanVerified and GaugeCalibrationValid",
+      "GaugeAck": "State in (25,120)",
+      "GaugeAbort": "State == 999",
+      "RequestedRecipe": "85",
+      "GaugeRequestedRecipe": "86",
+      "GaugeRequestedFeature": "2 if State in (110,115,120,125) else 1",
+      "MotionAbort": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and PullStarted)",
+      "UnloadPermit": "State in (90,91) and ToolHome and not NoseSeated and AxisStopped and LiveForceKN <= 0.1 and HydraulicMPa <= 0.1 and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and not SleeveOnMandrel and not SleeveInHole and SleeveGone and EjectorHome and ClampOpen and not ClampClosed and HandlingPermission"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "PreStarted": false,
+      "PreSeen": false,
+      "PreGood": false,
+      "PreCleared": false,
+      "PreReturned": false,
+      "SleeveLoaded": false,
+      "Inserted": false,
+      "PullStarted": false,
+      "RecordSeen": false,
+      "PullGood": false,
+      "Unloaded": false,
+      "RecordCleared": false,
+      "ToolReturned": false,
+      "SleeveDisposed": false,
+      "PostStarted": false,
+      "PostSeen": false,
+      "PostGood": false,
+      "PostCleared": false,
+      "PostReturned": false,
+      "RejectLatched": false
+    },
+    "proof_invariants": [
+      "State not in (15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 110, 115, 120, 125, 130) or Retained",
+      "State not in (10,15,20) or (not PreSeen and not PreGood and not RejectLatched)",
+      "State not in (25,30) or (PreSeen and (PreGood or RejectLatched))",
+      "State not in (35,40,45,50) or (not RecordSeen and not PullGood and not RejectLatched)",
+      "State not in (55,60,65,70,75,80) or (RecordSeen and (PullGood or RejectLatched))",
+      "State not in (10,15,20,25,30,35,40,45,50,55,60,65,70,75,80) or (not PostSeen and not PostGood)",
+      "State not in (110,115) or (not PostSeen and not PostGood and not RejectLatched)",
+      "State not in (120,125) or (PostSeen and (PostGood or RejectLatched))",
+      "State != 90 or (PreGood and PullGood and PostGood and not RejectLatched and not Retained)",
+      "State != 91 or (RejectLatched and not Retained)",
+      "State != 130 or RejectLatched or (PreGood and PullGood and PostGood and PostReturned)",
+      "State != 130 or PreReturned",
+      "State != 130 or RejectLatched or (PreStarted and PreSeen and PreCleared and PreReturned and SleeveLoaded and Inserted and PullStarted and RecordSeen and Unloaded and RecordCleared and ToolReturned and SleeveDisposed and PostStarted and PostSeen and PostCleared and PostReturned)",
+      "State != 130 or not PullStarted or (Unloaded and RecordCleared and ToolReturned and SleeveDisposed)",
+      "State not in (10, 15) or not PreStarted",
+      "State not in (10, 15, 20) or not PreSeen",
+      "State not in (10, 15, 20) or not PreGood",
+      "State not in (10, 15, 20, 25) or not PreCleared",
+      "State not in (10, 15, 20, 25, 30) or not PreReturned",
+      "State not in (10, 15, 20, 25, 30, 35) or not SleeveLoaded",
+      "State not in (10, 15, 20, 25, 30, 35, 40) or not Inserted",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45) or not PullStarted",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50) or not RecordSeen",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50) or not PullGood",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55) or not Unloaded",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60) or not RecordCleared",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65) or not ToolReturned",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70) or not SleeveDisposed",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 110) or not PostStarted",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 110, 115) or not PostSeen",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 110, 115) or not PostGood",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 110, 115, 120) or not PostCleared",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 110, 115, 120, 125) or not PostReturned",
+      "State not in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 110, 115, 120, 125) or PreStarted",
+      "State not in (25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 110, 115, 120, 125) or PreSeen",
+      "State not in (30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 110, 115, 120, 125) or PreCleared",
+      "State not in (35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 110, 115, 120, 125) or PreReturned",
+      "State not in (35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 110, 115, 120, 125) or PreGood",
+      "State not in (40, 45, 50, 55, 60, 65, 70, 75, 80, 110, 115, 120, 125) or SleeveLoaded",
+      "State not in (45, 50, 55, 60, 65, 70, 75, 80, 110, 115, 120, 125) or Inserted",
+      "State not in (50, 55, 60, 65, 70, 75, 80, 110, 115, 120, 125) or PullStarted",
+      "State not in (55, 60, 65, 70, 75, 80, 110, 115, 120, 125) or RecordSeen",
+      "State not in (60, 65, 70, 75, 80, 110, 115, 120, 125) or Unloaded",
+      "State not in (65, 70, 75, 80, 110, 115, 120, 125) or RecordCleared",
+      "State not in (70, 75, 80, 110, 115, 120, 125) or ToolReturned",
+      "State not in (75, 80, 110, 115, 120, 125) or SleeveDisposed",
+      "State not in (115, 120, 125) or PostStarted",
+      "State not in (120, 125) or PostSeen",
+      "State not in (125,) or PostCleared",
+      "State not in (10,15,20,25,30) or not PullStarted",
+      "State not in (110,115,120,125) or PullGood",
+      "State != 90 or (PreStarted and PreSeen and PreCleared and PreReturned and SleeveLoaded and Inserted and PullStarted and RecordSeen and Unloaded and RecordCleared and ToolReturned and SleeveDisposed and PostStarted and PostSeen and PostCleared and PostReturned)"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "protective stop"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (LiveForceKN == LiveForceKN and LiveForceKN <= 3.4028234663852886e38 and LiveForceKN >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "LiveForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (HydraulicMPa == HydraulicMPa and HydraulicMPa <= 3.4028234663852886e38 and HydraulicMPa >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "HydraulicMPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakPullForceKN == PeakPullForceKN and PeakPullForceKN <= 3.4028234663852886e38 and PeakPullForceKN >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "PeakPullForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PullStrokeMm == PullStrokeMm and PullStrokeMm <= 3.4028234663852886e38 and PullStrokeMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "PullStrokeMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (GaugeMinMm == GaugeMinMm and GaugeMinMm <= 3.4028234663852886e38 and GaugeMinMm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "GaugeMinMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (GaugeMaxMm == GaugeMaxMm and GaugeMaxMm <= 3.4028234663852886e38 and GaugeMaxMm >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "GaugeMaxMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm or UnitAlarm or GaugeAlarm",
+        "code": 5,
+        "meaning": "controller unavailable"
+      },
+      {
+        "if": "(ClampOpen and ClampClosed) or (ToolHome and NoseSeated) or (MandrelForward and MandrelRetracted) or (UnitBusy and UnitDone) or (GaugeBusy and GaugeDone) or (SleeveGone and (SleeveOnMandrel or SleeveInHole))",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 110, 115, 120, 125, 130) and (not WorkpiecePresent or not (BlankPrepared and MaterialQualified and FixtureQualified and StackQualified and MatchedTooling and MandrelWearChecked and NosecapQualified and ProcedureQualified and GuardLocked and GaugeCalibrationValid))",
+        "code": 7,
+        "meaning": "part, setup or guard lost"
+      },
+      {
+        "if": "State in (15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 110, 115, 120, 125) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "workholding lost"
+      },
+      {
+        "if": "State in (35,40,45) and not (SleeveUnused and SleeveCodeMatched and DryFilmVerified)",
+        "code": 9,
+        "meaning": "used, mismatched or unlubricated sleeve"
+      },
+      {
+        "if": "(State == 40 or (State == 45 and not UnitBusy)) and (not SleeveOnMandrel or not MandrelForward or MandrelRetracted)",
+        "code": 10,
+        "meaning": "loaded sleeve or forward mandrel lost before pull acceptance"
+      },
+      {
+        "if": "State in (45,50,55,60) and (not NoseSeated or ToolHome or not SleeveInHole)",
+        "code": 11,
+        "meaning": "nose reaction or sleeve in hole lost under pulling"
+      },
+      {
+        "if": "State in (0,10,15,20,25,30,35,70,75,80,110,115,120,125,130,90,91) and not (ToolHome and not NoseSeated and AxisStopped and LiveForceKN <= 0.1 and HydraulicMPa <= 0.1)",
+        "code": 12,
+        "meaning": "unexpected tool position or pressure"
+      },
+      {
+        "if": "State not in (40,50,55,65,999) and not (State == 45 and UnitBusy) and not AxisStopped",
+        "code": 13,
+        "meaning": "unexpected motion outside accepted pull or commanded traverse"
+      },
+      {
+        "if": "State in (60,65,70,75,80,110,115,120,125) and (not MandrelRetracted or MandrelForward or not (LiveForceKN <= 0.1 and HydraulicMPa <= 0.1))",
+        "code": 14,
+        "meaning": "mandrel or hydraulic clearance lost"
+      },
+      {
+        "if": "State in (0,10,15,20,25,30,80,110,115,120,125,130,90,91) and not (not SleeveOnMandrel and not SleeveInHole and SleeveGone and EjectorHome)",
+        "code": 15,
+        "meaning": "sleeve or ejector obstructs gauging/release"
+      },
+      {
+        "if": "UnitBusy and State not in (45,50)",
+        "code": 16,
+        "meaning": "unrequested pull activity"
+      },
+      {
+        "if": "UnitDone and State not in (50,55,60)",
+        "code": 17,
+        "meaning": "stale pull record"
+      },
+      {
+        "if": "State == 50 and not UnitBusy and not UnitDone",
+        "code": 18,
+        "meaning": "pull transaction disappeared"
+      },
+      {
+        "if": "UnitDone and (not RecordComplete or not FullStrokeRecorded or ResultRecipe != 85)",
+        "code": 19,
+        "meaning": "incomplete pull record or wrong recipe"
+      },
+      {
+        "if": "State not in (45,50,55,60,999) and not (UnitReady and not UnitBusy and not UnitDone)",
+        "code": 20,
+        "meaning": "uncleared puller"
+      },
+      {
+        "if": "GaugeBusy and State not in (15,20,110,115) or GaugeDone and State not in (20,25,115,120)",
+        "code": 21,
+        "meaning": "stale or unrequested gauge record"
+      },
+      {
+        "if": "State in (20,115) and not GaugeBusy and not GaugeDone",
+        "code": 22,
+        "meaning": "gauge transaction disappeared"
+      },
+      {
+        "if": "GaugeDone and (not GaugeRecordComplete or not GaugeCoverageComplete or GaugeRecipe != 86 or GaugeFeature != (2 if State in (110,115,120,125) else 1) or GaugeMinMm > GaugeMaxMm)",
+        "code": 23,
+        "meaning": "wrong, incomplete or inconsistent gauge result"
+      },
+      {
+        "if": "State not in (15,20,25,30,110,115,120,125,999) and not (GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome)",
+        "code": 24,
+        "meaning": "gauge obstructs process"
+      },
+      {
+        "if": "State in (15,20,25,30,110,115,120,125) and not BoreCleanVerified",
+        "code": 25,
+        "meaning": "dirty measurement surface"
+      },
+      {
+        "if": "LiveForceKN < 0.0 or LiveForceKN > 20.0 or HydraulicMPa < 0.0 or HydraulicMPa > 30.0 or PeakPullForceKN < 0.0 or PeakPullForceKN > 20.0 or PullStrokeMm < 0.0 or PullStrokeMm > 30.0 or GaugeMinMm < 7.0 or GaugeMinMm > 9.0 or GaugeMaxMm < 7.0 or GaugeMaxMm > 9.0",
+        "code": 26,
+        "meaning": "invalid engineering range"
+      }
+    ],
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and not UnitAlarm and not GaugeAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and ToolHome and not NoseSeated and AxisStopped and LiveForceKN <= 0.1 and HydraulicMPa <= 0.1 and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and not SleeveOnMandrel and not SleeveInHole and SleeveGone and EjectorHome) and (LiveForceKN == LiveForceKN and LiveForceKN <= 3.4028234663852886e38 and LiveForceKN >= -3.4028234663852886e38) and (HydraulicMPa == HydraulicMPa and HydraulicMPa <= 3.4028234663852886e38 and HydraulicMPa >= -3.4028234663852886e38) and (PeakPullForceKN == PeakPullForceKN and PeakPullForceKN <= 3.4028234663852886e38 and PeakPullForceKN >= -3.4028234663852886e38) and (PullStrokeMm == PullStrokeMm and PullStrokeMm <= 3.4028234663852886e38 and PullStrokeMm >= -3.4028234663852886e38) and (GaugeMinMm == GaugeMinMm and GaugeMinMm <= 3.4028234663852886e38 and GaugeMinMm >= -3.4028234663852886e38) and (GaugeMaxMm == GaugeMaxMm and GaugeMaxMm <= 3.4028234663852886e38 and GaugeMaxMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not UnitExecute or (PreGood and PreReturned and SleeveLoaded and Inserted and WorkpiecePresent and ClampClosed and not ClampOpen and SleeveUnused and SleeveCodeMatched and DryFilmVerified and NoseSeated and SleeveInHole and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome)",
+      "not SleeveEjectCmd or (Unloaded and RecordCleared and ToolReturned and ToolHome and not NoseSeated and AxisStopped and LiveForceKN <= 0.1 and HydraulicMPa <= 0.1 and UnitReady and not UnitBusy and not UnitDone)",
+      "not (GaugeExecute and GaugeRequestedFeature == 2) or (PullGood and Unloaded and ToolReturned and SleeveDisposed)",
+      "not ClampOpenCmd or (PreReturned and not SleeveOnMandrel and not SleeveInHole and SleeveGone and EjectorHome and ToolHome and not NoseSeated and AxisStopped and LiveForceKN <= 0.1 and HydraulicMPa <= 0.1 and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome)",
+      "not QualityOK or (PreGood and PullGood and PostGood and SleeveDisposed and PostReturned)",
+      "not Fault or (MotionAbort and UnitAbort and GaugeAbort and DepressurizeRequest and not UnitExecute and not ToolInsertCmd and not SleeveLoadCmd and not SleeveEjectCmd and not ClampOpenCmd)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd"
+    ],
+    "sources": [
+      "https://fatiguetech.com/products/split-sleeve-cold-expansion",
+      "https://www.fatiguetech.com/document-librar/split-sleeve-cold-expansion-brochure.pdf",
+      "https://fatiguetech.com/document-librar/cold-expansion-poster.pdf"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "starting_hole_mm": [
+        8.0,
+        8.02
+      ],
+      "expanded_hole_mm": [
+        8.04,
+        8.08
+      ],
+      "peak_pull_force_kn": [
+        10.0,
+        16.0
+      ],
+      "full_pull_stroke_mm": [
+        25.0,
+        27.0
+      ],
+      "pressure_clear_mpa": 0.1
+    },
+    "mechanism": "匹配工具组的紧固件孔分瓣衬套冷挤压：前置孔径→实际量头返回→装入新润滑衬套→鼻帽实际贴合→单次拉拔→芯棒完全收回且卸力卸压→工具退出→用后衬套移除丢弃→独立后置孔径→松夹；NOK不重拉。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://fatiguetech.com/products/split-sleeve-cold-expansion",
+      "https://www.fatiguetech.com/document-librar/split-sleeve-cold-expansion-brochure.pdf",
+      "https://fatiguetech.com/document-librar/cold-expansion-poster.pdf"
+    ],
+    "source_supported_mechanism": [
+      "FTI describes pulling a matched tapered mandrel through a lubricated disposable split sleeve in a prepared hole",
+      "The published process checks starting-hole size and mandrel wear, fully retracts the mandrel, discards the used sleeve and checks expanded-hole size; final hole sizing may follow"
+    ],
+    "engineering_additions": [
+      "Automated engineering example with qualified material, supported stack, matching mandrel/nosecap/sleeve group and fixture access. Starting8.000–8.020mm and expanded8.040–8.080mm windows,10–16kN peak force and25–27mm full stroke are integration examples requiring qualified tooling/process development, not FTI production values",
+      "The dedicated puller controls its trajectory/force and records full travel. The PLC checks fresh records plus independent mandrel retraction, pressure and force clearance, actual tool withdrawal, physical sleeve removal/disposal and actual gauge return",
+      "A fresh-sleeve feeder verifies unused status, tool code and dry film. Consumed sleeves enter a monitored discard path and are never automatically reloaded; a new workpiece requires a new sleeve. No automatic repeated cold expansion is permitted",
+      "Before/after gauge cycles use independent fresh feature-tagged measurements over the prescribed hole region. A rejected starting hole bypasses pulling; processNOK still retracts/unloads/discards safely then skips postcheck. GaugeNOK is isolated",
+      "Residual stress, fatigue improvement, cracks and final fastener fit are not established by these controller records. Subsequent final reaming, flaw inspection and qualification remain separate. Hardware safety control owns emergency-stop dynamics and mechanical retention",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

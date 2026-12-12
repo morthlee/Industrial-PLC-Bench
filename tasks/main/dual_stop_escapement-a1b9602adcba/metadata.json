@@ -1,0 +1,44 @@
+{
+  "id": "dual_stop_escapement-a1b9602adcba",
+  "title": "装配供料双挡指单件分料及补料",
+  "family": "dual_stop_escapement",
+  "root_family": "dual_stop_escapement",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "contract40_pool",
+    "core_21"
+  ],
+  "metrics": {
+    "loc_noncomment": 202,
+    "function_blocks": 2,
+    "declared_states": 10,
+    "declared_transitions": 18,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 17,
+    "real_inputs": 0,
+    "output_scalars": 12,
+    "global_fault_guards": 12
+  },
+  "verification_counts": {
+    "functional_scenarios": 19,
+    "functional_scans": 1267,
+    "lean_trace_theorems": 29,
+    "lean_safety_theorems": 14,
+    "lean_projection_theorems": 20,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 11
+  },
+  "sha256": {
+    "contract.json": "89c9c1ce780851f26b9285335be6436a86d41e4f6e4c715bf21aff91dc1e27ad",
+    "reference.st": "df4c3b0ed5821051143ab67f150b6dedf8452f7578423800d42a7bfb6c1fcbc8",
+    "vectors.txt.gz": "8a4c1ef5989df7673586b47f0b60d851e7c47667082e1334ca623da1077829e1",
+    "model.smv": "c3c3297086c0f18a5b4ffb57956bea5251f728415c1660b0ec4c3efa25420d08",
+    "public_spec.md": "881961ddd9dda19ed3cb1bd3ea9ae01fce7f16d51f9c1307d98b5c9ea0d5ce9f"
+  }
+}

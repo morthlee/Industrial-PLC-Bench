@@ -1,0 +1,40 @@
+{
+  "id": "retaining_ring_proof_reseat_check-3a961778439e",
+  "title": "外挡圈装配后轴向保持试验及卸载后就位间隙复检",
+  "family": "retaining_ring_proof_reseat_check",
+  "root_family": "external_retaining_ring",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 495,
+    "function_blocks": 2,
+    "declared_states": 22,
+    "declared_transitions": 49,
+    "sustained_states": 0,
+    "retained_process_latches": 9,
+    "input_scalars": 45,
+    "real_inputs": 7,
+    "output_scalars": 29,
+    "global_fault_guards": 40
+  },
+  "verification_counts": {
+    "functional_scenarios": 84,
+    "functional_scans": 4681,
+    "lean_trace_theorems": 53,
+    "lean_safety_theorems": 34,
+    "lean_projection_theorems": 44,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 31
+  },
+  "sha256": {
+    "contract.json": "a66eaafac096da41d4216e437e79d12db84c08c85bd9e47bd58454eefdfc97f7",
+    "reference.st": "1645b36c5d52c041e9a47863aefe53e388c4dacec40b62552dda195dd164c578",
+    "vectors.txt.gz": "e9ee726171e1e10e4e9e994fd624967444ab3887c41ba30d9aea4197928582b3",
+    "model.smv": "022ccf1439fb15759371420829cb8da19621089c014a8ae1392c2e7fd1c74666"
+  }
+}

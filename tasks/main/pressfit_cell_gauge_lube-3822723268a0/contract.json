@@ -1,0 +1,831 @@
+{
+  "id": "pressfit_cell_gauge_lube-3822723268a0",
+  "title": "压装单元：装前配合量测＋配合面定量润滑",
+  "family": "pressfit_cell_gauge_lube",
+  "root_family": "pressfit",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "压装单元：装前配合量测＋配合面定量润滑（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：工装夹住壳体，嵌件独立暂存 → 装前配合量测 → 配合面定量润滑 → 测头/加油嘴退出 → 专用上料器把嵌件放入压装位置并退出 → 力位移压装/保压/回程 → 所有机构净空后松夹分流；装前不合格件不进入压装。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "RamTop": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "PositionMm": "REAL",
+    "ForceN": "REAL",
+    "InsertStaged": "BOOL",
+    "InsertAtPress": "BOOL",
+    "LoaderHome": "BOOL",
+    "LoaderReady": "BOOL",
+    "LoaderBusy": "BOOL",
+    "LoaderDone": "BOOL",
+    "LoaderAlarm": "BOOL",
+    "PairGaugeHome": "BOOL",
+    "PairGaugeSeated": "BOOL",
+    "PairGaugeDone": "BOOL",
+    "InterferenceMm": "REAL",
+    "OilNozzleHome": "BOOL",
+    "OilNozzleAtPart": "BOOL",
+    "DoseReady": "BOOL",
+    "DoseBusy": "BOOL",
+    "DoseDone": "BOOL",
+    "DoseAlarm": "BOOL",
+    "TankOK": "BOOL",
+    "DeliveredMl": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "ApproachCmd": "BOOL",
+    "ForceModeCmd": "BOOL",
+    "RetractCmd": "BOOL",
+    "ForceSetpointN": "REAL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "LoadExecute": "BOOL",
+    "LoadAck": "BOOL",
+    "LoadAbort": "BOOL",
+    "PairGaugeInsertCmd": "BOOL",
+    "PairGaugeMeasureCmd": "BOOL",
+    "PairGaugeRetractCmd": "BOOL",
+    "OilNozzleExtendCmd": "BOOL",
+    "DoseExecute": "BOOL",
+    "DoseAck": "BOOL",
+    "OilNozzleRetractCmd": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "pressfit_cell_gauge_lube",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "target_force_n": 900.0,
+      "force_low_n": 800.0,
+      "force_high_n": 1000.0,
+      "contact_mm": 2.0,
+      "depth_low_mm": 4.8,
+      "depth_high_mm": 5.2,
+      "hold_ms": 300,
+      "component_layout": "clamped housing plus separately supported insert; loader places the insert only after preparation heads are withdrawn",
+      "paired_interference_mm": [
+        0.015,
+        0.035
+      ],
+      "metrology_interface": "external paired OD/ID gauge supplies calibrated signed OD-minus-ID result; PLC does not approximate gauge mechanics or compute a different number type",
+      "metered_oil_ml": [
+        0.08,
+        0.12
+      ]
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "RamTop": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "PositionMm": "REAL",
+      "ForceN": "REAL",
+      "InsertStaged": "BOOL",
+      "InsertAtPress": "BOOL",
+      "LoaderHome": "BOOL",
+      "LoaderReady": "BOOL",
+      "LoaderBusy": "BOOL",
+      "LoaderDone": "BOOL",
+      "LoaderAlarm": "BOOL",
+      "PairGaugeHome": "BOOL",
+      "PairGaugeSeated": "BOOL",
+      "PairGaugeDone": "BOOL",
+      "InterferenceMm": "REAL",
+      "OilNozzleHome": "BOOL",
+      "OilNozzleAtPart": "BOOL",
+      "DoseReady": "BOOL",
+      "DoseBusy": "BOOL",
+      "DoseDone": "BOOL",
+      "DoseAlarm": "BOOL",
+      "TankOK": "BOOL",
+      "DeliveredMl": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "ApproachCmd": "BOOL",
+      "ForceModeCmd": "BOOL",
+      "RetractCmd": "BOOL",
+      "ForceSetpointN": "REAL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "LoadExecute": "BOOL",
+      "LoadAck": "BOOL",
+      "LoadAbort": "BOOL",
+      "PairGaugeInsertCmd": "BOOL",
+      "PairGaugeMeasureCmd": "BOOL",
+      "PairGaugeRetractCmd": "BOOL",
+      "OilNozzleExtendCmd": "BOOL",
+      "DoseExecute": "BOOL",
+      "DoseAck": "BOOL",
+      "OilNozzleRetractCmd": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,16,17,18,11,12,13,101,102,103,104,105,20,30,40,50)",
+      "ClampOpenCmd": "State == 60 and RamTop and LoaderHome and not LoaderBusy and PairGaugeHome and OilNozzleHome",
+      "ApproachCmd": "State == 20",
+      "ForceModeCmd": "State in (30,40)",
+      "RetractCmd": "State == 50",
+      "ForceSetpointN": "900.0 if State in (30,40) else 0.0",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "LoadExecute": "State == 16 and PairGaugeHome and OilNozzleHome and RamTop and ClampClosed and InsertStaged",
+      "LoadAck": "State == 18",
+      "LoadAbort": "State == 999",
+      "PairGaugeInsertCmd": "State == 11 and RamTop and ClampClosed and InsertStaged and LoaderHome",
+      "PairGaugeMeasureCmd": "State == 12 and PairGaugeSeated and RamTop and InsertStaged",
+      "PairGaugeRetractCmd": "State == 13 and RamTop and LoaderHome",
+      "OilNozzleExtendCmd": "State == 101 and RamTop and ClampClosed and InsertStaged and LoaderHome",
+      "DoseExecute": "State == 102 and OilNozzleAtPart and InsertStaged",
+      "DoseAck": "State == 104",
+      "OilNozzleRetractCmd": "State == 105 and not DoseBusy and RamTop and LoaderHome"
+    },
+    "initial_latches": {
+      "RejectLatched": false,
+      "Loaded": false,
+      "PairOK": false,
+      "Lubed": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety-chain permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator cycle abort; supervised recovery required"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost during cycle"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic task period"
+      },
+      {
+        "if": "not (PositionMm == PositionMm and PositionMm <= 3.4028234663852886e38 and PositionMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PositionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (InterferenceMm == InterferenceMm and InterferenceMm <= 3.4028234663852886e38 and InterferenceMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "InterferenceMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (DeliveredMl == DeliveredMl and DeliveredMl <= 3.4028234663852886e38 and DeliveredMl >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "DeliveredMl is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "pneumatic supply lost; clamp mechanically retained"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory clamp sensors"
+      },
+      {
+        "if": "DriveAlarm",
+        "code": 30,
+        "meaning": "servo press drive fault"
+      },
+      {
+        "if": "State in (20,30,40,50) and not ClampClosed",
+        "code": 31,
+        "meaning": "fixture clamp lost"
+      },
+      {
+        "if": "State in (10,20,30,40) and not WorkpiecePresent",
+        "code": 32,
+        "meaning": "component missing; includes loss during fixture clamping"
+      },
+      {
+        "if": "State in (20,30,40) and ForceN > 1000.0",
+        "code": 33,
+        "meaning": "over-force stop; do not keep pressing to reach depth"
+      },
+      {
+        "if": "not LoaderReady or LoaderAlarm",
+        "code": 70,
+        "meaning": "dedicated insert loader unavailable or alarmed"
+      },
+      {
+        "if": "LoaderBusy and LoaderDone",
+        "code": 71,
+        "meaning": "contradictory loader cycle status"
+      },
+      {
+        "if": "State == 17 and not LoaderBusy and not LoaderDone",
+        "code": 72,
+        "meaning": "acknowledged loading cycle disappeared without completion"
+      },
+      {
+        "if": "PairGaugeHome and PairGaugeSeated",
+        "code": 73,
+        "meaning": "contradictory paired-gauge travel sensors"
+      },
+      {
+        "if": "State == 12 and not PairGaugeSeated",
+        "code": 74,
+        "meaning": "paired gauge lost its measurement position"
+      },
+      {
+        "if": "State in (10,11) and PairGaugeDone",
+        "code": 75,
+        "meaning": "stale dimensional result cannot authorize a new pair"
+      },
+      {
+        "if": "not TankOK or not DoseReady or DoseAlarm",
+        "code": 76,
+        "meaning": "assembly lubricant supply/dosing unit unavailable"
+      },
+      {
+        "if": "(OilNozzleHome and OilNozzleAtPart) or (DoseBusy and DoseDone)",
+        "code": 77,
+        "meaning": "contradictory nozzle/dosing feedback"
+      },
+      {
+        "if": "State in (102,103,104) and not OilNozzleAtPart",
+        "code": 78,
+        "meaning": "nozzle left the fitting surface while dosing"
+      },
+      {
+        "if": "State in (10,11,12,13,101,102) and DoseDone",
+        "code": 79,
+        "meaning": "stale dose result before acknowledgement of current cycle"
+      },
+      {
+        "if": "State == 103 and not DoseBusy and not DoseDone",
+        "code": 80,
+        "meaning": "acknowledged dosing cycle disappeared"
+      },
+      {
+        "if": "DoseBusy and State not in (102,103,104)",
+        "code": 94,
+        "meaning": "unexpected active dose outside authorized dosing phases"
+      },
+      {
+        "if": "DeliveredMl < 0.0",
+        "code": 81,
+        "meaning": "negative delivered volume is invalid"
+      },
+      {
+        "if": "State in (10,16,17,18,11,12,13,101,102,103,104,105) and not WorkpiecePresent",
+        "code": 82,
+        "meaning": "housing lost during preparation/loading; includes loss during fixture clamping"
+      },
+      {
+        "if": "State in (16,17,18,11,12,13,101,102,103,104,105) and not ClampClosed",
+        "code": 83,
+        "meaning": "housing fixture released during preparation/loading"
+      },
+      {
+        "if": "State in (10,16,17,18,11,12,13,101,102,103,104,105) and not RamTop",
+        "code": 84,
+        "meaning": "press ram obstructs preparation or loader"
+      },
+      {
+        "if": "State in (11,12,13,101,102,103,104,105,10,16) and not InsertStaged",
+        "code": 85,
+        "meaning": "staged insert missing before the loading request is acknowledged"
+      },
+      {
+        "if": "State in (11,12,13,101,102,103,104,105,10,16) and LoaderDone",
+        "code": 86,
+        "meaning": "stale loading completion before current Busy acknowledgement"
+      },
+      {
+        "if": "State in (18,20,30,40,50) and not InsertAtPress",
+        "code": 87,
+        "meaning": "insert missing from pressing position"
+      },
+      {
+        "if": "State in (11,12,13,101,102,103,104,105,10,18,20,30,40,50,60) and (not LoaderHome or LoaderBusy)",
+        "code": 88,
+        "meaning": "loader obstructs preparation, press or unloading"
+      },
+      {
+        "if": "State in (10,16,17,18,101,102,103,104,105,20,30,40,50,60) and not PairGaugeHome",
+        "code": 89,
+        "meaning": "dimensional gauge not clear of loading/press envelope"
+      },
+      {
+        "if": "State in (10,16,17,18,11,12,13,20,30,40,50,60) and not OilNozzleHome",
+        "code": 92,
+        "meaning": "oil nozzle not clear of gauging/loading/press envelope"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "定位并确认工件",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and RamTop and DriveReady and not DriveAlarm and InsertStaged and not InsertAtPress and LoaderReady and LoaderHome and not LoaderBusy and not LoaderDone and not LoaderAlarm and PairGaugeHome and not PairGaugeSeated and not PairGaugeDone and OilNozzleHome and not OilNozzleAtPart and DoseReady and not DoseBusy and not DoseDone and not DoseAlarm and TankOK",
+            "goto": 10,
+            "set": {
+              "RejectLatched": "False",
+              "Loaded": "False",
+              "PairOK": "False",
+              "Lubed": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 11,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "位置模式接近工件",
+        "transitions": [
+          {
+            "if": "PositionMm >= 2.0",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "力控压装并监测插入深度",
+        "transitions": [
+          {
+            "if": "PositionMm > 5.2",
+            "goto": 50,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "PositionMm >= 4.8 and ForceN >= 800.0",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "保持力/位移窗口 300ms",
+        "transitions": [
+          {
+            "if": "ForceN < 800.0 or PositionMm < 4.8 or PositionMm > 5.2",
+            "goto": 50,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 300",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "回程",
+        "transitions": [
+          {
+            "if": "RamTop",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "松夹",
+        "transitions": [
+          {
+            "if": "ClampOpen and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "压装合格",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "压装不合格隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "16": {
+        "name": "准备完成后请求专用上料器放入嵌件",
+        "transitions": [
+          {
+            "if": "LoaderBusy",
+            "goto": 17,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "116"
+            }
+          }
+        ]
+      },
+      "17": {
+        "name": "等待上料器放件完成并退出",
+        "transitions": [
+          {
+            "if": "LoaderDone and not LoaderBusy and LoaderHome and InsertAtPress",
+            "goto": 18,
+            "set": {
+              "Loaded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "117"
+            }
+          }
+        ]
+      },
+      "18": {
+        "name": "应答并清除上料结果",
+        "transitions": [
+          {
+            "if": "not LoaderDone and LoaderHome and InsertAtPress",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "118"
+            }
+          }
+        ]
+      },
+      "11": {
+        "name": "测头进入分开定位的轴套及孔",
+        "transitions": [
+          {
+            "if": "PairGaugeSeated and not PairGaugeDone",
+            "goto": 12,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "111"
+            }
+          }
+        ]
+      },
+      "12": {
+        "name": "读取当前配对过盈量",
+        "transitions": [
+          {
+            "if": "PairGaugeDone and InterferenceMm >= 0.015 and InterferenceMm <= 0.035",
+            "goto": 13,
+            "set": {
+              "PairOK": "True"
+            }
+          },
+          {
+            "if": "PairGaugeDone",
+            "goto": 13,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "112"
+            }
+          }
+        ]
+      },
+      "13": {
+        "name": "测头退出，尺寸不合格禁止压装",
+        "transitions": [
+          {
+            "if": "PairGaugeHome and not PairGaugeDone and RejectLatched",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "PairGaugeHome and not PairGaugeDone and PairOK",
+            "goto": 101,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "113"
+            }
+          }
+        ]
+      },
+      "101": {
+        "name": "加油嘴到达暂存嵌件的配合表面",
+        "transitions": [
+          {
+            "if": "OilNozzleAtPart",
+            "goto": 102,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "201"
+            }
+          }
+        ]
+      },
+      "102": {
+        "name": "发送一次定量加油请求并等Busy",
+        "transitions": [
+          {
+            "if": "DoseBusy",
+            "goto": 103,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "202"
+            }
+          }
+        ]
+      },
+      "103": {
+        "name": "根据本次实际加油量判定",
+        "transitions": [
+          {
+            "if": "DoseDone and not DoseBusy and DeliveredMl >= 0.08 and DeliveredMl <= 0.12",
+            "goto": 104,
+            "set": {
+              "Lubed": "True"
+            }
+          },
+          {
+            "if": "DoseDone and not DoseBusy",
+            "goto": 104,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "203"
+            }
+          }
+        ]
+      },
+      "104": {
+        "name": "应答加油装置并清除结果",
+        "transitions": [
+          {
+            "if": "not DoseDone and not DoseBusy",
+            "goto": 105,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "204"
+            }
+          }
+        ]
+      },
+      "105": {
+        "name": "加油嘴退出后放行或隔离",
+        "transitions": [
+          {
+            "if": "OilNozzleHome and RejectLatched",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "OilNozzleHome and Lubed",
+            "goto": 16,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "205"
+            }
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and RamTop and DriveReady and not DriveAlarm and ClampOpen and not ClampClosed and LoaderHome and not LoaderBusy and not LoaderDone and not LoaderAlarm and PairGaugeHome and not PairGaugeSeated and not PairGaugeDone and OilNozzleHome and not OilNozzleAtPart and DoseReady and not DoseBusy and not DoseDone and not DoseAlarm and TankOK) and (PositionMm == PositionMm and PositionMm <= 3.4028234663852886e38 and PositionMm >= -3.4028234663852886e38) and (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38) and (InterferenceMm == InterferenceMm and InterferenceMm <= 3.4028234663852886e38 and InterferenceMm >= -3.4028234663852886e38) and (DeliveredMl == DeliveredMl and DeliveredMl <= 3.4028234663852886e38 and DeliveredMl >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "RejectLatched": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (ApproachCmd and RetractCmd)",
+      "not (ForceModeCmd and RetractCmd)",
+      "not (ApproachCmd or ForceModeCmd) or (ClampClosed and WorkpiecePresent)",
+      "not ClampOpenCmd or RamTop",
+      "not (QualityOK and QualityNOK)",
+      "not Fault or not Busy",
+      "not LoadExecute or (PairGaugeHome and OilNozzleHome and RamTop and ClampClosed and InsertStaged and PairOK and Lubed)",
+      "not (ApproachCmd or ForceModeCmd) or (Loaded and InsertAtPress and LoaderHome and not LoaderBusy and PairGaugeHome and OilNozzleHome and PairOK and Lubed)",
+      "not ClampOpenCmd or (LoaderHome and not LoaderBusy and PairGaugeHome and OilNozzleHome)",
+      "not QualityOK or (Loaded and PairOK and Lubed)",
+      "not (PairGaugeInsertCmd and PairGaugeRetractCmd)",
+      "not PairGaugeMeasureCmd or (PairGaugeSeated and RamTop and InsertStaged)",
+      "not (OilNozzleExtendCmd and OilNozzleRetractCmd)",
+      "not DoseExecute or (OilNozzleAtPart and InsertStaged)",
+      "not OilNozzleRetractCmd or not DoseBusy"
+    ],
+    "mechanism": "工装夹住壳体，嵌件独立暂存 → 装前配合量测 → 配合面定量润滑 → 测头/加油嘴退出 → 专用上料器把嵌件放入压装位置并退出 → 力位移压装/保压/回程 → 所有机构净空后松夹分流；装前不合格件不进入压装。",
+    "sources": [
+      "https://www.kistler.com/CA/en/force-displacement-measurement/C00000111",
+      "https://ip.festo-didactic.com/Infoportal/CPFactoryLab/data/CP-AM-MPRESS/files/manual_en.pdf",
+      "https://www.marposs.com/eng/product/scanning-system-to-check-matched-cylindrical-components",
+      "https://www.nskeurope.com/eu-en/tools-resources/maintenance/bearing-mounting/"
+    ],
+    "process_family": "pressfit",
+    "assembly_options": [
+      "gauge",
+      "lube"
+    ],
+    "proof_invariants": [
+      "State not in (18,20,30,40,50,90) or Loaded",
+      "State != 60 or RejectLatched or Loaded",
+      "State not in (16,17,18,20,30,40,50,90) or PairOK",
+      "not Loaded or PairOK",
+      "State not in (16,17,18,20,30,40,50,90) or Lubed",
+      "not Loaded or Lubed",
+      "State not in (101,102,103,104,105) or PairOK"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.kistler.com/CA/en/force-displacement-measurement/C00000111",
+      "https://ip.festo-didactic.com/Infoportal/CPFactoryLab/data/CP-AM-MPRESS/files/manual_en.pdf",
+      "https://www.marposs.com/eng/product/scanning-system-to-check-matched-cylindrical-components",
+      "https://www.nskeurope.com/eu-en/tools-resources/maintenance/bearing-mounting/"
+    ],
+    "source_supported_mechanism": [
+      "Paired bore/shaft gauging before selective assembly",
+      "Oil application on fitting surfaces before mechanical mounting"
+    ],
+    "engineering_additions": [
+      "Two-component staging, retractable prep heads and dedicated loader handshake are engineered supervisory interfaces",
+      "The .015–.035 mm pair tolerance and .08–.12 ml dose, where enabled, are explicit simulated recipes, not supplier defaults",
+      "GaugeInterference is delivered by an independent metrology unit; no unmodeled PLC REAL subtraction is substituted",
+      "Lubrication suitability and actual fit tolerances require product-specific engineering; no adhesive retention or dry-lubricated bearing is assumed",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

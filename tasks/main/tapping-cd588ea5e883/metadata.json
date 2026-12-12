@@ -1,0 +1,45 @@
+{
+  "id": "tapping-cd588ea5e883",
+  "title": "专用刚性攻丝单元监督控制",
+  "family": "tapping",
+  "root_family": "tapping",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "contract40_pool",
+    "core_21",
+    "upgrade_15_parent"
+  ],
+  "metrics": {
+    "loc_noncomment": 192,
+    "function_blocks": 2,
+    "declared_states": 7,
+    "declared_transitions": 12,
+    "sustained_states": 0,
+    "retained_process_latches": 0,
+    "input_scalars": 17,
+    "real_inputs": 1,
+    "output_scalars": 14,
+    "global_fault_guards": 13
+  },
+  "verification_counts": {
+    "functional_scenarios": 15,
+    "functional_scans": 369,
+    "lean_trace_theorems": 29,
+    "lean_safety_theorems": 12,
+    "lean_projection_theorems": 20,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 9
+  },
+  "sha256": {
+    "contract.json": "8d268d7f165f3bc1a9eef7c01a917c6de29e0c02147732a8e9d4468591e4885a",
+    "reference.st": "db84f25253897ddffa05b7691bac448a2ce66e83688504f4bc7b8037ada17366",
+    "vectors.txt.gz": "df8d2b2a0d0c456f65aa25b1e27ac265aff5d19edc2c6c86ae17d53d0a017119",
+    "model.smv": "49fc1d1b81e782ca7444ae0984292b73328320939b1d52a5e2f95da3edfb17cc",
+    "public_spec.md": "ab141a71133941901f26ad6d225a2e933cc6821fdca33ba389fe444186ca67f8"
+  }
+}

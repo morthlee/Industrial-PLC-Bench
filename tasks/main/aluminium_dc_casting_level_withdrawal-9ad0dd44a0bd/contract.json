@@ -1,0 +1,565 @@
+{
+  "id": "aluminium_dc_casting_level_withdrawal-9ad0dd44a0bd",
+  "title": "铝锭直接水冷铸造液位、下引与尾部冷却协调",
+  "family": "aluminium_dc_casting_level_withdrawal",
+  "root_family": "aluminium_dc_casting_level_withdrawal",
+  "cohort": "main",
+  "domain": "process_manufacturing",
+  "regime": "continuous_operation",
+  "requirements": "铝锭直接水冷铸造液位、下引与尾部冷却协调（流程工业，连续运行控制）PLC 监督控制功能块 DUT。\n工艺机制：铝锭直接水冷半连续铸造：实测冷却建立→充型液位和独立壳资格→低速起铸→液位/下引/长度协调→实际断料→尾段下引→冷态释放前保持冷却→同炉次记录。漏水和漏铝由独立应急处置控制，不把普通冷却请求当作事故保护。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "RecipeQualified": "BOOL",
+    "AlloyMatched": "BOOL",
+    "MoldQualified": "BOOL",
+    "StarterLocated": "BOOL",
+    "PitClear": "BOOL",
+    "PitLevelOK": "BOOL",
+    "LubricationOK": "BOOL",
+    "MeasurementsValid": "BOOL",
+    "ProtectionReady": "BOOL",
+    "ProtectionTrip": "BOOL",
+    "WaterCircuitPermitted": "BOOL",
+    "WaterLeak": "BOOL",
+    "BleedOut": "BOOL",
+    "DriveReady": "BOOL",
+    "MetalSupplyReady": "BOOL",
+    "FeedClosed": "BOOL",
+    "FeedStopped": "BOOL",
+    "DriveStopped": "BOOL",
+    "ShellEstablished": "BOOL",
+    "EndCastCmd": "BOOL",
+    "TailClear": "BOOL",
+    "NoLiquidMetal": "BOOL",
+    "CoolingReleasePermit": "BOOL",
+    "RecordStored": "BOOL",
+    "RecordAlarm": "BOOL",
+    "MoldLevelMm": "REAL",
+    "PrimaryLmin": "REAL",
+    "SecondaryLmin": "REAL",
+    "CastSpeedMmMin": "REAL",
+    "CastLengthMm": "REAL",
+    "MeltTempC": "REAL",
+    "SurfaceC": "REAL",
+    "FeedLmin": "REAL",
+    "BatchId": "DINT",
+    "RecordBatchId": "DINT",
+    "MeasurementAgeMs": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "CoolingRequest": "BOOL",
+    "FeedEnable": "BOOL",
+    "FeedCloseRequest": "BOOL",
+    "WithdrawRequest": "BOOL",
+    "DriveStopRequest": "BOOL",
+    "IndependentProtectionRequest": "BOOL",
+    "EmergencyProfileRequest": "BOOL",
+    "HotHold": "BOOL",
+    "CastComplete": "BOOL",
+    "Quarantine": "BOOL",
+    "RecordRequest": "BOOL",
+    "LevelSetMm": "REAL",
+    "SpeedSetMmMin": "REAL",
+    "TrackedBatchId": "DINT"
+  },
+  "industrial_contract": {
+    "family": "aluminium_dc_casting_level_withdrawal",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "RecipeQualified": "BOOL",
+      "AlloyMatched": "BOOL",
+      "MoldQualified": "BOOL",
+      "StarterLocated": "BOOL",
+      "PitClear": "BOOL",
+      "PitLevelOK": "BOOL",
+      "LubricationOK": "BOOL",
+      "MeasurementsValid": "BOOL",
+      "ProtectionReady": "BOOL",
+      "ProtectionTrip": "BOOL",
+      "WaterCircuitPermitted": "BOOL",
+      "WaterLeak": "BOOL",
+      "BleedOut": "BOOL",
+      "DriveReady": "BOOL",
+      "MetalSupplyReady": "BOOL",
+      "FeedClosed": "BOOL",
+      "FeedStopped": "BOOL",
+      "DriveStopped": "BOOL",
+      "ShellEstablished": "BOOL",
+      "EndCastCmd": "BOOL",
+      "TailClear": "BOOL",
+      "NoLiquidMetal": "BOOL",
+      "CoolingReleasePermit": "BOOL",
+      "RecordStored": "BOOL",
+      "RecordAlarm": "BOOL",
+      "MoldLevelMm": "REAL",
+      "PrimaryLmin": "REAL",
+      "SecondaryLmin": "REAL",
+      "CastSpeedMmMin": "REAL",
+      "CastLengthMm": "REAL",
+      "MeltTempC": "REAL",
+      "SurfaceC": "REAL",
+      "FeedLmin": "REAL",
+      "BatchId": "DINT",
+      "RecordBatchId": "DINT",
+      "MeasurementAgeMs": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "CoolingRequest": "BOOL",
+      "FeedEnable": "BOOL",
+      "FeedCloseRequest": "BOOL",
+      "WithdrawRequest": "BOOL",
+      "DriveStopRequest": "BOOL",
+      "IndependentProtectionRequest": "BOOL",
+      "EmergencyProfileRequest": "BOOL",
+      "HotHold": "BOOL",
+      "CastComplete": "BOOL",
+      "Quarantine": "BOOL",
+      "RecordRequest": "BOOL",
+      "LevelSetMm": "REAL",
+      "SpeedSetMmMin": "REAL",
+      "TrackedBatchId": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "合格模具与底座就位，先确认关料停机和铸坑资格",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and StarterLocated and RecipeQualified and AlloyMatched and MoldQualified and PitClear and PitLevelOK and LubricationOK and MeasurementsValid and MeasurementAgeMs >= 0 and MeasurementAgeMs <= 500 and BatchId > 0 and ProtectionReady and not ProtectionTrip and WaterCircuitPermitted and not WaterLeak and not BleedOut and DriveReady and MeltTempC >= 690.0 and MeltTempC <= 730.0 and MetalSupplyReady and FeedClosed and FeedStopped and FeedLmin <= 0.01 and DriveStopped and CastSpeedMmMin <= 0.1 and MoldLevelMm <= 1.0 and CastLengthMm <= 1.0 and not RecordStored and not RecordAlarm",
+            "goto": 10,
+            "set": {
+              "Started": "True",
+              "WaterSeen": "False",
+              "Filled": "False",
+              "ShellSeen": "False",
+              "RunSeen": "False",
+              "FeedOffSeen": "False",
+              "TailSeen": "False",
+              "ColdSeen": "False",
+              "StoppedSeen": "False",
+              "RecordSeen": "False",
+              "SelectedBatch": "BatchId"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "先建立实测一次和二次冷却水",
+        "transitions": [
+          {
+            "if": "PrimaryLmin >= 50.0 and PrimaryLmin <= 80.0 and SecondaryLmin >= 100.0 and SecondaryLmin <= 140.0",
+            "goto": 20,
+            "set": {
+              "WaterSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "受控充型，实际液位达到窗口且独立启动壳资格成立后才能下引",
+        "transitions": [
+          {
+            "if": "MoldLevelMm >= 58.0 and MoldLevelMm <= 65.0 and ShellEstablished",
+            "goto": 30,
+            "set": {
+              "Filled": "True",
+              "ShellSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 40000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "低速下引起铸，液位和实际速度合格后按实测长度切换",
+        "transitions": [
+          {
+            "if": "CastLengthMm >= 20.0 and CastSpeedMmMin >= 55.0 and CastSpeedMmMin <= 65.0 and MoldLevelMm >= 45.0 and MoldLevelMm <= 75.0",
+            "goto": 40,
+            "set": {
+              "RunSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 40000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "稳态液位调节和速度协调，到示例目标长度或受控结束命令后撤供料",
+        "transitions": [
+          {
+            "if": "CastLengthMm >= 120.0 or EndCastCmd",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 150000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "先确认实际断料，保持已建立壳的受控尾段下引与冷却",
+        "transitions": [
+          {
+            "if": "FeedClosed and FeedStopped and FeedLmin <= 0.01 and TailClear and NoLiquidMetal and MoldLevelMm <= 10.0",
+            "goto": 55,
+            "set": {
+              "FeedOffSeen": "True",
+              "TailSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 90000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "尾段清空后撤下引，限时确认实际停止再进入持续冷却",
+        "transitions": [
+          {
+            "if": "FeedClosed and FeedStopped and FeedLmin <= 0.01 and DriveStopped and CastSpeedMmMin <= 0.1",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 1000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "停止下引并保持冷却，独立冷态释放可以一直缺席",
+        "transitions": [
+          {
+            "if": "FeedClosed and FeedStopped and FeedLmin <= 0.01 and DriveStopped and CastSpeedMmMin <= 0.1 and TailClear and NoLiquidMetal and SurfaceC <= 80.0 and CoolingReleasePermit",
+            "goto": 70,
+            "set": {
+              "ColdSeen": "True",
+              "StoppedSeen": "True"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "已获得冷态释放，等待实际水流停止并提交同炉次记录",
+        "transitions": [
+          {
+            "if": "PrimaryLmin <= 0.1 and SecondaryLmin <= 0.1 and RecordStored and RecordBatchId == SelectedBatch",
+            "goto": 90,
+            "set": {
+              "RecordSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 15000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "本次铸造控制记录结束；不替代铸锭质量检测",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "CoolingRequest": "State in (10,20,30,40,50,55,60) and WaterCircuitPermitted and not WaterLeak and not BleedOut",
+      "FeedEnable": "State in (20,30,40) and WaterSeen and RecipeQualified and AlloyMatched and MoldQualified and PitClear and PitLevelOK and LubricationOK and MeasurementsValid and MeasurementAgeMs >= 0 and MeasurementAgeMs <= 500 and BatchId > 0 and ProtectionReady and not ProtectionTrip and WaterCircuitPermitted and not WaterLeak and not BleedOut and DriveReady and PrimaryLmin >= 50.0 and PrimaryLmin <= 80.0 and SecondaryLmin >= 100.0 and SecondaryLmin <= 140.0 and MeltTempC >= 690.0 and MeltTempC <= 730.0 and MetalSupplyReady",
+      "FeedCloseRequest": "not (State in (20,30,40) and WaterSeen and RecipeQualified and AlloyMatched and MoldQualified and PitClear and PitLevelOK and LubricationOK and MeasurementsValid and MeasurementAgeMs >= 0 and MeasurementAgeMs <= 500 and BatchId > 0 and ProtectionReady and not ProtectionTrip and WaterCircuitPermitted and not WaterLeak and not BleedOut and DriveReady and PrimaryLmin >= 50.0 and PrimaryLmin <= 80.0 and SecondaryLmin >= 100.0 and SecondaryLmin <= 140.0 and MeltTempC >= 690.0 and MeltTempC <= 730.0 and MetalSupplyReady)",
+      "WithdrawRequest": "State in (30,40,50) and Filled and ShellSeen and RecipeQualified and AlloyMatched and MoldQualified and PitClear and PitLevelOK and LubricationOK and MeasurementsValid and MeasurementAgeMs >= 0 and MeasurementAgeMs <= 500 and BatchId > 0 and ProtectionReady and not ProtectionTrip and WaterCircuitPermitted and not WaterLeak and not BleedOut and DriveReady and PrimaryLmin >= 50.0 and PrimaryLmin <= 80.0 and SecondaryLmin >= 100.0 and SecondaryLmin <= 140.0 and ShellEstablished",
+      "DriveStopRequest": "not (State in (30,40,50) and Filled and ShellSeen and RecipeQualified and AlloyMatched and MoldQualified and PitClear and PitLevelOK and LubricationOK and MeasurementsValid and MeasurementAgeMs >= 0 and MeasurementAgeMs <= 500 and BatchId > 0 and ProtectionReady and not ProtectionTrip and WaterCircuitPermitted and not WaterLeak and not BleedOut and DriveReady and PrimaryLmin >= 50.0 and PrimaryLmin <= 80.0 and SecondaryLmin >= 100.0 and SecondaryLmin <= 140.0 and ShellEstablished)",
+      "IndependentProtectionRequest": "State == 999",
+      "EmergencyProfileRequest": "State == 999 and Started",
+      "HotHold": "State == 60",
+      "CastComplete": "State == 90 and RecordSeen",
+      "Quarantine": "State == 999 and Started",
+      "RecordRequest": "State == 70 and ColdSeen and StoppedSeen",
+      "LevelSetMm": "60.0",
+      "SpeedSetMmMin": "90.0 if State == 40 else 60.0",
+      "TrackedBatchId": "SelectedBatch"
+    },
+    "initial_latches": {
+      "Started": false,
+      "WaterSeen": false,
+      "Filled": false,
+      "ShellSeen": false,
+      "RunSeen": false,
+      "FeedOffSeen": false,
+      "TailSeen": false,
+      "ColdSeen": false,
+      "StoppedSeen": false,
+      "RecordSeen": false,
+      "SelectedBatch": 0
+    },
+    "proof_invariants": [
+      "State not in (10,20,30,40,50,55,60,70,90) or (Started and SelectedBatch > 0)",
+      "State not in (20,30,40,50,55,60,70,90) or WaterSeen",
+      "State not in (30,40,50,55,60,70,90) or (Filled and ShellSeen)",
+      "State not in (40,50,55,60,70,90) or RunSeen",
+      "State not in (55,60,70,90) or (FeedOffSeen and TailSeen)",
+      "State not in (70,90) or (ColdSeen and StoppedSeen)",
+      "State != 90 or RecordSeen"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90)",
+        "code": 2,
+        "meaning": "abnormal stop"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (MoldLevelMm == MoldLevelMm and MoldLevelMm <= 3.4028234663852886e38 and MoldLevelMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "MoldLevelMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PrimaryLmin == PrimaryLmin and PrimaryLmin <= 3.4028234663852886e38 and PrimaryLmin >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "PrimaryLmin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SecondaryLmin == SecondaryLmin and SecondaryLmin <= 3.4028234663852886e38 and SecondaryLmin >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "SecondaryLmin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CastSpeedMmMin == CastSpeedMmMin and CastSpeedMmMin <= 3.4028234663852886e38 and CastSpeedMmMin >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "CastSpeedMmMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CastLengthMm == CastLengthMm and CastLengthMm <= 3.4028234663852886e38 and CastLengthMm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "CastLengthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MeltTempC == MeltTempC and MeltTempC <= 3.4028234663852886e38 and MeltTempC >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "MeltTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SurfaceC == SurfaceC and SurfaceC <= 3.4028234663852886e38 and SurfaceC >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "SurfaceC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (FeedLmin == FeedLmin and FeedLmin <= 3.4028234663852886e38 and FeedLmin >= -3.4028234663852886e38)",
+        "code": 907,
+        "meaning": "FeedLmin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "State in (10, 20, 30, 40, 50, 55, 60, 70) and (not (RecipeQualified and AlloyMatched and MoldQualified and PitClear and PitLevelOK and LubricationOK and MeasurementsValid and MeasurementAgeMs >= 0 and MeasurementAgeMs <= 500 and BatchId > 0) or BatchId != SelectedBatch)",
+        "code": 5,
+        "meaning": "process identity or measurement invalid"
+      },
+      {
+        "if": "State in (10, 20, 30, 40, 50, 55, 60, 70) and not (ProtectionReady and not ProtectionTrip and WaterCircuitPermitted and not WaterLeak and not BleedOut and DriveReady)",
+        "code": 6,
+        "meaning": "independent protection/water/drive conditions lost"
+      },
+      {
+        "if": "State in (20,30,40,50,55,60) and not (PrimaryLmin >= 50.0 and PrimaryLmin <= 80.0 and SecondaryLmin >= 100.0 and SecondaryLmin <= 140.0)",
+        "code": 7,
+        "meaning": "actual cooling outside qualified window"
+      },
+      {
+        "if": "State in (20,30,40) and (not MetalSupplyReady or not (MeltTempC >= 690.0 and MeltTempC <= 730.0))",
+        "code": 8,
+        "meaning": "feed service or melt temperature lost"
+      },
+      {
+        "if": "State in (20,30,40) and MoldLevelMm > 75.0",
+        "code": 9,
+        "meaning": "mold overfill"
+      },
+      {
+        "if": "State in (30,40) and (MoldLevelMm < 45.0 or not ShellEstablished)",
+        "code": 10,
+        "meaning": "low mold level or shell qualification lost"
+      },
+      {
+        "if": "State in (30,40,50) and CastSpeedMmMin > 100.0",
+        "code": 11,
+        "meaning": "withdrawal overspeed"
+      },
+      {
+        "if": "State in (30,40,50) and CastLengthMm > 220.0",
+        "code": 12,
+        "meaning": "support travel limit"
+      },
+      {
+        "if": "State == 50 and ElapsedMs >= 1000 and (not FeedClosed or not FeedStopped or FeedLmin > 0.01)",
+        "code": 13,
+        "meaning": "feed failed to close"
+      },
+      {
+        "if": "State == 60 and not (FeedClosed and FeedStopped and FeedLmin <= 0.01 and DriveStopped and CastSpeedMmMin <= 0.1)",
+        "code": 14,
+        "meaning": "actual stop lost during sustained cooling"
+      },
+      {
+        "if": "State in (55,60) and (not TailClear or not NoLiquidMetal)",
+        "code": 17,
+        "meaning": "tail or residual-liquid evidence lost"
+      },
+      {
+        "if": "State == 70 and (not (FeedClosed and FeedStopped and FeedLmin <= 0.01 and DriveStopped and CastSpeedMmMin <= 0.1) or not TailClear or not NoLiquidMetal or SurfaceC > 80.0 or not CoolingReleasePermit)",
+        "code": 15,
+        "meaning": "cold release evidence lost"
+      },
+      {
+        "if": "State == 70 and (RecordAlarm or (RecordStored and RecordBatchId != SelectedBatch))",
+        "code": 16,
+        "meaning": "record failure or wrong batch"
+      }
+    ],
+    "reset_guard": "(SafetyOK and ProtectionReady and not ProtectionTrip and not WaterLeak and not BleedOut and FeedClosed and FeedStopped and FeedLmin <= 0.01 and DriveStopped and CastSpeedMmMin <= 0.1 and NoLiquidMetal and SurfaceC <= 80.0 and CoolingReleasePermit and not WorkpiecePresent) and (MoldLevelMm == MoldLevelMm and MoldLevelMm <= 3.4028234663852886e38 and MoldLevelMm >= -3.4028234663852886e38) and (PrimaryLmin == PrimaryLmin and PrimaryLmin <= 3.4028234663852886e38 and PrimaryLmin >= -3.4028234663852886e38) and (SecondaryLmin == SecondaryLmin and SecondaryLmin <= 3.4028234663852886e38 and SecondaryLmin >= -3.4028234663852886e38) and (CastSpeedMmMin == CastSpeedMmMin and CastSpeedMmMin <= 3.4028234663852886e38 and CastSpeedMmMin >= -3.4028234663852886e38) and (CastLengthMm == CastLengthMm and CastLengthMm <= 3.4028234663852886e38 and CastLengthMm >= -3.4028234663852886e38) and (MeltTempC == MeltTempC and MeltTempC <= 3.4028234663852886e38 and MeltTempC >= -3.4028234663852886e38) and (SurfaceC == SurfaceC and SurfaceC <= 3.4028234663852886e38 and SurfaceC >= -3.4028234663852886e38) and (FeedLmin == FeedLmin and FeedLmin <= 3.4028234663852886e38 and FeedLmin >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "invariants": [
+      "not FeedEnable or (WaterSeen and PrimaryLmin >= 50.0 and PrimaryLmin <= 80.0 and SecondaryLmin >= 100.0 and SecondaryLmin <= 140.0 and MeltTempC >= 690.0 and MeltTempC <= 730.0 and RecipeQualified and AlloyMatched and MoldQualified and PitClear and PitLevelOK and LubricationOK and MeasurementsValid and MeasurementAgeMs >= 0 and MeasurementAgeMs <= 500 and BatchId > 0 and ProtectionReady and not ProtectionTrip and WaterCircuitPermitted and not WaterLeak and not BleedOut and DriveReady)",
+      "not WithdrawRequest or (Filled and ShellSeen and ShellEstablished and PrimaryLmin >= 50.0 and PrimaryLmin <= 80.0 and SecondaryLmin >= 100.0 and SecondaryLmin <= 140.0 and RecipeQualified and AlloyMatched and MoldQualified and PitClear and PitLevelOK and LubricationOK and MeasurementsValid and MeasurementAgeMs >= 0 and MeasurementAgeMs <= 500 and BatchId > 0 and ProtectionReady and not ProtectionTrip and WaterCircuitPermitted and not WaterLeak and not BleedOut and DriveReady)",
+      "not RecordRequest or (FeedOffSeen and TailSeen and ColdSeen and StoppedSeen and FeedClosed and FeedStopped and FeedLmin <= 0.01 and DriveStopped and CastSpeedMmMin <= 0.1 and NoLiquidMetal and SurfaceC <= 80.0 and CoolingReleasePermit)",
+      "not CastComplete or (Started and WaterSeen and Filled and ShellSeen and RunSeen and FeedOffSeen and TailSeen and ColdSeen and StoppedSeen and RecordSeen)",
+      "not Fault or (IndependentProtectionRequest and FeedCloseRequest and DriveStopRequest and not FeedEnable and not WithdrawRequest and not RecordRequest)",
+      "not (Fault and Started) or EmergencyProfileRequest",
+      "not CoolingRequest or (WaterCircuitPermitted and not WaterLeak and not BleedOut)",
+      "not HotHold or (FeedOffSeen and TailSeen and CoolingRequest)",
+      "LevelSetMm == 60.0 and SpeedSetMmMin >= 60.0 and SpeedSetMmMin <= 90.0"
+    ],
+    "temporal_profile": {
+      "kind": "continuous-process-v1",
+      "sustained_states": {
+        "60": "Tail cooling pending measured cold condition and independent release"
+      },
+      "termination_scope": "Fill, start, casting, tail withdrawal and record stages are bounded. Cold release is not assumed to eventually arrive."
+    },
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 150000,
+      "example_cross_section_m2": 0.03,
+      "example_target_mm": 120.0
+    },
+    "sources": [
+      "https://www.wagstaff.com/Wagstaff/Products/Automation.htm"
+    ],
+    "mechanism": "铝锭直接水冷半连续铸造：实测冷却建立→充型液位和独立壳资格→低速起铸→液位/下引/长度协调→实际断料→尾段下引→冷态释放前保持冷却→同炉次记录。漏水和漏铝由独立应急处置控制，不把普通冷却请求当作事故保护。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.wagstaff.com/Wagstaff/Products/Automation.htm"
+    ],
+    "source_supported_mechanism": [
+      "Wagstaff AutoCast documents mold cooling flow, casting speed and length, lubrication, metal-level control and pit-water monitoring as separate casting variables."
+    ],
+    "engineering_additions": [
+      "Engineering controller/simulation example, not a manufacturer casting practice:0.03m2 section,60mm mold level,60/90mm/min withdrawal,120mm target length,60/120L/min cooling and690–730C melt window. Short length exercises a full semi-continuous cycle without implying a production ingot recipe.",
+      "Liquid inventory follows integrated inlet minus withdrawn volume. Example independent metal-level inner loop commands feed from actual withdrawal and level error, capped at6L/min. PLC supervises and requests setpoints; it does not implement or prove inner-loop stability.",
+      "ShellEstablished, TailClear and NoLiquidMetal are independent qualified process interfaces. The simulator supplies illustrative values from liquid inventory; no solidification-front, latent-heat, shrinkage or metallurgical-quality proof is claimed.",
+      "Post-tail surface cooling uses an illustrative8s first-order thermal response. Surface<=80C alone cannot release cooling: actual feed/drive stop, independent no-liquid/tail evidence and cooling-release permission are also mandatory.",
+      "On faults, feed and drive requests are withdrawn and independent protection/emergency profile requested. Water leakage and bleed-out must not be handled by blindly retaining normal cooling. Site-specific leak response and physical protection are external to this example.",
+      "No final ingot quality release, automatic restart, mold gas system or caster-specific lubrication actuation is implemented. Qualified external equipment supplies those interfaces.",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

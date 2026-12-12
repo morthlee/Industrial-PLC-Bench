@@ -1,0 +1,40 @@
+{
+  "id": "eddy_current_thread_scan-d6da64037737",
+  "title": "攻丝后孔内全深度涡流螺纹检测",
+  "family": "eddy_current_thread_scan",
+  "root_family": "eddy_current_thread_scan",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 309,
+    "function_blocks": 2,
+    "declared_states": 13,
+    "declared_transitions": 25,
+    "sustained_states": 0,
+    "retained_process_latches": 3,
+    "input_scalars": 28,
+    "real_inputs": 2,
+    "output_scalars": 20,
+    "global_fault_guards": 26
+  },
+  "verification_counts": {
+    "functional_scenarios": 37,
+    "functional_scans": 1763,
+    "lean_trace_theorems": 38,
+    "lean_safety_theorems": 19,
+    "lean_projection_theorems": 29,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 16
+  },
+  "sha256": {
+    "contract.json": "5750dec63ece8b7a7d6dc127824d97a61eb9631d4f7f06f07be43e855f63b089",
+    "reference.st": "f0d3ac27ed560363bb0e6c5c5b81c831d87a6a423da9fd8ac2b11ff5b0a34407",
+    "vectors.txt.gz": "aaf79c9fab8c31b2c6a35ee1b550a2a08a8019c16c94d5e7850988052828b60a",
+    "model.smv": "f9ffc0dca5a824df2a2138e7e4504deaed6315c8835f5d65f9bc2a6012941f13"
+  }
+}

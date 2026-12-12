@@ -1,0 +1,40 @@
+{
+  "id": "spline_postpress_seating_gap-7c36841f213f",
+  "title": "花键压装后独立贴合间隙检测",
+  "family": "spline_postpress_seating_gap",
+  "root_family": "rotational_spline_alignment_press",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 569,
+    "function_blocks": 2,
+    "declared_states": 21,
+    "declared_transitions": 46,
+    "sustained_states": 0,
+    "retained_process_latches": 23,
+    "input_scalars": 61,
+    "real_inputs": 11,
+    "output_scalars": 24,
+    "global_fault_guards": 44
+  },
+  "verification_counts": {
+    "functional_scenarios": 141,
+    "functional_scans": 8663,
+    "lean_trace_theorems": 62,
+    "lean_safety_theorems": 32,
+    "lean_projection_theorems": 53,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 29
+  },
+  "sha256": {
+    "contract.json": "f5887551df4084b8eba3f8c2b7a30afff545d5a750b5ba79dd1ca8b9135b83ca",
+    "reference.st": "4de4dea28fb8907b2d60972cba76b9ba4f89f9f47b4b202bd5c3c2f427a006a5",
+    "vectors.txt.gz": "006e653cca18d38d8abeac85e80f3f48ca7ea92e58bc2120c80ee26a86eccd29",
+    "model.smv": "d474d0c940f2717ab4ae8d30a80618b357d0d4e09bd9c3fc20f03ed16407c498"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "fine_boring_gauge_diameter-012747fa686d",
+  "title": "精镗后单截面气动孔径检测",
+  "family": "fine_boring_gauge_diameter",
+  "root_family": "fine_boring",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 339,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 33,
+    "sustained_states": 0,
+    "retained_process_latches": 3,
+    "input_scalars": 29,
+    "real_inputs": 2,
+    "output_scalars": 22,
+    "global_fault_guards": 29
+  },
+  "verification_counts": {
+    "functional_scenarios": 36,
+    "functional_scans": 2039,
+    "lean_trace_theorems": 40,
+    "lean_safety_theorems": 26,
+    "lean_projection_theorems": 31,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 23
+  },
+  "sha256": {
+    "contract.json": "bf99016af9e6b60e7c166c6c2cf6538e3e1be22045a201ec5e0d333b1d393860",
+    "reference.st": "4de2aef0d190a52f9c91cb23513a8b2ec4b4b53f25bc8bb8e03bd79637f7c248",
+    "vectors.txt.gz": "3ae5d1ca08cd83631b2d96b4ddb5dbe023334f895d1d6adf9f8504ebb02fef4a",
+    "model.smv": "b5d91123d2a554bbc8a0020eed17126232685a8861c83eb0e6bfad0950480c63"
+  }
+}

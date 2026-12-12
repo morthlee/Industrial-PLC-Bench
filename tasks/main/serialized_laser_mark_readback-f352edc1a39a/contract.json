@@ -1,0 +1,675 @@
+{
+  "id": "serialized_laser_mark_readback-f352edc1a39a",
+  "title": "零件一次激光打码、序号锁定及独立内容质量读回",
+  "family": "serialized_laser_mark_readback",
+  "root_family": "serialized_laser_mark_readback",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "零件一次激光打码、序号锁定及独立内容质量读回（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：锁定本件预留序号并夹紧 → 独立新打码 → 实际停光/关快门并清空记录、激光头回零 → 独立新读码 → 实际内容等于本循环保存序号且质量等级合格 → 读码头实际回零 → 净空松夹；任一质量NOK隔离，不自动重打。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "PartLocated": "BOOL",
+    "FixtureQualified": "BOOL",
+    "DrawingQualified": "BOOL",
+    "MaterialQualified": "BOOL",
+    "BlankSurfaceVerified": "BOOL",
+    "SerialReserved": "BOOL",
+    "GuardLocked": "BOOL",
+    "ExtractionOK": "BOOL",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "MarkerReady": "BOOL",
+    "MarkerBusy": "BOOL",
+    "MarkerDone": "BOOL",
+    "MarkerAlarm": "BOOL",
+    "MarkerHeadHome": "BOOL",
+    "BeamOff": "BOOL",
+    "ShutterClosed": "BOOL",
+    "MarkRecordComplete": "BOOL",
+    "MarkAccepted": "BOOL",
+    "ReaderReady": "BOOL",
+    "ReaderBusy": "BOOL",
+    "ReaderDone": "BOOL",
+    "ReaderAlarm": "BOOL",
+    "ReaderHeadHome": "BOOL",
+    "ReaderMethodQualified": "BOOL",
+    "ReaderCalibrationValid": "BOOL",
+    "ReadRecordComplete": "BOOL",
+    "CodeReadable": "BOOL",
+    "GradeValid": "BOOL",
+    "HandlingPermission": "BOOL",
+    "JobSerial": "DINT",
+    "MarkResultSerial": "DINT",
+    "MarkResultRecipe": "DINT",
+    "ReaderJobSerial": "DINT",
+    "ReadSerial": "DINT",
+    "ReadResultRecipe": "DINT",
+    "CodeGrade": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "MarkExecute": "BOOL",
+    "MarkAck": "BOOL",
+    "MarkAbort": "BOOL",
+    "LaserInhibit": "BOOL",
+    "CloseShutterCmd": "BOOL",
+    "ReadExecute": "BOOL",
+    "ReadAck": "BOOL",
+    "ReadAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedSerial": "DINT",
+    "MarkRecipe": "DINT",
+    "ReadRecipe": "DINT"
+  },
+  "industrial_contract": {
+    "family": "serialized_laser_mark_readback",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "PartLocated": "BOOL",
+      "FixtureQualified": "BOOL",
+      "DrawingQualified": "BOOL",
+      "MaterialQualified": "BOOL",
+      "BlankSurfaceVerified": "BOOL",
+      "SerialReserved": "BOOL",
+      "GuardLocked": "BOOL",
+      "ExtractionOK": "BOOL",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "MarkerReady": "BOOL",
+      "MarkerBusy": "BOOL",
+      "MarkerDone": "BOOL",
+      "MarkerAlarm": "BOOL",
+      "MarkerHeadHome": "BOOL",
+      "BeamOff": "BOOL",
+      "ShutterClosed": "BOOL",
+      "MarkRecordComplete": "BOOL",
+      "MarkAccepted": "BOOL",
+      "ReaderReady": "BOOL",
+      "ReaderBusy": "BOOL",
+      "ReaderDone": "BOOL",
+      "ReaderAlarm": "BOOL",
+      "ReaderHeadHome": "BOOL",
+      "ReaderMethodQualified": "BOOL",
+      "ReaderCalibrationValid": "BOOL",
+      "ReadRecordComplete": "BOOL",
+      "CodeReadable": "BOOL",
+      "GradeValid": "BOOL",
+      "HandlingPermission": "BOOL",
+      "JobSerial": "DINT",
+      "MarkResultSerial": "DINT",
+      "MarkResultRecipe": "DINT",
+      "ReaderJobSerial": "DINT",
+      "ReadSerial": "DINT",
+      "ReadResultRecipe": "DINT",
+      "CodeGrade": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "MarkExecute": "BOOL",
+      "MarkAck": "BOOL",
+      "MarkAbort": "BOOL",
+      "LaserInhibit": "BOOL",
+      "CloseShutterCmd": "BOOL",
+      "ReadExecute": "BOOL",
+      "ReadAck": "BOOL",
+      "ReadAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedSerial": "DINT",
+      "MarkRecipe": "DINT",
+      "ReadRecipe": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "本件定位与空白表面已核验，锁定MES预留序号",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and PartLocated and FixtureQualified and DrawingQualified and MaterialQualified and GuardLocked and ReaderMethodQualified and ReaderCalibrationValid and SerialReserved and BlankSurfaceVerified and JobSerial > 0 and ClampOpen and not ClampClosed and MarkerReady and not MarkerBusy and not MarkerDone and ReaderReady and not ReaderBusy and not ReaderDone and BeamOff and ShutterClosed and MarkerHeadHome and ReaderHeadHome",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "MarkStarted": "False",
+              "MarkSeen": "False",
+              "MarkGood": "False",
+              "MarkCleared": "False",
+              "ReadStarted": "False",
+              "ReadSeen": "False",
+              "ReadGood": "False",
+              "ReadCleared": "False",
+              "Qualified": "False",
+              "RejectLatched": "False",
+              "ReleaseVerified": "False",
+              "HeldSerial": "JobSerial"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧已绑定序号的零件",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 20,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "只请求一次本件序号打码",
+        "transitions": [
+          {
+            "if": "MarkerBusy",
+            "goto": 25,
+            "set": {
+              "MarkStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "核对新打码记录的配方与序号，过程记录不代替读码",
+        "transitions": [
+          {
+            "if": "MarkerDone and not MarkerBusy and MarkAccepted",
+            "goto": 30,
+            "set": {
+              "MarkSeen": "True",
+              "MarkGood": "True"
+            }
+          },
+          {
+            "if": "MarkerDone and not MarkerBusy",
+            "goto": 30,
+            "set": {
+              "MarkSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "真实停光且快门关闭后应答打码记录",
+        "transitions": [
+          {
+            "if": "MarkerReady and not MarkerBusy and not MarkerDone and BeamOff and ShutterClosed",
+            "goto": 35,
+            "set": {
+              "MarkCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "激光头实际退出；过程NOK退出，不重复打码",
+        "transitions": [
+          {
+            "if": "MarkerReady and not MarkerBusy and not MarkerDone and BeamOff and ShutterClosed and MarkerHeadHome and ReaderHeadHome and RejectLatched",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "MarkerReady and not MarkerBusy and not MarkerDone and BeamOff and ShutterClosed and MarkerHeadHome and ReaderHeadHome and MarkGood and not RejectLatched",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "独立请求读取本件实际码内容与质量等级",
+        "transitions": [
+          {
+            "if": "ReaderBusy",
+            "goto": 45,
+            "set": {
+              "ReadStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "只接受完整新记录、实际序号一致且等级至少2",
+        "transitions": [
+          {
+            "if": "ReaderDone and not ReaderBusy and CodeReadable and ReadSerial == HeldSerial and CodeGrade >= 2.0",
+            "goto": 50,
+            "set": {
+              "ReadSeen": "True",
+              "ReadGood": "True",
+              "Qualified": "True"
+            }
+          },
+          {
+            "if": "ReaderDone and not ReaderBusy",
+            "goto": 50,
+            "set": {
+              "ReadSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "应答读码记录，测头可能仍在取件路径",
+        "transitions": [
+          {
+            "if": "ReaderReady and not ReaderBusy and not ReaderDone",
+            "goto": 55,
+            "set": {
+              "ReadCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "等待读码头真正回零，不以记录清除代替净空",
+        "transitions": [
+          {
+            "if": "ReaderReady and not ReaderBusy and not ReaderDone and ReaderHeadHome",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "所有路径重新确认停光、闭快门、双头回零及记录清空",
+        "transitions": [
+          {
+            "if": "MarkerReady and not MarkerBusy and not MarkerDone and ReaderReady and not ReaderBusy and not ReaderDone and BeamOff and ShutterClosed and MarkerHeadHome and ReaderHeadHome",
+            "goto": 75,
+            "set": {
+              "ReleaseVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "安全松夹后按打码和实际读码结果分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and Qualified and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "内容与质量合格，允许交接",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "打码或读码NOK隔离，不自动重打",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 70) or (State == 999 and Retained and not ClampOpen)",
+      "ClampOpenCmd": "State == 75 and MarkerReady and not MarkerBusy and not MarkerDone and ReaderReady and not ReaderBusy and not ReaderDone and BeamOff and ShutterClosed and MarkerHeadHome and ReaderHeadHome and HandlingPermission",
+      "MarkExecute": "State == 20 and WorkpiecePresent and ClampClosed and not ClampOpen and PartLocated and FixtureQualified and DrawingQualified and MaterialQualified and GuardLocked and ReaderMethodQualified and ReaderCalibrationValid and MarkerReady and not MarkerBusy and not MarkerDone and ReaderReady and not ReaderBusy and not ReaderDone and BeamOff and ShutterClosed and MarkerHeadHome and ReaderHeadHome and ExtractionOK and HeldSerial > 0",
+      "MarkAck": "State == 30 and BeamOff and ShutterClosed",
+      "MarkAbort": "State == 999",
+      "LaserInhibit": "State not in (20,25,30)",
+      "CloseShutterCmd": "State not in (20,25)",
+      "ReadExecute": "State == 40 and WorkpiecePresent and ClampClosed and not ClampOpen and PartLocated and FixtureQualified and DrawingQualified and MaterialQualified and GuardLocked and ReaderMethodQualified and ReaderCalibrationValid and MarkerReady and not MarkerBusy and not MarkerDone and ReaderReady and not ReaderBusy and not ReaderDone and BeamOff and ShutterClosed and MarkerHeadHome and ReaderHeadHome and MarkGood and MarkCleared",
+      "ReadAck": "State == 50",
+      "ReadAbort": "State == 999",
+      "RequestedSerial": "HeldSerial",
+      "MarkRecipe": "59",
+      "ReadRecipe": "60",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and MarkStarted)",
+      "UnloadPermit": "State in (90,91) and MarkerReady and not MarkerBusy and not MarkerDone and ReaderReady and not ReaderBusy and not ReaderDone and BeamOff and ShutterClosed and MarkerHeadHome and ReaderHeadHome and ClampOpen and not ClampClosed and HandlingPermission"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "MarkStarted": false,
+      "MarkSeen": false,
+      "MarkGood": false,
+      "MarkCleared": false,
+      "ReadStarted": false,
+      "ReadSeen": false,
+      "ReadGood": false,
+      "ReadCleared": false,
+      "Qualified": false,
+      "RejectLatched": false,
+      "ReleaseVerified": false,
+      "HeldSerial": 0
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled stop"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "scan period invalid"
+      },
+      {
+        "if": "not (CodeGrade == CodeGrade and CodeGrade <= 3.4028234663852886e38 and CodeGrade >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "CodeGrade is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "MarkerAlarm or ReaderAlarm",
+        "code": 5,
+        "meaning": "process controller alarm"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or MarkerBusy and MarkerDone or ReaderBusy and ReaderDone",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 70, 75) and (not WorkpiecePresent or not (PartLocated and FixtureQualified and DrawingQualified and MaterialQualified and GuardLocked and ReaderMethodQualified and ReaderCalibrationValid))",
+        "code": 7,
+        "meaning": "part or qualified setup lost"
+      },
+      {
+        "if": "State in (20, 25, 30, 35, 40, 45, 50, 55, 70) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "part retention lost"
+      },
+      {
+        "if": "MarkerBusy and State not in (20,25,30)",
+        "code": 9,
+        "meaning": "unrequested marker activity"
+      },
+      {
+        "if": "MarkerDone and State not in (25,30)",
+        "code": 10,
+        "meaning": "stale marking record"
+      },
+      {
+        "if": "State == 25 and not MarkerBusy and not MarkerDone",
+        "code": 11,
+        "meaning": "marking transaction disappeared"
+      },
+      {
+        "if": "MarkerDone and (not MarkRecordComplete or MarkResultRecipe != 59 or MarkResultSerial != HeldSerial)",
+        "code": 12,
+        "meaning": "incomplete marking record or wrong serial/recipe"
+      },
+      {
+        "if": "State in (20,25,30) and not ExtractionOK",
+        "code": 13,
+        "meaning": "fume extraction lost"
+      },
+      {
+        "if": "State not in (20,25,30,999) and (not BeamOff or not ShutterClosed)",
+        "code": 14,
+        "meaning": "emission outside marking phase"
+      },
+      {
+        "if": "State not in (20,25,30,35,999) and not MarkerHeadHome",
+        "code": 15,
+        "meaning": "marker head outside permitted motion"
+      },
+      {
+        "if": "ReaderBusy and State not in (40,45,50)",
+        "code": 16,
+        "meaning": "unrequested reading activity"
+      },
+      {
+        "if": "ReaderDone and State not in (45,50)",
+        "code": 17,
+        "meaning": "stale read result"
+      },
+      {
+        "if": "State == 45 and not ReaderBusy and not ReaderDone",
+        "code": 18,
+        "meaning": "reading transaction disappeared"
+      },
+      {
+        "if": "ReaderDone and (not ReadRecordComplete or not GradeValid or ReadResultRecipe != 60 or ReaderJobSerial != HeldSerial)",
+        "code": 19,
+        "meaning": "incomplete/ungraded or wrong-job reading"
+      },
+      {
+        "if": "State not in (40,45,50,55,999) and not ReaderHeadHome",
+        "code": 20,
+        "meaning": "reader head outside permitted motion"
+      },
+      {
+        "if": "CodeGrade < 0.0 or CodeGrade > 4.0",
+        "code": 21,
+        "meaning": "invalid grade range"
+      }
+    ],
+    "proof_invariants": [
+      "State not in (20, 25, 30, 35, 40, 45, 50, 55, 70) or Retained",
+      "State not in (10, 20, 25, 30, 35, 40, 45, 50, 55, 70, 75, 90, 91) or HeldSerial > 0",
+      "State not in (25, 30, 35, 40, 45, 50, 55, 70, 75, 90, 91) or MarkStarted",
+      "State not in (30, 35, 40, 45, 50, 55, 70, 75, 90, 91) or MarkSeen",
+      "State not in (35, 40, 45, 50, 55, 70, 75, 90, 91) or MarkCleared",
+      "State not in (40, 45, 50, 55) or MarkGood",
+      "State not in (45, 50, 55) or ReadStarted",
+      "State not in (50, 55) or ReadSeen",
+      "State not in (55,) or ReadCleared",
+      "State not in (75, 90, 91) or ReleaseVerified",
+      "State not in (30,35) or (MarkGood or RejectLatched)",
+      "State not in (10,20,25,30,35,40,45) or not Qualified",
+      "State not in (40,45) or not RejectLatched",
+      "State not in (50,55) or ((Qualified or RejectLatched) and not (Qualified and RejectLatched))",
+      "State not in (50,55) or (ReadGood or RejectLatched)",
+      "State not in (70,75,90,91) or RejectLatched or (MarkGood and ReadStarted and ReadSeen and ReadGood and ReadCleared and Qualified)",
+      "State != 90 or (Qualified and not RejectLatched and not Retained)",
+      "State != 91 or (RejectLatched and not Retained)"
+    ],
+    "reset_guard": "(SafetyOK and not MarkerAlarm and not ReaderAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and MarkerReady and not MarkerBusy and not MarkerDone and ReaderReady and not ReaderBusy and not ReaderDone and BeamOff and ShutterClosed and MarkerHeadHome and ReaderHeadHome) and (CodeGrade == CodeGrade and CodeGrade <= 3.4028234663852886e38 and CodeGrade >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampOpenCmd and ClampCloseCmd)",
+      "not MarkExecute or (WorkpiecePresent and ClampClosed and not ClampOpen and PartLocated and FixtureQualified and DrawingQualified and MaterialQualified and GuardLocked and ReaderMethodQualified and ReaderCalibrationValid and BeamOff and ShutterClosed and MarkerHeadHome and ReaderHeadHome and ExtractionOK and HeldSerial > 0)",
+      "not ReadExecute or (WorkpiecePresent and ClampClosed and not ClampOpen and PartLocated and FixtureQualified and DrawingQualified and MaterialQualified and GuardLocked and ReaderMethodQualified and ReaderCalibrationValid and BeamOff and ShutterClosed and MarkerHeadHome and ReaderHeadHome and MarkGood and MarkCleared)",
+      "not MarkAck or (BeamOff and ShutterClosed)",
+      "not ClampOpenCmd or (ReleaseVerified and BeamOff and ShutterClosed and MarkerHeadHome and ReaderHeadHome)",
+      "not UnloadPermit or (ReleaseVerified and BeamOff and ShutterClosed and MarkerHeadHome and ReaderHeadHome and not Retained)",
+      "not QualityOK or (HeldSerial > 0 and MarkStarted and MarkSeen and MarkGood and MarkCleared and ReadStarted and ReadSeen and ReadGood and ReadCleared and Qualified and not RejectLatched)",
+      "not (MarkExecute and ReadExecute)",
+      "not Fault or (MarkAbort and ReadAbort and LaserInhibit and CloseShutterCmd and not MarkExecute and not ReadExecute and not ClampOpenCmd)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "minimum_grade": 2.0,
+      "maximum_mark_attempts": 1,
+      "serial_domain": "positive signed DINT supplied and reserved by external MES"
+    },
+    "sources": [
+      "https://www.trumpf.com/en_SG/products/lasers/sensor-systems/visionline-for-marking/",
+      "https://www.keyence.com/landing/marker/lp_md-x_1069_02.jsp?suzNoRefer=1"
+    ],
+    "mechanism": "锁定本件预留序号并夹紧 → 独立新打码 → 实际停光/关快门并清空记录、激光头回零 → 独立新读码 → 实际内容等于本循环保存序号且质量等级合格 → 读码头实际回零 → 净空松夹；任一质量NOK隔离，不自动重打。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.trumpf.com/en_SG/products/lasers/sensor-systems/visionline-for-marking/",
+      "https://www.keyence.com/landing/marker/lp_md-x_1069_02.jsp?suzNoRefer=1"
+    ],
+    "source_supported_mechanism": [
+      "Marked code readability, actual content and quality can be checked after laser marking using a camera system"
+    ],
+    "engineering_additions": [
+      "Positive signed DINT serials are an explicit example identifier domain; the PLC stores the selected serial for the full cycle. MES uniqueness/reservation and blank-surface eligibility are trusted upstream prerequisites. Later changes of the offered JobSerial never change the in-flight marking/read request",
+      "Marker59 and reader60 are engineered transaction interfaces. A qualified laser controller owns focus, laser parameters, scan path and beam control; a qualified reader owns decoding, calibration and grade extraction. This ST neither implements arbitrary string parsing nor a safety-rated laser interlock",
+      "Marker acceptance is process evidence only. A separate fresh reader result must echo the requested job, report actual decoded serial equal to HeldSerial, valid grading, readability and grade at least2.0 on0-4 scale. This threshold and5000ms waits are engineering settings, not a supplier-specific recipe or claimed standards certification",
+      "Done is not beam-off, shutter closure or actual head clearance. All release paths independently check physical clearance. Quality NOK is quarantined without automatic overmarking or a second mark attempt; rework is an external qualified procedure",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

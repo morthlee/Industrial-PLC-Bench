@@ -1,0 +1,40 @@
+{
+  "id": "screw_presenter_handover-e3066efd5016",
+  "title": "螺钉真空拾取与接收鼻嘴机械交接",
+  "family": "screw_presenter_handover",
+  "root_family": "screw_presenter_handover",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 239,
+    "function_blocks": 2,
+    "declared_states": 12,
+    "declared_transitions": 22,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 20,
+    "real_inputs": 1,
+    "output_scalars": 15,
+    "global_fault_guards": 17
+  },
+  "verification_counts": {
+    "functional_scenarios": 21,
+    "functional_scans": 1202,
+    "lean_trace_theorems": 32,
+    "lean_safety_theorems": 16,
+    "lean_projection_theorems": 23,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 13
+  },
+  "sha256": {
+    "contract.json": "ebc0d27bc56e1c14895715b1aa551090e780b5593f4ef4af8b94b189908f51d5",
+    "reference.st": "3dad6f31dec5a80247cf6d52669d01d3199202aa66fb23cd7136b7e77dcf570e",
+    "vectors.txt.gz": "949c9ea41b971505ba09d2ecc7412b18147587dbbe0c5d0e167a77f8e8aae1cb",
+    "model.smv": "9e485532235ca48e18260232f28707c2d74c3eb8296787bf0b28133c96b1a285"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "indexed_through_bore_deburring-e54f05281df1",
+  "title": "双孔支架同夹装分度双侧去毛刺",
+  "family": "indexed_through_bore_deburring",
+  "root_family": "through_bore_front_back_deburring",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 491,
+    "function_blocks": 2,
+    "declared_states": 16,
+    "declared_transitions": 34,
+    "sustained_states": 0,
+    "retained_process_latches": 9,
+    "input_scalars": 33,
+    "real_inputs": 4,
+    "output_scalars": 24,
+    "global_fault_guards": 38
+  },
+  "verification_counts": {
+    "functional_scenarios": 67,
+    "functional_scans": 5521,
+    "lean_trace_theorems": 48,
+    "lean_safety_theorems": 28,
+    "lean_projection_theorems": 39,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 25
+  },
+  "sha256": {
+    "contract.json": "4882b17420727f393950f7c4c5124079a5b5c38f5e2b4b5d6a9617685d850dec",
+    "reference.st": "a8daadfded00343ff46100e53b303e00363ab17386234de9fa4725a058ebafaa",
+    "vectors.txt.gz": "16a772d0ae6f38f523823081b269bd15545452db6b749d4b26dfc0d4621c6c5f",
+    "model.smv": "69a33dd93bfb846ce1160f0fdc7f5acc7c9bd39647573f3904be972d4ed3d32e"
+  }
+}

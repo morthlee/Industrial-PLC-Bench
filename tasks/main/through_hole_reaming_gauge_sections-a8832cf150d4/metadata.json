@@ -1,0 +1,41 @@
+{
+  "id": "through_hole_reaming_gauge_sections-a8832cf150d4",
+  "title": "内冷通孔铰削及双截面尺寸检测",
+  "family": "through_hole_reaming_gauge_sections",
+  "root_family": "through_hole_reaming",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "upgrade_15_child"
+  ],
+  "metrics": {
+    "loc_noncomment": 393,
+    "function_blocks": 2,
+    "declared_states": 16,
+    "declared_transitions": 33,
+    "sustained_states": 0,
+    "retained_process_latches": 6,
+    "input_scalars": 38,
+    "real_inputs": 8,
+    "output_scalars": 22,
+    "global_fault_guards": 40
+  },
+  "verification_counts": {
+    "functional_scenarios": 72,
+    "functional_scans": 4068,
+    "lean_trace_theorems": 43,
+    "lean_safety_theorems": 29,
+    "lean_projection_theorems": 34,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 26
+  },
+  "sha256": {
+    "contract.json": "af395c0448d19c3be878cbd13770a437191bbb46f4dea8d13e9b434508f77268",
+    "reference.st": "eaaabbe991607f28634f93f1b44cfd0ac57ab0e74352bd5209084e1da88267a5",
+    "vectors.txt.gz": "42ccf5da3340ec3ed7b8ac0d7a822fc265c177bd51669ec5b254ff847a4a5f36",
+    "model.smv": "8ce73379234478832d426a28e435f244b6ee4accd3b2261e1b71bf00de8135f1"
+  }
+}

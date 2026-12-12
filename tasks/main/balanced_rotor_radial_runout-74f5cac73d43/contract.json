@@ -1,0 +1,1097 @@
+{
+  "id": "balanced_rotor_radial_runout-74f5cac73d43",
+  "title": "平衡转子径向跳动检查",
+  "family": "balanced_rotor_radial_runout",
+  "root_family": "disc_rotor_drill_balance",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "平衡转子径向跳动检查（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：盘形转子装夹 → 新旋转测量 → 初始合格直接放行；超限时核对本件允许去重方案 → 独立角向定位/角锁 → 限深钻削一次 → 实际退刀和主轴停止 → 解角锁 → 新旋转复测 → 真正停转清空后松夹；复测NOK隔离，禁止自动再次钻削。 平衡合格后保留装夹基准，新转一圈测径向跳动；NOK不得重钻。每次实际停转、记录清除、测头退出后才可最终松夹。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "RotorSeated": "BOOL",
+    "AdapterQualified": "BOOL",
+    "DrawingQualified": "BOOL",
+    "MethodQualified": "BOOL",
+    "CalibrationValid": "BOOL",
+    "GuardLocked": "BOOL",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RotorStopped": "BOOL",
+    "RotorLocked": "BOOL",
+    "IndexInPosition": "BOOL",
+    "ToolHome": "BOOL",
+    "DrillStopped": "BOOL",
+    "ExtractionOK": "BOOL",
+    "RecordComplete": "BOOL",
+    "SpeedWindowValid": "BOOL",
+    "MeasurementStable": "BOOL",
+    "PlanAvailable": "BOOL",
+    "PlanBoundToCurrentRotor": "BOOL",
+    "DrillComplete": "BOOL",
+    "DepthWithinPlan": "BOOL",
+    "HandlingPermission": "BOOL",
+    "ResultStep": "DINT",
+    "ResultRecipe": "DINT",
+    "ResidualGmm": "REAL",
+    "PlanAngleDeg": "REAL",
+    "PlanDepthMm": "REAL",
+    "ActualDepthMm": "REAL",
+    "GeoReady": "BOOL",
+    "GeoBusy": "BOOL",
+    "GeoDone": "BOOL",
+    "GeoAlarm": "BOOL",
+    "GeoHeadHome": "BOOL",
+    "GeoMethodQualified": "BOOL",
+    "GeoCalibrationValid": "BOOL",
+    "DatumQualified": "BOOL",
+    "GeoCoverageComplete": "BOOL",
+    "GeoSpeedValid": "BOOL",
+    "GeoRecordComplete": "BOOL",
+    "GeoRecipe": "DINT",
+    "GeoFeature": "DINT",
+    "RunoutMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "UnlockRotorCmd": "BOOL",
+    "RotationInhibit": "BOOL",
+    "DrillingInhibit": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedStep": "DINT",
+    "RequestedRecipe": "DINT",
+    "GeoExecute": "BOOL",
+    "GeoAck": "BOOL",
+    "GeoAbort": "BOOL",
+    "GeoRequest": "DINT",
+    "GeoRequestedRecipe": "DINT"
+  },
+  "industrial_contract": {
+    "family": "balanced_rotor_radial_runout",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "RotorSeated": "BOOL",
+      "AdapterQualified": "BOOL",
+      "DrawingQualified": "BOOL",
+      "MethodQualified": "BOOL",
+      "CalibrationValid": "BOOL",
+      "GuardLocked": "BOOL",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RotorStopped": "BOOL",
+      "RotorLocked": "BOOL",
+      "IndexInPosition": "BOOL",
+      "ToolHome": "BOOL",
+      "DrillStopped": "BOOL",
+      "ExtractionOK": "BOOL",
+      "RecordComplete": "BOOL",
+      "SpeedWindowValid": "BOOL",
+      "MeasurementStable": "BOOL",
+      "PlanAvailable": "BOOL",
+      "PlanBoundToCurrentRotor": "BOOL",
+      "DrillComplete": "BOOL",
+      "DepthWithinPlan": "BOOL",
+      "HandlingPermission": "BOOL",
+      "ResultStep": "DINT",
+      "ResultRecipe": "DINT",
+      "ResidualGmm": "REAL",
+      "PlanAngleDeg": "REAL",
+      "PlanDepthMm": "REAL",
+      "ActualDepthMm": "REAL",
+      "GeoReady": "BOOL",
+      "GeoBusy": "BOOL",
+      "GeoDone": "BOOL",
+      "GeoAlarm": "BOOL",
+      "GeoHeadHome": "BOOL",
+      "GeoMethodQualified": "BOOL",
+      "GeoCalibrationValid": "BOOL",
+      "DatumQualified": "BOOL",
+      "GeoCoverageComplete": "BOOL",
+      "GeoSpeedValid": "BOOL",
+      "GeoRecordComplete": "BOOL",
+      "GeoRecipe": "DINT",
+      "GeoFeature": "DINT",
+      "RunoutMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "UnlockRotorCmd": "BOOL",
+      "RotationInhibit": "BOOL",
+      "DrillingInhibit": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedStep": "DINT",
+      "RequestedRecipe": "DINT",
+      "GeoExecute": "BOOL",
+      "GeoAck": "BOOL",
+      "GeoAbort": "BOOL",
+      "GeoRequest": "DINT",
+      "GeoRequestedRecipe": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "盘形转子定位于合格适配器，确认全部运动已停止",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and RotorSeated and AdapterQualified and DrawingQualified and MethodQualified and CalibrationValid and GuardLocked and ClampOpen and not ClampClosed and UnitReady and not UnitBusy and not UnitDone and RotorStopped and not RotorLocked and ToolHome and DrillStopped and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome and AdapterQualified and DrawingQualified and MethodQualified and CalibrationValid and GuardLocked and GeoMethodQualified and GeoCalibrationValid and DatumQualified",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "InitialStarted": "False",
+              "InitialSeen": "False",
+              "InitialCleared": "False",
+              "InitialGood": "False",
+              "PlanAuthorized": "False",
+              "IndexStarted": "False",
+              "IndexSeen": "False",
+              "IndexCleared": "False",
+              "DrillStarted": "False",
+              "DrillSeen": "False",
+              "DrillCleared": "False",
+              "CheckStarted": "False",
+              "CheckSeen": "False",
+              "CheckCleared": "False",
+              "ReleaseVerified": "False",
+              "Qualified": "False",
+              "RejectLatched": "False",
+              "RadialStarted": "False",
+              "RadialSeen": "False",
+              "RadialGood": "False",
+              "RadialCleared": "False",
+              "AxialStarted": "False",
+              "AxialSeen": "False",
+              "AxialGood": "False",
+              "AxialCleared": "False",
+              "GeometryComplete": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧转子，测量和校正期间保留夹持",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 20,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "新测量旋转请求，禁止校正钻头进入",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 25,
+            "set": {
+              "InitialStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "接收完整稳定的本件不平衡结果",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and ResidualGmm <= 1.0",
+            "goto": 30,
+            "set": {
+              "InitialSeen": "True",
+              "InitialGood": "True",
+              "Qualified": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy and PlanAvailable and PlanBoundToCurrentRotor and PlanDepthMm > 0.0 and PlanDepthMm <= 2.0 and PlanAngleDeg >= 0.0 and PlanAngleDeg < 360.0",
+            "goto": 30,
+            "set": {
+              "InitialSeen": "True",
+              "PlanAuthorized": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 30,
+            "set": {
+              "InitialSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "实际停转后应答首次结果；不将Done当作停转",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone and RotorStopped",
+            "goto": 40,
+            "set": {
+              "InitialCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "初始合格免切削；超出可校正范围隔离；其余只允许一次校正",
+        "transitions": [
+          {
+            "if": "InitialGood or RejectLatched",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "PlanAuthorized and not Qualified and not RejectLatched",
+            "goto": 45,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "刀具退回、主轴停止后请求角向定位",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 46,
+            "set": {
+              "IndexStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "46": {
+        "name": "等待本件校正角定位与机械角锁",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 47,
+            "set": {
+              "IndexSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "146"
+            }
+          }
+        ]
+      },
+      "47": {
+        "name": "清除定位记录",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 48,
+            "set": {
+              "IndexCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "147"
+            }
+          }
+        ]
+      },
+      "48": {
+        "name": "独立确认定位到位、角锁和零速",
+        "transitions": [
+          {
+            "if": "RotorStopped and RotorLocked and IndexInPosition and ToolHome and DrillStopped",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "148"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "请求一次限定深度钻削去重",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 51,
+            "set": {
+              "DrillStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "51": {
+        "name": "钻削完成记录不是平衡合格证据",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 52,
+            "set": {
+              "DrillSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "151"
+            }
+          }
+        ]
+      },
+      "52": {
+        "name": "应答钻削记录，继续等待真实退刀",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 55,
+            "set": {
+              "DrillCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "152"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "确认钻头物理退回及钻削主轴停止",
+        "transitions": [
+          {
+            "if": "ToolHome and DrillStopped and RotorStopped",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "刀具净空后释放角向锁，准备新测量",
+        "transitions": [
+          {
+            "if": "not RotorLocked and RotorStopped and ToolHome and DrillStopped",
+            "goto": 65,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "校正后必须发起独立的新测量旋转",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 66,
+            "set": {
+              "CheckStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "66": {
+        "name": "按新完整测量判定残余不平衡，不自动重复钻削",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and ResidualGmm <= 1.0",
+            "goto": 67,
+            "set": {
+              "CheckSeen": "True",
+              "Qualified": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 67,
+            "set": {
+              "CheckSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "166"
+            }
+          }
+        ]
+      },
+      "67": {
+        "name": "实际停转后应答复测记录",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone and RotorStopped",
+            "goto": 70,
+            "set": {
+              "CheckCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "167"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "所有路径独立核对停转、退刀、角锁解除和控制器清空",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone and RotorStopped and not RotorLocked and ToolHome and DrillStopped and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome and RejectLatched",
+            "goto": 75,
+            "set": {
+              "ReleaseVerified": "True"
+            }
+          },
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone and RotorStopped and not RotorLocked and ToolHome and DrillStopped and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome and Qualified and not RejectLatched and GeometryComplete",
+            "goto": 75,
+            "set": {
+              "ReleaseVerified": "True"
+            }
+          },
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone and RotorStopped and not RotorLocked and ToolHome and DrillStopped and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome and Qualified and not RejectLatched and not GeometryComplete",
+            "goto": 200,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "安全净空后松夹并按完整结果分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and Qualified and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "残余不平衡合格，允许取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "无允许去重方案或一次校正后仍不合格，隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "200": {
+        "name": "保持原装夹基准，发起独立径向跳动整圈扫描",
+        "transitions": [
+          {
+            "if": "GeoBusy",
+            "goto": 205,
+            "set": {
+              "RadialStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "205": {
+        "name": "用新完整径向TIR判定，平衡合格不代替几何合格",
+        "transitions": [
+          {
+            "if": "GeoDone and not GeoBusy and RunoutMm <= 0.05",
+            "goto": 210,
+            "set": {
+              "RadialSeen": "True",
+              "RadialGood": "True"
+            }
+          },
+          {
+            "if": "GeoDone and not GeoBusy",
+            "goto": 210,
+            "set": {
+              "RadialSeen": "True",
+              "RejectLatched": "True",
+              "Qualified": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "305"
+            }
+          }
+        ]
+      },
+      "210": {
+        "name": "实际停转才应答径向记录，测头可能尚未退出",
+        "transitions": [
+          {
+            "if": "GeoReady and not GeoBusy and not GeoDone and RotorStopped",
+            "goto": 220,
+            "set": {
+              "RadialCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "310"
+            }
+          }
+        ]
+      },
+      "220": {
+        "name": "径向测头物理退出才交回最终松夹检查",
+        "transitions": [
+          {
+            "if": "GeoReady and not GeoBusy and not GeoDone and GeoHeadHome and RotorStopped and not RotorLocked and ToolHome and DrillStopped",
+            "goto": 70,
+            "set": {
+              "GeometryComplete": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "320"
+            }
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "(State in (10, 20, 25, 30, 40, 45, 46, 47, 48, 50, 51, 52, 55, 60, 65, 66, 67, 70) or (State == 999 and Retained and not ClampOpen)) or State in (200, 205, 210, 220)",
+      "ClampOpenCmd": "State == 75 and UnitReady and not UnitBusy and not UnitDone and RotorStopped and not RotorLocked and ToolHome and DrillStopped and HandlingPermission and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome",
+      "UnitExecute": "State in (20,45,50,65) and WorkpiecePresent and ClampClosed and not ClampOpen and RotorSeated and AdapterQualified and DrawingQualified and MethodQualified and CalibrationValid and GuardLocked and UnitReady and not UnitBusy and not UnitDone and RotorStopped and ToolHome and DrillStopped and (State not in (20,65) or not RotorLocked) and (State != 45 or (PlanAuthorized and PlanAvailable and PlanBoundToCurrentRotor and PlanDepthMm > 0.0 and PlanDepthMm <= 2.0 and PlanAngleDeg >= 0.0 and PlanAngleDeg < 360.0)) and (State != 50 or (IndexSeen and IndexCleared and RotorLocked and IndexInPosition and ExtractionOK and PlanAvailable and PlanBoundToCurrentRotor and PlanDepthMm > 0.0 and PlanDepthMm <= 2.0 and PlanAngleDeg >= 0.0 and PlanAngleDeg < 360.0)) and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome",
+      "UnitAck": "State in (47,52) or (State in (30,67) and RotorStopped)",
+      "UnitAbort": "State == 999",
+      "UnlockRotorCmd": "State == 60 and UnitReady and not UnitBusy and not UnitDone and RotorStopped and ToolHome and DrillStopped",
+      "RotationInhibit": "(State not in (20,25,30,45,46,47,65,66,67)) and State not in (200, 205, 210)",
+      "DrillingInhibit": "State not in (50,51,52,55)",
+      "RequestedStep": "1 if State in (20, 25, 30, 40) else 2 if State in (45, 46, 47, 48) else 3 if State in (50, 51, 52, 55, 60) else 4 if State in (65, 66, 67) else 0",
+      "RequestedRecipe": "57",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and InitialStarted)",
+      "UnloadPermit": "State in (90,91) and UnitReady and not UnitBusy and not UnitDone and RotorStopped and not RotorLocked and ToolHome and DrillStopped and ClampOpen and not ClampClosed and HandlingPermission and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome",
+      "GeoExecute": "State in (200,) and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome and UnitReady and not UnitBusy and not UnitDone and WorkpiecePresent and RotorSeated and ClampClosed and not ClampOpen and AdapterQualified and DrawingQualified and MethodQualified and CalibrationValid and GuardLocked and GeoMethodQualified and GeoCalibrationValid and DatumQualified and RotorStopped and not RotorLocked and ToolHome and DrillStopped",
+      "GeoAck": "State in (210,) and RotorStopped",
+      "GeoAbort": "State == 999",
+      "GeoRequest": "1 if State in (200,205,210,220) else 2 if State in (230,235,240,250) else 0",
+      "GeoRequestedRecipe": "58"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "InitialStarted": false,
+      "InitialSeen": false,
+      "InitialCleared": false,
+      "InitialGood": false,
+      "PlanAuthorized": false,
+      "IndexStarted": false,
+      "IndexSeen": false,
+      "IndexCleared": false,
+      "DrillStarted": false,
+      "DrillSeen": false,
+      "DrillCleared": false,
+      "CheckStarted": false,
+      "CheckSeen": false,
+      "CheckCleared": false,
+      "ReleaseVerified": false,
+      "Qualified": false,
+      "RejectLatched": false,
+      "RadialStarted": false,
+      "RadialSeen": false,
+      "RadialGood": false,
+      "RadialCleared": false,
+      "AxialStarted": false,
+      "AxialSeen": false,
+      "AxialGood": false,
+      "AxialCleared": false,
+      "GeometryComplete": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled stop"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "scan period invalid"
+      },
+      {
+        "if": "not (ResidualGmm == ResidualGmm and ResidualGmm <= 3.4028234663852886e38 and ResidualGmm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ResidualGmm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PlanAngleDeg == PlanAngleDeg and PlanAngleDeg <= 3.4028234663852886e38 and PlanAngleDeg >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "PlanAngleDeg is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PlanDepthMm == PlanDepthMm and PlanDepthMm <= 3.4028234663852886e38 and PlanDepthMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "PlanDepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ActualDepthMm == ActualDepthMm and ActualDepthMm <= 3.4028234663852886e38 and ActualDepthMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "ActualDepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RunoutMm == RunoutMm and RunoutMm <= 3.4028234663852886e38 and RunoutMm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "RunoutMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "UnitAlarm",
+        "code": 5,
+        "meaning": "dedicated balancing controller alarm"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or UnitBusy and UnitDone",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 40, 45, 46, 47, 48, 50, 51, 52, 55, 60, 65, 66, 67, 70, 75) and (not WorkpiecePresent or not (RotorSeated and AdapterQualified and DrawingQualified and MethodQualified and CalibrationValid and GuardLocked))",
+        "code": 7,
+        "meaning": "rotor or qualified setup lost"
+      },
+      {
+        "if": "State in (20, 25, 30, 40, 45, 46, 47, 48, 50, 51, 52, 55, 60, 65, 66, 67, 70) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "work holding lost"
+      },
+      {
+        "if": "UnitBusy and State not in (20,25,30,45,46,47,50,51,52,65,66,67)",
+        "code": 9,
+        "meaning": "unsolicited controller operation"
+      },
+      {
+        "if": "UnitDone and State not in (25,30,46,47,51,52,66,67)",
+        "code": 10,
+        "meaning": "stale result without new request"
+      },
+      {
+        "if": "State in (25,46,51,66) and not UnitBusy and not UnitDone",
+        "code": 11,
+        "meaning": "transaction disappeared"
+      },
+      {
+        "if": "UnitDone and State in (25,30,46,47,51,52,66,67) and (ResultRecipe != 57 or not RecordComplete)",
+        "code": 12,
+        "meaning": "wrong or incomplete record"
+      },
+      {
+        "if": "UnitDone and ((State in (25,30) and ResultStep != 1) or (State in (46,47) and ResultStep != 2) or (State in (51,52) and ResultStep != 3) or (State in (66,67) and ResultStep != 4))",
+        "code": 13,
+        "meaning": "wrong operation result"
+      },
+      {
+        "if": "UnitDone and State in (25,30,66,67) and (not SpeedWindowValid or not MeasurementStable)",
+        "code": 14,
+        "meaning": "invalid spin measurement window"
+      },
+      {
+        "if": "State in (45,46,47,48,50,51,52,55,60) and not (PlanAvailable and PlanBoundToCurrentRotor and PlanDepthMm > 0.0 and PlanDepthMm <= 2.0 and PlanAngleDeg >= 0.0 and PlanAngleDeg < 360.0)",
+        "code": 15,
+        "meaning": "current rotor correction plan lost or changed"
+      },
+      {
+        "if": "State in (50,51,52,55) and (not RotorStopped or not RotorLocked or not IndexInPosition)",
+        "code": 16,
+        "meaning": "rotor not locked at drilling angle"
+      },
+      {
+        "if": "State in (50,51,52) and not ExtractionOK",
+        "code": 17,
+        "meaning": "chip extraction lost"
+      },
+      {
+        "if": "UnitDone and State in (46,47) and (not RotorStopped or not RotorLocked or not IndexInPosition)",
+        "code": 18,
+        "meaning": "index record without physical lock"
+      },
+      {
+        "if": "UnitDone and State in (51,52) and (not DrillComplete or not DepthWithinPlan or ActualDepthMm <= 0.0 or ActualDepthMm > 2.0)",
+        "code": 19,
+        "meaning": "drilling record invalid or excessive material removal"
+      },
+      {
+        "if": "State not in (50,51,52,55,999) and (not ToolHome or not DrillStopped)",
+        "code": 20,
+        "meaning": "drill outside allowed operation"
+      },
+      {
+        "if": "State not in (20, 25, 30, 45, 46, 47, 65, 66, 67, 999, 200, 205, 210) and not RotorStopped",
+        "code": 21,
+        "meaning": "unexpected rotor rotation"
+      },
+      {
+        "if": "State in (20,25,30,65,66,67) and RotorLocked",
+        "code": 22,
+        "meaning": "measuring with angle lock engaged"
+      },
+      {
+        "if": "State in (0,10,75,90,91) and not (RotorStopped and not RotorLocked and ToolHome and DrillStopped)",
+        "code": 23,
+        "meaning": "access region not clear"
+      },
+      {
+        "if": "ResidualGmm < 0.0 or ResidualGmm > 100.0 or PlanDepthMm < 0.0 or PlanDepthMm > 10.0 or PlanAngleDeg < 0.0 or PlanAngleDeg > 360.0 or ActualDepthMm < 0.0 or ActualDepthMm > 10.0",
+        "code": 24,
+        "meaning": "measurement outside qualified instrument range"
+      },
+      {
+        "if": "GeoAlarm",
+        "code": 700,
+        "meaning": "geometry controller alarm"
+      },
+      {
+        "if": "GeoBusy and GeoDone",
+        "code": 701,
+        "meaning": "contradictory geometry record"
+      },
+      {
+        "if": "GeoBusy and State not in (200, 205, 210)",
+        "code": 702,
+        "meaning": "unrequested geometry rotation"
+      },
+      {
+        "if": "GeoDone and State not in (205, 210)",
+        "code": 703,
+        "meaning": "stale geometry result"
+      },
+      {
+        "if": "State in (205,) and not GeoBusy and not GeoDone",
+        "code": 704,
+        "meaning": "geometry acquisition disappeared"
+      },
+      {
+        "if": "State in (200, 205, 210, 220) and (not (WorkpiecePresent and RotorSeated and ClampClosed and not ClampOpen) or not (AdapterQualified and DrawingQualified and MethodQualified and CalibrationValid and GuardLocked and GeoMethodQualified and GeoCalibrationValid and DatumQualified) or not (UnitReady and not UnitBusy and not UnitDone) or not ToolHome or not DrillStopped or RotorLocked)",
+        "code": 705,
+        "meaning": "holding, qualified datum, independent unit idle or drill clearance lost"
+      },
+      {
+        "if": "GeoDone and (GeoRecipe != 58 or not GeoRecordComplete or not GeoCoverageComplete or not GeoSpeedValid)",
+        "code": 706,
+        "meaning": "wrong/incomplete geometry record or incomplete rotational coverage"
+      },
+      {
+        "if": "GeoDone and ((State in (205,210) and GeoFeature != 1) or (State in (235,240) and GeoFeature != 2))",
+        "code": 707,
+        "meaning": "wrong measured feature"
+      },
+      {
+        "if": "State not in (200, 205, 210, 220, 999) and not (GeoReady and not GeoBusy and not GeoDone and GeoHeadHome)",
+        "code": 708,
+        "meaning": "geometry head or record not clear"
+      },
+      {
+        "if": "RunoutMm < 0.0 or RunoutMm > 1.0",
+        "code": 709,
+        "meaning": "outside calibrated runout range"
+      }
+    ],
+    "proof_invariants": [
+      "State not in (20, 25, 30, 40, 45, 46, 47, 48, 50, 51, 52, 55, 60, 65, 66, 67, 70) or Retained",
+      "State not in (25, 30, 40, 45, 46, 47, 48, 50, 51, 52, 55, 60, 65, 66, 67, 70, 75, 90, 91) or InitialStarted",
+      "State not in (30, 40, 45, 46, 47, 48, 50, 51, 52, 55, 60, 65, 66, 67, 70, 75, 90, 91) or InitialSeen",
+      "State not in (40, 45, 46, 47, 48, 50, 51, 52, 55, 60, 65, 66, 67, 70, 75, 90, 91) or InitialCleared",
+      "State not in (45, 46, 47, 48, 50, 51, 52, 55, 60, 65, 66, 67) or PlanAuthorized",
+      "State not in (46, 47, 48, 50, 51, 52, 55, 60, 65, 66, 67) or IndexStarted",
+      "State not in (47, 48, 50, 51, 52, 55, 60, 65, 66, 67) or IndexSeen",
+      "State not in (48, 50, 51, 52, 55, 60, 65, 66, 67) or IndexCleared",
+      "State not in (51, 52, 55, 60, 65, 66, 67) or DrillStarted",
+      "State not in (52, 55, 60, 65, 66, 67) or DrillSeen",
+      "State not in (55, 60, 65, 66, 67) or DrillCleared",
+      "State not in (66, 67) or CheckStarted",
+      "State not in (67,) or CheckSeen",
+      "State not in (75, 90, 91) or ReleaseVerified",
+      "State not in (45,46,47,48,50,51,52,55,60,65,66) or (not Qualified and not RejectLatched and not InitialGood)",
+      "State != 67 or ((Qualified or RejectLatched) and not (Qualified and RejectLatched) and not InitialGood)",
+      "State not in (70,75,90,91) or (InitialGood or RejectLatched or (PlanAuthorized and DrillSeen and DrillCleared and CheckStarted and CheckSeen and CheckCleared and Qualified))",
+      "State != 90 or (Qualified and not RejectLatched and not Retained)",
+      "State != 91 or (RejectLatched and not Retained)",
+      "State not in (200, 205, 210, 220) or (InitialStarted and InitialSeen and InitialCleared and Retained and (InitialGood or (PlanAuthorized and DrillSeen and DrillCleared and CheckStarted and CheckSeen and CheckCleared)))",
+      "State not in (200, 205, 210, 220) or ((Qualified or RejectLatched) and not (Qualified and RejectLatched))",
+      "State not in (10,20,25,30,40,45,46,47,48,50,51,52,55,60,65,66,67) or not GeometryComplete",
+      "State not in (200,205) or (Qualified and not RejectLatched)",
+      "State not in (205, 210, 220) or RadialStarted",
+      "State not in (210, 220) or (RadialSeen and (RadialGood or RejectLatched))",
+      "State not in (220,) or RadialCleared",
+      "State not in (70,75,90) or not GeometryComplete or RejectLatched or (RadialStarted and RadialSeen and RadialGood and RadialCleared)",
+      "State not in (75,90) or RejectLatched or GeometryComplete"
+    ],
+    "reset_guard": "(SafetyOK and not UnitAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and UnitReady and not UnitBusy and not UnitDone and RotorStopped and not RotorLocked and ToolHome and DrillStopped and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome and not GeoAlarm) and (ResidualGmm == ResidualGmm and ResidualGmm <= 3.4028234663852886e38 and ResidualGmm >= -3.4028234663852886e38) and (PlanAngleDeg == PlanAngleDeg and PlanAngleDeg <= 3.4028234663852886e38 and PlanAngleDeg >= -3.4028234663852886e38) and (PlanDepthMm == PlanDepthMm and PlanDepthMm <= 3.4028234663852886e38 and PlanDepthMm >= -3.4028234663852886e38) and (ActualDepthMm == ActualDepthMm and ActualDepthMm <= 3.4028234663852886e38 and ActualDepthMm >= -3.4028234663852886e38) and (RunoutMm == RunoutMm and RunoutMm <= 3.4028234663852886e38 and RunoutMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampOpenCmd and ClampCloseCmd)",
+      "not UnitExecute or (WorkpiecePresent and ClampClosed and not ClampOpen and RotorSeated and AdapterQualified and DrawingQualified and MethodQualified and CalibrationValid and GuardLocked and RotorStopped and ToolHome and DrillStopped)",
+      "not (UnitExecute and RequestedStep == 3) or (PlanAuthorized and IndexSeen and IndexCleared and RotorLocked and IndexInPosition and ExtractionOK)",
+      "not (UnitExecute and RequestedStep == 4) or (DrillSeen and DrillCleared and not RotorLocked)",
+      "not UnlockRotorCmd or (DrillSeen and DrillCleared and RotorStopped and ToolHome and DrillStopped)",
+      "not ClampOpenCmd or (ReleaseVerified and RotorStopped and not RotorLocked and ToolHome and DrillStopped)",
+      "not UnloadPermit or (ReleaseVerified and RotorStopped and not RotorLocked and ToolHome and DrillStopped and not Retained)",
+      "not QualityOK or (InitialSeen and InitialCleared and Qualified and not RejectLatched)",
+      "not QualityOK or InitialGood or (PlanAuthorized and DrillSeen and CheckStarted and CheckSeen and CheckCleared)",
+      "not Fault or (UnitAbort and RotationInhibit and DrillingInhibit and not UnitExecute and not ClampOpenCmd)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd",
+      "not GeoExecute or (WorkpiecePresent and RotorSeated and ClampClosed and not ClampOpen and AdapterQualified and DrawingQualified and MethodQualified and CalibrationValid and GuardLocked and GeoMethodQualified and GeoCalibrationValid and DatumQualified and RotorStopped and not RotorLocked and ToolHome and DrillStopped and UnitReady and not UnitBusy and not UnitDone)",
+      "State not in (200, 205, 210, 220) or (not UnitExecute and not ClampOpenCmd and not UnloadPermit and DrillingInhibit)",
+      "not QualityOK or (GeometryComplete and RadialStarted and RadialSeen and RadialGood and RadialCleared)",
+      "not ClampOpenCmd or (GeoReady and not GeoBusy and not GeoDone and GeoHeadHome and (RejectLatched or GeometryComplete))",
+      "not Fault or (GeoAbort and not GeoExecute)",
+      "not GeoAck or RotorStopped"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "residual_limit_gmm": 1.0,
+      "maximum_drill_depth_mm": 2.0,
+      "maximum_corrections": 1,
+      "radial_tir_limit_mm": 0.05,
+      "axial_tir_required": false,
+      "axial_tir_limit_mm": 0.03
+    },
+    "sources": [
+      "https://www.schenck-rotec.co.il/products/product-catalog/product-details/en-150-svm-151-svm-350-svm-550-svm.html",
+      "https://www.schenck-rotec.com/fileadmin/Downloads/1._Products/EN/1.1Manual_Balancing_Machines/1.1.2_HM/Schenck_HM6-HM80_RM2531-2_en.pdf",
+      "https://www.schenck-rotec.co.il/products/product-catalog/product-details/en-gs-1000.html"
+    ],
+    "mechanism": "盘形转子装夹 → 新旋转测量 → 初始合格直接放行；超限时核对本件允许去重方案 → 独立角向定位/角锁 → 限深钻削一次 → 实际退刀和主轴停止 → 解角锁 → 新旋转复测 → 真正停转清空后松夹；复测NOK隔离，禁止自动再次钻削。 平衡合格后保留装夹基准，新转一圈测径向跳动；NOK不得重钻。每次实际停转、记录清除、测头退出后才可最终松夹。",
+    "process_family": "disc_rotor_drill_balance",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.schenck-rotec.co.il/products/product-catalog/product-details/en-150-svm-151-svm-350-svm-550-svm.html",
+      "https://www.schenck-rotec.com/fileadmin/Downloads/1._Products/EN/1.1Manual_Balancing_Machines/1.1.2_HM/Schenck_HM6-HM80_RM2531-2_en.pdf",
+      "https://www.schenck-rotec.co.il/products/product-catalog/product-details/en-gs-1000.html"
+    ],
+    "source_supported_mechanism": [
+      "Disc-shaped rotors can be measured for single-plane unbalance and corrected automatically by drilling",
+      "Residual unbalance is verified by a measurement after correction",
+      "Axial/radial runout measurement can be integrated into a vertical-axis balancing machine, with controlled workpiece clamping"
+    ],
+    "engineering_additions": [
+      "A dedicated qualified controller owns speed regulation, phase/angle measurement, correction vector calculation, indexing and drilling. The ST program supervises distinct fresh transactions; it does not calculate a balancing vector or implement a safety-rated guard",
+      "Ready/Busy/Done/Ack, recipe57, a mechanical angular lock and four operation IDs are integration assumptions. The controller retains a correction plan bound to the current rotor and initial measuring run independently of the acknowledged data record; every new first measurement invalidates the prior plan. PlanBoundToCurrentRotor is a trusted controller feedback, not established by this PLC",
+      "Example acceptance1g.mm, maximum permitted removal depth2mm,5000ms per supervisor wait and a single automatic correction are engineering assumptions from a qualified part drawing/method, not supplier recipes or a claimed balance grade. Qualified measuring speed/window/calibration are prerequisites",
+      "An initially balanced rotor is not drilled. Missing or excessive correction capacity causes quality rejection. Correction occurs at the locked measured angle with extraction; a fresh post-correction measurement is mandatory and its NOK cannot cause a second drilling attempt",
+      "A cleared result is not physical stopping or tool retraction. Independent rotor zero speed, tool home and drill stop are required before angular unlocking and release. The fixture retains the rotor during faults through independent mechanical measures; the PLC cannot make a moving rotor safe by a software flag",
+      "Single-plane residual unbalance acceptance does not certify two-plane balance, fatigue life, dimensions or surface integrity",
+      "The example retains the same qualified datum/fixture after accepted balance and starts a separate full-revolution radial TIR acquisition; the combined task then performs a distinct fresh axial-face TIR acquisition after radial record clearance and physical probe retraction",
+      "Recipe58, two feature IDs, independent geometry handshake and radial0.05mm/axial0.03mm limits are engineering integration assumptions, not published vendor recipes. Dedicated qualified metrology owns probe motion, rotational speed, full-revolution coverage and max-minus-min extraction; PLC accepts its fresh complete feature-bound record",
+      "Initial balance NOK bypasses geometry. Geometry NOK cannot start another material-removal cycle; after actual zero speed and probe clearance it exits as NOK. Initial balance-good without drilling still requires geometry",
+      "Balance, radial TIR and axial TIR are distinct acceptance characteristics. This does not establish rotor fatigue life, full roundness, FFT spectrum, bearing-fit dimensions or safety-rated machine guarding",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

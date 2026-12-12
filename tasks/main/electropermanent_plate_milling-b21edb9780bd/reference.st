@@ -1,0 +1,368 @@
+FUNCTION_BLOCK User_RisingEdge
+VAR_INPUT
+    clk : BOOL;
+END_VAR
+VAR_OUTPUT
+    q : BOOL;
+END_VAR
+VAR
+    v_prev : BOOL;
+END_VAR
+    q := clk AND NOT v_prev;
+    v_prev := clk;
+END_FUNCTION_BLOCK
+
+FUNCTION_BLOCK DUT
+VAR_INPUT
+    SafetyOK : BOOL;
+    AutoMode : BOOL;
+    StartCmd : BOOL;
+    StopCmd : BOOL;
+    ResetCmd : BOOL;
+    CycleAck : BOOL;
+    WorkpiecePresent : BOOL;
+    CycleMs : DINT;
+    FerromagneticStock : BOOL;
+    ContactClean : BOOL;
+    PartLocated : BOOL;
+    PoleCoverageQualified : BOOL;
+    LoadPlanQualified : BOOL;
+    FixtureQualified : BOOL;
+    ControllerPowered : BOOL;
+    ControllerAlarm : BOOL;
+    MagReady : BOOL;
+    MagBusy : BOOL;
+    MagDone : BOOL;
+    MagRecordAccepted : BOOL;
+    Magnetized : BOOL;
+    Released : BOOL;
+    MillingEnable : BOOL;
+    SwitchThermalReady : BOOL;
+    ReleaseAuthorized : BOOL;
+    CNCReady : BOOL;
+    CNCBusy : BOOL;
+    CNCDone : BOOL;
+    CNCAlarm : BOOL;
+    ToolHome : BOOL;
+    SpindleStopped : BOOL;
+    CuttingMotion : BOOL;
+    RecordComplete : BOOL;
+    PathComplete : BOOL;
+    ProcessAccepted : BOOL;
+    MagResultOperation : DINT;
+    CNCRecipe : DINT;
+    StockThicknessMm : REAL;
+    ChuckTempC : REAL;
+    DepthMm : REAL;
+    PeakLoadPct : REAL;
+END_VAR
+VAR_OUTPUT
+    StateCode : DINT;
+    Busy : BOOL;
+    CycleDone : BOOL;
+    Fault : BOOL;
+    FaultCode : DINT;
+    GoodCount : DINT;
+    RejectCount : DINT;
+    MagExecute : BOOL;
+    DemagExecute : BOOL;
+    MagAck : BOOL;
+    CNCExecute : BOOL;
+    CNCPermit : BOOL;
+    CNCAck : BOOL;
+    CNCAbort : BOOL;
+    UnloadPermit : BOOL;
+    QualityOK : BOOL;
+    QualityNOK : BOOL;
+    Quarantine : BOOL;
+    CNCRequest : DINT;
+END_VAR
+VAR
+    v_state : DINT := 0;
+    v_elapsedMs : DINT := 0;
+    v_goodCount : DINT := 0;
+    v_rejectCount : DINT := 0;
+    v_error : DINT := 0;
+    v_startEdge : BOOL;
+    v_magStarted : BOOL := FALSE;
+    v_magRecordSeen : BOOL := FALSE;
+    v_holdingQualified : BOOL := FALSE;
+    v_cutStarted : BOOL := FALSE;
+    v_recordSeen : BOOL := FALSE;
+    v_cutQualified : BOOL := FALSE;
+    v_toolReturned : BOOL := FALSE;
+    v_demagStarted : BOOL := FALSE;
+    v_demagRecordSeen : BOOL := FALSE;
+    v_releaseVerified : BOOL := FALSE;
+    v_rejectLatched : BOOL := FALSE;
+    v_oldState : DINT;
+    fb_edge : User_RisingEdge;
+END_VAR
+
+    v_oldState := v_state;
+    v_elapsedMs := v_elapsedMs + CycleMs;
+
+    fb_edge(clk := StartCmd);
+    v_startEdge := fb_edge.q;
+
+    IF v_state = 999 THEN
+        IF ResetCmd AND (SafetyOK AND NOT ControllerAlarm AND NOT CNCAlarm AND ControllerPowered AND NOT WorkpiecePresent AND Released AND NOT Magnetized AND NOT MillingEnable AND MagReady AND NOT MagBusy AND NOT MagDone AND CNCReady AND NOT CNCBusy AND NOT CNCDone AND ToolHome AND SpindleStopped AND NOT CuttingMotion) AND (StockThicknessMm = StockThicknessMm AND StockThicknessMm <= 3.4028234663852886e38 AND StockThicknessMm >= -3.4028234663852886e38) AND (ChuckTempC = ChuckTempC AND ChuckTempC <= 3.4028234663852886e38 AND ChuckTempC >= -3.4028234663852886e38) AND (DepthMm = DepthMm AND DepthMm <= 3.4028234663852886e38 AND DepthMm >= -3.4028234663852886e38) AND (PeakLoadPct = PeakLoadPct AND PeakLoadPct <= 3.4028234663852886e38 AND PeakLoadPct >= -3.4028234663852886e38) THEN
+            v_magStarted := FALSE;
+            v_magRecordSeen := FALSE;
+            v_holdingQualified := FALSE;
+            v_cutStarted := FALSE;
+            v_recordSeen := FALSE;
+            v_cutQualified := FALSE;
+            v_toolReturned := FALSE;
+            v_demagStarted := FALSE;
+            v_demagRecordSeen := FALSE;
+            v_releaseVerified := FALSE;
+            v_rejectLatched := FALSE;
+            v_state := 0;
+            v_error := 0;
+        END_IF;
+    ELSE
+        IF NOT SafetyOK THEN
+            v_state := 999;
+            v_error := 1;
+        ELSIF StopCmd AND ((v_state <> 0) AND (v_state <> 90) AND (v_state <> 91)) THEN
+            v_state := 999;
+            v_error := 2;
+        ELSIF NOT AutoMode AND ((v_state <> 0) AND (v_state <> 90) AND (v_state <> 91)) THEN
+            v_state := 999;
+            v_error := 3;
+        ELSIF (CycleMs <= 0) OR (CycleMs > 100) THEN
+            v_state := 999;
+            v_error := 4;
+        ELSIF NOT (StockThicknessMm = StockThicknessMm AND StockThicknessMm <= 3.4028234663852886e38 AND StockThicknessMm >= -3.4028234663852886e38) THEN
+            v_state := 999;
+            v_error := 900;
+        ELSIF NOT (ChuckTempC = ChuckTempC AND ChuckTempC <= 3.4028234663852886e38 AND ChuckTempC >= -3.4028234663852886e38) THEN
+            v_state := 999;
+            v_error := 901;
+        ELSIF NOT (DepthMm = DepthMm AND DepthMm <= 3.4028234663852886e38 AND DepthMm >= -3.4028234663852886e38) THEN
+            v_state := 999;
+            v_error := 902;
+        ELSIF NOT (PeakLoadPct = PeakLoadPct AND PeakLoadPct <= 3.4028234663852886e38 AND PeakLoadPct >= -3.4028234663852886e38) THEN
+            v_state := 999;
+            v_error := 903;
+        ELSIF (NOT ControllerPowered) OR ControllerAlarm OR CNCAlarm THEN
+            v_state := 999;
+            v_error := 5;
+        ELSIF (Magnetized AND Released) OR (MagBusy AND MagDone) OR (CNCBusy AND CNCDone) THEN
+            v_state := 999;
+            v_error := 6;
+        ELSIF ((v_state = 10) OR (v_state = 20) OR (v_state = 25) OR (v_state = 30) OR (v_state = 40) OR (v_state = 45) OR (v_state = 50) OR (v_state = 55) OR (v_state = 60) OR (v_state = 65) OR (v_state = 70) OR (v_state = 75)) AND NOT (WorkpiecePresent AND FerromagneticStock AND ContactClean AND PartLocated AND PoleCoverageQualified AND LoadPlanQualified AND FixtureQualified AND (StockThicknessMm >= 20.0) AND (StockThicknessMm <= 30.0)) THEN
+            v_state := 999;
+            v_error := 7;
+        ELSIF ((v_state = 30) OR (v_state = 40) OR (v_state = 45) OR (v_state = 50) OR (v_state = 55) OR (v_state = 60)) AND NOT (Magnetized AND NOT Released AND MillingEnable) THEN
+            v_state := 999;
+            v_error := 8;
+        ELSIF ((v_state = 0) OR (v_state = 10) OR (v_state = 20) OR (v_state = 25) OR (v_state = 30) OR (v_state = 60) OR (v_state = 65) OR (v_state = 70) OR (v_state = 75) OR (v_state = 90) OR (v_state = 91)) AND NOT (ToolHome AND SpindleStopped AND NOT CuttingMotion) THEN
+            v_state := 999;
+            v_error := 9;
+        ELSIF MagBusy AND NOT ((v_state = 10) OR (v_state = 20) OR (v_state = 25) OR (v_state = 60) OR (v_state = 65) OR (v_state = 70)) THEN
+            v_state := 999;
+            v_error := 10;
+        ELSIF MagDone AND NOT ((v_state = 20) OR (v_state = 25) OR (v_state = 65) OR (v_state = 70)) THEN
+            v_state := 999;
+            v_error := 11;
+        ELSIF ((v_state = 20) OR (v_state = 65)) AND NOT MagBusy AND NOT MagDone THEN
+            v_state := 999;
+            v_error := 12;
+        ELSIF ((v_state = 20) OR (v_state = 25)) AND MagDone AND ((MagResultOperation <> 1) OR NOT MagRecordAccepted) THEN
+            v_state := 999;
+            v_error := 13;
+        ELSIF ((v_state = 65) OR (v_state = 70)) AND MagDone AND ((MagResultOperation <> 2) OR NOT MagRecordAccepted) THEN
+            v_state := 999;
+            v_error := 14;
+        ELSIF NOT ((v_state = 10) OR (v_state = 20) OR (v_state = 25) OR (v_state = 60) OR (v_state = 65) OR (v_state = 70) OR (v_state = 999)) AND NOT (MagReady AND NOT MagBusy AND NOT MagDone) THEN
+            v_state := 999;
+            v_error := 15;
+        ELSIF CNCBusy AND NOT ((v_state = 40) OR (v_state = 45) OR (v_state = 50)) THEN
+            v_state := 999;
+            v_error := 16;
+        ELSIF CNCDone AND NOT ((v_state = 45) OR (v_state = 50)) THEN
+            v_state := 999;
+            v_error := 17;
+        ELSIF (v_state = 45) AND NOT CNCBusy AND NOT CNCDone THEN
+            v_state := 999;
+            v_error := 18;
+        ELSIF ((v_state = 45) OR (v_state = 50)) AND CNCDone AND ((CNCRecipe <> 37) OR NOT RecordComplete) THEN
+            v_state := 999;
+            v_error := 19;
+        ELSIF NOT ((v_state = 40) OR (v_state = 45) OR (v_state = 50) OR (v_state = 999)) AND NOT (CNCReady AND NOT CNCBusy AND NOT CNCDone) THEN
+            v_state := 999;
+            v_error := 20;
+        ELSIF ((v_state = 90) OR (v_state = 91)) AND NOT (Released AND NOT Magnetized AND NOT MillingEnable) THEN
+            v_state := 999;
+            v_error := 21;
+        ELSIF ((v_state = 20) OR (v_state = 25) OR (v_state = 65) OR (v_state = 70)) AND NOT SwitchThermalReady THEN
+            v_state := 999;
+            v_error := 22;
+        ELSIF ((v_state = 65) OR (v_state = 70)) AND NOT ReleaseAuthorized THEN
+            v_state := 999;
+            v_error := 23;
+        ELSIF (StockThicknessMm < 0.0) OR (StockThicknessMm > 100.0) OR (ChuckTempC < -10.0) OR (ChuckTempC > 60.0) OR (DepthMm < 0.0) OR (DepthMm > 2.5) OR (PeakLoadPct < 0.0) OR (PeakLoadPct > 95.0) THEN
+            v_state := 999;
+            v_error := 24;
+        ELSE
+            CASE v_state OF
+                0:
+                    IF AutoMode AND v_startEdge AND WorkpiecePresent AND FerromagneticStock AND ContactClean AND PartLocated AND PoleCoverageQualified AND LoadPlanQualified AND FixtureQualified AND (StockThicknessMm >= 20.0) AND (StockThicknessMm <= 30.0) AND ControllerPowered AND SwitchThermalReady AND (ChuckTempC <= 40.0) AND Released AND NOT Magnetized AND NOT MillingEnable AND MagReady AND NOT MagBusy AND NOT MagDone AND CNCReady AND NOT CNCBusy AND NOT CNCDone AND ToolHome AND SpindleStopped AND NOT CuttingMotion THEN
+                        v_state := 10;
+                        v_magStarted := FALSE;
+                        v_magRecordSeen := FALSE;
+                        v_holdingQualified := FALSE;
+                        v_cutStarted := FALSE;
+                        v_recordSeen := FALSE;
+                        v_cutQualified := FALSE;
+                        v_toolReturned := FALSE;
+                        v_demagStarted := FALSE;
+                        v_demagRecordSeen := FALSE;
+                        v_releaseVerified := FALSE;
+                        v_rejectLatched := FALSE;
+                    END_IF;
+                10:
+                    IF MagBusy THEN
+                        v_state := 20;
+                        v_magStarted := TRUE;
+                    ELSIF v_elapsedMs >= 5000 THEN
+                        v_state := 999;
+                        v_error := 110;
+                    END_IF;
+                20:
+                    IF MagDone AND NOT MagBusy THEN
+                        v_state := 25;
+                        v_magRecordSeen := TRUE;
+                    ELSIF v_elapsedMs >= 5000 THEN
+                        v_state := 999;
+                        v_error := 120;
+                    END_IF;
+                25:
+                    IF MagReady AND NOT MagBusy AND NOT MagDone THEN
+                        v_state := 30;
+                        v_holdingQualified := TRUE;
+                    ELSIF v_elapsedMs >= 5000 THEN
+                        v_state := 999;
+                        v_error := 125;
+                    END_IF;
+                30:
+                    IF v_elapsedMs >= 200 THEN
+                        v_state := 40;
+                    ELSIF v_elapsedMs >= 5000 THEN
+                        v_state := 999;
+                        v_error := 130;
+                    END_IF;
+                40:
+                    IF CNCBusy THEN
+                        v_state := 45;
+                        v_cutStarted := TRUE;
+                    ELSIF v_elapsedMs >= 5000 THEN
+                        v_state := 999;
+                        v_error := 140;
+                    END_IF;
+                45:
+                    IF CNCDone AND NOT CNCBusy AND PathComplete AND ProcessAccepted AND (DepthMm >= 1.95) AND (DepthMm <= 2.05) AND (PeakLoadPct <= 70.0) THEN
+                        v_state := 50;
+                        v_recordSeen := TRUE;
+                        v_cutQualified := TRUE;
+                    ELSIF CNCDone AND NOT CNCBusy THEN
+                        v_state := 50;
+                        v_recordSeen := TRUE;
+                        v_rejectLatched := TRUE;
+                    ELSIF v_elapsedMs >= 5000 THEN
+                        v_state := 999;
+                        v_error := 145;
+                    END_IF;
+                50:
+                    IF CNCReady AND NOT CNCBusy AND NOT CNCDone THEN
+                        v_state := 55;
+                    ELSIF v_elapsedMs >= 5000 THEN
+                        v_state := 999;
+                        v_error := 150;
+                    END_IF;
+                55:
+                    IF ToolHome AND SpindleStopped AND NOT CuttingMotion THEN
+                        v_state := 60;
+                        v_toolReturned := TRUE;
+                    ELSIF v_elapsedMs >= 5000 THEN
+                        v_state := 999;
+                        v_error := 155;
+                    END_IF;
+                60:
+                    IF MagBusy THEN
+                        v_state := 65;
+                        v_demagStarted := TRUE;
+                    ELSIF v_elapsedMs >= 5000 THEN
+                        v_state := 999;
+                        v_error := 160;
+                    END_IF;
+                65:
+                    IF MagDone AND NOT MagBusy THEN
+                        v_state := 70;
+                        v_demagRecordSeen := TRUE;
+                    ELSIF v_elapsedMs >= 5000 THEN
+                        v_state := 999;
+                        v_error := 165;
+                    END_IF;
+                70:
+                    IF MagReady AND NOT MagBusy AND NOT MagDone THEN
+                        v_state := 75;
+                    ELSIF v_elapsedMs >= 5000 THEN
+                        v_state := 999;
+                        v_error := 170;
+                    END_IF;
+                75:
+                    IF Released AND NOT Magnetized AND NOT MillingEnable AND v_rejectLatched THEN
+                        v_state := 91;
+                        v_releaseVerified := TRUE;
+                    ELSIF Released AND NOT Magnetized AND NOT MillingEnable AND v_cutQualified AND NOT v_rejectLatched THEN
+                        v_state := 90;
+                        v_releaseVerified := TRUE;
+                    ELSIF v_elapsedMs >= 5000 THEN
+                        v_state := 999;
+                        v_error := 175;
+                    END_IF;
+                90:
+                    IF CycleAck AND NOT WorkpiecePresent THEN
+                        v_state := 0;
+                    END_IF;
+                91:
+                    IF CycleAck AND NOT WorkpiecePresent THEN
+                        v_state := 0;
+                    END_IF;
+            END_CASE;
+        END_IF;
+    END_IF;
+
+    IF v_state <> v_oldState THEN
+        v_elapsedMs := 0;
+        IF v_state = 90 THEN
+            v_goodCount := v_goodCount + 1;
+        END_IF;
+        IF v_state = 91 THEN
+            v_rejectCount := v_rejectCount + 1;
+        END_IF;
+    END_IF;
+
+    StateCode := v_state;
+    Busy := ((v_state <> 0) AND (v_state <> 90) AND (v_state <> 91) AND (v_state <> 999));
+    CycleDone := ((v_state = 90) OR (v_state = 91));
+    Fault := (v_state = 999);
+    FaultCode := v_error;
+    GoodCount := v_goodCount;
+    RejectCount := v_rejectCount;
+    MagExecute := (v_state = 10) AND WorkpiecePresent AND FerromagneticStock AND ContactClean AND PartLocated AND PoleCoverageQualified AND LoadPlanQualified AND FixtureQualified AND (StockThicknessMm >= 20.0) AND (StockThicknessMm <= 30.0) AND ToolHome AND SpindleStopped AND NOT CuttingMotion AND CNCReady AND NOT CNCBusy AND NOT CNCDone AND ControllerPowered AND SwitchThermalReady AND (ChuckTempC <= 40.0);
+    DemagExecute := (v_state = 60) AND ToolHome AND SpindleStopped AND NOT CuttingMotion AND CNCReady AND NOT CNCBusy AND NOT CNCDone AND Magnetized AND NOT Released AND MillingEnable AND ReleaseAuthorized AND ControllerPowered AND SwitchThermalReady AND (ChuckTempC <= 40.0);
+    MagAck := ((v_state = 25) OR (v_state = 70));
+    CNCExecute := (v_state = 40) AND WorkpiecePresent AND FerromagneticStock AND ContactClean AND PartLocated AND PoleCoverageQualified AND LoadPlanQualified AND FixtureQualified AND (StockThicknessMm >= 20.0) AND (StockThicknessMm <= 30.0) AND Magnetized AND NOT Released AND MillingEnable AND MagReady AND NOT MagBusy AND NOT MagDone AND ToolHome AND SpindleStopped AND NOT CuttingMotion;
+    CNCPermit := ((v_state = 40) OR (v_state = 45)) AND WorkpiecePresent AND FerromagneticStock AND ContactClean AND PartLocated AND PoleCoverageQualified AND LoadPlanQualified AND FixtureQualified AND (StockThicknessMm >= 20.0) AND (StockThicknessMm <= 30.0) AND Magnetized AND NOT Released AND MillingEnable AND MagReady AND NOT MagBusy AND NOT MagDone AND ControllerPowered AND (ChuckTempC <= 60.0);
+    CNCAck := (v_state = 50);
+    CNCAbort := (v_state = 999);
+    CNCRequest := 37;
+    UnloadPermit := ((v_state = 90) OR (v_state = 91)) AND v_releaseVerified AND Released AND NOT Magnetized AND NOT MillingEnable AND ToolHome AND SpindleStopped AND NOT CuttingMotion AND CNCReady AND NOT CNCBusy AND NOT CNCDone AND MagReady AND NOT MagBusy AND NOT MagDone;
+    QualityOK := (v_state = 90);
+    QualityNOK := (v_state = 91);
+    Quarantine := v_rejectLatched OR ((v_state = 999) AND v_cutStarted);
+END_FUNCTION_BLOCK

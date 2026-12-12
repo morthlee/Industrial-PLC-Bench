@@ -1,0 +1,42 @@
+{
+  "id": "pressure_decay-ba3434364fbf",
+  "title": "装配总成压降气密检测与泄压互锁",
+  "family": "pressure_decay",
+  "root_family": "pressure_decay",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33"
+  ],
+  "metrics": {
+    "loc_noncomment": 204,
+    "function_blocks": 2,
+    "declared_states": 9,
+    "declared_transitions": 19,
+    "sustained_states": 0,
+    "retained_process_latches": 4,
+    "input_scalars": 12,
+    "real_inputs": 1,
+    "output_scalars": 14,
+    "global_fault_guards": 10
+  },
+  "verification_counts": {
+    "functional_scenarios": 16,
+    "functional_scans": 645,
+    "lean_trace_theorems": 33,
+    "lean_safety_theorems": 14,
+    "lean_projection_theorems": 67,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 11
+  },
+  "sha256": {
+    "contract.json": "3c4927801d55c257604de98aff5e8f0e013c89ad999e0d8eb3934a4aafd1baf7",
+    "reference.st": "73f5ce8ec23f140327db2794b0e0601dec9a0767050f4a5feeac1d890c00b000",
+    "vectors.txt.gz": "0034fa90f9bb3bd002c3524badd97b8c2f1d5afce672dcfe066ca94d610eeda9",
+    "model.smv": "a54bdd79dece18277e8177976bb18044a76339866551d8ff0d1e4180658089b6",
+    "public_spec.md": "83f93ca0188fceb2d63dddcf498a27a945f4a73e32b757aec2843a21a7f25109"
+  }
+}

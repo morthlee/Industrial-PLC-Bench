@@ -1,0 +1,496 @@
+{
+  "id": "compressed_air_offline_adsorber_regeneration-efb6ab3b15be",
+  "title": "压缩空气离线吸附塔再生与干燥备用资格",
+  "family": "compressed_air_offline_adsorber_regeneration",
+  "root_family": "compressed_air_offline_adsorber_regeneration",
+  "cohort": "extended",
+  "domain": "process_manufacturing",
+  "regime": "cyclic",
+  "requirements": "压缩空气离线吸附塔再生与干燥备用资格（流程工业，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：在线塔供气不中断，离线塔依次证明隔离、泄压、实际干燥气流和足时足量吹扫、排气关闭、重新均压与压力保持，再以清旧记录后的新露点检测判定备用资格；未执行双塔主路切换。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "RegenRecipeQualified": "BOOL",
+    "OnlineTowerSupplying": "BOOL",
+    "InstrumentHealthy": "BOOL",
+    "InletClosed": "BOOL",
+    "OutletClosed": "BOOL",
+    "VentOpen": "BOOL",
+    "VentClosed": "BOOL",
+    "PurgeOpen": "BOOL",
+    "PurgeClosed": "BOOL",
+    "EqualizeOpen": "BOOL",
+    "EqualizeClosed": "BOOL",
+    "MeterZeroAck": "BOOL",
+    "SampleValid": "BOOL",
+    "EquipmentAlarm": "BOOL",
+    "TowerBar": "REAL",
+    "ServiceBar": "REAL",
+    "PurgeNlMin": "REAL",
+    "PurgeTotalNl": "REAL",
+    "PurgeDewPointC": "REAL",
+    "TowerDewPointC": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "VentCmd": "BOOL",
+    "PurgeCmd": "BOOL",
+    "EqualizeCmd": "BOOL",
+    "ResetMeterCmd": "BOOL",
+    "ClearSampleCmd": "BOOL",
+    "TakeSampleCmd": "BOOL",
+    "StandbyReady": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "compressed_air_offline_adsorber_regeneration",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "RegenRecipeQualified": "BOOL",
+      "OnlineTowerSupplying": "BOOL",
+      "InstrumentHealthy": "BOOL",
+      "InletClosed": "BOOL",
+      "OutletClosed": "BOOL",
+      "VentOpen": "BOOL",
+      "VentClosed": "BOOL",
+      "PurgeOpen": "BOOL",
+      "PurgeClosed": "BOOL",
+      "EqualizeOpen": "BOOL",
+      "EqualizeClosed": "BOOL",
+      "MeterZeroAck": "BOOL",
+      "SampleValid": "BOOL",
+      "EquipmentAlarm": "BOOL",
+      "TowerBar": "REAL",
+      "ServiceBar": "REAL",
+      "PurgeNlMin": "REAL",
+      "PurgeTotalNl": "REAL",
+      "PurgeDewPointC": "REAL",
+      "TowerDewPointC": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "VentCmd": "BOOL",
+      "PurgeCmd": "BOOL",
+      "EqualizeCmd": "BOOL",
+      "ResetMeterCmd": "BOOL",
+      "ClearSampleCmd": "BOOL",
+      "TakeSampleCmd": "BOOL",
+      "StandbyReady": "BOOL"
+    },
+    "states": {
+      "0": {
+        "name": "在线塔继续供气，离线塔隔离后开始再生",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and RegenRecipeQualified and OnlineTowerSupplying and InstrumentHealthy and not EquipmentAlarm and ServiceBar >= 6.95 and ServiceBar <= 7.05 and InletClosed and OutletClosed and VentClosed and not VentOpen and PurgeClosed and not PurgeOpen and EqualizeClosed and not EqualizeOpen and PurgeNlMin <= 0.1",
+            "goto": 10,
+            "set": {
+              "Started": "True",
+              "Isolated": "False",
+              "Depressurized": "False",
+              "Purged": "False",
+              "Repressurized": "False",
+              "LeakChecked": "False",
+              "SampleCleared": "False",
+              "DryProven": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "确认两侧隔离并清零本次实测吹扫累计量",
+        "transitions": [
+          {
+            "if": "InletClosed and OutletClosed and VentClosed and not VentOpen and PurgeClosed and not PurgeOpen and EqualizeClosed and not EqualizeOpen and PurgeNlMin <= 0.1 and MeterZeroAck and PurgeTotalNl <= 0.001",
+            "goto": 20,
+            "set": {
+              "Isolated": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "受控泄压至再生压力，禁止带压启动吹扫",
+        "transitions": [
+          {
+            "if": "VentOpen and not VentClosed and TowerBar >= 0.0 and TowerBar <= 0.2",
+            "goto": 25,
+            "set": {
+              "Depressurized": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "建立实际干燥气体吹扫流量",
+        "transitions": [
+          {
+            "if": "VentOpen and not VentClosed and PurgeOpen and not PurgeClosed and PurgeNlMin >= 18.0 and PurgeNlMin <= 22.0 and PurgeDewPointC <= -40.0 and TowerBar >= 0.0 and TowerBar <= 0.2",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "保持低压干燥气体吹扫，最低时间及实际气量同时满足",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 120000 and PurgeTotalNl >= 40.0 and VentOpen and not VentClosed and PurgeOpen and not PurgeClosed and PurgeNlMin >= 18.0 and PurgeNlMin <= 22.0 and PurgeDewPointC <= -40.0 and TowerBar >= 0.0 and TowerBar <= 0.2",
+            "goto": 40,
+            "set": {
+              "Purged": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 150000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "先关闭吹扫及排气支路，再允许升压",
+        "transitions": [
+          {
+            "if": "VentClosed and not VentOpen and PurgeClosed and not PurgeOpen and EqualizeClosed and not EqualizeOpen and PurgeNlMin <= 0.1",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "用受控均压支路重新充压至工作压力附近",
+        "transitions": [
+          {
+            "if": "EqualizeOpen and not EqualizeClosed and TowerBar >= 6.9 and TowerBar <= 7.1",
+            "goto": 60,
+            "set": {
+              "Repressurized": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "关闭均压阀并等待压力保持证明",
+        "transitions": [
+          {
+            "if": "VentClosed and not VentOpen and PurgeClosed and not PurgeOpen and EqualizeClosed and not EqualizeOpen and PurgeNlMin <= 0.1 and TowerBar >= 6.9 and TowerBar <= 7.1 and ElapsedMs >= 1000",
+            "goto": 70,
+            "set": {
+              "LeakChecked": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "清除旧露点记录，必须观察检测无效后再采样",
+        "transitions": [
+          {
+            "if": "VentClosed and not VentOpen and PurgeClosed and not PurgeOpen and EqualizeClosed and not EqualizeOpen and PurgeNlMin <= 0.1 and not SampleValid",
+            "goto": 75,
+            "set": {
+              "SampleCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "采集本次再生后的实际露点，不以时间代替干燥质量",
+        "transitions": [
+          {
+            "if": "VentClosed and not VentOpen and PurgeClosed and not PurgeOpen and EqualizeClosed and not EqualizeOpen and PurgeNlMin <= 0.1 and SampleValid and TowerDewPointC <= -40.0",
+            "goto": 90,
+            "set": {
+              "DryProven": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "离线塔已成为合格备用塔，尚未执行主路切塔",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "VentCmd": "State in (20,25,30)",
+      "PurgeCmd": "State in (25,30)",
+      "EqualizeCmd": "State == 50",
+      "ResetMeterCmd": "State == 10",
+      "ClearSampleCmd": "State == 70",
+      "TakeSampleCmd": "State == 75",
+      "StandbyReady": "State == 90 and RegenRecipeQualified and OnlineTowerSupplying and InstrumentHealthy and not EquipmentAlarm and ServiceBar >= 6.95 and ServiceBar <= 7.05 and InletClosed and OutletClosed and VentClosed and not VentOpen and PurgeClosed and not PurgeOpen and EqualizeClosed and not EqualizeOpen and PurgeNlMin <= 0.1 and TowerBar >= 6.9 and TowerBar <= 7.1 and SampleValid and TowerDewPointC <= -40.0"
+    },
+    "initial_latches": {
+      "Started": false,
+      "Isolated": false,
+      "Depressurized": false,
+      "Purged": false,
+      "Repressurized": false,
+      "LeakChecked": false,
+      "SampleCleared": false,
+      "DryProven": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent pressure protection unavailable"
+      },
+      {
+        "if": "StopCmd and State not in (0,90)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (TowerBar == TowerBar and TowerBar <= 3.4028234663852886e38 and TowerBar >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "TowerBar is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ServiceBar == ServiceBar and ServiceBar <= 3.4028234663852886e38 and ServiceBar >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ServiceBar is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PurgeNlMin == PurgeNlMin and PurgeNlMin <= 3.4028234663852886e38 and PurgeNlMin >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "PurgeNlMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PurgeTotalNl == PurgeTotalNl and PurgeTotalNl <= 3.4028234663852886e38 and PurgeTotalNl >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "PurgeTotalNl is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PurgeDewPointC == PurgeDewPointC and PurgeDewPointC <= 3.4028234663852886e38 and PurgeDewPointC >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "PurgeDewPointC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (TowerDewPointC == TowerDewPointC and TowerDewPointC <= 3.4028234663852886e38 and TowerDewPointC >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "TowerDewPointC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "State not in (0,90) and not (RegenRecipeQualified and OnlineTowerSupplying and InstrumentHealthy and not EquipmentAlarm and ServiceBar >= 6.95 and ServiceBar <= 7.05 and InletClosed and OutletClosed)",
+        "code": 5,
+        "meaning": "online supply, isolation or instrument permission lost"
+      },
+      {
+        "if": "(VentOpen and VentClosed) or (PurgeOpen and PurgeClosed) or (EqualizeOpen and EqualizeClosed)",
+        "code": 6,
+        "meaning": "contradictory valve feedback"
+      },
+      {
+        "if": "State in (25,30) and not (TowerBar >= 0.0 and TowerBar <= 0.2)",
+        "code": 7,
+        "meaning": "regeneration pressure above qualified range"
+      },
+      {
+        "if": "State == 30 and not (VentOpen and not VentClosed and PurgeOpen and not PurgeClosed and PurgeNlMin >= 18.0 and PurgeNlMin <= 22.0 and PurgeDewPointC <= -40.0)",
+        "code": 8,
+        "meaning": "dry purge flow lost during timed exposure"
+      },
+      {
+        "if": "State == 50 and (not VentClosed or VentOpen or not PurgeClosed or PurgeOpen)",
+        "code": 9,
+        "meaning": "cannot repressurize with exhaust or purge open"
+      },
+      {
+        "if": "State in (60,70,75) and not (TowerBar >= 6.9 and TowerBar <= 7.1)",
+        "code": 10,
+        "meaning": "regenerated tower pressure lost"
+      },
+      {
+        "if": "State == 75 and SampleValid and TowerDewPointC > -40.0",
+        "code": 11,
+        "meaning": "fresh sample too wet"
+      },
+      {
+        "if": "State == 90 and not (RegenRecipeQualified and OnlineTowerSupplying and InstrumentHealthy and not EquipmentAlarm and ServiceBar >= 6.95 and ServiceBar <= 7.05 and InletClosed and OutletClosed and VentClosed and not VentOpen and PurgeClosed and not PurgeOpen and EqualizeClosed and not EqualizeOpen and PurgeNlMin <= 0.1 and TowerBar >= 6.9 and TowerBar <= 7.1 and SampleValid and TowerDewPointC <= -40.0)",
+        "code": 12,
+        "meaning": "standby qualification no longer holds"
+      },
+      {
+        "if": "TowerBar < 0.0 or TowerBar > 10.0 or ServiceBar < 0.0 or ServiceBar > 10.0 or PurgeNlMin < 0.0 or PurgeNlMin > 30.0 or PurgeTotalNl < 0.0 or PurgeTotalNl > 100.0 or PurgeDewPointC < -100.0 or PurgeDewPointC > 60.0 or TowerDewPointC < -100.0 or TowerDewPointC > 60.0",
+        "code": 13,
+        "meaning": "instrument range invalid"
+      }
+    ],
+    "reset_guard": "(SafetyOK and InstrumentHealthy and InletClosed and OutletClosed and VentClosed and not VentOpen and PurgeClosed and not PurgeOpen and EqualizeClosed and not EqualizeOpen and PurgeNlMin <= 0.1) and (TowerBar == TowerBar and TowerBar <= 3.4028234663852886e38 and TowerBar >= -3.4028234663852886e38) and (ServiceBar == ServiceBar and ServiceBar <= 3.4028234663852886e38 and ServiceBar >= -3.4028234663852886e38) and (PurgeNlMin == PurgeNlMin and PurgeNlMin <= 3.4028234663852886e38 and PurgeNlMin >= -3.4028234663852886e38) and (PurgeTotalNl == PurgeTotalNl and PurgeTotalNl <= 3.4028234663852886e38 and PurgeTotalNl >= -3.4028234663852886e38) and (PurgeDewPointC == PurgeDewPointC and PurgeDewPointC <= 3.4028234663852886e38 and PurgeDewPointC >= -3.4028234663852886e38) and (TowerDewPointC == TowerDewPointC and TowerDewPointC <= 3.4028234663852886e38 and TowerDewPointC >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (10, 20, 25, 30, 40, 50, 60, 70, 75, 90) or Started",
+      "State not in (20, 25, 30, 40, 50, 60, 70, 75, 90) or Isolated",
+      "State not in (25, 30, 40, 50, 60, 70, 75, 90) or Depressurized",
+      "State not in (40, 50, 60, 70, 75, 90) or Purged",
+      "State not in (60, 70, 75, 90) or Repressurized",
+      "State not in (70, 75, 90) or LeakChecked",
+      "State not in (75, 90) or SampleCleared",
+      "State not in (90,) or DryProven"
+    ],
+    "invariants": [
+      "not PurgeCmd or (Isolated and Depressurized and RegenRecipeQualified and OnlineTowerSupplying and InstrumentHealthy and not EquipmentAlarm and ServiceBar >= 6.95 and ServiceBar <= 7.05 and InletClosed and OutletClosed and TowerBar >= 0.0 and TowerBar <= 0.2)",
+      "not EqualizeCmd or (Purged and InletClosed and OutletClosed and VentClosed and not VentOpen and PurgeClosed and not PurgeOpen)",
+      "not (EqualizeCmd and (VentCmd or PurgeCmd))",
+      "not Fault or (not VentCmd and not PurgeCmd and not EqualizeCmd and not StandbyReady)",
+      "not StandbyReady or (Started and Isolated and Depressurized and Purged and Repressurized and LeakChecked and SampleCleared and DryProven and RegenRecipeQualified and OnlineTowerSupplying and InstrumentHealthy and not EquipmentAlarm and ServiceBar >= 6.95 and ServiceBar <= 7.05 and InletClosed and OutletClosed and VentClosed and not VentOpen and PurgeClosed and not PurgeOpen and EqualizeClosed and not EqualizeOpen and PurgeNlMin <= 0.1 and TowerBar >= 6.9 and TowerBar <= 7.1 and SampleValid and TowerDewPointC <= -40.0)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 150000,
+      "purge_min_ms": 120000,
+      "purge_min_nl": 40.0,
+      "qualified_purge_nl_min": [
+        18.0,
+        22.0
+      ],
+      "qualified_service_bar": [
+        6.95,
+        7.05
+      ],
+      "pressure_dewpoint_max_c": -40.0
+    },
+    "mechanism": "在线塔供气不中断，离线塔依次证明隔离、泄压、实际干燥气流和足时足量吹扫、排气关闭、重新均压与压力保持，再以清旧记录后的新露点检测判定备用资格；未执行双塔主路切换。",
+    "sources": [
+      "https://www.atlascopco.com/en-au/compressors/wiki/compressed-air-articles/what-is-desiccant-air-dryer"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.atlascopco.com/en-au/compressors/wiki/compressed-air-articles/what-is-desiccant-air-dryer"
+    ],
+    "source_supported_mechanism": [
+      "Atlas Copco describes paired adsorption vessels, depressurization and dry-air regeneration, repressurization to working pressure, then switching."
+    ],
+    "engineering_additions": [
+      "This task ends at isolated dry standby qualification. The online tower and main-line changeover controller are separate, and no automatic main-line switching or maintenance access is authorized here.",
+      "The7bar service band,120s minimum dry purge,40normal litres,20normal litres/minute,1s pressure hold and-40C pressure-dewpoint limit are explicit pilot recipe assumptions, not an OEM dryer performance claim.",
+      "The physical fixture integrates measured purge volume and pressure response; its simple moisture response is a declared diagnostic model, not adsorption thermodynamics or a guaranteed regeneration sizing rule. A fresh dewpoint sample is still mandatory.",
+      "Independently qualified pressure equipment, exhaust silencing, purge-gas quality and fail-safe isolation protect hardware/personnel. The sampler is an external regulated instrument circuit; its clear/valid transaction is an engineering interface. GoodCount counts standby qualifications.",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

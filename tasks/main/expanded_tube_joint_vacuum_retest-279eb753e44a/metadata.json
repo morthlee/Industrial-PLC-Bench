@@ -1,0 +1,40 @@
+{
+  "id": "expanded_tube_joint_vacuum_retest-279eb753e44a",
+  "title": "胀接管板接头环隙真空检漏、物理转位复测与隔离",
+  "family": "expanded_tube_joint_vacuum_retest",
+  "root_family": "expanded_tube_joint_vacuum_retest",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 444,
+    "function_blocks": 2,
+    "declared_states": 18,
+    "declared_transitions": 37,
+    "sustained_states": 0,
+    "retained_process_latches": 15,
+    "input_scalars": 43,
+    "real_inputs": 5,
+    "output_scalars": 27,
+    "global_fault_guards": 25
+  },
+  "verification_counts": {
+    "functional_scenarios": 77,
+    "functional_scans": 6319,
+    "lean_trace_theorems": 57,
+    "lean_safety_theorems": 25,
+    "lean_projection_theorems": 48,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 22
+  },
+  "sha256": {
+    "contract.json": "908ac4279941878272e74995313e078ec5d860ce83c540890c9014838e55660c",
+    "reference.st": "3d969ae887c84ad739c05713b1f45c7234e10d4e894bb1f811a9575f1944d142",
+    "vectors.txt.gz": "fee5fca820fe3878abf1e6a92772c474dbf42236d09dcbc6718386f860470ec5",
+    "model.smv": "b12ab0030b3d97d96cfb116b2df4d1b972d4bafbeccc28ed4d8ee4befb665020"
+  }
+}

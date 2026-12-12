@@ -1,0 +1,1168 @@
+{
+  "id": "tapping_thread_gauge_after-37b08bd3ca42",
+  "title": "同夹装攻丝及螺纹通止规：后验刀",
+  "family": "tapping_thread_gauge_after",
+  "root_family": "tapping",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "同夹装攻丝及螺纹通止规：后验刀（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：预钻孔工件夹紧 → 向具备刚性攻丝能力的专用单元发送请求 → Busy 握手 → 由运动控制器执行主轴/轴进给同步、反转退丝 → Done 与回零确认 → 松夹。PLC 不用普通正反转输出冒充刚性攻丝同步。 接触测量单元独立移动探头，丝锥始终保持退出并静止；攻丝与测量均采用新Busy/Done/Ack握手。 完全退丝并应答攻丝单元后再次检查丝锥，断刀时隔离当前螺纹件，不自动重攻。 保持同一夹紧基准，将退出并停转的丝锥及接触探头权限移交通止规单元；通规合格且旋出清结果后才换止规，螺纹检查不合格隔离，不重攻。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "TapReady": "BOOL",
+    "TapBusy": "BOOL",
+    "TapDone": "BOOL",
+    "ToolHome": "BOOL",
+    "TapAlarm": "BOOL",
+    "TorqueNm": "REAL",
+    "TapStopped": "BOOL",
+    "CheckEnabled": "BOOL",
+    "CheckBusy": "BOOL",
+    "CheckDone": "BOOL",
+    "CheckClear": "BOOL",
+    "CheckAlarm": "BOOL",
+    "ToolLengthMm": "REAL",
+    "GaugeEnabled": "BOOL",
+    "GaugeReady": "BOOL",
+    "GaugeBusy": "BOOL",
+    "GaugeDone": "BOOL",
+    "GaugeHome": "BOOL",
+    "GaugeStopped": "BOOL",
+    "GaugeAlarm": "BOOL",
+    "FullDepth": "BOOL",
+    "TorqueLimitReached": "BOOL",
+    "SelectorEnabled": "BOOL",
+    "SelectorBusy": "BOOL",
+    "SelectorDone": "BOOL",
+    "SelectorLocked": "BOOL",
+    "SelectorAlarm": "BOOL",
+    "MasterValid": "BOOL",
+    "SelectedGauge": "DINT",
+    "ActiveGauge": "DINT",
+    "PenetrationMm": "REAL",
+    "EngagementTurns": "REAL",
+    "PeakTorqueNm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "TapExecute": "BOOL",
+    "TapAbort": "BOOL",
+    "PitchMmCmd": "REAL",
+    "SpeedRpmCmd": "REAL",
+    "FeedMmMinCmd": "REAL",
+    "TapAck": "BOOL",
+    "CheckExecute": "BOOL",
+    "CheckAck": "BOOL",
+    "CheckAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "SelectExecute": "BOOL",
+    "SelectAck": "BOOL",
+    "SelectAbort": "BOOL",
+    "GaugeExecute": "BOOL",
+    "GaugeAck": "BOOL",
+    "GaugeAbort": "BOOL",
+    "SelectRequest": "DINT",
+    "GaugeRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "tapping_thread_gauge_after",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "pitch_mm": 1.0,
+      "spindle_rpm": 300,
+      "feed_mm_min": 300.0,
+      "max_torque_nm": 8.0,
+      "tool_length_window_mm": [
+        59.8,
+        60.2
+      ],
+      "measurement_timeout_ms": 3000,
+      "inspection_schedule": [
+        "after"
+      ],
+      "thread_gauge_recipe": {
+        "transition_timeout_ms": 3000,
+        "scan_ms": 50,
+        "go_depth_window_mm": [
+          7.9,
+          8.1
+        ],
+        "go_torque_window_nm": [
+          0.05,
+          0.8
+        ],
+        "nogo_max_turns": 2.0,
+        "nogo_torque_window_nm": [
+          0.15,
+          0.8
+        ],
+        "scope": "Illustrative 8mm functional thread length and selected two-turn NO-GO recipe; not a universal thread acceptance standard"
+      }
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "TapReady": "BOOL",
+      "TapBusy": "BOOL",
+      "TapDone": "BOOL",
+      "ToolHome": "BOOL",
+      "TapAlarm": "BOOL",
+      "TorqueNm": "REAL",
+      "TapStopped": "BOOL",
+      "CheckEnabled": "BOOL",
+      "CheckBusy": "BOOL",
+      "CheckDone": "BOOL",
+      "CheckClear": "BOOL",
+      "CheckAlarm": "BOOL",
+      "ToolLengthMm": "REAL",
+      "GaugeEnabled": "BOOL",
+      "GaugeReady": "BOOL",
+      "GaugeBusy": "BOOL",
+      "GaugeDone": "BOOL",
+      "GaugeHome": "BOOL",
+      "GaugeStopped": "BOOL",
+      "GaugeAlarm": "BOOL",
+      "FullDepth": "BOOL",
+      "TorqueLimitReached": "BOOL",
+      "SelectorEnabled": "BOOL",
+      "SelectorBusy": "BOOL",
+      "SelectorDone": "BOOL",
+      "SelectorLocked": "BOOL",
+      "SelectorAlarm": "BOOL",
+      "MasterValid": "BOOL",
+      "SelectedGauge": "DINT",
+      "ActiveGauge": "DINT",
+      "PenetrationMm": "REAL",
+      "EngagementTurns": "REAL",
+      "PeakTorqueNm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "TapExecute": "BOOL",
+      "TapAbort": "BOOL",
+      "PitchMmCmd": "REAL",
+      "SpeedRpmCmd": "REAL",
+      "FeedMmMinCmd": "REAL",
+      "TapAck": "BOOL",
+      "CheckExecute": "BOOL",
+      "CheckAck": "BOOL",
+      "CheckAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "SelectExecute": "BOOL",
+      "SelectAck": "BOOL",
+      "SelectAbort": "BOOL",
+      "GaugeExecute": "BOOL",
+      "GaugeAck": "BOOL",
+      "GaugeAbort": "BOOL",
+      "SelectRequest": "DINT",
+      "GaugeRequest": "DINT"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "(State in (10,20,30,40,41,42,210,211,212,213)) or State in (50,320,321,322,330,331,332,333,334,340,341,342,350,351,352,353,354)",
+      "ClampOpenCmd": "State == 80 and ToolHome and TapStopped and not TapBusy and not TapDone and CheckClear and not CheckBusy and not CheckDone and GaugeHome and GaugeStopped and GaugeReady and not GaugeBusy and not GaugeDone and SelectorLocked and not SelectorBusy and not SelectorDone",
+      "TapExecute": "State == 20 and GaugeHome and GaugeStopped and GaugeReady and not GaugeBusy and not GaugeDone and SelectorLocked and not SelectorBusy and not SelectorDone",
+      "TapAbort": "State == 999",
+      "PitchMmCmd": "1.0",
+      "SpeedRpmCmd": "300.0 if State in (20,30,40) else 0.0",
+      "FeedMmMinCmd": "300.0 if State in (20,30,40) else 0.0",
+      "TapAck": "State == 41",
+      "CheckExecute": "State in (210,) and ToolHome and TapStopped and not TapBusy and not TapDone and ClampClosed and WorkpiecePresent and GaugeHome and GaugeStopped and GaugeReady and not GaugeBusy and not GaugeDone and SelectorLocked and not SelectorBusy and not SelectorDone",
+      "CheckAck": "State in (212,)",
+      "CheckAbort": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "SelectExecute": "State in (320, 340) and GaugeHome and GaugeStopped and GaugeReady and (not GaugeBusy) and (not GaugeDone) and ClampClosed and WorkpiecePresent and ToolHome and TapStopped and TapReady and not TapBusy and not TapDone and CheckClear and not CheckBusy and not CheckDone",
+      "SelectAck": "State in (322, 342)",
+      "SelectAbort": "State == 999",
+      "SelectRequest": "1 if State in (320, 321, 322) else 2 if State in (340, 341, 342) else 0",
+      "GaugeExecute": "State in (330, 350) and GaugeReady and SelectorLocked and (not SelectorBusy) and (not SelectorDone) and ClampClosed and WorkpiecePresent and ToolHome and TapStopped and TapReady and not TapBusy and not TapDone and CheckClear and not CheckBusy and not CheckDone",
+      "GaugeAck": "State in (333, 353) and GaugeHome and GaugeStopped",
+      "GaugeAbort": "State == 999",
+      "GaugeRequest": "1 if State in (330, 331, 332, 333) else 2 if State in (350, 351, 352, 353) else 0"
+    },
+    "initial_latches": {
+      "Machined": false,
+      "RejectLatched": false,
+      "PostChecked": false,
+      "GoPassed": false,
+      "NoGoPassed": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety-chain permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator cycle abort; supervised recovery required"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost during cycle"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic task period"
+      },
+      {
+        "if": "not (TorqueNm == TorqueNm and TorqueNm <= 3.4028234663852886e38 and TorqueNm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "TorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ToolLengthMm == ToolLengthMm and ToolLengthMm <= 3.4028234663852886e38 and ToolLengthMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ToolLengthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PenetrationMm == PenetrationMm and PenetrationMm <= 3.4028234663852886e38 and PenetrationMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "PenetrationMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (EngagementTurns == EngagementTurns and EngagementTurns <= 3.4028234663852886e38 and EngagementTurns >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "EngagementTurns is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakTorqueNm == PeakTorqueNm and PeakTorqueNm <= 3.4028234663852886e38 and PeakTorqueNm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "PeakTorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "pneumatic supply lost; clamp mechanically retained"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory clamp sensors"
+      },
+      {
+        "if": "TapAlarm",
+        "code": 20,
+        "meaning": "tapping unit alarm; no PLC-initiated reversal"
+      },
+      {
+        "if": "State in (20,30,40) and not ClampClosed",
+        "code": 21,
+        "meaning": "clamp lost during tapping"
+      },
+      {
+        "if": "State in (10,20,30,40) and not WorkpiecePresent",
+        "code": 22,
+        "meaning": "workpiece missing; includes loss during fixture clamping"
+      },
+      {
+        "if": "State in (20,30,40) and TorqueNm > 8.0",
+        "code": 23,
+        "meaning": "torque limit exceeded"
+      },
+      {
+        "if": "State == 20 and TapDone and not TapBusy",
+        "code": 24,
+        "meaning": "stale Done without Busy acknowledgement"
+      },
+      {
+        "if": "State == 30 and not TapBusy and not TapDone",
+        "code": 25,
+        "meaning": "cycle vanished without completion"
+      },
+      {
+        "if": "not CheckEnabled or CheckAlarm",
+        "code": 400,
+        "meaning": "measurement permission lost or controller alarm"
+      },
+      {
+        "if": "CheckBusy and CheckDone",
+        "code": 401,
+        "meaning": "contradictory measurement handshake"
+      },
+      {
+        "if": "State in (211,) and not CheckBusy and not CheckDone",
+        "code": 402,
+        "meaning": "measurement disappeared without result"
+      },
+      {
+        "if": "CheckBusy and not (State in (210,211,212))",
+        "code": 403,
+        "meaning": "unsolicited probe motion"
+      },
+      {
+        "if": "CheckDone and not (State in (211,212))",
+        "code": 404,
+        "meaning": "stale tool-check result"
+      },
+      {
+        "if": "State in (0,10,20,30,40,41,42,50,90,91,213) and (not CheckClear or CheckBusy)",
+        "code": 405,
+        "meaning": "probe obstructs tapping, restart or release"
+      },
+      {
+        "if": "State in (210,211,212,213,10,41,42,50) and (not ToolHome or not TapStopped or TapBusy)",
+        "code": 406,
+        "meaning": "withdrawn stopped tap required for measurement or handover"
+      },
+      {
+        "if": "State in (20,30,40,41,42,210,211,212,213) and not ClampClosed",
+        "code": 407,
+        "meaning": "fixture datum lost during tap/check"
+      },
+      {
+        "if": "State in (10,20,30,40,41,42,210,211,212,213) and not WorkpiecePresent",
+        "code": 408,
+        "meaning": "part lost before controlled release; includes loss during fixture clamping"
+      },
+      {
+        "if": "ToolLengthMm < 0.0",
+        "code": 409,
+        "meaning": "negative tool measurement invalid"
+      },
+      {
+        "if": "TapBusy and TapDone",
+        "code": 410,
+        "meaning": "contradictory tapping handshake"
+      },
+      {
+        "if": "TapBusy and State not in (20,30)",
+        "code": 411,
+        "meaning": "unsolicited tapping motion"
+      },
+      {
+        "if": "TapDone and State not in (30,40,41)",
+        "code": 412,
+        "meaning": "stale tapping completion"
+      },
+      {
+        "if": "not GaugeEnabled or GaugeAlarm or (not SelectorEnabled) or SelectorAlarm",
+        "code": 707,
+        "meaning": "gauge/selector unavailable or alarmed"
+      },
+      {
+        "if": "State in (10, 320, 321, 322, 330, 331, 332, 333, 334, 340, 341, 342, 350, 351, 352, 353, 354) and (not WorkpiecePresent)",
+        "code": 708,
+        "meaning": "part lost before release"
+      },
+      {
+        "if": "State in (320, 321, 322, 330, 331, 332, 333, 334, 340, 341, 342, 350, 351, 352, 353, 354) and (not ClampClosed)",
+        "code": 709,
+        "meaning": "fixture datum lost"
+      },
+      {
+        "if": "State in (10, 320, 321, 322, 330, 331, 332, 333, 334, 340, 341, 342, 350, 351, 352, 353, 354) and (not MasterValid)",
+        "code": 710,
+        "meaning": "validated gauge reference unavailable during inspection"
+      },
+      {
+        "if": "GaugeBusy and GaugeDone or (SelectorBusy and SelectorDone)",
+        "code": 711,
+        "meaning": "contradictory handshake"
+      },
+      {
+        "if": "GaugeBusy and State not in (330, 331, 333, 350, 351, 353)",
+        "code": 712,
+        "meaning": "unsolicited gauging cycle"
+      },
+      {
+        "if": "GaugeDone and State not in (331, 332, 333, 351, 352, 353)",
+        "code": 713,
+        "meaning": "stale gauge result"
+      },
+      {
+        "if": "State in (331, 351) and (not GaugeBusy) and (not GaugeDone)",
+        "code": 714,
+        "meaning": "gauging vanished without result"
+      },
+      {
+        "if": "SelectorBusy and State not in (320, 321, 322, 340, 341, 342)",
+        "code": 715,
+        "meaning": "unsolicited selector motion"
+      },
+      {
+        "if": "SelectorDone and State not in (321, 322, 341, 342)",
+        "code": 716,
+        "meaning": "stale selector result"
+      },
+      {
+        "if": "State in (321, 341) and (not SelectorBusy) and (not SelectorDone)",
+        "code": 717,
+        "meaning": "selector cycle vanished"
+      },
+      {
+        "if": "State in (10, 320, 321, 322, 334, 340, 341, 342, 354, 80) and (not (GaugeHome and GaugeStopped and GaugeReady and (not GaugeBusy) and (not GaugeDone)))",
+        "code": 718,
+        "meaning": "withdrawn stopped gauge and cleared result required before selection/release"
+      },
+      {
+        "if": "State in (10, 330, 331, 332, 333, 334, 350, 351, 352, 353, 354, 80) and (not (SelectorLocked and (not SelectorBusy) and (not SelectorDone)))",
+        "code": 719,
+        "meaning": "selector unlocked or still owns motion authority"
+      },
+      {
+        "if": "State in (330, 331, 332, 333, 334) and SelectedGauge != 1",
+        "code": 720,
+        "meaning": "GO gauge selection lost"
+      },
+      {
+        "if": "State in (350, 351, 352, 353, 354) and SelectedGauge != 2",
+        "code": 721,
+        "meaning": "NO-GO gauge selection lost"
+      },
+      {
+        "if": "State in (330, 331, 332, 333) and (GaugeBusy or GaugeDone) and (ActiveGauge != 1)",
+        "code": 722,
+        "meaning": "result/active job is not GO"
+      },
+      {
+        "if": "State in (350, 351, 352, 353) and (GaugeBusy or GaugeDone) and (ActiveGauge != 2)",
+        "code": 723,
+        "meaning": "result/active job is not NO-GO"
+      },
+      {
+        "if": "State == 321 and SelectorDone and (SelectedGauge != 1)",
+        "code": 724,
+        "meaning": "selector reported wrong GO head"
+      },
+      {
+        "if": "State == 341 and SelectorDone and (SelectedGauge != 2)",
+        "code": 725,
+        "meaning": "selector reported wrong NO-GO head"
+      },
+      {
+        "if": "State in (333, 353) and (not GaugeHome or not GaugeStopped)",
+        "code": 726,
+        "meaning": "gauge moved during result-clear"
+      },
+      {
+        "if": "PenetrationMm < 0.0 or EngagementTurns < 0.0 or PeakTorqueNm < 0.0",
+        "code": 727,
+        "meaning": "invalid signed gauge measurement"
+      },
+      {
+        "if": "State in (0,10,20,30,40,41,42,50,90,91,210,211,212,213) and (not (GaugeHome and GaugeStopped and GaugeReady and not GaugeBusy and not GaugeDone) or not (SelectorLocked and not SelectorBusy and not SelectorDone))",
+        "code": 740,
+        "meaning": "thread gauging mechanism must remain clear throughout tap/probe operation"
+      },
+      {
+        "if": "State in (50,320,321,322,330,331,332,333,334,340,341,342,350,351,352,353,354,80) and not (ToolHome and TapStopped and TapReady and not TapBusy and not TapDone and CheckClear and not CheckBusy and not CheckDone)",
+        "code": 741,
+        "meaning": "tap and contact probe must return all motion authority before thread gauging or release"
+      },
+      {
+        "if": "State in (50,320,321,322,330,331,332,333,334,340,341,342,350,351,352,353,354) and (not ClampClosed or not WorkpiecePresent)",
+        "code": 742,
+        "meaning": "shared fixture or part lost while inspecting the machined thread"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "等待攻丝单元就绪",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and ToolHome and TapReady and not TapBusy and not TapDone and not TapAlarm and TapStopped and CheckEnabled and CheckClear and not CheckBusy and not CheckDone and not CheckAlarm and MasterValid and GaugeHome and GaugeStopped and GaugeReady and not GaugeBusy and not GaugeDone and SelectorLocked and not SelectorBusy and not SelectorDone",
+            "goto": 10,
+            "set": {
+              "Machined": "False",
+              "RejectLatched": "False",
+              "PostChecked": "False",
+              "GoPassed": "False",
+              "NoGoPassed": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧",
+        "transitions": [
+          {
+            "if": "ClampClosed and WorkpiecePresent",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "发送一次攻丝请求并等待 Busy",
+        "transitions": [
+          {
+            "if": "TapBusy",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "等待驱动内部同步攻入/反转退丝完成",
+        "transitions": [
+          {
+            "if": "TapDone and not TapBusy",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "等待专用攻丝单元退丝回零并停止",
+        "transitions": [
+          {
+            "if": "ToolHome and TapStopped",
+            "goto": 41,
+            "set": {
+              "Machined": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "保持同一夹紧基准，交还攻丝/验刀权限后移交通止规",
+        "transitions": [
+          {
+            "if": "RejectLatched",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "Machined and not RejectLatched and ToolHome and TapStopped and TapReady and not TapBusy and not TapDone and CheckClear and not CheckBusy and not CheckDone and GaugeHome and GaugeStopped and GaugeReady and not GaugeBusy and not GaugeDone and SelectorLocked and not SelectorBusy and not SelectorDone",
+            "goto": 320,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "攻丝完成/等待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "210": {
+        "name": "静止且完全退出的丝锥交给接触测量单元，等待新Busy",
+        "transitions": [
+          {
+            "if": "CheckBusy",
+            "goto": 211,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "310"
+            }
+          }
+        ]
+      },
+      "211": {
+        "name": "本次刀长测量完成，记录合格或隔离结果",
+        "transitions": [
+          {
+            "if": "CheckDone and not CheckBusy and ToolLengthMm >= 59.8 and ToolLengthMm <= 60.2",
+            "goto": 212,
+            "set": {
+              "PostChecked": "True"
+            }
+          },
+          {
+            "if": "CheckDone and not CheckBusy",
+            "goto": 212,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "311"
+            }
+          }
+        ]
+      },
+      "212": {
+        "name": "应答测量，等待探头退出和Done清除",
+        "transitions": [
+          {
+            "if": "not CheckDone and not CheckBusy and CheckClear",
+            "goto": 213,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "312"
+            }
+          }
+        ]
+      },
+      "213": {
+        "name": "测量权限归还后分流",
+        "transitions": [
+          {
+            "if": "RejectLatched",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "PostChecked",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "313"
+            }
+          }
+        ]
+      },
+      "41": {
+        "name": "应答本次攻丝结果，确认Done清除且驱动重新就绪",
+        "transitions": [
+          {
+            "if": "not TapBusy and not TapDone and TapReady",
+            "goto": 42,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "141"
+            }
+          }
+        ]
+      },
+      "42": {
+        "name": "攻丝权限已归还，进入后检或松夹",
+        "transitions": [
+          {
+            "if": "Machined",
+            "goto": 210,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "142"
+            }
+          }
+        ]
+      },
+      "91": {
+        "name": "工件隔离，禁止自动重复攻丝",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "80": {
+        "name": "全部加工/检验机构退出，松夹并分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and Machined and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "320": {
+        "name": "选择通规，等待新Busy",
+        "transitions": [
+          {
+            "if": "SelectorBusy",
+            "goto": 321,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "321": {
+        "name": "确认通规选到位并锁定",
+        "transitions": [
+          {
+            "if": "SelectorDone and (not SelectorBusy) and SelectorLocked and (SelectedGauge == 1)",
+            "goto": 322,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "121"
+            }
+          }
+        ]
+      },
+      "322": {
+        "name": "应答并清除通规选择结果",
+        "transitions": [
+          {
+            "if": "SelectorLocked and (not SelectorBusy) and (not SelectorDone) and (SelectedGauge == 1)",
+            "goto": 330,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "122"
+            }
+          }
+        ]
+      },
+      "330": {
+        "name": "请求通规低扭矩旋入与自动旋出循环",
+        "transitions": [
+          {
+            "if": "GaugeBusy",
+            "goto": 331,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "331": {
+        "name": "读取本次通规有效长度及扭矩结果",
+        "transitions": [
+          {
+            "if": "GaugeDone and (not GaugeBusy) and FullDepth and (PenetrationMm >= 7.9) and (PenetrationMm <= 8.1) and (PeakTorqueNm >= 0.05) and (PeakTorqueNm <= 0.8)",
+            "goto": 332,
+            "set": {
+              "GoPassed": "True"
+            }
+          },
+          {
+            "if": "GaugeDone and (not GaugeBusy)",
+            "goto": 332,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "131"
+            }
+          }
+        ]
+      },
+      "332": {
+        "name": "必须确认通规完全旋出且驱动停止",
+        "transitions": [
+          {
+            "if": "GaugeHome and GaugeStopped",
+            "goto": 333,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "132"
+            }
+          }
+        ]
+      },
+      "333": {
+        "name": "应答通规结果，等待设备再次就绪",
+        "transitions": [
+          {
+            "if": "GaugeHome and GaugeStopped and GaugeReady and (not GaugeBusy) and (not GaugeDone)",
+            "goto": 334,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "133"
+            }
+          }
+        ]
+      },
+      "334": {
+        "name": "通规不合格隔离，合格才运行止规",
+        "transitions": [
+          {
+            "if": "RejectLatched",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "GoPassed",
+            "goto": 340,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "134"
+            }
+          }
+        ]
+      },
+      "340": {
+        "name": "选择止规，等待新Busy",
+        "transitions": [
+          {
+            "if": "SelectorBusy",
+            "goto": 341,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "341": {
+        "name": "确认止规选到位并锁定",
+        "transitions": [
+          {
+            "if": "SelectorDone and (not SelectorBusy) and SelectorLocked and (SelectedGauge == 2)",
+            "goto": 342,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "141"
+            }
+          }
+        ]
+      },
+      "342": {
+        "name": "应答并清除止规选择结果",
+        "transitions": [
+          {
+            "if": "SelectorLocked and (not SelectorBusy) and (not SelectorDone) and (SelectedGauge == 2)",
+            "goto": 350,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "142"
+            }
+          }
+        ]
+      },
+      "350": {
+        "name": "请求止规受限旋入与自动旋出循环",
+        "transitions": [
+          {
+            "if": "GaugeBusy",
+            "goto": 351,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "351": {
+        "name": "读取止规旋入圈数与限定扭矩结果",
+        "transitions": [
+          {
+            "if": "GaugeDone and (not GaugeBusy) and TorqueLimitReached and (EngagementTurns <= 2.0) and (PeakTorqueNm >= 0.15) and (PeakTorqueNm <= 0.8)",
+            "goto": 352,
+            "set": {
+              "NoGoPassed": "True"
+            }
+          },
+          {
+            "if": "GaugeDone and (not GaugeBusy)",
+            "goto": 352,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "151"
+            }
+          }
+        ]
+      },
+      "352": {
+        "name": "止规完全旋出且停止后才可处理卸夹",
+        "transitions": [
+          {
+            "if": "GaugeHome and GaugeStopped",
+            "goto": 353,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "152"
+            }
+          }
+        ]
+      },
+      "353": {
+        "name": "应答止规结果并等设备重新就绪",
+        "transitions": [
+          {
+            "if": "GaugeHome and GaugeStopped and GaugeReady and (not GaugeBusy) and (not GaugeDone)",
+            "goto": 354,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "153"
+            }
+          }
+        ]
+      },
+      "354": {
+        "name": "选择合格或隔离路径",
+        "transitions": [
+          {
+            "if": "RejectLatched or (GoPassed and NoGoPassed)",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "154"
+            }
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and ToolHome and not TapBusy and not TapAlarm and ClampOpen and not ClampClosed and not TapDone and TapReady and TapStopped and CheckEnabled and not CheckAlarm and CheckClear and not CheckBusy and not CheckDone and GaugeEnabled and not GaugeAlarm and SelectorEnabled and not SelectorAlarm and MasterValid and GaugeHome and GaugeStopped and GaugeReady and not GaugeBusy and not GaugeDone and SelectorLocked and not SelectorBusy and not SelectorDone) and (TorqueNm == TorqueNm and TorqueNm <= 3.4028234663852886e38 and TorqueNm >= -3.4028234663852886e38) and (ToolLengthMm == ToolLengthMm and ToolLengthMm <= 3.4028234663852886e38 and ToolLengthMm >= -3.4028234663852886e38) and (PenetrationMm == PenetrationMm and PenetrationMm <= 3.4028234663852886e38 and PenetrationMm >= -3.4028234663852886e38) and (EngagementTurns == EngagementTurns and EngagementTurns <= 3.4028234663852886e38 and EngagementTurns >= -3.4028234663852886e38) and (PeakTorqueNm == PeakTorqueNm and PeakTorqueNm <= 3.4028234663852886e38 and PeakTorqueNm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not TapExecute or (ClampClosed and WorkpiecePresent)",
+      "not ClampOpenCmd or (ToolHome and not TapBusy)",
+      "not Fault or not Busy",
+      "not QualityOK or PostChecked",
+      "not (TapExecute and TapAck)",
+      "not (CheckExecute and CheckAck)",
+      "not (TapExecute or TapAck or ClampOpenCmd) or (CheckClear and not CheckBusy and not CheckDone)",
+      "not CheckExecute or (ToolHome and TapStopped and not TapBusy and not TapDone and ClampClosed and WorkpiecePresent)",
+      "not TapAck or (ToolHome and TapStopped and not TapBusy)",
+      "not ClampOpenCmd or (TapStopped and not TapDone)",
+      "not (CheckExecute or CheckAck) or (not TapExecute and not TapAck and SpeedRpmCmd == 0.0 and FeedMmMinCmd == 0.0)",
+      "not QualityOK or (Machined and not RejectLatched)",
+      "not QualityNOK or RejectLatched",
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (SelectExecute and SelectAck)",
+      "not (GaugeExecute and GaugeAck)",
+      "not SelectExecute or (GaugeHome and GaugeStopped and GaugeReady and (not GaugeBusy) and (not GaugeDone) and ClampClosed and WorkpiecePresent)",
+      "not GaugeExecute or (SelectorLocked and (not SelectorBusy) and (not SelectorDone) and ClampClosed and WorkpiecePresent)",
+      "not GaugeExecute or (State == 330 and SelectedGauge == 1 or (State == 350 and SelectedGauge == 2 and GoPassed))",
+      "not GaugeAck or (GaugeHome and GaugeStopped)",
+      "not ClampOpenCmd or (GaugeHome and GaugeStopped and GaugeReady and (not GaugeBusy) and (not GaugeDone) and SelectorLocked and (not SelectorBusy) and (not SelectorDone))",
+      "not (SelectExecute and GaugeExecute)",
+      "not QualityOK or (GoPassed and NoGoPassed and (not RejectLatched))",
+      "not QualityNOK or RejectLatched",
+      "not Fault or not Busy",
+      "not (SelectExecute or GaugeExecute) or (ToolHome and TapStopped and TapReady and not TapBusy and not TapDone and CheckClear and not CheckBusy and not CheckDone)",
+      "not (TapExecute or CheckExecute) or (GaugeHome and GaugeStopped and GaugeReady and not GaugeBusy and not GaugeDone and SelectorLocked and not SelectorBusy and not SelectorDone)"
+    ],
+    "mechanism": "预钻孔工件夹紧 → 向具备刚性攻丝能力的专用单元发送请求 → Busy 握手 → 由运动控制器执行主轴/轴进给同步、反转退丝 → Done 与回零确认 → 松夹。PLC 不用普通正反转输出冒充刚性攻丝同步。 接触测量单元独立移动探头，丝锥始终保持退出并静止；攻丝与测量均采用新Busy/Done/Ack握手。 完全退丝并应答攻丝单元后再次检查丝锥，断刀时隔离当前螺纹件，不自动重攻。 保持同一夹紧基准，将退出并停转的丝锥及接触探头权限移交通止规单元；通规合格且旋出清结果后才换止规，螺纹检查不合格隔离，不重攻。",
+    "sources": [
+      "https://www.haascnc.com/service/troubleshooting-and-how-to/reference-documents/mill---rigid-tapping-.alarm%3Dngc_650-0000.html",
+      "https://www.renishaw.com/en/tool-setting-software--6251",
+      "https://www.newvistacorp.com/thread-attribute-and-dimensional-gaging-and-tapping-solutions/semi-automated-thread-gaging/manual-load-thread-gaging-systems/",
+      "https://nano-seimitsu.com/en/blog/gauge-2/"
+    ],
+    "process_family": "tapping",
+    "inspection_options": [
+      "after"
+    ],
+    "proof_invariants": [
+      "State != 90 or (Machined and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "not (State in (41,42,210,211,212,213)) or Machined",
+      "State != 50 or Machined or RejectLatched",
+      "State != 90 or PostChecked",
+      "State != 50 or RejectLatched or PostChecked",
+      "State not in (340, 341, 342, 350, 351, 352, 353, 354, 90) or GoPassed",
+      "State not in (332, 333, 334) or GoPassed or RejectLatched",
+      "State not in (352, 353, 354) or NoGoPassed or RejectLatched",
+      "State != 80 or RejectLatched or (GoPassed and NoGoPassed)",
+      "State != 90 or (GoPassed and NoGoPassed and (not RejectLatched))",
+      "State != 91 or RejectLatched",
+      "not (State in (320,321,322,330,331,332,333,334,340,341,342,350,351,352,353,354)) or Machined",
+      "State != 80 or RejectLatched or Machined",
+      "not (State in (320,321,322,330,331,332,333,334,340,341,342,350,351,352,353,354)) or PostChecked",
+      "State != 80 or RejectLatched or PostChecked"
+    ],
+    "thread_verification": "Same-fixture GO/NO-GO after tapping and chosen tap inspections",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.haascnc.com/service/troubleshooting-and-how-to/reference-documents/mill---rigid-tapping-.alarm%3Dngc_650-0000.html",
+      "https://www.renishaw.com/en/tool-setting-software--6251",
+      "https://www.newvistacorp.com/thread-attribute-and-dimensional-gaging-and-tapping-solutions/semi-automated-thread-gaging/manual-load-thread-gaging-systems/",
+      "https://nano-seimitsu.com/en/blog/gauge-2/"
+    ],
+    "source_supported_mechanism": [
+      "Dedicated synchronized tapping, contact tool inspection and powered thread GO/NO-GO gauging"
+    ],
+    "engineering_additions": [
+      "One physical workpiece clamp shared by tap/probe/gauge controllers; no independent duplicate workpiece or fixture simulation",
+      "Motion authority is exclusive: tap and contact probe fully withdraw before thread gauges; thread gauge and selector remain clear during tapping",
+      "The machine layout, supervisory interfaces, tool/depth/torque windows and timeouts are engineered integration assumptions, not a supplier cell program",
+      "Thread-gauge master validation is external; code verification does not establish calibration or a universal thread acceptance standard",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

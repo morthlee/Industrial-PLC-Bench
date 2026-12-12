@@ -1,0 +1,528 @@
+{
+  "id": "double_pulse_projection_weld-c988d7b1335f",
+  "title": "凸点总成双脉冲电阻焊接",
+  "family": "double_pulse_projection_weld",
+  "root_family": "double_pulse_projection_weld",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "凸点总成双脉冲电阻焊接（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：凸点总成定位 → 电极触发力/稳定 → 预脉冲检测 → 结果清除/断流间歇 → 主焊脉冲检测 → 断流保压 → 抬极分流；预脉冲不合格禁止主焊。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "NestOpen": "BOOL",
+    "NestClosed": "BOOL",
+    "InsertLocated": "BOOL",
+    "ElectrodeHome": "BOOL",
+    "ElectrodeContact": "BOOL",
+    "CoolingWaterOK": "BOOL",
+    "SupplyReady": "BOOL",
+    "SupplyAlarm": "BOOL",
+    "CurrentActive": "BOOL",
+    "PulseDone": "BOOL",
+    "ForceN": "REAL",
+    "PulseCurrentKA": "REAL",
+    "CollapseMm": "REAL",
+    "PulseTimeMs": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "LockNestCmd": "BOOL",
+    "UnlockNestCmd": "BOOL",
+    "ElectrodeDownCmd": "BOOL",
+    "ElectrodeUpCmd": "BOOL",
+    "ForceHoldCmd": "BOOL",
+    "PreheatStart": "BOOL",
+    "MainStart": "BOOL",
+    "PulseAck": "BOOL",
+    "SupplyAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "double_pulse_projection_weld",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "force_trigger_n": 600.0,
+      "squeeze_ms": 150,
+      "inter_pulse_cool_ms": 100,
+      "hold_ms": 300,
+      "pulse_deadline_ms": 500,
+      "preheat_program_ms": 40,
+      "main_program_ms": 120
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "NestOpen": "BOOL",
+      "NestClosed": "BOOL",
+      "InsertLocated": "BOOL",
+      "ElectrodeHome": "BOOL",
+      "ElectrodeContact": "BOOL",
+      "CoolingWaterOK": "BOOL",
+      "SupplyReady": "BOOL",
+      "SupplyAlarm": "BOOL",
+      "CurrentActive": "BOOL",
+      "PulseDone": "BOOL",
+      "ForceN": "REAL",
+      "PulseCurrentKA": "REAL",
+      "CollapseMm": "REAL",
+      "PulseTimeMs": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "LockNestCmd": "BOOL",
+      "UnlockNestCmd": "BOOL",
+      "ElectrodeDownCmd": "BOOL",
+      "ElectrodeUpCmd": "BOOL",
+      "ForceHoldCmd": "BOOL",
+      "PreheatStart": "BOOL",
+      "MainStart": "BOOL",
+      "PulseAck": "BOOL",
+      "SupplyAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "LockNestCmd": "State in (10,20,25,30,35,40,50,55,60,70)",
+      "UnlockNestCmd": "State == 80 and ElectrodeHome and not CurrentActive",
+      "ElectrodeDownCmd": "State == 20 and NestClosed and WorkpiecePresent",
+      "ElectrodeUpCmd": "State == 70 and not CurrentActive",
+      "ForceHoldCmd": "State in (20,25,30,35,40,50,55,60)",
+      "PreheatStart": "State == 30 and ElectrodeContact and ForceN >= 500.0 and NestClosed and CoolingWaterOK",
+      "MainStart": "State == 50 and PreheatOK and ElectrodeContact and ForceN >= 500.0 and NestClosed and CoolingWaterOK",
+      "PulseAck": "State in (35,55) and not CurrentActive",
+      "SupplyAbort": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "initial_latches": {
+      "PreheatOK": false,
+      "MainOK": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort welding; inspect partly welded assembly"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PulseCurrentKA == PulseCurrentKA and PulseCurrentKA <= 3.4028234663852886e38 and PulseCurrentKA >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "PulseCurrentKA is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CollapseMm == CollapseMm and CollapseMm <= 3.4028234663852886e38 and CollapseMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "CollapseMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not CoolingWaterOK or not SupplyReady or SupplyAlarm",
+        "code": 5,
+        "meaning": "electrode cooling or weld supply unavailable"
+      },
+      {
+        "if": "NestOpen and NestClosed",
+        "code": 10,
+        "meaning": "contradictory nest feedback"
+      },
+      {
+        "if": "ElectrodeHome and ElectrodeContact",
+        "code": 11,
+        "meaning": "contradictory electrode position"
+      },
+      {
+        "if": "State in (20,25,30,35,40,50,55,60,70) and not NestClosed",
+        "code": 12,
+        "meaning": "welded stack location lost"
+      },
+      {
+        "if": "State in (10,20,25,30,35,40,50,55,60) and (not WorkpiecePresent or not InsertLocated)",
+        "code": 13,
+        "meaning": "sheet or projection insert missing"
+      },
+      {
+        "if": "State in (25,30,35,40,50,55,60) and (not ElectrodeContact or ForceN < 500.0)",
+        "code": 14,
+        "meaning": "electrode squeeze/hold force lost"
+      },
+      {
+        "if": "State not in (30,50,999) and CurrentActive",
+        "code": 15,
+        "meaning": "unexpected current outside requested pulse phase"
+      },
+      {
+        "if": "State in (10,20,25,40) and PulseDone",
+        "code": 16,
+        "meaning": "stale pulse completion before new pulse request"
+      },
+      {
+        "if": "ForceN < 0.0 or ForceN > 1200.0 or PulseCurrentKA < 0.0 or PulseCurrentKA > 10.0 or CollapseMm < 0.0 or CollapseMm > 0.8 or PulseTimeMs < 0",
+        "code": 17,
+        "meaning": "invalid or excessive force/current/collapse feedback"
+      },
+      {
+        "if": "State in (30,50) and ElapsedMs >= 500",
+        "code": 18,
+        "meaning": "pulse deadline expired without current-off completion"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "凸点件与板件定位且电极原位",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and InsertLocated and NestOpen and ElectrodeHome and not CurrentActive and not PulseDone",
+            "goto": 10,
+            "set": {
+              "PreheatOK": "False",
+              "MainOK": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "锁定焊接定位巢",
+        "transitions": [
+          {
+            "if": "NestClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "电极下降并达到触发力",
+        "transitions": [
+          {
+            "if": "ElectrodeContact and ForceN >= 600.0",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "触发力建立后的压紧稳定期",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 150",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "请求预脉冲并检查独立电源结果",
+        "transitions": [
+          {
+            "if": "PulseDone and not CurrentActive and PulseCurrentKA >= 2.0 and PulseCurrentKA <= 3.0 and PulseTimeMs >= 30 and PulseTimeMs <= 60",
+            "goto": 35,
+            "set": {
+              "PreheatOK": "True"
+            }
+          },
+          {
+            "if": "PulseDone and not CurrentActive",
+            "goto": 35,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "撤销预脉冲并清除旧结果",
+        "transitions": [
+          {
+            "if": "not PulseDone and PreheatOK",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "not PulseDone",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "无电流间歇冷却并保持压力",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 100",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "请求主焊脉冲并检查电流时间及塌陷量",
+        "transitions": [
+          {
+            "if": "PulseDone and not CurrentActive and PulseCurrentKA >= 4.0 and PulseCurrentKA <= 6.0 and PulseTimeMs >= 100 and PulseTimeMs <= 150 and CollapseMm >= 0.2 and CollapseMm <= 0.5",
+            "goto": 55,
+            "set": {
+              "MainOK": "True"
+            }
+          },
+          {
+            "if": "PulseDone and not CurrentActive",
+            "goto": 55,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "清除主焊结果",
+        "transitions": [
+          {
+            "if": "not PulseDone",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "断流后保持电极压力使焊点固化",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 300",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "无电流后抬起电极",
+        "transitions": [
+          {
+            "if": "ElectrodeHome",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "解锁并按双脉冲结果分流",
+        "transitions": [
+          {
+            "if": "NestOpen and PreheatOK and MainOK",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "NestOpen",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "双脉冲过程窗口合格",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "脉冲或塌陷结果不合格隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and CoolingWaterOK and SupplyReady and not SupplyAlarm and NestOpen and not NestClosed and ElectrodeHome and not ElectrodeContact and not CurrentActive and not PulseDone) and (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38) and (PulseCurrentKA == PulseCurrentKA and PulseCurrentKA <= 3.4028234663852886e38 and PulseCurrentKA >= -3.4028234663852886e38) and (CollapseMm == CollapseMm and CollapseMm <= 3.4028234663852886e38 and CollapseMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "not MainOK or PreheatOK",
+      "State not in (40,50,55,90) or PreheatOK",
+      "State != 90 or MainOK"
+    ],
+    "invariants": [
+      "not (LockNestCmd and UnlockNestCmd)",
+      "not (ElectrodeDownCmd and ElectrodeUpCmd)",
+      "not (PreheatStart and MainStart)",
+      "not (PulseAck and (PreheatStart or MainStart))",
+      "not MainStart or PreheatOK",
+      "not (PreheatStart or MainStart) or (ForceHoldCmd and ForceN >= 500.0 and ElectrodeContact and NestClosed and WorkpiecePresent and CoolingWaterOK)",
+      "State not in (40,60) or (ForceHoldCmd and not CurrentActive and not MainStart and not PreheatStart)",
+      "not ElectrodeUpCmd or not CurrentActive",
+      "not UnlockNestCmd or (ElectrodeHome and not CurrentActive)",
+      "not QualityOK or (PreheatOK and MainOK)",
+      "not Fault or (SupplyAbort and not PreheatStart and not MainStart and not ElectrodeDownCmd and not ElectrodeUpCmd)"
+    ],
+    "mechanism": "凸点总成定位 → 电极触发力/稳定 → 预脉冲检测 → 结果清除/断流间歇 → 主焊脉冲检测 → 断流保压 → 抬极分流；预脉冲不合格禁止主焊。",
+    "sources": [
+      "https://amadaweldtech.com/technical-glossary/squeeze-time/",
+      "https://amadaweldtech.com/wp-content/uploads/2023/04/990-412-IS-2200CA-IS-4500CA-User-Manual-Rev-J.pdf",
+      "https://www.amadaweldtech.eu/sites/default/files/images/knowlegdebase/AMYA%20Fundamentals%20Resistance%20Welding%2003-16.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://amadaweldtech.com/technical-glossary/squeeze-time/",
+      "https://amadaweldtech.com/wp-content/uploads/2023/04/990-412-IS-2200CA-IS-4500CA-User-Manual-Rev-J.pdf",
+      "https://www.amadaweldtech.eu/sites/default/files/images/knowlegdebase/AMYA%20Fundamentals%20Resistance%20Welding%2003-16.pdf"
+    ],
+    "source_supported_mechanism": "resistance welding concentrates current and force at projections; force firing and squeeze settling precede current, and double pulses are separated by current-off cooling with a final pressure hold",
+    "engineering_additions": [
+      "located projection insert/sheet nest, current and displacement windows are cell engineering; the example is not a reproduction of proprietary AMADA register mappings",
+      "dedicated supply runs the 40/120 ms pulses independently of PLC scan; PLC requests a selected pulse, consumes its latched result and acknowledges it; it does not synthesize the power waveform",
+      "the adapter guarantees one pulse per request rising edge and stable PulseDone/results until acknowledged; fresh-result checks do not require observing a sub-scan Busy signal",
+      "150 ms squeeze, 100 ms inter-pulse cooling, 300 ms hold and numeric windows are an illustrative qualified-process recipe; not transferable weld settings for arbitrary materials",
+      "QualityOK is process-window acceptance; actual joint strength, metallurgy and weld nugget dimensions require separate production qualification; no automatic re-welding after rejection",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

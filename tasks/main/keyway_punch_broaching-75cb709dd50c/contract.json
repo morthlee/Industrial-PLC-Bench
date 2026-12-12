@@ -1,0 +1,632 @@
+{
+  "id": "keyway_punch_broaching-75cb709dd50c",
+  "title": "锁轴三刀键槽插削",
+  "family": "keyway_punch_broaching",
+  "root_family": "keyway_punch_broaching",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "锁轴三刀键槽插削（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：锁定主轴 → 净空设置径向切深 → 轴向切出断屑 → 径向让刀 → 返回 → 三刀递增切深 → 净空解锁及松夹。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "AxisHome": "BOOL",
+    "SpindleStopped": "BOOL",
+    "SpindleLocked": "BOOL",
+    "SpindleUnlocked": "BOOL",
+    "ReliefReady": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "AxialMm": "REAL",
+    "RadialMm": "REAL",
+    "ThrustN": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "SpindleLockCmd": "BOOL",
+    "SpindleUnlockCmd": "BOOL",
+    "RadialOneCmd": "BOOL",
+    "RadialTwoCmd": "BOOL",
+    "RadialThreeCmd": "BOOL",
+    "CutFeedCmd": "BOOL",
+    "BackoffCmd": "BOOL",
+    "ReturnCmd": "BOOL",
+    "AbortCmd": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "keyway_punch_broaching",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "acceleration_clearance_mm": 30.0,
+      "exit_mm": 20.0,
+      "radial_depths_mm": [
+        0.03,
+        0.06,
+        0.09
+      ],
+      "radial_backoff_mm": -0.2
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "AxisHome": "BOOL",
+      "SpindleStopped": "BOOL",
+      "SpindleLocked": "BOOL",
+      "SpindleUnlocked": "BOOL",
+      "ReliefReady": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "AxialMm": "REAL",
+      "RadialMm": "REAL",
+      "ThrustN": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "SpindleLockCmd": "BOOL",
+      "SpindleUnlockCmd": "BOOL",
+      "RadialOneCmd": "BOOL",
+      "RadialTwoCmd": "BOOL",
+      "RadialThreeCmd": "BOOL",
+      "CutFeedCmd": "BOOL",
+      "BackoffCmd": "BOOL",
+      "ReturnCmd": "BOOL",
+      "AbortCmd": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,15,20,30,35,40,45,50,55,60,65,70,75,80,82)",
+      "ClampOpenCmd": "State == 85 and AxisHome and RadialMm <= -0.19 and SpindleStopped and SpindleUnlocked",
+      "SpindleLockCmd": "State in (15,20,30,35,40,45,50,55,60,65,70,75,80)",
+      "SpindleUnlockCmd": "State == 82 and AxisHome and RadialMm <= -0.19",
+      "RadialOneCmd": "State == 20 and AxisHome and SpindleLocked",
+      "RadialTwoCmd": "State == 45 and AxisHome and SpindleLocked",
+      "RadialThreeCmd": "State == 65 and AxisHome and SpindleLocked",
+      "CutFeedCmd": "State in (30,50,70) and SpindleLocked and SpindleStopped and ClampClosed and ReliefReady",
+      "BackoffCmd": "State in (35,55,75) and AxialMm >= 20.0 and SpindleLocked",
+      "ReturnCmd": "State in (40,60,80) and RadialMm <= -0.19 and SpindleLocked",
+      "AbortCmd": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "initial_latches": {
+      "LoadOne": false,
+      "LoadTwo": false,
+      "LoadThree": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort keyway cutting and inspect tool"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (AxialMm == AxialMm and AxialMm <= 3.4028234663852886e38 and AxialMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "AxialMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RadialMm == RadialMm and RadialMm <= 3.4028234663852886e38 and RadialMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "RadialMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ThrustN == ThrustN and ThrustN <= 3.4028234663852886e38 and ThrustN >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "ThrustN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm or not SpindleStopped",
+        "code": 5,
+        "meaning": "feed unavailable or forbidden spindle rotation"
+      },
+      {
+        "if": "ClampOpen and ClampClosed",
+        "code": 10,
+        "meaning": "contradictory workholding"
+      },
+      {
+        "if": "SpindleLocked and SpindleUnlocked",
+        "code": 11,
+        "meaning": "contradictory spindle lock"
+      },
+      {
+        "if": "State in (15,20,30,35,40,45,50,55,60,65,70,75,80,82) and not ClampClosed",
+        "code": 12,
+        "meaning": "workholding lost"
+      },
+      {
+        "if": "State in (10,15,20,30,35,40,45,50,55,60,65,70,75,80,82) and not WorkpiecePresent",
+        "code": 13,
+        "meaning": "workpiece lost"
+      },
+      {
+        "if": "State in (20,30,35,40,45,50,55,60,65,70,75,80) and not SpindleLocked",
+        "code": 14,
+        "meaning": "tool orientation lock lost"
+      },
+      {
+        "if": "State in (10,15,20,30,35,40,45,50,55,60,65,70,75,80,82) and not ReliefReady",
+        "code": 15,
+        "meaning": "through-exit/relief preparation not confirmed"
+      },
+      {
+        "if": "State in (10,15,20,45,65,82,85,90,91) and (not AxisHome or AxialMm > -29.9)",
+        "code": 16,
+        "meaning": "axial tool not at acceleration clearance"
+      },
+      {
+        "if": "State in (35,55,75) and AxialMm < 20.0",
+        "code": 17,
+        "meaning": "chip-break exit lost before radial back-off"
+      },
+      {
+        "if": "State in (40,60,80) and RadialMm > -0.19",
+        "code": 18,
+        "meaning": "radial clearance lost during return"
+      },
+      {
+        "if": "AxialMm < -30.1 or AxialMm > 20.2 or RadialMm < -0.3 or RadialMm > 0.11 or ThrustN < 0.0 or ThrustN > 1500.0",
+        "code": 19,
+        "meaning": "axis hard limit or cutting overload"
+      },
+      {
+        "if": "State == 30 and (RadialMm < 0.029 or RadialMm > 0.031)",
+        "code": 20,
+        "meaning": "first-pass radial setting lost"
+      },
+      {
+        "if": "State == 50 and (RadialMm < 0.059 or RadialMm > 0.061)",
+        "code": 21,
+        "meaning": "second-pass radial setting lost"
+      },
+      {
+        "if": "State == 70 and (RadialMm < 0.089 or RadialMm > 0.091)",
+        "code": 22,
+        "meaning": "third-pass radial setting lost"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "工件通孔及出刀端净空已确认",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and AxisHome and AxialMm <= -29.9 and SpindleStopped and SpindleUnlocked and ReliefReady",
+            "goto": 10,
+            "set": {
+              "LoadOne": "False",
+              "LoadTwo": "False",
+              "LoadThree": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧键槽工件",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 15,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "锁定主轴角位置",
+        "transitions": [
+          {
+            "if": "SpindleLocked",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "第一刀径向设置",
+        "transitions": [
+          {
+            "if": "RadialMm >= 0.029 and RadialMm <= 0.031",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "第一刀轴向切出端面",
+        "transitions": [
+          {
+            "if": "AxialMm >= 20.0",
+            "goto": 35,
+            "set": {}
+          },
+          {
+            "if": "AxialMm >= 2.0 and AxialMm <= 16.0 and ThrustN >= 200.0 and not LoadOne",
+            "goto": 30,
+            "set": {
+              "LoadOne": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "第一刀切屑断开后径向让刀",
+        "transitions": [
+          {
+            "if": "RadialMm <= -0.19",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "第一刀净空返回",
+        "transitions": [
+          {
+            "if": "AxisHome and AxialMm <= -29.9",
+            "goto": 45,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "第二刀径向增深",
+        "transitions": [
+          {
+            "if": "RadialMm >= 0.059 and RadialMm <= 0.061",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "第二刀轴向切出",
+        "transitions": [
+          {
+            "if": "AxialMm >= 20.0",
+            "goto": 55,
+            "set": {}
+          },
+          {
+            "if": "AxialMm >= 2.0 and AxialMm <= 16.0 and ThrustN >= 200.0 and not LoadTwo",
+            "goto": 50,
+            "set": {
+              "LoadTwo": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "第二刀径向让刀",
+        "transitions": [
+          {
+            "if": "RadialMm <= -0.19",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "第二刀净空返回",
+        "transitions": [
+          {
+            "if": "AxisHome and AxialMm <= -29.9",
+            "goto": 65,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "第三刀径向增深",
+        "transitions": [
+          {
+            "if": "RadialMm >= 0.089 and RadialMm <= 0.091",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "第三刀轴向切出",
+        "transitions": [
+          {
+            "if": "AxialMm >= 20.0",
+            "goto": 75,
+            "set": {}
+          },
+          {
+            "if": "AxialMm >= 2.0 and AxialMm <= 16.0 and ThrustN >= 200.0 and not LoadThree",
+            "goto": 70,
+            "set": {
+              "LoadThree": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "第三刀径向让刀",
+        "transitions": [
+          {
+            "if": "RadialMm <= -0.19",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "工具净空返回原位",
+        "transitions": [
+          {
+            "if": "AxisHome and AxialMm <= -29.9",
+            "goto": 82,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "82": {
+        "name": "工具净空后解除主轴锁",
+        "transitions": [
+          {
+            "if": "SpindleUnlocked",
+            "goto": 85,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "182"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "松夹并检查三刀负载采样",
+        "transitions": [
+          {
+            "if": "ClampOpen and LoadOne and LoadTwo and LoadThree",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "三刀切削过程完成",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "缺少有效切削负载，隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and ClampOpen and not ClampClosed and SpindleStopped and SpindleUnlocked and not SpindleLocked and AxisHome and AxialMm <= -29.9 and RadialMm <= -0.19) and (AxialMm == AxialMm and AxialMm <= 3.4028234663852886e38 and AxialMm >= -3.4028234663852886e38) and (RadialMm == RadialMm and RadialMm <= 3.4028234663852886e38 and RadialMm >= -3.4028234663852886e38) and (ThrustN == ThrustN and ThrustN <= 3.4028234663852886e38 and ThrustN >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State != 90 or (LoadOne and LoadTwo and LoadThree)"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (SpindleLockCmd and SpindleUnlockCmd)",
+      "not (CutFeedCmd and ReturnCmd)",
+      "not CutFeedCmd or (SpindleLocked and SpindleStopped and ClampClosed and ReliefReady)",
+      "not ReturnCmd or (RadialMm <= -0.19 and SpindleLocked)",
+      "not BackoffCmd or AxialMm >= 20.0",
+      "not (RadialOneCmd or RadialTwoCmd or RadialThreeCmd) or (AxisHome and AxialMm <= -29.9)",
+      "not SpindleUnlockCmd or (AxisHome and RadialMm <= -0.19)",
+      "not QualityOK or (LoadOne and LoadTwo and LoadThree)",
+      "not Fault or (AbortCmd and not CutFeedCmd and not ReturnCmd and not BackoffCmd)"
+    ],
+    "mechanism": "锁定主轴 → 净空设置径向切深 → 轴向切出断屑 → 径向让刀 → 返回 → 三刀递增切深 → 净空解锁及松夹。",
+    "sources": [
+      "https://www.slatertools.com/punch-broaching-programming"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.slatertools.com/punch-broaching-programming"
+    ],
+    "source_supported_mechanism": "single-point keyway punch broaching requires spindle locking, axial acceleration clearance, radial relief before return, and a chip-break exit or relief groove",
+    "engineering_additions": [
+      "three 0.03 mm radial increments, an 18 mm through sleeve and 20 mm exit are illustrative recipe geometry; CNC owns acceleration and coordinated feeds",
+      "30 mm axial approach clearance follows the mechanism, not a universal optimum; ReliefReady independently confirms the actual exit preparation",
+      "load sampling on each pass is a process-presence check, not proof of final keyway width or surface finish",
+      "faults require external tool recovery; the ordinary PLC does not replace spindle-lock hardware or the independent safety system",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

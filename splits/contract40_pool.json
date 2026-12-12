@@ -1,0 +1,288 @@
+{
+  "split": "contract40_pool",
+  "paper_name": "40-task sample",
+  "count": 40,
+  "description": "40 stratified single-per-process tasks (32 discrete, 8 process manufacturing).",
+  "tasks": [
+    {
+      "id": "steel_billet_secondary_cooling-7f1b146b63a0",
+      "root_family": "steel_billet_secondary_cooling",
+      "domain": "process_manufacturing",
+      "regime": "continuous_operation",
+      "task_dir": "tasks/main/steel_billet_secondary_cooling-7f1b146b63a0"
+    },
+    {
+      "id": "steel_slab_hydraulic_descaling_head_tail-1458012370a1",
+      "root_family": "steel_slab_hydraulic_descaling_head_tail",
+      "domain": "process_manufacturing",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/steel_slab_hydraulic_descaling_head_tail-1458012370a1"
+    },
+    {
+      "id": "aluminium_ladle_rotary_degassing-c2c30295a717",
+      "root_family": "aluminium_ladle_rotary_degassing",
+      "domain": "process_manufacturing",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/aluminium_ladle_rotary_degassing-c2c30295a717"
+    },
+    {
+      "id": "aluminium_dc_casting_level_withdrawal-9ad0dd44a0bd",
+      "root_family": "aluminium_dc_casting_level_withdrawal",
+      "domain": "process_manufacturing",
+      "regime": "continuous_operation",
+      "task_dir": "tasks/main/aluminium_dc_casting_level_withdrawal-9ad0dd44a0bd"
+    },
+    {
+      "id": "copper_electrowinning_circulation_rectifier-a38be71ad5be",
+      "root_family": "copper_electrowinning_circulation_rectifier",
+      "domain": "process_manufacturing",
+      "regime": "continuous_operation",
+      "task_dir": "tasks/main/copper_electrowinning_circulation_rectifier-a38be71ad5be"
+    },
+    {
+      "id": "industrial_wastewater_batch_neutralization-7a6b3a87d1df",
+      "root_family": "industrial_wastewater_batch_neutralization",
+      "domain": "process_manufacturing",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/industrial_wastewater_batch_neutralization-7a6b3a87d1df"
+    },
+    {
+      "id": "aluminium_ceramic_foam_filter_campaign-824b065d8398",
+      "root_family": "aluminium_ceramic_foam_filter_campaign",
+      "domain": "process_manufacturing",
+      "regime": "continuous_operation",
+      "task_dir": "tasks/main/aluminium_ceramic_foam_filter_campaign-824b065d8398"
+    },
+    {
+      "id": "steel_hot_billet_soak_mill_standstill-c643a52289f5",
+      "root_family": "steel_hot_billet_soak_mill_standstill",
+      "domain": "process_manufacturing",
+      "regime": "continuous_operation",
+      "task_dir": "tasks/main/steel_hot_billet_soak_mill_standstill-c643a52289f5"
+    },
+    {
+      "id": "fine_boring-08d7b4e10c64",
+      "root_family": "fine_boring",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/fine_boring-08d7b4e10c64"
+    },
+    {
+      "id": "cylinder_bore_grease_metering-ca2d09fcc6f5",
+      "root_family": "cylinder_bore_grease_metering",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/cylinder_bore_grease_metering-ca2d09fcc6f5"
+    },
+    {
+      "id": "double_pulse_projection_weld-c988d7b1335f",
+      "root_family": "double_pulse_projection_weld",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/double_pulse_projection_weld-c988d7b1335f"
+    },
+    {
+      "id": "loading-303f1f3ae2b9",
+      "root_family": "loading",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/loading-303f1f3ae2b9"
+    },
+    {
+      "id": "batch_vibratory_deburr_separation-3306f30a3d3a",
+      "root_family": "batch_vibratory_deburr_separation",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/batch_vibratory_deburr_separation-3306f30a3d3a"
+    },
+    {
+      "id": "torque_angle_fastening-f851b0cf897a",
+      "root_family": "torque_angle_fastening",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/torque_angle_fastening-f851b0cf897a"
+    },
+    {
+      "id": "adhesive_base_purge_prime-a170598c4d3f",
+      "root_family": "adhesive_base_purge_prime",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/adhesive_base_purge_prime-a170598c4d3f"
+    },
+    {
+      "id": "shaft_scan_induction_hardening-9ccf3ac140db",
+      "root_family": "shaft_scan_induction_hardening",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/shaft_scan_induction_hardening-9ccf3ac140db"
+    },
+    {
+      "id": "shouldered_tangential_thread_rolling-05fdf504edc5",
+      "root_family": "shouldered_tangential_thread_rolling",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/shouldered_tangential_thread_rolling-05fdf504edc5"
+    },
+    {
+      "id": "dual_zone_vacuum_plate_milling-c3b0b8662013",
+      "root_family": "dual_zone_vacuum_plate_milling",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/dual_zone_vacuum_plate_milling-c3b0b8662013"
+    },
+    {
+      "id": "housing_roller_closure-c36f65d71114",
+      "root_family": "housing_roller_closure",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/housing_roller_closure-c36f65d71114"
+    },
+    {
+      "id": "keyway_punch_broaching-75cb709dd50c",
+      "root_family": "keyway_punch_broaching",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/keyway_punch_broaching-75cb709dd50c"
+    },
+    {
+      "id": "dual_stop_escapement-a1b9602adcba",
+      "root_family": "dual_stop_escapement",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/dual_stop_escapement-a1b9602adcba"
+    },
+    {
+      "id": "chip_break_drilling-6e003a049c27",
+      "root_family": "chip_break_drilling",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/chip_break_drilling-6e003a049c27"
+    },
+    {
+      "id": "housing_aqueous_wash_rinse_dry-fc5cc235952d",
+      "root_family": "housing_aqueous_wash_rinse_dry",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/housing_aqueous_wash_rinse_dry-fc5cc235952d"
+    },
+    {
+      "id": "guided_single_lip_oil_gallery-36191fa2978f",
+      "root_family": "guided_single_lip_oil_gallery",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/guided_single_lip_oil_gallery-36191fa2978f"
+    },
+    {
+      "id": "casting_dry_vacuum_impregnation_recovery-f7e4c5445213",
+      "root_family": "casting_dry_vacuum_impregnation_recovery",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/casting_dry_vacuum_impregnation_recovery-f7e4c5445213"
+    },
+    {
+      "id": "external_retaining_ring-583ae4ea4c60",
+      "root_family": "external_retaining_ring",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/external_retaining_ring-583ae4ea4c60"
+    },
+    {
+      "id": "lathe_bar_feed-dbb13cd81e1f",
+      "root_family": "lathe_bar_feed",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/lathe_bar_feed-dbb13cd81e1f"
+    },
+    {
+      "id": "rotational_spline_alignment_press-e624e6d6a1c0",
+      "root_family": "rotational_spline_alignment_press",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/rotational_spline_alignment_press-e624e6d6a1c0"
+    },
+    {
+      "id": "adhesive_heatshrink_splice_sealing-f0f5036ea162",
+      "root_family": "adhesive_heatshrink_splice_sealing",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/adhesive_heatshrink_splice_sealing-f0f5036ea162"
+    },
+    {
+      "id": "backed_aluminium_friction_stir_seam-46f22ee4b5e0",
+      "root_family": "backed_aluminium_friction_stir_seam",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/backed_aluminium_friction_stir_seam-46f22ee4b5e0"
+    },
+    {
+      "id": "oriented_spin_weld-fccc4a8a3a67",
+      "root_family": "oriented_spin_weld",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/oriented_spin_weld-fccc4a8a3a67"
+    },
+    {
+      "id": "two_die_infeed_thread_rolling-7984e9296bab",
+      "root_family": "two_die_infeed_thread_rolling",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/two_die_infeed_thread_rolling-7984e9296bab"
+    },
+    {
+      "id": "automatic_blind_riveting-a9b15403aed7",
+      "root_family": "automatic_blind_riveting",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/automatic_blind_riveting-a9b15403aed7"
+    },
+    {
+      "id": "automatic_thread_go_nogo-f1ac74891837",
+      "root_family": "automatic_thread_go_nogo",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/automatic_thread_go_nogo-f1ac74891837"
+    },
+    {
+      "id": "wire_strip_crimp-ebc1b7e9df8b",
+      "root_family": "wire_strip_crimp",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/wire_strip_crimp-ebc1b7e9df8b"
+    },
+    {
+      "id": "tapping-cd588ea5e883",
+      "root_family": "tapping",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/tapping-cd588ea5e883"
+    },
+    {
+      "id": "synchronized_dual_spindle_fastening-bce64405d4a6",
+      "root_family": "synchronized_dual_spindle_fastening",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/synchronized_dual_spindle_fastening-bce64405d4a6"
+    },
+    {
+      "id": "umbrella_tool_change-a9075f288a2e",
+      "root_family": "umbrella_tool_change",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/umbrella_tool_change-a9075f288a2e"
+    },
+    {
+      "id": "split_sleeve_fastener_hole_expansion-0b79f324e763",
+      "root_family": "split_sleeve_fastener_hole_expansion",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/split_sleeve_fastener_hole_expansion-0b79f324e763"
+    },
+    {
+      "id": "sheet_stack_self_pierce_riveting-5f7e0f72f4ce",
+      "root_family": "sheet_stack_self_pierce_riveting",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/sheet_stack_self_pierce_riveting-5f7e0f72f4ce"
+    }
+  ]
+}

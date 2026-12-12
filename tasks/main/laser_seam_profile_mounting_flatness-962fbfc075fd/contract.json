@@ -1,0 +1,1073 @@
+{
+  "id": "laser_seam_profile_mounting_flatness-962fbfc075fd",
+  "title": "激光焊后松夹组件外部焊缝轮廓及安装面平面度检测",
+  "family": "laser_seam_profile_mounting_flatness",
+  "root_family": "tracked_stainless_laser_seam",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "激光焊后松夹组件外部焊缝轮廓及安装面平面度检测（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：不锈钢组件定位夹紧 → 新光学寻缝及间隙记录 → 连续保护气预送 → 专用控制器跟踪焊接与完整新记录 → 实际停光及快门关闭 → 后送气 → 清记录、退头停轴停气 → 冷却许可 → 松夹分流。超差不自动补焊，硬故障保持夹紧并请求停光。 焊接记录合格后实际松夹，在合格被动支承上检查外部全焊缝宽度、咬边和表面连续性，并独立测量释放后的安装面平面度；新结果应答和测头实际退出后才允许下游取件。焊后检验故障不得重新夹紧，外部几何不证明内部熔深、孔隙或气密性。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "PartLocated": "BOOL",
+    "JointRecipeQualified": "BOOL",
+    "PathQualified": "BOOL",
+    "GasRecipeQualified": "BOOL",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "LaserSafetyPermit": "BOOL",
+    "CoolingWaterOK": "BOOL",
+    "ExtractionOK": "BOOL",
+    "LaserEmitting": "BOOL",
+    "ShutterClosed": "BOOL",
+    "HeadHome": "BOOL",
+    "AxesStopped": "BOOL",
+    "LocateReady": "BOOL",
+    "LocateBusy": "BOOL",
+    "LocateDone": "BOOL",
+    "LocateAlarm": "BOOL",
+    "LocateCoverageComplete": "BOOL",
+    "WeldReady": "BOOL",
+    "WeldBusy": "BOOL",
+    "WeldDone": "BOOL",
+    "WeldAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "SeamCoverageComplete": "BOOL",
+    "TrackingAccepted": "BOOL",
+    "MonitorAccepted": "BOOL",
+    "HandlingPermission": "BOOL",
+    "LocateRecipe": "DINT",
+    "WeldRecipe": "DINT",
+    "GapMaxMm": "REAL",
+    "OffsetAbsMm": "REAL",
+    "GasFlowLMin": "REAL",
+    "LineEnergyMinJMm": "REAL",
+    "LineEnergyMaxJMm": "REAL",
+    "PeakPowerW": "REAL",
+    "PartTempC": "REAL",
+    "InspectReady": "BOOL",
+    "InspectBusy": "BOOL",
+    "InspectDone": "BOOL",
+    "InspectAlarm": "BOOL",
+    "InspectHeadHome": "BOOL",
+    "InspectMethodQualified": "BOOL",
+    "InspectAccessQualified": "BOOL",
+    "ReleasedSupportQualified": "BOOL",
+    "PartStable": "BOOL",
+    "ThermalReady": "BOOL",
+    "PartClean": "BOOL",
+    "ProfileCoverageComplete": "BOOL",
+    "MountingPlaneCoverageComplete": "BOOL",
+    "DatumEvaluationValid": "BOOL",
+    "SurfaceContinuityAccepted": "BOOL",
+    "InspectRecipe": "DINT",
+    "SeamMinWidthMm": "REAL",
+    "SeamMaxWidthMm": "REAL",
+    "UndercutMaxMm": "REAL",
+    "MountingFlatnessMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "LocateExecute": "BOOL",
+    "LocateAck": "BOOL",
+    "LocateAbort": "BOOL",
+    "GasValveCmd": "BOOL",
+    "WeldExecute": "BOOL",
+    "WeldPermit": "BOOL",
+    "WeldAck": "BOOL",
+    "WeldAbort": "BOOL",
+    "LaserInhibit": "BOOL",
+    "ProcessOK": "BOOL",
+    "ProcessNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "LocateRequest": "DINT",
+    "WeldRequest": "DINT",
+    "InspectExecute": "BOOL",
+    "InspectAck": "BOOL",
+    "InspectAbort": "BOOL",
+    "InspectRequest": "DINT",
+    "UnloadPermit": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "laser_seam_profile_mounting_flatness",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "PartLocated": "BOOL",
+      "JointRecipeQualified": "BOOL",
+      "PathQualified": "BOOL",
+      "GasRecipeQualified": "BOOL",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "LaserSafetyPermit": "BOOL",
+      "CoolingWaterOK": "BOOL",
+      "ExtractionOK": "BOOL",
+      "LaserEmitting": "BOOL",
+      "ShutterClosed": "BOOL",
+      "HeadHome": "BOOL",
+      "AxesStopped": "BOOL",
+      "LocateReady": "BOOL",
+      "LocateBusy": "BOOL",
+      "LocateDone": "BOOL",
+      "LocateAlarm": "BOOL",
+      "LocateCoverageComplete": "BOOL",
+      "WeldReady": "BOOL",
+      "WeldBusy": "BOOL",
+      "WeldDone": "BOOL",
+      "WeldAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "SeamCoverageComplete": "BOOL",
+      "TrackingAccepted": "BOOL",
+      "MonitorAccepted": "BOOL",
+      "HandlingPermission": "BOOL",
+      "LocateRecipe": "DINT",
+      "WeldRecipe": "DINT",
+      "GapMaxMm": "REAL",
+      "OffsetAbsMm": "REAL",
+      "GasFlowLMin": "REAL",
+      "LineEnergyMinJMm": "REAL",
+      "LineEnergyMaxJMm": "REAL",
+      "PeakPowerW": "REAL",
+      "PartTempC": "REAL",
+      "InspectReady": "BOOL",
+      "InspectBusy": "BOOL",
+      "InspectDone": "BOOL",
+      "InspectAlarm": "BOOL",
+      "InspectHeadHome": "BOOL",
+      "InspectMethodQualified": "BOOL",
+      "InspectAccessQualified": "BOOL",
+      "ReleasedSupportQualified": "BOOL",
+      "PartStable": "BOOL",
+      "ThermalReady": "BOOL",
+      "PartClean": "BOOL",
+      "ProfileCoverageComplete": "BOOL",
+      "MountingPlaneCoverageComplete": "BOOL",
+      "DatumEvaluationValid": "BOOL",
+      "SurfaceContinuityAccepted": "BOOL",
+      "InspectRecipe": "DINT",
+      "SeamMinWidthMm": "REAL",
+      "SeamMaxWidthMm": "REAL",
+      "UndercutMaxMm": "REAL",
+      "MountingFlatnessMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "LocateExecute": "BOOL",
+      "LocateAck": "BOOL",
+      "LocateAbort": "BOOL",
+      "GasValveCmd": "BOOL",
+      "WeldExecute": "BOOL",
+      "WeldPermit": "BOOL",
+      "WeldAck": "BOOL",
+      "WeldAbort": "BOOL",
+      "LaserInhibit": "BOOL",
+      "ProcessOK": "BOOL",
+      "ProcessNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "LocateRequest": "DINT",
+      "WeldRequest": "DINT",
+      "InspectExecute": "BOOL",
+      "InspectAck": "BOOL",
+      "InspectAbort": "BOOL",
+      "InspectRequest": "DINT",
+      "UnloadPermit": "BOOL"
+    },
+    "states": {
+      "0": {
+        "name": "不锈钢薄板组件接头与焊接路径已资格确认，设备停光且夹具打开",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and PartLocated and JointRecipeQualified and PathQualified and GasRecipeQualified and ClampOpen and not ClampClosed and not LaserEmitting and ShutterClosed and HeadHome and AxesStopped and LocateReady and not LocateBusy and not LocateDone and WeldReady and not WeldBusy and not WeldDone and GasFlowLMin <= 0.5 and PartTempC <= 45.0 and HandlingPermission and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and InspectMethodQualified and InspectAccessQualified and ReleasedSupportQualified",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "LocateStarted": "False",
+              "LocateSeen": "False",
+              "LocateQualified": "False",
+              "PreflowVerified": "False",
+              "WeldStarted": "False",
+              "WeldSeen": "False",
+              "WeldQualified": "False",
+              "EmissionOff": "False",
+              "PostflowVerified": "False",
+              "ReleaseVerified": "False",
+              "RejectLatched": "False",
+              "ReleasedForInspection": "False",
+              "InspectStarted": "False",
+              "ProfileQualified": "False",
+              "MountingQualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧组件，防止寻缝结果与焊接位置失配",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "启动本件新光学寻缝记录",
+        "transitions": [
+          {
+            "if": "LocateBusy",
+            "goto": 25,
+            "set": {
+              "LocateStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "接收完整接头位置及间隙图，超差件不自动焊接",
+        "transitions": [
+          {
+            "if": "LocateDone and not LocateBusy and GapMaxMm <= 0.15 and OffsetAbsMm <= 0.3",
+            "goto": 30,
+            "set": {
+              "LocateSeen": "True",
+              "LocateQualified": "True"
+            }
+          },
+          {
+            "if": "LocateDone and not LocateBusy",
+            "goto": 30,
+            "set": {
+              "LocateSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "清除本件寻缝记录，再分流到送气或安全隔离",
+        "transitions": [
+          {
+            "if": "LocateReady and not LocateBusy and not LocateDone and RejectLatched",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "LocateReady and not LocateBusy and not LocateDone and LocateQualified and not RejectLatched",
+            "goto": 32,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "32": {
+        "name": "开启合格保护气并等待实测流量窗口",
+        "transitions": [
+          {
+            "if": "GasFlowLMin >= 10.0 and GasFlowLMin <= 20.0",
+            "goto": 35,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "132"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "在连续合格流量下预送气500ms",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 500",
+            "goto": 40,
+            "set": {
+              "PreflowVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "授权专用机器人激光控制器执行本件跟踪焊接",
+        "transitions": [
+          {
+            "if": "WeldBusy",
+            "goto": 45,
+            "set": {
+              "WeldStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "核对本件完整焊缝覆盖与能量包络，Done不等于实际停光",
+        "transitions": [
+          {
+            "if": "WeldDone and not WeldBusy and MonitorAccepted and TrackingAccepted and LineEnergyMinJMm >= 30.0 and LineEnergyMaxJMm <= 45.0 and PeakPowerW <= 1300.0",
+            "goto": 50,
+            "set": {
+              "WeldSeen": "True",
+              "WeldQualified": "True"
+            }
+          },
+          {
+            "if": "WeldDone and not WeldBusy",
+            "goto": 50,
+            "set": {
+              "WeldSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "撤销激光许可并独立确认实际停光与快门关闭",
+        "transitions": [
+          {
+            "if": "not LaserEmitting and ShutterClosed",
+            "goto": 55,
+            "set": {
+              "EmissionOff": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "保持夹紧和保护气完成500ms后送气",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 500",
+            "goto": 60,
+            "set": {
+              "PostflowVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "应答焊接记录并停止保护气",
+        "transitions": [
+          {
+            "if": "WeldReady and not WeldBusy and not WeldDone",
+            "goto": 65,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "确认焊接头实际返回、运动停止与保护气实际关闭",
+        "transitions": [
+          {
+            "if": "HeadHome and AxesStopped and GasFlowLMin <= 0.5",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "正常与NOK均检查冷却及独立搬运许可，不自动补焊",
+        "transitions": [
+          {
+            "if": "not LaserEmitting and ShutterClosed and HeadHome and AxesStopped and LocateReady and not LocateBusy and not LocateDone and WeldReady and not WeldBusy and not WeldDone and GasFlowLMin <= 0.5 and PartTempC <= 45.0 and HandlingPermission",
+            "goto": 75,
+            "set": {
+              "ReleaseVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "安全条件持续成立时松夹并按工艺记录分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and WeldQualified and not RejectLatched",
+            "goto": 200,
+            "set": {
+              "Retained": "False",
+              "ReleasedForInspection": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "焊接记录及外部焊缝轮廓和松夹后安装面平面度合格，允许下游接收",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "焊接或焊后外部检验NOK隔离，不自动夹紧补焊",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "200": {
+        "name": "实际松夹后在合格被动支承上等待测量稳定和温度许可",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 300 and WorkpiecePresent and PartLocated and PartStable and ThermalReady and PartClean and PartTempC <= 45.0 and HandlingPermission and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+            "goto": 201,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "201": {
+        "name": "启动本件冷却松夹后的独立焊缝外部轮廓检测",
+        "transitions": [
+          {
+            "if": "InspectBusy",
+            "goto": 202,
+            "set": {
+              "InspectStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "301"
+            }
+          }
+        ]
+      },
+      "202": {
+        "name": "接收本件全焊缝新记录及安装面平面度",
+        "transitions": [
+          {
+            "if": "InspectDone and not InspectBusy and SurfaceContinuityAccepted and SeamMinWidthMm >= 0.8 and SeamMaxWidthMm <= 1.4 and UndercutMaxMm <= 0.1 and MountingFlatnessMm <= 0.2",
+            "goto": 203,
+            "set": {
+              "ProfileQualified": "True",
+              "MountingQualified": "True"
+            }
+          },
+          {
+            "if": "InspectDone and not InspectBusy",
+            "goto": 203,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "302"
+            }
+          }
+        ]
+      },
+      "203": {
+        "name": "应答本件几何结果，再等待测量头物理退回",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone",
+            "goto": 204,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "303"
+            }
+          }
+        ]
+      },
+      "204": {
+        "name": "实际净空后根据焊后检验记录分流，禁止自动补焊",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and ProfileQualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "304"
+            }
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10, 20, 25, 30, 32, 35, 40, 45, 50, 55, 60, 65, 70) or (State == 999 and Retained and not ReleasedForInspection and not ClampOpen)",
+      "ClampOpenCmd": "State == 75 and not LaserEmitting and ShutterClosed and HeadHome and AxesStopped and LocateReady and not LocateBusy and not LocateDone and WeldReady and not WeldBusy and not WeldDone and GasFlowLMin <= 0.5 and PartTempC <= 45.0 and HandlingPermission",
+      "LocateExecute": "State == 20 and ClampClosed and not LaserEmitting and ShutterClosed and HeadHome and AxesStopped and WorkpiecePresent and PartLocated and JointRecipeQualified and PathQualified and GasRecipeQualified",
+      "LocateAck": "State == 30",
+      "LocateAbort": "State == 999",
+      "GasValveCmd": "State in (32,35,40,45,50,55)",
+      "WeldExecute": "State == 40 and ClampClosed and GasFlowLMin >= 10.0 and GasFlowLMin <= 20.0 and WorkpiecePresent and PartLocated and JointRecipeQualified and PathQualified and GasRecipeQualified and LaserSafetyPermit",
+      "WeldPermit": "State in (40,45) and ClampClosed and GasFlowLMin >= 10.0 and GasFlowLMin <= 20.0 and WorkpiecePresent and PartLocated and JointRecipeQualified and PathQualified and GasRecipeQualified and LaserSafetyPermit and CoolingWaterOK and ExtractionOK",
+      "WeldAck": "State == 60",
+      "WeldAbort": "State == 999",
+      "LaserInhibit": "State not in (40,45)",
+      "ProcessOK": "State == 90",
+      "ProcessNOK": "State == 91",
+      "Quarantine": "State == 91",
+      "LocateRequest": "45",
+      "WeldRequest": "46",
+      "InspectExecute": "State == 201 and ClampOpen and not ClampClosed and not LaserEmitting and ShutterClosed and HeadHome and AxesStopped and GasFlowLMin <= 0.5 and LocateReady and not LocateBusy and not LocateDone and WeldReady and not WeldBusy and not WeldDone and WorkpiecePresent and PartLocated and PartStable and ThermalReady and PartClean and PartTempC <= 45.0 and HandlingPermission and InspectMethodQualified and InspectAccessQualified and ReleasedSupportQualified and InspectHeadHome",
+      "InspectAck": "State == 203",
+      "InspectAbort": "State == 999",
+      "InspectRequest": "48",
+      "UnloadPermit": "State in (90,91) and ClampOpen and not ClampClosed and not LaserEmitting and ShutterClosed and HeadHome and AxesStopped and GasFlowLMin <= 0.5 and LocateReady and not LocateBusy and not LocateDone and WeldReady and not WeldBusy and not WeldDone and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and PartTempC <= 45.0 and HandlingPermission"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent guarded-cell safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (GapMaxMm == GapMaxMm and GapMaxMm <= 3.4028234663852886e38 and GapMaxMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "GapMaxMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (OffsetAbsMm == OffsetAbsMm and OffsetAbsMm <= 3.4028234663852886e38 and OffsetAbsMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "OffsetAbsMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (GasFlowLMin == GasFlowLMin and GasFlowLMin <= 3.4028234663852886e38 and GasFlowLMin >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "GasFlowLMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LineEnergyMinJMm == LineEnergyMinJMm and LineEnergyMinJMm <= 3.4028234663852886e38 and LineEnergyMinJMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "LineEnergyMinJMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LineEnergyMaxJMm == LineEnergyMaxJMm and LineEnergyMaxJMm <= 3.4028234663852886e38 and LineEnergyMaxJMm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "LineEnergyMaxJMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakPowerW == PeakPowerW and PeakPowerW <= 3.4028234663852886e38 and PeakPowerW >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "PeakPowerW is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PartTempC == PartTempC and PartTempC <= 3.4028234663852886e38 and PartTempC >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "PartTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SeamMinWidthMm == SeamMinWidthMm and SeamMinWidthMm <= 3.4028234663852886e38 and SeamMinWidthMm >= -3.4028234663852886e38)",
+        "code": 907,
+        "meaning": "SeamMinWidthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SeamMaxWidthMm == SeamMaxWidthMm and SeamMaxWidthMm <= 3.4028234663852886e38 and SeamMaxWidthMm >= -3.4028234663852886e38)",
+        "code": 908,
+        "meaning": "SeamMaxWidthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (UndercutMaxMm == UndercutMaxMm and UndercutMaxMm <= 3.4028234663852886e38 and UndercutMaxMm >= -3.4028234663852886e38)",
+        "code": 909,
+        "meaning": "UndercutMaxMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MountingFlatnessMm == MountingFlatnessMm and MountingFlatnessMm <= 3.4028234663852886e38 and MountingFlatnessMm >= -3.4028234663852886e38)",
+        "code": 910,
+        "meaning": "MountingFlatnessMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "fixture supply lost"
+      },
+      {
+        "if": "not LaserSafetyPermit or not CoolingWaterOK or not ExtractionOK",
+        "code": 6,
+        "meaning": "independent laser enclosure, cooling or extraction permission lost"
+      },
+      {
+        "if": "ClampOpen and ClampClosed",
+        "code": 7,
+        "meaning": "contradictory fixture feedback"
+      },
+      {
+        "if": "LocateAlarm or WeldAlarm",
+        "code": 8,
+        "meaning": "dedicated controller alarm"
+      },
+      {
+        "if": "LocateBusy and LocateDone or WeldBusy and WeldDone",
+        "code": 9,
+        "meaning": "contradictory equipment transaction"
+      },
+      {
+        "if": "State in (20, 25, 30, 32, 35, 40, 45, 50, 55, 60, 65, 70) and not ClampClosed",
+        "code": 10,
+        "meaning": "fixture retention lost before safe release"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 32, 35, 40, 45, 50, 55, 60, 65, 70) and not (WorkpiecePresent and PartLocated and JointRecipeQualified and PathQualified and GasRecipeQualified)",
+        "code": 11,
+        "meaning": "part, joint qualification, gas recipe or programmed path lost"
+      },
+      {
+        "if": "LaserEmitting and State not in (40,45,50)",
+        "code": 12,
+        "meaning": "unexpected actual laser emission"
+      },
+      {
+        "if": "State not in (40,45,50,999) and not ShutterClosed",
+        "code": 13,
+        "meaning": "laser shutter not physically closed"
+      },
+      {
+        "if": "LocateBusy and State not in (20,25,30)",
+        "code": 14,
+        "meaning": "unrequested optical location"
+      },
+      {
+        "if": "LocateDone and State not in (25,30)",
+        "code": 15,
+        "meaning": "stale location record"
+      },
+      {
+        "if": "State == 25 and not LocateBusy and not LocateDone",
+        "code": 16,
+        "meaning": "location transaction disappeared"
+      },
+      {
+        "if": "State in (25,30) and LocateDone and (LocateRecipe != 45 or not LocateCoverageComplete)",
+        "code": 17,
+        "meaning": "wrong or incomplete location record"
+      },
+      {
+        "if": "WeldBusy and State not in (40,45,50,55,60)",
+        "code": 18,
+        "meaning": "unrequested weld transaction"
+      },
+      {
+        "if": "WeldDone and State not in (45,50,55,60)",
+        "code": 19,
+        "meaning": "stale weld result"
+      },
+      {
+        "if": "State == 45 and not WeldBusy and not WeldDone",
+        "code": 20,
+        "meaning": "weld transaction disappeared"
+      },
+      {
+        "if": "State in (45,50,55,60) and WeldDone and (WeldRecipe != 46 or not RecordComplete or not SeamCoverageComplete)",
+        "code": 21,
+        "meaning": "wrong or incomplete weld record"
+      },
+      {
+        "if": "State in (35,40,45,50,55) and not (GasFlowLMin >= 10.0 and GasFlowLMin <= 20.0)",
+        "code": 22,
+        "meaning": "shield flow lost during preflow, welding, off confirmation or postflow"
+      },
+      {
+        "if": "State in (20,25,30,32,35) and (not HeadHome or not AxesStopped)",
+        "code": 23,
+        "meaning": "unrequested head motion before weld"
+      },
+      {
+        "if": "State in (55,60,65,70,75,90,91) and not (not LaserEmitting and ShutterClosed)",
+        "code": 24,
+        "meaning": "beam or shutter reactivated after off confirmation"
+      },
+      {
+        "if": "State == 75 and not (not LaserEmitting and ShutterClosed and HeadHome and AxesStopped and LocateReady and not LocateBusy and not LocateDone and WeldReady and not WeldBusy and not WeldDone and GasFlowLMin <= 0.5 and PartTempC <= 45.0 and HandlingPermission)",
+        "code": 25,
+        "meaning": "physical clearance, temperature or release permission lost before unclamping"
+      },
+      {
+        "if": "GapMaxMm < 0.0 or GapMaxMm > 5.0 or OffsetAbsMm < 0.0 or OffsetAbsMm > 10.0 or GasFlowLMin < 0.0 or GasFlowLMin > 50.0",
+        "code": 26,
+        "meaning": "invalid location or flow feedback"
+      },
+      {
+        "if": "LineEnergyMinJMm < 0.0 or LineEnergyMinJMm > LineEnergyMaxJMm or LineEnergyMaxJMm > 1000.0 or PeakPowerW < 0.0 or PeakPowerW > 10000.0 or PartTempC < -20.0 or PartTempC > 1000.0",
+        "code": 27,
+        "meaning": "invalid recorded process or temperature feedback"
+      },
+      {
+        "if": "InspectAlarm",
+        "code": 700,
+        "meaning": "metrology controller alarm"
+      },
+      {
+        "if": "InspectBusy and InspectDone",
+        "code": 701,
+        "meaning": "contradictory inspection transaction"
+      },
+      {
+        "if": "InspectBusy and State not in (201,202,203)",
+        "code": 702,
+        "meaning": "unrequested inspection"
+      },
+      {
+        "if": "InspectDone and State not in (202,203)",
+        "code": 703,
+        "meaning": "stale inspection record"
+      },
+      {
+        "if": "State == 202 and not InspectBusy and not InspectDone",
+        "code": 704,
+        "meaning": "inspection transaction disappeared"
+      },
+      {
+        "if": "State in (202,203) and InspectDone and (InspectRecipe != 48 or not ProfileCoverageComplete or not MountingPlaneCoverageComplete or not DatumEvaluationValid)",
+        "code": 705,
+        "meaning": "wrong recipe or incomplete qualified measurement coverage"
+      },
+      {
+        "if": "State in (200, 201, 202, 203, 204) and (not (ClampOpen and not ClampClosed and not LaserEmitting and ShutterClosed and HeadHome and AxesStopped and GasFlowLMin <= 0.5 and LocateReady and not LocateBusy and not LocateDone and WeldReady and not WeldBusy and not WeldDone) or not WorkpiecePresent or not PartLocated)",
+        "code": 706,
+        "meaning": "released support, part location or welding clearance lost"
+      },
+      {
+        "if": "State in (200, 201, 202, 203, 204) and not (InspectMethodQualified and InspectAccessQualified and ReleasedSupportQualified)",
+        "code": 707,
+        "meaning": "measurement or support qualification lost"
+      },
+      {
+        "if": "State in (201,202,203) and not (WorkpiecePresent and PartLocated and PartStable and ThermalReady and PartClean and PartTempC <= 45.0 and HandlingPermission)",
+        "code": 708,
+        "meaning": "stable clean thermal measurement conditions lost"
+      },
+      {
+        "if": "State not in (201,202,203,204,999) and not (InspectReady and not InspectBusy and not InspectDone and InspectHeadHome)",
+        "code": 709,
+        "meaning": "inspection head or record not clear for welding or handoff"
+      },
+      {
+        "if": "SeamMinWidthMm < 0.0 or SeamMaxWidthMm > 10.0 or SeamMinWidthMm > SeamMaxWidthMm or UndercutMaxMm < 0.0 or UndercutMaxMm > 3.0 or MountingFlatnessMm < 0.0 or MountingFlatnessMm > 10.0",
+        "code": 710,
+        "meaning": "invalid external measurement range"
+      }
+    ],
+    "initial_latches": {
+      "Retained": false,
+      "LocateStarted": false,
+      "LocateSeen": false,
+      "LocateQualified": false,
+      "PreflowVerified": false,
+      "WeldStarted": false,
+      "WeldSeen": false,
+      "WeldQualified": false,
+      "EmissionOff": false,
+      "PostflowVerified": false,
+      "ReleaseVerified": false,
+      "RejectLatched": false,
+      "ReleasedForInspection": false,
+      "InspectStarted": false,
+      "ProfileQualified": false,
+      "MountingQualified": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and LaserSafetyPermit and CoolingWaterOK and ExtractionOK and not LocateAlarm and not WeldAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and not LaserEmitting and ShutterClosed and HeadHome and AxesStopped and LocateReady and not LocateBusy and not LocateDone and WeldReady and not WeldBusy and not WeldDone and GasFlowLMin <= 0.5 and PartTempC <= 45.0 and HandlingPermission and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and InspectMethodQualified and InspectAccessQualified and ReleasedSupportQualified and not InspectAlarm) and (GapMaxMm == GapMaxMm and GapMaxMm <= 3.4028234663852886e38 and GapMaxMm >= -3.4028234663852886e38) and (OffsetAbsMm == OffsetAbsMm and OffsetAbsMm <= 3.4028234663852886e38 and OffsetAbsMm >= -3.4028234663852886e38) and (GasFlowLMin == GasFlowLMin and GasFlowLMin <= 3.4028234663852886e38 and GasFlowLMin >= -3.4028234663852886e38) and (LineEnergyMinJMm == LineEnergyMinJMm and LineEnergyMinJMm <= 3.4028234663852886e38 and LineEnergyMinJMm >= -3.4028234663852886e38) and (LineEnergyMaxJMm == LineEnergyMaxJMm and LineEnergyMaxJMm <= 3.4028234663852886e38 and LineEnergyMaxJMm >= -3.4028234663852886e38) and (PeakPowerW == PeakPowerW and PeakPowerW <= 3.4028234663852886e38 and PeakPowerW >= -3.4028234663852886e38) and (PartTempC == PartTempC and PartTempC <= 3.4028234663852886e38 and PartTempC >= -3.4028234663852886e38) and (SeamMinWidthMm == SeamMinWidthMm and SeamMinWidthMm <= 3.4028234663852886e38 and SeamMinWidthMm >= -3.4028234663852886e38) and (SeamMaxWidthMm == SeamMaxWidthMm and SeamMaxWidthMm <= 3.4028234663852886e38 and SeamMaxWidthMm >= -3.4028234663852886e38) and (UndercutMaxMm == UndercutMaxMm and UndercutMaxMm <= 3.4028234663852886e38 and UndercutMaxMm >= -3.4028234663852886e38) and (MountingFlatnessMm == MountingFlatnessMm and MountingFlatnessMm <= 3.4028234663852886e38 and MountingFlatnessMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "proof_invariants": [
+      "State not in (20, 25, 30, 32, 35, 40, 45, 50, 55, 60, 65, 70, 75) or Retained",
+      "State not in (0,90,91) or not Retained",
+      "State not in (25,30,32,35,40,45,50,55,60,65,70,75,90,91) or LocateStarted",
+      "State not in (30,32,35,40,45,50,55,60,65,70,75,90,91) or LocateSeen",
+      "State not in (32,35,40,45,50,55,60,65) or LocateQualified",
+      "State not in (40,45,50,55,60,65) or PreflowVerified",
+      "State not in (45,50,55,60,65) or WeldStarted",
+      "State not in (50,55,60,65) or WeldSeen",
+      "State not in (50,55,60,65) or WeldQualified or RejectLatched",
+      "State not in (55,60,65) or EmissionOff",
+      "State not in (60,65) or PostflowVerified",
+      "State not in (70,75,90,91) or RejectLatched or (LocateQualified and PreflowVerified and WeldStarted and WeldSeen and WeldQualified and EmissionOff and PostflowVerified)",
+      "State not in (75,90,91) or ReleaseVerified",
+      "State != 90 or (LocateQualified and PreflowVerified and WeldStarted and WeldSeen and WeldQualified and EmissionOff and PostflowVerified and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "not ReleasedForInspection or not Retained",
+      "State not in (10,20,25,30,32,35,40,45,50,55,60,65,70,75) or not ReleasedForInspection",
+      "State not in (200, 201, 202, 203, 204) or (LocateStarted and LocateSeen and LocateQualified and PreflowVerified and WeldStarted and WeldSeen and WeldQualified and EmissionOff and PostflowVerified and ReleaseVerified and ReleasedForInspection and not Retained)",
+      "State not in (202,203,204) or InspectStarted",
+      "State not in (203,204) or ProfileQualified or RejectLatched",
+      "State != 90 or (ReleasedForInspection and InspectStarted and ProfileQualified)",
+      "State not in (203,204) or MountingQualified or RejectLatched",
+      "State != 90 or MountingQualified"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (WeldPermit and LaserInhibit)",
+      "not LocateExecute or (Retained and ClampClosed and not LaserEmitting and ShutterClosed and HeadHome and AxesStopped)",
+      "not WeldPermit or (Retained and LocateStarted and LocateSeen and LocateQualified and PreflowVerified and ClampClosed and GasFlowLMin >= 10.0 and GasFlowLMin <= 20.0)",
+      "not WeldAck or (WeldStarted and WeldSeen and EmissionOff and PostflowVerified and not LaserEmitting and ShutterClosed)",
+      "not ClampOpenCmd or (ReleaseVerified and not LaserEmitting and ShutterClosed and HeadHome and AxesStopped and LocateReady and not LocateBusy and not LocateDone and WeldReady and not WeldBusy and not WeldDone and GasFlowLMin <= 0.5 and PartTempC <= 45.0 and HandlingPermission)",
+      "not ProcessOK or (LocateQualified and PreflowVerified and WeldStarted and WeldSeen and WeldQualified and EmissionOff and PostflowVerified and ReleaseVerified and not RejectLatched)",
+      "not Fault or ((not Retained or ClampOpen or ClampCloseCmd) and LaserInhibit and WeldAbort and LocateAbort and not WeldExecute and not WeldPermit and not ClampOpenCmd)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd",
+      "not (InspectExecute and InspectAck)",
+      "not InspectExecute or (ClampOpen and not ClampClosed and not LaserEmitting and ShutterClosed and HeadHome and AxesStopped and GasFlowLMin <= 0.5 and LocateReady and not LocateBusy and not LocateDone and WeldReady and not WeldBusy and not WeldDone and WorkpiecePresent and PartLocated and PartStable and ThermalReady and PartClean and PartTempC <= 45.0 and HandlingPermission and LocateStarted and LocateSeen and LocateQualified and PreflowVerified and WeldStarted and WeldSeen and WeldQualified and EmissionOff and PostflowVerified and ReleaseVerified and ReleasedForInspection)",
+      "State not in (200, 201, 202, 203, 204) or (not ClampCloseCmd and not WeldExecute and not WeldPermit and LaserInhibit and not UnloadPermit)",
+      "not UnloadPermit or (ClampOpen and not ClampClosed and not LaserEmitting and ShutterClosed and HeadHome and AxesStopped and GasFlowLMin <= 0.5 and LocateReady and not LocateBusy and not LocateDone and WeldReady and not WeldBusy and not WeldDone and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome)",
+      "not ProcessOK or (InspectStarted and ProfileQualified and MountingQualified)",
+      "not Fault or (InspectAbort and not InspectExecute)",
+      "not (Fault and ReleasedForInspection) or not ClampCloseCmd"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 30000,
+      "weld_timeout_ms": 30000,
+      "cooldown_timeout_ms": 30000,
+      "preflow_ms": 500,
+      "postflow_ms": 500,
+      "gap_limit_mm": 0.15,
+      "offset_limit_mm": 0.3,
+      "gas_flow_l_min": [
+        10.0,
+        20.0
+      ],
+      "line_energy_j_mm": [
+        30.0,
+        45.0
+      ],
+      "peak_power_limit_w": 1300.0,
+      "handover_temp_c": 45.0,
+      "inspection_recipe": 48,
+      "minimum_released_settle_ms": 300,
+      "seam_width_mm": [
+        0.8,
+        1.4
+      ],
+      "undercut_limit_mm": 0.1,
+      "mounting_flatness_mm": 0.2,
+      "mounting_plane_in_acceptance": true
+    },
+    "mechanism": "不锈钢组件定位夹紧 → 新光学寻缝及间隙记录 → 连续保护气预送 → 专用控制器跟踪焊接与完整新记录 → 实际停光及快门关闭 → 后送气 → 清记录、退头停轴停气 → 冷却许可 → 松夹分流。超差不自动补焊，硬故障保持夹紧并请求停光。 焊接记录合格后实际松夹，在合格被动支承上检查外部全焊缝宽度、咬边和表面连续性，并独立测量释放后的安装面平面度；新结果应答和测头实际退出后才允许下游取件。焊后检验故障不得重新夹紧，外部几何不证明内部熔深、孔隙或气密性。",
+    "sources": [
+      "https://www.trumpf.com/en_US/products/machines-systems/laser-welding-systems-and-arc-welding-cells/trulaser-weld-5000/",
+      "https://www.precitec.com/laser-welding/products/weldmaster-welding-systems/weldmaster-scan-track-inspect/",
+      "https://www.precitec.com/laser-welding/technologies/seam-inspection/",
+      "https://www.zeiss.com/metrology/us/systems/cmms/vmms.html"
+    ],
+    "process_family": "tracked_stainless_laser_seam",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.trumpf.com/en_US/products/machines-systems/laser-welding-systems-and-arc-welding-cells/trulaser-weld-5000/",
+      "https://www.precitec.com/laser-welding/products/weldmaster-welding-systems/weldmaster-scan-track-inspect/",
+      "https://www.precitec.com/laser-welding/technologies/seam-inspection/",
+      "https://www.zeiss.com/metrology/us/systems/cmms/vmms.html"
+    ],
+    "source_supported_mechanism": [
+      "Enclosed automated laser welding cells combine robots, optics, fixtures and shielding-gas delivery for metal components",
+      "Optical seam guidance detects joint position/gap and tracks the laser; qualified systems record pre-, in- and post-process seam information",
+      "Optical seam inspection evaluates external weld surface features; multisensor coordinate measurement supports independent dimensional inspection"
+    ],
+    "engineering_additions": [
+      "Example engineering task: a qualified 1mm stainless cover/bracket lap joint with a 60mm accessible seam. Material grade, overlap, gap, clamping, beam spot, argon recipe and reachable path require application trials; this is not supplied vendor PLC firmware",
+      "Independent safety equipment owns laser enclosure/interlocks and physical emission inhibition. LaserSafetyPermit is a supervisory input, and LaserInhibit/abort commands cannot replace a safety function. A fault retains the clamp request only after actual clamping was confirmed; an initial diagnostic fault must not newly clamp. Qualified fixture retention and fault recovery remain guarded and do not automatically release a hot or irradiated workpiece",
+      "Dedicated optical and laser/robot controllers own high-rate finding, path interpolation, beam steering, gas nozzle alignment and power/speed acquisition. Recipe45/46 and Busy/Done/Ack are an explicit engineering adapter; each record must be fresh, complete and bound to the clamped part",
+      "Illustrative qualified windows: gap<=0.15mm, absolute offset<=0.3mm, flow10-20L/min, continuous pre/postflow500ms, line energy30-45J/mm and peak power<=1300W. Calibrated record limits and measurement guard bands must be established for the actual joint, not inferred from a supplier product page",
+      "ProcessOK means only this declared location and welding record passed. Monitoring flags and energy envelopes do not prove leak tightness, penetration, internal porosity or fatigue strength; drawing-specific downstream inspection remains necessary",
+      "WeldDone can precede actual emission-off/shutter-closed feedback. Both normal and welding-NOK paths must complete actual off confirmation, postflow, record clearing, physical head return, gas shutoff and temperature<=45C with independent handling permission before unclamping. Location-NOK skips welding and proceeds only through safe release",
+      "The two-second weld and lumped cooling fixture exercise controller sequencing. They are not a calibrated thermal/metallurgical model or validated manufacturing recipe; actual welding and cool-down have30s supervisory limits",
+      "Actual ClampOpen feedback suppresses the fault-state close request. Successful unclamping and guarded reset clear the retained clamp-memory flag, so a later fault after either normal or NOK release cannot newly close the fixture. Added traces inject safety-permission loss both at physical release feedback and after cycle completion",
+      "After accepted welding and complete cooling/off/postflow clearance, the fixture opens while the assembly remains on qualified passive supports. Inspection therefore measures the released assembly rather than clamp-forced geometry. Support bias, location stability and thermal measurement conditions need application qualification",
+      "A dedicated qualified 3D optical profile head evaluates the whole accessible seam width, maximum undercut and surface continuity; illustrative drawing windows are0.8-1.4mm width and0.1mm undercut. These are engineering examples, not vendor or universal weld acceptance limits; calibrated coverage, reflective-surface suitability and measurement uncertainty guard bands are mandatory",
+      "The combined task also uses a calibrated 3D measurement channel for the released mounting-plane flatness<=0.2mm, with full-area coverage and drawing datum/evaluation validity. A weld energy record or an ordinary 2D camera does not measure this flatness. The profile-only task leaves mounting-plane inspection to downstream",
+      "Recipe47/48 and Ready/Busy/Done/Ack are explicit integration adapters. All records must be acquired anew after release for this part; acknowledgement does not imply physical head return. UnloadPermit waits for true head clearance, actual clamp opening and welding clearance",
+      "Welding or location NOK bypasses metrology and follows the original safe-release quarantine route. External inspection NOK never initiates re-clamping or re-welding. A fault after release prohibits a new clamp-close request; independent guarding and handling retain the passively supported part",
+      "Surface continuity and external dimensions do not certify subsurface porosity, fusion depth, fatigue or leak tightness. The300ms settling delay is control sequencing, not proof of thermal equilibrium; independent stable/thermal/clean permissions remain required",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

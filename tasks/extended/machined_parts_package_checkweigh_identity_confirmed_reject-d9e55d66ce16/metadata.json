@@ -1,0 +1,40 @@
+{
+  "id": "machined_parts_package_checkweigh_identity_confirmed_reject-d9e55d66ce16",
+  "title": "机加工零件包装检重、编号绑定与实际剔除确认",
+  "family": "machined_parts_package_checkweigh_identity_confirmed_reject",
+  "root_family": "machined_parts_package_checkweigh_identity_confirmed_reject",
+  "cohort": "extended",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "ext_10"
+  ],
+  "metrics": {
+    "loc_noncomment": 335,
+    "function_blocks": 2,
+    "declared_states": 11,
+    "declared_transitions": 21,
+    "sustained_states": 0,
+    "retained_process_latches": 9,
+    "input_scalars": 26,
+    "real_inputs": 1,
+    "output_scalars": 17,
+    "global_fault_guards": 19
+  },
+  "verification_counts": {
+    "functional_scenarios": 38,
+    "functional_scans": 5014,
+    "lean_trace_theorems": 41,
+    "lean_safety_theorems": 15,
+    "lean_projection_theorems": 32,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 8
+  },
+  "sha256": {
+    "contract.json": "325c684a7e7535ef61ec143b1fcb5ad711dfe91ce9c4c18209ca32651f2ee9ee",
+    "reference.st": "b0a7be543d81e80f8bc59b0b6dbb7841a313aabc23894fcda204af12006bd850",
+    "vectors.txt.gz": "ed4029f74638002648d513e404837c19d79bdc05c435dfb9a8ff4ed578ff2cf4",
+    "model.smv": "6f9fcc958c77ae8d36a9dfb4630173e445e895ad20e5d8ad7b734c104faa6c2d"
+  }
+}

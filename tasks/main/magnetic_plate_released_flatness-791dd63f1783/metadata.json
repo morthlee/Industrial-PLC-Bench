@@ -1,0 +1,40 @@
+{
+  "id": "magnetic_plate_released_flatness-791dd63f1783",
+  "title": "电永磁铣削钢板释放后平面度检测",
+  "family": "magnetic_plate_released_flatness",
+  "root_family": "electropermanent_plate_milling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 482,
+    "function_blocks": 2,
+    "declared_states": 20,
+    "declared_transitions": 41,
+    "sustained_states": 0,
+    "retained_process_latches": 14,
+    "input_scalars": 59,
+    "real_inputs": 7,
+    "output_scalars": 23,
+    "global_fault_guards": 42
+  },
+  "verification_counts": {
+    "functional_scenarios": 114,
+    "functional_scans": 8208,
+    "lean_trace_theorems": 52,
+    "lean_safety_theorems": 28,
+    "lean_projection_theorems": 43,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 25
+  },
+  "sha256": {
+    "contract.json": "771e3b1cfcd19a7d23573af838f986f61c32007f1d1e333a11c06cb668bf77e6",
+    "reference.st": "ae3b2ba11ef8c09d9c415ed9d91f577d14821d49579f67fa38486cebce494046",
+    "vectors.txt.gz": "3771640cd5ec3a7f50dfe24ee9601350965072a7e6b8ecc3790aad352da0fbf2",
+    "model.smv": "7f184114f69b06c1b9f9bdc349dfa0a2b01116b3b910716ca70705030a552435"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "mandrel_bend_angle_ovality-2be61cdda805",
+  "title": "芯棒拉弯卸载后测量松弛角度及截面椭圆度",
+  "family": "mandrel_bend_angle_ovality",
+  "root_family": "mandrel_rotary_draw_bending",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 534,
+    "function_blocks": 2,
+    "declared_states": 22,
+    "declared_transitions": 46,
+    "sustained_states": 0,
+    "retained_process_latches": 14,
+    "input_scalars": 63,
+    "real_inputs": 4,
+    "output_scalars": 33,
+    "global_fault_guards": 46
+  },
+  "verification_counts": {
+    "functional_scenarios": 84,
+    "functional_scans": 6940,
+    "lean_trace_theorems": 62,
+    "lean_safety_theorems": 27,
+    "lean_projection_theorems": 53,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 24
+  },
+  "sha256": {
+    "contract.json": "d80941d0c9133330fbacffc7658038c505a074cb50bf75eaaee5f0b2a164b181",
+    "reference.st": "b78509e5cc4057063d7ed13d383ba314238db65c4d847a80dcf2b036515d93ab",
+    "vectors.txt.gz": "197ddbe5b7e6f0aee09026761b75674dd68811d02bfe73f33c6c79b0108d211c",
+    "model.smv": "ceabf38aefcb56a7e74eba8cfcfe249a818a937e28efeb614cff07962b8e0a60"
+  }
+}

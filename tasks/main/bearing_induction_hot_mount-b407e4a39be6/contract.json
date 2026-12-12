@@ -1,0 +1,830 @@
+{
+  "id": "bearing_induction_hot_mount-b407e4a39be6",
+  "title": "轴承感应加热退磁、轴肩热装与轴向保持冷却",
+  "family": "bearing_induction_hot_mount",
+  "root_family": "bearing_induction_hot_mount",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "轴承感应加热退磁、轴肩热装与轴向保持冷却（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：夹紧已检查的轴 → 新事务感应加热轴承并退磁 → 断电清结果后开磁轭 → 热窗口内抓取并定位轴端 → 仅内圈承受装配力、装入至轴肩并检查行程/肩隙 → 保持轴向贴合冷却缩紧 → 卸力松爪退滑台 → 空转运机构返回 → 松夹分流；异常不自动复热或强压。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "ShaftPrepared": "BOOL",
+    "BearingMatched": "BOOL",
+    "ToolingQualified": "BOOL",
+    "HeaterReady": "BOOL",
+    "HeaterBusy": "BOOL",
+    "HeaterDone": "BOOL",
+    "HeaterAlarm": "BOOL",
+    "HeatingActive": "BOOL",
+    "DemagComplete": "BOOL",
+    "YokeClosed": "BOOL",
+    "YokeOpen": "BOOL",
+    "BearingOnHeater": "BOOL",
+    "TransferReady": "BOOL",
+    "TransferBusy": "BOOL",
+    "TransferDone": "BOOL",
+    "TransferAlarm": "BOOL",
+    "TransferParked": "BOOL",
+    "TransferAtShaft": "BOOL",
+    "BearingHeld": "BOOL",
+    "GripperOpen": "BOOL",
+    "AxisHome": "BOOL",
+    "AxisAtSeat": "BOOL",
+    "AxisStopped": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "FitLocked": "BOOL",
+    "BearingTempC": "REAL",
+    "InsertionMm": "REAL",
+    "ForceN": "REAL",
+    "ShoulderGapMm": "REAL",
+    "HeaterRecipe": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "HeatExecute": "BOOL",
+    "HeaterAck": "BOOL",
+    "YokeOpenCmd": "BOOL",
+    "TransferExecute": "BOOL",
+    "TransferAck": "BOOL",
+    "InsertCmd": "BOOL",
+    "AxialHoldCmd": "BOOL",
+    "UnloadCmd": "BOOL",
+    "GripperOpenCmd": "BOOL",
+    "RetractCmd": "BOOL",
+    "HeaterAbort": "BOOL",
+    "TransferAbort": "BOOL",
+    "AxisAbort": "BOOL",
+    "Quarantine": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "HeatRequest": "DINT",
+    "TransferTarget": "DINT"
+  },
+  "industrial_contract": {
+    "family": "bearing_induction_hot_mount",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "ShaftPrepared": "BOOL",
+      "BearingMatched": "BOOL",
+      "ToolingQualified": "BOOL",
+      "HeaterReady": "BOOL",
+      "HeaterBusy": "BOOL",
+      "HeaterDone": "BOOL",
+      "HeaterAlarm": "BOOL",
+      "HeatingActive": "BOOL",
+      "DemagComplete": "BOOL",
+      "YokeClosed": "BOOL",
+      "YokeOpen": "BOOL",
+      "BearingOnHeater": "BOOL",
+      "TransferReady": "BOOL",
+      "TransferBusy": "BOOL",
+      "TransferDone": "BOOL",
+      "TransferAlarm": "BOOL",
+      "TransferParked": "BOOL",
+      "TransferAtShaft": "BOOL",
+      "BearingHeld": "BOOL",
+      "GripperOpen": "BOOL",
+      "AxisHome": "BOOL",
+      "AxisAtSeat": "BOOL",
+      "AxisStopped": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "FitLocked": "BOOL",
+      "BearingTempC": "REAL",
+      "InsertionMm": "REAL",
+      "ForceN": "REAL",
+      "ShoulderGapMm": "REAL",
+      "HeaterRecipe": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "HeatExecute": "BOOL",
+      "HeaterAck": "BOOL",
+      "YokeOpenCmd": "BOOL",
+      "TransferExecute": "BOOL",
+      "TransferAck": "BOOL",
+      "InsertCmd": "BOOL",
+      "AxialHoldCmd": "BOOL",
+      "UnloadCmd": "BOOL",
+      "GripperOpenCmd": "BOOL",
+      "RetractCmd": "BOOL",
+      "HeaterAbort": "BOOL",
+      "TransferAbort": "BOOL",
+      "AxisAbort": "BOOL",
+      "Quarantine": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "HeatRequest": "DINT",
+      "TransferTarget": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "装入检查过的轴与匹配开式轴承，轴承在闭合加热磁轭上",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and BearingOnHeater and YokeClosed and not YokeOpen and TransferParked and GripperOpen and not BearingHeld and BearingTempC <= 40.0 and HeaterReady and not HeaterBusy and not HeaterDone and not HeatingActive and TransferReady and not TransferBusy and not TransferDone and AxisHome and not AxisAtSeat and AxisStopped and ForceN <= 5.0 and ShaftPrepared and BearingMatched and ToolingQualified",
+            "goto": 10,
+            "set": {
+              "HeatStarted": "False",
+              "HeatingSeen": "False",
+              "HeatQualified": "False",
+              "Transferred": "False",
+              "Seated": "False",
+              "SeatQualified": "False",
+              "HeldCooled": "False",
+              "Unloaded": "False",
+              "Released": "False",
+              "Returned": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧轴，不通过滚动体施加装配力",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "请求本件新温控加热事务",
+        "transitions": [
+          {
+            "if": "HeaterBusy",
+            "goto": 21,
+            "set": {
+              "HeatStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "21": {
+        "name": "观察实际加热，核对新结果和退磁完成",
+        "transitions": [
+          {
+            "if": "HeatingActive and not HeatingSeen",
+            "goto": 21,
+            "set": {
+              "HeatingSeen": "True"
+            }
+          },
+          {
+            "if": "HeaterDone and not HeaterBusy and not HeatingActive and DemagComplete and HeatingSeen and BearingTempC >= 90.0 and BearingTempC <= 110.0",
+            "goto": 22,
+            "set": {
+              "HeatQualified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "121"
+            }
+          }
+        ]
+      },
+      "22": {
+        "name": "确认断电退磁后清除加热结果",
+        "transitions": [
+          {
+            "if": "HeaterReady and not HeaterBusy and not HeaterDone and not HeatingActive and DemagComplete",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "122"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "断电退磁后打开磁轭，不能带电转运",
+        "transitions": [
+          {
+            "if": "YokeOpen and not YokeClosed",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "在热窗口内请求抓取轴承并转运到轴端",
+        "transitions": [
+          {
+            "if": "TransferBusy",
+            "goto": 31,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "31": {
+        "name": "等待新转运完成与轴端定位",
+        "transitions": [
+          {
+            "if": "TransferDone and not TransferBusy and TransferAtShaft and not TransferParked and BearingHeld and not GripperOpen",
+            "goto": 32,
+            "set": {
+              "Transferred": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "131"
+            }
+          }
+        ]
+      },
+      "32": {
+        "name": "清转运事务后允许内圈受力的装入滑台",
+        "transitions": [
+          {
+            "if": "TransferReady and not TransferBusy and not TransferDone",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "132"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "沿轴滑入，装入完成后检查轴向行程和肩隙",
+        "transitions": [
+          {
+            "if": "AxisAtSeat and AxisStopped and InsertionMm >= 19.8 and InsertionMm <= 20.2 and ShoulderGapMm <= 0.03 and ForceN >= 20.0 and ForceN <= 120.0",
+            "goto": 50,
+            "set": {
+              "Seated": "True",
+              "SeatQualified": "True"
+            }
+          },
+          {
+            "if": "AxisAtSeat and AxisStopped",
+            "goto": 50,
+            "set": {
+              "Seated": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "保持轴向贴合至少5秒，并等待冷却与独立缩紧许可，NOK也不得带热卸载",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 5000 and BearingTempC <= 45.0 and FitLocked",
+            "goto": 60,
+            "set": {
+              "HeldCooled": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "冷却缩紧后卸去装配轴向力",
+        "transitions": [
+          {
+            "if": "ForceN <= 5.0",
+            "goto": 65,
+            "set": {
+              "Unloaded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "轴承由轴肩和缩紧配合支撑，打开转运夹爪",
+        "transitions": [
+          {
+            "if": "GripperOpen and not BearingHeld",
+            "goto": 70,
+            "set": {
+              "Released": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "卸力后退出装配滑台",
+        "transitions": [
+          {
+            "if": "AxisHome and not AxisAtSeat and AxisStopped and ForceN <= 5.0",
+            "goto": 75,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "空夹爪和滑台净空后请求转运机构返回",
+        "transitions": [
+          {
+            "if": "TransferBusy",
+            "goto": 76,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "76": {
+        "name": "等待新返回完成与安全停放位",
+        "transitions": [
+          {
+            "if": "TransferDone and not TransferBusy and TransferParked and not TransferAtShaft",
+            "goto": 77,
+            "set": {
+              "Returned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "176"
+            }
+          }
+        ]
+      },
+      "77": {
+        "name": "清返回事务",
+        "transitions": [
+          {
+            "if": "TransferReady and not TransferBusy and not TransferDone",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "177"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "冷却且全部工具净空后松夹分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and SeatQualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "热装过程合格，游隙/跳动/寿命由后续检验确定",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "装配尺寸NOK隔离，不自动复热、强压或重装",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10, 20, 21, 22, 25, 30, 31, 32, 40, 50, 60, 65, 70, 75, 76, 77)",
+      "ClampOpenCmd": "State == 80 and Returned and TransferParked and AxisHome and not AxisAtSeat and AxisStopped and ForceN <= 5.0 and HeaterReady and not HeaterBusy and not HeaterDone and not HeatingActive and TransferReady and not TransferBusy and not TransferDone and BearingTempC <= 45.0 and FitLocked",
+      "HeatExecute": "State == 20 and ClampClosed and BearingOnHeater and YokeClosed and not YokeOpen and TransferParked and AxisHome and not AxisAtSeat and AxisStopped and ForceN <= 5.0",
+      "HeaterAck": "State == 22 and not HeatingActive and DemagComplete",
+      "YokeOpenCmd": "State == 25 and HeaterReady and not HeaterBusy and not HeaterDone and not HeatingActive and DemagComplete",
+      "TransferExecute": "State in (30,75) and AxisHome and not AxisAtSeat and AxisStopped and ForceN <= 5.0 and ClampClosed and WorkpiecePresent and YokeOpen and HeaterReady and not HeaterBusy and not HeaterDone and not HeatingActive and (State == 75 or (DemagComplete and BearingTempC >= 80.0))",
+      "TransferAck": "State in (32,77)",
+      "InsertCmd": "State == 40 and TransferAtShaft and not TransferParked and TransferReady and not TransferBusy and not TransferDone and BearingHeld and not GripperOpen and BearingTempC >= 80.0 and DemagComplete",
+      "AxialHoldCmd": "State == 50",
+      "UnloadCmd": "State == 60 and FitLocked and BearingTempC <= 45.0",
+      "GripperOpenCmd": "State in (65,70,75,76,77,80) and HeldCooled and Unloaded and FitLocked",
+      "RetractCmd": "State == 70 and GripperOpen and not BearingHeld and ForceN <= 5.0",
+      "HeaterAbort": "State == 999",
+      "TransferAbort": "State == 999",
+      "AxisAbort": "State == 999",
+      "Quarantine": "RejectLatched or (State == 999 and HeatStarted)",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "HeatRequest": "9",
+      "TransferTarget": "1 if State in (75,76,77) else 2"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort without automatic reheat/reinsert"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (BearingTempC == BearingTempC and BearingTempC <= 3.4028234663852886e38 and BearingTempC >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "BearingTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (InsertionMm == InsertionMm and InsertionMm <= 3.4028234663852886e38 and InsertionMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "InsertionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "ForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ShoulderGapMm == ShoulderGapMm and ShoulderGapMm <= 3.4028234663852886e38 and ShoulderGapMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "ShoulderGapMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not DriveReady or DriveAlarm or HeaterAlarm or TransferAlarm",
+        "code": 5,
+        "meaning": "actuator unavailable"
+      },
+      {
+        "if": "(ClampClosed and ClampOpen) or (AxisHome and AxisAtSeat) or (YokeClosed and YokeOpen) or (TransferParked and TransferAtShaft) or (BearingHeld and GripperOpen)",
+        "code": 6,
+        "meaning": "contradictory position feedback"
+      },
+      {
+        "if": "State in (10, 20, 21, 22, 25, 30, 31, 32, 40, 50, 60, 65, 70, 75, 76, 77, 80) and (not WorkpiecePresent or not (ShaftPrepared and BearingMatched and ToolingQualified))",
+        "code": 7,
+        "meaning": "shaft/preparation/material/tooling qualification lost"
+      },
+      {
+        "if": "State in (20, 21, 22, 25, 30, 31, 32, 40, 50, 60, 65, 70, 75, 76, 77) and not ClampClosed",
+        "code": 8,
+        "meaning": "shaft retention lost"
+      },
+      {
+        "if": "BearingTempC < 0.0 or BearingTempC > 115.0 or InsertionMm < 0.0 or InsertionMm > 21.0 or ForceN < 0.0 or ForceN > 150.0 or ShoulderGapMm < 0.0 or ShoulderGapMm > 1.0",
+        "code": 9,
+        "meaning": "invalid or excessive measured value"
+      },
+      {
+        "if": "HeatingActive and State not in (20,21)",
+        "code": 10,
+        "meaning": "unrequested induction energy"
+      },
+      {
+        "if": "State in (20,21,22) and (not YokeClosed or not BearingOnHeater or not TransferParked or not (AxisHome and not AxisAtSeat and AxisStopped and ForceN <= 5.0))",
+        "code": 11,
+        "meaning": "heating geometry lost"
+      },
+      {
+        "if": "HeaterBusy and HeaterDone",
+        "code": 12,
+        "meaning": "contradictory heater transaction"
+      },
+      {
+        "if": "HeaterBusy and State not in (20,21,22)",
+        "code": 13,
+        "meaning": "unrequested heater cycle"
+      },
+      {
+        "if": "HeaterDone and State not in (21,22)",
+        "code": 14,
+        "meaning": "stale heater result"
+      },
+      {
+        "if": "State == 21 and not HeaterBusy and not HeaterDone",
+        "code": 15,
+        "meaning": "heater transaction vanished"
+      },
+      {
+        "if": "State in (21,22) and HeaterDone and HeaterRecipe != 9",
+        "code": 16,
+        "meaning": "wrong heat recipe"
+      },
+      {
+        "if": "State in (25,30,31,32,40) and (not DemagComplete or BearingTempC < 80.0 or not (HeaterReady and not HeaterBusy and not HeaterDone and not HeatingActive))",
+        "code": 17,
+        "meaning": "cold or energized/magnetized bearing cannot be mounted"
+      },
+      {
+        "if": "State in (30,31,32,40,50,60,65,70,75,76,77,80) and not YokeOpen",
+        "code": 18,
+        "meaning": "transfer route obstructed by magnetic yoke"
+      },
+      {
+        "if": "TransferBusy and TransferDone",
+        "code": 19,
+        "meaning": "contradictory transfer transaction"
+      },
+      {
+        "if": "TransferBusy and State not in (30,31,32,75,76,77)",
+        "code": 20,
+        "meaning": "unrequested transfer motion"
+      },
+      {
+        "if": "TransferDone and State not in (31,32,76,77)",
+        "code": 21,
+        "meaning": "stale transfer result"
+      },
+      {
+        "if": "State in (31,76) and not TransferBusy and not TransferDone",
+        "code": 22,
+        "meaning": "current transfer disappeared"
+      },
+      {
+        "if": "State in (32, 40, 50, 60, 65, 70, 75) and not (TransferAtShaft and not TransferParked and TransferReady and not TransferBusy and not TransferDone) and State != 32 and State != 75",
+        "code": 23,
+        "meaning": "mounting datum or transfer lock lost"
+      },
+      {
+        "if": "State in (32,40,50,60) and (not BearingHeld or GripperOpen)",
+        "code": 24,
+        "meaning": "bearing retention lost before unloading"
+      },
+      {
+        "if": "State == 50 and (not AxisAtSeat or ForceN < 20.0)",
+        "code": 25,
+        "meaning": "axial seating lost during contraction"
+      },
+      {
+        "if": "State in (60,65,70,75,76,77,80) and (not FitLocked or BearingTempC > 45.0)",
+        "code": 26,
+        "meaning": "contraction permission or handling temperature lost"
+      },
+      {
+        "if": "State in (65,70,75,76,77,80) and ForceN > 5.0",
+        "code": 27,
+        "meaning": "residual force prevents withdrawal"
+      },
+      {
+        "if": "State in (75,76,77,80) and (not (AxisHome and not AxisAtSeat and AxisStopped and ForceN <= 5.0) or not GripperOpen or BearingHeld)",
+        "code": 28,
+        "meaning": "return path not clear"
+      },
+      {
+        "if": "State in (0,10,80,90,91) and (not TransferParked or not (TransferReady and not TransferBusy and not TransferDone) or not (AxisHome and not AxisAtSeat and AxisStopped and ForceN <= 5.0))",
+        "code": 29,
+        "meaning": "loading/release datum lost"
+      },
+      {
+        "if": "State not in (20,21,22,999) and not (HeaterReady and not HeaterBusy and not HeaterDone and not HeatingActive)",
+        "code": 30,
+        "meaning": "uncleared heater blocks other operations"
+      }
+    ],
+    "initial_latches": {
+      "HeatStarted": false,
+      "HeatingSeen": false,
+      "HeatQualified": false,
+      "Transferred": false,
+      "Seated": false,
+      "SeatQualified": false,
+      "HeldCooled": false,
+      "Unloaded": false,
+      "Released": false,
+      "Returned": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and DriveReady and not DriveAlarm and not HeaterAlarm and not TransferAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and TransferParked and GripperOpen and not BearingHeld and BearingTempC <= 40.0 and AxisHome and not AxisAtSeat and AxisStopped and ForceN <= 5.0 and HeaterReady and not HeaterBusy and not HeaterDone and not HeatingActive and TransferReady and not TransferBusy and not TransferDone) and (BearingTempC == BearingTempC and BearingTempC <= 3.4028234663852886e38 and BearingTempC >= -3.4028234663852886e38) and (InsertionMm == InsertionMm and InsertionMm <= 3.4028234663852886e38 and InsertionMm >= -3.4028234663852886e38) and (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38) and (ShoulderGapMm == ShoulderGapMm and ShoulderGapMm <= 3.4028234663852886e38 and ShoulderGapMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (21,22,25,30,31,32,40,50,60,65,70,75,76,77,80,90,91) or HeatStarted",
+      "State not in (22,25,30,31,32,40,50,60,65,70,75,76,77,80,90,91) or (HeatingSeen and HeatQualified)",
+      "State not in (32,40,50,60,65,70,75,76,77,80,90,91) or Transferred",
+      "State not in (50,60,65,70,75,76,77,80,90,91) or (Seated and (SeatQualified or RejectLatched))",
+      "State not in (60,65,70,75,76,77,80,90,91) or HeldCooled",
+      "State not in (65,70,75,76,77,80,90,91) or Unloaded",
+      "State not in (70,75,76,77,80,90,91) or Released",
+      "State not in (77,80,90,91) or Returned",
+      "State != 90 or (SeatQualified and not RejectLatched)",
+      "State != 91 or RejectLatched"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (InsertCmd and RetractCmd)",
+      "not (AxialHoldCmd and UnloadCmd)",
+      "not TransferExecute or (not HeatingActive and YokeOpen and AxisHome and ForceN <= 5.0 and ClampClosed)",
+      "not InsertCmd or (HeatQualified and Transferred and BearingHeld and DemagComplete and BearingTempC >= 80.0 and ClampClosed)",
+      "not GripperOpenCmd or (HeldCooled and Unloaded and FitLocked and ForceN <= 5.0)",
+      "not ClampOpenCmd or (Returned and Released and HeldCooled and BearingTempC <= 45.0 and FitLocked)",
+      "not QualityOK or (HeatQualified and Transferred and SeatQualified and HeldCooled and Unloaded and Released and Returned and not RejectLatched)",
+      "not Fault or (HeaterAbort and TransferAbort and AxisAbort and not HeatExecute and not InsertCmd and not ClampOpenCmd)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 8000,
+      "heat_result_c": [
+        90.0,
+        110.0
+      ],
+      "minimum_mount_c": 80.0,
+      "hold_ms": 5000,
+      "release_temperature_c": 45.0,
+      "insertion_mm": [
+        19.8,
+        20.2
+      ],
+      "shoulder_gap_mm": 0.03,
+      "force_window_n": [
+        20.0,
+        120.0
+      ]
+    },
+    "mechanism": "夹紧已检查的轴 → 新事务感应加热轴承并退磁 → 断电清结果后开磁轭 → 热窗口内抓取并定位轴端 → 仅内圈承受装配力、装入至轴肩并检查行程/肩隙 → 保持轴向贴合冷却缩紧 → 卸力松爪退滑台 → 空转运机构返回 → 松夹分流；异常不自动复热或强压。",
+    "sources": [
+      "https://www.nsk.com/tools-resources/abc-bearings/mounting/",
+      "https://www.skf.com/group/products/maintenance-products/bearing-heaters/heaters-for-mounting/large-induction-heater"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.nsk.com/tools-resources/abc-bearings/mounting/",
+      "https://www.skf.com/group/products/maintenance-products/bearing-heaters/heaters-for-mounting/large-induction-heater"
+    ],
+    "source_supported_mechanism": [
+      "Induction heating expands a suitable bearing for mounting on a shaft; demagnetization follows heating",
+      "Mounting force acts on the fitted ring, not through rolling elements; axial retention during cooling prevents shoulder clearance"
+    ],
+    "engineering_additions": [
+      "Open bearing/shaft interference, preparation, permissible heating, fit clearance and matched inner-ring-only tooling are externally qualified",
+      "Independent heater owns temperature control and demagnetization; transfer controller owns hot-part gripping, guarded collision-free travel and yoke access",
+      "90-110C result, 80C minimum insertion, 115C hard limit, 20mm stroke, 0.03mm shoulder gap and force limits are illustrative qualified recipes, not universal bearing settings",
+      "Five-second minimum axial hold AND measured <=45C AND external FitLocked are required; FitLocked is validated contraction authorization, not inferred from a single temperature sample",
+      "The plant is a protocol/actuator simulation with illustrative thermal dynamics, not a measured heating/cooling performance model",
+      "Independent retained fixture/gripper and safety controls protect hot work on abort or power loss; no automatic reheat, cold forcing or partial-assembly withdrawal",
+      "QualityOK covers declared assembly-process checks; bearing clearance, runout, lubrication, torque capacity and life remain downstream",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

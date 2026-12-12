@@ -1,0 +1,1131 @@
+{
+  "id": "spline_seating_gap_tip_height-435b75548f6a",
+  "title": "花键压装后独立贴合间隙及轴端突出高度检测",
+  "family": "spline_seating_gap_tip_height",
+  "root_family": "rotational_spline_alignment_press",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "花键压装后独立贴合间隙及轴端突出高度检测（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：夹紧轮毂并用独立防掉落导向支承花键轴 → 低轴向力旋转找正并监测滑入力、角度和插入深度 → 实际啮合保持和停止旋转 → 新压装并同时核对力/位置 → 独立受控卸载脱离退回 → 真实净空后松夹；找正NOK跳过压装，不自动重复找正或强行压入。 压装合格且实际卸载脱离后，保持装夹基准，新测规定贴合界面的最大间隙。间隙合格且测头回位后，独立新测轴端相对轮毂基准面的突出高度。各次记录清空且测头真实退出才松夹；尺寸NOK不得重压或重新寻齿。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "HubLocated": "BOOL",
+    "ShaftLocated": "BOOL",
+    "GuideQualified": "BOOL",
+    "FixtureQualified": "BOOL",
+    "DrawingQualified": "BOOL",
+    "MethodQualified": "BOOL",
+    "ForceCalibrationValid": "BOOL",
+    "TorqueCalibrationValid": "BOOL",
+    "PositionCalibrationValid": "BOOL",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "RecordAligned": "BOOL",
+    "RecordAccepted": "BOOL",
+    "ActualSplineEngaged": "BOOL",
+    "LinearHome": "BOOL",
+    "LinearStopped": "BOOL",
+    "LinearHeld": "BOOL",
+    "RotationStopped": "BOOL",
+    "CouplerClear": "BOOL",
+    "LoadRemoved": "BOOL",
+    "HandlingPermission": "BOOL",
+    "ResultStep": "DINT",
+    "ResultRecipe": "DINT",
+    "LiveForceN": "REAL",
+    "LiveTorqueNm": "REAL",
+    "LivePositionMm": "REAL",
+    "LiveSpeedRpm": "REAL",
+    "RecordSlipForceN": "REAL",
+    "RecordSlipDepthMm": "REAL",
+    "RecordSearchAngleDeg": "REAL",
+    "RecordPressForceN": "REAL",
+    "RecordPressPositionMm": "REAL",
+    "GeoReady": "BOOL",
+    "GeoBusy": "BOOL",
+    "GeoDone": "BOOL",
+    "GeoAlarm": "BOOL",
+    "GeoHeadHome": "BOOL",
+    "GeoMethodQualified": "BOOL",
+    "GeoCalibrationValid": "BOOL",
+    "DatumStable": "BOOL",
+    "AccessQualified": "BOOL",
+    "PartClean": "BOOL",
+    "GeoRecordComplete": "BOOL",
+    "GeoCoverageComplete": "BOOL",
+    "GeoRecipe": "DINT",
+    "GeoFeature": "DINT",
+    "SeatingGapMm": "REAL",
+    "TipHeightMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "PressInhibit": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedStep": "DINT",
+    "RequestedRecipe": "DINT",
+    "GeoExecute": "BOOL",
+    "GeoAck": "BOOL",
+    "GeoAbort": "BOOL",
+    "GeoRequest": "DINT",
+    "GeoRequestedRecipe": "DINT"
+  },
+  "industrial_contract": {
+    "family": "spline_seating_gap_tip_height",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "HubLocated": "BOOL",
+      "ShaftLocated": "BOOL",
+      "GuideQualified": "BOOL",
+      "FixtureQualified": "BOOL",
+      "DrawingQualified": "BOOL",
+      "MethodQualified": "BOOL",
+      "ForceCalibrationValid": "BOOL",
+      "TorqueCalibrationValid": "BOOL",
+      "PositionCalibrationValid": "BOOL",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "RecordAligned": "BOOL",
+      "RecordAccepted": "BOOL",
+      "ActualSplineEngaged": "BOOL",
+      "LinearHome": "BOOL",
+      "LinearStopped": "BOOL",
+      "LinearHeld": "BOOL",
+      "RotationStopped": "BOOL",
+      "CouplerClear": "BOOL",
+      "LoadRemoved": "BOOL",
+      "HandlingPermission": "BOOL",
+      "ResultStep": "DINT",
+      "ResultRecipe": "DINT",
+      "LiveForceN": "REAL",
+      "LiveTorqueNm": "REAL",
+      "LivePositionMm": "REAL",
+      "LiveSpeedRpm": "REAL",
+      "RecordSlipForceN": "REAL",
+      "RecordSlipDepthMm": "REAL",
+      "RecordSearchAngleDeg": "REAL",
+      "RecordPressForceN": "REAL",
+      "RecordPressPositionMm": "REAL",
+      "GeoReady": "BOOL",
+      "GeoBusy": "BOOL",
+      "GeoDone": "BOOL",
+      "GeoAlarm": "BOOL",
+      "GeoHeadHome": "BOOL",
+      "GeoMethodQualified": "BOOL",
+      "GeoCalibrationValid": "BOOL",
+      "DatumStable": "BOOL",
+      "AccessQualified": "BOOL",
+      "PartClean": "BOOL",
+      "GeoRecordComplete": "BOOL",
+      "GeoCoverageComplete": "BOOL",
+      "GeoRecipe": "DINT",
+      "GeoFeature": "DINT",
+      "SeatingGapMm": "REAL",
+      "TipHeightMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "PressInhibit": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedStep": "DINT",
+      "RequestedRecipe": "DINT",
+      "GeoExecute": "BOOL",
+      "GeoAck": "BOOL",
+      "GeoAbort": "BOOL",
+      "GeoRequest": "DINT",
+      "GeoRequestedRecipe": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "花键轴由防掉落导向支承，轮毂定位，压装头已卸载并实际退出",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and HubLocated and ShaftLocated and GuideQualified and FixtureQualified and DrawingQualified and MethodQualified and ForceCalibrationValid and TorqueCalibrationValid and PositionCalibrationValid and ClampOpen and not ClampClosed and UnitReady and not UnitBusy and not UnitDone and LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and LinearHome and CouplerClear and LoadRemoved and LiveForceN <= 2.0 and LivePositionMm <= 0.1 and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome and HubLocated and ShaftLocated and GuideQualified and FixtureQualified and DrawingQualified and MethodQualified and ForceCalibrationValid and TorqueCalibrationValid and PositionCalibrationValid and GeoMethodQualified and GeoCalibrationValid and DatumStable and AccessQualified and PartClean",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "AlignStarted": "False",
+              "AlignSeen": "False",
+              "AlignGood": "False",
+              "AlignCleared": "False",
+              "PressStarted": "False",
+              "PressSeen": "False",
+              "PressGood": "False",
+              "PressCleared": "False",
+              "ReturnStarted": "False",
+              "ReturnSeen": "False",
+              "ReturnCleared": "False",
+              "ReleaseVerified": "False",
+              "RejectLatched": "False",
+              "GapStarted": "False",
+              "GapSeen": "False",
+              "GapGood": "False",
+              "GapCleared": "False",
+              "TipStarted": "False",
+              "TipSeen": "False",
+              "TipGood": "False",
+              "TipCleared": "False",
+              "GeometryComplete": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧轮毂定位夹具，独立导向防止轴意外掉落",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 20,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "启动低轴向力旋转找正，专用控制器限制速度、角度和载荷",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 25,
+            "set": {
+              "AlignStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "等待本次新找正记录，核对滑入力、啮合深度和寻齿角",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAligned and RecordAccepted and RecordSlipForceN >= 40.0 and RecordSlipForceN <= 80.0 and RecordSlipDepthMm >= 2.0 and RecordSlipDepthMm <= 3.0 and RecordSearchAngleDeg <= 30.0",
+            "goto": 30,
+            "set": {
+              "AlignSeen": "True",
+              "AlignGood": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 30,
+            "set": {
+              "AlignSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "应答找正记录，不能把数据清空当成物理啮合保持",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 35,
+            "set": {
+              "AlignCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "找正NOK直接受控撤回；合格才核对实际啮合并压入",
+        "transitions": [
+          {
+            "if": "LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and RejectLatched",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and ActualSplineEngaged and LivePositionMm >= 2.0 and LivePositionMm <= 3.0 and AlignGood and not RejectLatched",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "仅在本件新找正合格且实际啮合保持后发起压装",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 45,
+            "set": {
+              "PressStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "新压装记录同时满足力和终点位置窗口",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted and RecordPressForceN >= 900.0 and RecordPressForceN <= 1100.0 and RecordPressPositionMm >= 19.9 and RecordPressPositionMm <= 20.1",
+            "goto": 50,
+            "set": {
+              "PressSeen": "True",
+              "PressGood": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 50,
+            "set": {
+              "PressSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "应答压装记录，停止旋转并受控保持轴向载荷",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 55,
+            "set": {
+              "PressCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "确认两轴停止保持后进入独立脱离与退回事务",
+        "transitions": [
+          {
+            "if": "LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "专用控制器卸载、脱离转矩联接并撤回，不直接松夹",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 65,
+            "set": {
+              "ReturnStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "等待本次新退回记录，完成状态不等于真实净空",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 70,
+            "set": {
+              "ReturnSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "应答退回记录后独立核对物理位置和联接净空",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 72,
+            "set": {
+              "ReturnCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "72": {
+        "name": "真实回零、联接脱离、两轴停止、卸载及低力值全部成立",
+        "transitions": [
+          {
+            "if": "LinearHome and LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and CouplerClear and LoadRemoved and LiveForceN <= 2.0 and LivePositionMm <= 0.1 and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome and RejectLatched",
+            "goto": 75,
+            "set": {
+              "ReleaseVerified": "True"
+            }
+          },
+          {
+            "if": "LinearHome and LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and CouplerClear and LoadRemoved and LiveForceN <= 2.0 and LivePositionMm <= 0.1 and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome and AlignGood and PressGood and not RejectLatched and GeometryComplete",
+            "goto": 75,
+            "set": {
+              "ReleaseVerified": "True"
+            }
+          },
+          {
+            "if": "LinearHome and LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and CouplerClear and LoadRemoved and LiveForceN <= 2.0 and LivePositionMm <= 0.1 and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome and AlignGood and PressGood and not RejectLatched and not GeometryComplete",
+            "goto": 200,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "172"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "物理净空后允许松开轮毂夹具",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and AlignGood and PressGood and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "新找正及压装合格，实际退出后交接装配件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "寻齿或压装NOK隔离，禁止自动重寻齿或再次压装",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "200": {
+        "name": "压装合格且实际卸载退回后，独立扫描规定贴合界面间隙",
+        "transitions": [
+          {
+            "if": "GeoBusy",
+            "goto": 205,
+            "set": {
+              "GapStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "205": {
+        "name": "本件完整贴合扫描的最大间隙须不超过0.05mm",
+        "transitions": [
+          {
+            "if": "GeoDone and not GeoBusy and SeatingGapMm <= 0.05",
+            "goto": 210,
+            "set": {
+              "GapSeen": "True",
+              "GapGood": "True"
+            }
+          },
+          {
+            "if": "GeoDone and not GeoBusy",
+            "goto": 210,
+            "set": {
+              "GapSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "305"
+            }
+          }
+        ]
+      },
+      "210": {
+        "name": "应答间隙记录，记录清除不等于测头物理退出",
+        "transitions": [
+          {
+            "if": "GeoReady and not GeoBusy and not GeoDone",
+            "goto": 220,
+            "set": {
+              "GapCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "310"
+            }
+          }
+        ]
+      },
+      "220": {
+        "name": "间隙NOK直接隔离；合格且测头退出后另启轴端高度测量",
+        "transitions": [
+          {
+            "if": "GeoReady and not GeoBusy and not GeoDone and GeoHeadHome and RejectLatched",
+            "goto": 72,
+            "set": {
+              "GeometryComplete": "True"
+            }
+          },
+          {
+            "if": "GeoReady and not GeoBusy and not GeoDone and GeoHeadHome and GapGood and not RejectLatched",
+            "goto": 230,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "320"
+            }
+          }
+        ]
+      },
+      "230": {
+        "name": "以轮毂规定端面为基准，新测轴端突出高度",
+        "transitions": [
+          {
+            "if": "GeoBusy",
+            "goto": 235,
+            "set": {
+              "TipStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "330"
+            }
+          }
+        ]
+      },
+      "235": {
+        "name": "新高度记录满足独立装配接口窗口",
+        "transitions": [
+          {
+            "if": "GeoDone and not GeoBusy and TipHeightMm >= 9.9 and TipHeightMm <= 10.1",
+            "goto": 240,
+            "set": {
+              "TipSeen": "True",
+              "TipGood": "True"
+            }
+          },
+          {
+            "if": "GeoDone and not GeoBusy",
+            "goto": 240,
+            "set": {
+              "TipSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "335"
+            }
+          }
+        ]
+      },
+      "240": {
+        "name": "应答轴端高度记录",
+        "transitions": [
+          {
+            "if": "GeoReady and not GeoBusy and not GeoDone",
+            "goto": 250,
+            "set": {
+              "TipCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "340"
+            }
+          }
+        ]
+      },
+      "250": {
+        "name": "测头真实回位后交回最终松夹检查",
+        "transitions": [
+          {
+            "if": "GeoReady and not GeoBusy and not GeoDone and GeoHeadHome",
+            "goto": 72,
+            "set": {
+              "GeometryComplete": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "350"
+            }
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "(State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72) or (State == 999 and Retained and not ClampOpen)) or State in (200, 205, 210, 220, 230, 235, 240, 250)",
+      "ClampOpenCmd": "State == 75 and UnitReady and not UnitBusy and not UnitDone and LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and LinearHome and CouplerClear and LoadRemoved and LiveForceN <= 2.0 and LivePositionMm <= 0.1 and HandlingPermission and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome",
+      "UnitExecute": "State in (20,40,60) and WorkpiecePresent and ClampClosed and not ClampOpen and HubLocated and ShaftLocated and GuideQualified and FixtureQualified and DrawingQualified and MethodQualified and ForceCalibrationValid and TorqueCalibrationValid and PositionCalibrationValid and UnitReady and not UnitBusy and not UnitDone and LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and (State != 20 or (LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and LinearHome and CouplerClear and LoadRemoved and LiveForceN <= 2.0 and LivePositionMm <= 0.1)) and (State != 40 or (LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and ActualSplineEngaged and LivePositionMm >= 2.0 and LivePositionMm <= 3.0)) and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome",
+      "UnitAck": "State in (30,50,70)",
+      "UnitAbort": "State == 999",
+      "PressInhibit": "State not in (40,45)",
+      "RequestedStep": "1 if State in (20,25,30,35) else 2 if State in (40,45,50,55) else 3 if State in (60,65,70,72,75) else 0",
+      "RequestedRecipe": "63",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and AlignStarted)",
+      "UnloadPermit": "State in (90,91) and LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and LinearHome and CouplerClear and LoadRemoved and LiveForceN <= 2.0 and LivePositionMm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and ClampOpen and not ClampClosed and HandlingPermission and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome",
+      "GeoExecute": "State in (200, 230) and WorkpiecePresent and ClampClosed and not ClampOpen and HubLocated and ShaftLocated and GuideQualified and FixtureQualified and DrawingQualified and MethodQualified and ForceCalibrationValid and TorqueCalibrationValid and PositionCalibrationValid and GeoMethodQualified and GeoCalibrationValid and DatumStable and AccessQualified and PartClean and UnitReady and not UnitBusy and not UnitDone and LinearHome and LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and CouplerClear and LoadRemoved and LiveForceN <= 2.0 and LivePositionMm <= 0.1 and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome",
+      "GeoAck": "State in (210, 240)",
+      "GeoAbort": "State == 999",
+      "GeoRequest": "1 if State in (200,205,210,220) else 2 if State in (230,235,240,250) else 0",
+      "GeoRequestedRecipe": "66"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "AlignStarted": false,
+      "AlignSeen": false,
+      "AlignGood": false,
+      "AlignCleared": false,
+      "PressStarted": false,
+      "PressSeen": false,
+      "PressGood": false,
+      "PressCleared": false,
+      "ReturnStarted": false,
+      "ReturnSeen": false,
+      "ReturnCleared": false,
+      "ReleaseVerified": false,
+      "RejectLatched": false,
+      "GapStarted": false,
+      "GapSeen": false,
+      "GapGood": false,
+      "GapCleared": false,
+      "TipStarted": false,
+      "TipSeen": false,
+      "TipGood": false,
+      "TipCleared": false,
+      "GeometryComplete": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent protective permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (LiveForceN == LiveForceN and LiveForceN <= 3.4028234663852886e38 and LiveForceN >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "LiveForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LiveTorqueNm == LiveTorqueNm and LiveTorqueNm <= 3.4028234663852886e38 and LiveTorqueNm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "LiveTorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LivePositionMm == LivePositionMm and LivePositionMm <= 3.4028234663852886e38 and LivePositionMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "LivePositionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LiveSpeedRpm == LiveSpeedRpm and LiveSpeedRpm <= 3.4028234663852886e38 and LiveSpeedRpm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "LiveSpeedRpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordSlipForceN == RecordSlipForceN and RecordSlipForceN <= 3.4028234663852886e38 and RecordSlipForceN >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "RecordSlipForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordSlipDepthMm == RecordSlipDepthMm and RecordSlipDepthMm <= 3.4028234663852886e38 and RecordSlipDepthMm >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "RecordSlipDepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordSearchAngleDeg == RecordSearchAngleDeg and RecordSearchAngleDeg <= 3.4028234663852886e38 and RecordSearchAngleDeg >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "RecordSearchAngleDeg is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordPressForceN == RecordPressForceN and RecordPressForceN <= 3.4028234663852886e38 and RecordPressForceN >= -3.4028234663852886e38)",
+        "code": 907,
+        "meaning": "RecordPressForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordPressPositionMm == RecordPressPositionMm and RecordPressPositionMm <= 3.4028234663852886e38 and RecordPressPositionMm >= -3.4028234663852886e38)",
+        "code": 908,
+        "meaning": "RecordPressPositionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SeatingGapMm == SeatingGapMm and SeatingGapMm <= 3.4028234663852886e38 and SeatingGapMm >= -3.4028234663852886e38)",
+        "code": 909,
+        "meaning": "SeatingGapMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (TipHeightMm == TipHeightMm and TipHeightMm <= 3.4028234663852886e38 and TipHeightMm >= -3.4028234663852886e38)",
+        "code": 910,
+        "meaning": "TipHeightMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "UnitAlarm",
+        "code": 5,
+        "meaning": "servo controller alarm"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or UnitBusy and UnitDone",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75) and (not WorkpiecePresent or not (HubLocated and ShaftLocated and GuideQualified and FixtureQualified and DrawingQualified and MethodQualified and ForceCalibrationValid and TorqueCalibrationValid and PositionCalibrationValid))",
+        "code": 7,
+        "meaning": "part or process qualification lost"
+      },
+      {
+        "if": "State in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "fixture retention lost"
+      },
+      {
+        "if": "UnitBusy and State not in (20,25,30,40,45,50,60,65,70)",
+        "code": 9,
+        "meaning": "unrequested servo motion"
+      },
+      {
+        "if": "UnitDone and State not in (25,30,45,50,65,70)",
+        "code": 10,
+        "meaning": "stale transaction result"
+      },
+      {
+        "if": "State in (25,45,65) and not UnitBusy and not UnitDone",
+        "code": 11,
+        "meaning": "transaction disappeared"
+      },
+      {
+        "if": "UnitDone and (not RecordComplete or ResultRecipe != 63)",
+        "code": 12,
+        "meaning": "missing record or wrong recipe"
+      },
+      {
+        "if": "UnitDone and ((State in (25,30) and ResultStep != 1) or (State in (45,50) and ResultStep != 2) or (State in (65,70) and ResultStep != 3))",
+        "code": 13,
+        "meaning": "wrong operation record"
+      },
+      {
+        "if": "State not in (20,25,30,40,45,50,60,65,70,999) and not (UnitReady and not UnitBusy and not UnitDone)",
+        "code": 14,
+        "meaning": "controller not clear"
+      },
+      {
+        "if": "State in (0,10,75,90,91) and not (LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and LinearHome and CouplerClear and LoadRemoved and LiveForceN <= 2.0 and LivePositionMm <= 0.1)",
+        "code": 15,
+        "meaning": "unsafe physical access state"
+      },
+      {
+        "if": "State == 20 and not UnitBusy and not (LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and LinearHome and CouplerClear and LoadRemoved and LiveForceN <= 2.0 and LivePositionMm <= 0.1)",
+        "code": 16,
+        "meaning": "alignment did not start from unloaded home"
+      },
+      {
+        "if": "State == 35 and not (LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0)",
+        "code": 17,
+        "meaning": "alignment ended without stopped/held axes"
+      },
+      {
+        "if": "State == 35 and AlignGood and not RejectLatched and not (LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and ActualSplineEngaged and LivePositionMm >= 2.0 and LivePositionMm <= 3.0)",
+        "code": 18,
+        "meaning": "recorded alignment not physically retained"
+      },
+      {
+        "if": "State == 40 and not UnitBusy and not (LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and ActualSplineEngaged and LivePositionMm >= 2.0 and LivePositionMm <= 3.0)",
+        "code": 19,
+        "meaning": "alignment lost before insertion"
+      },
+      {
+        "if": "State in (40,45,50,55) and (not ActualSplineEngaged or not RotationStopped or LiveSpeedRpm != 0.0)",
+        "code": 20,
+        "meaning": "loss of engagement or unwanted rotation during insertion"
+      },
+      {
+        "if": "State in (20,25,30,35) and (LiveForceN > 120.0 or LiveTorqueNm < -3.0 or LiveTorqueNm > 3.0 or LiveSpeedRpm < -8.0 or LiveSpeedRpm > 8.0)",
+        "code": 21,
+        "meaning": "search force/torque/speed exceeds qualified envelope"
+      },
+      {
+        "if": "LiveForceN < 0.0 or LiveForceN > 1300.0 or LiveTorqueNm < -8.0 or LiveTorqueNm > 8.0 or LivePositionMm < 0.0 or LivePositionMm > 25.0 or LiveSpeedRpm < -20.0 or LiveSpeedRpm > 20.0",
+        "code": 22,
+        "meaning": "live sensor range or overload"
+      },
+      {
+        "if": "RecordSlipForceN < 0.0 or RecordSlipForceN > 1300.0 or RecordSlipDepthMm < 0.0 or RecordSlipDepthMm > 25.0 or RecordSearchAngleDeg < 0.0 or RecordSearchAngleDeg > 360.0 or RecordPressForceN < 0.0 or RecordPressForceN > 1300.0 or RecordPressPositionMm < 0.0 or RecordPressPositionMm > 25.0",
+        "code": 23,
+        "meaning": "invalid measurement range"
+      },
+      {
+        "if": "GeoAlarm",
+        "code": 700,
+        "meaning": "metrology controller alarm"
+      },
+      {
+        "if": "GeoBusy and GeoDone",
+        "code": 701,
+        "meaning": "contradictory metrology feedback"
+      },
+      {
+        "if": "GeoBusy and State not in (200, 205, 210, 230, 235, 240)",
+        "code": 702,
+        "meaning": "unrequested probe motion"
+      },
+      {
+        "if": "GeoDone and State not in (205, 210, 235, 240)",
+        "code": 703,
+        "meaning": "stale measurement result"
+      },
+      {
+        "if": "State in (205, 235) and not GeoBusy and not GeoDone",
+        "code": 704,
+        "meaning": "measurement transaction disappeared"
+      },
+      {
+        "if": "GeoDone and (GeoRecipe != 66 or not GeoRecordComplete or not GeoCoverageComplete)",
+        "code": 705,
+        "meaning": "wrong recipe or incomplete required geometry coverage"
+      },
+      {
+        "if": "GeoDone and ((State in (205,210) and GeoFeature != 1) or (State in (235,240) and GeoFeature != 2))",
+        "code": 706,
+        "meaning": "wrong measured feature"
+      },
+      {
+        "if": "State in (200, 205, 210, 220, 230, 235, 240, 250) and (not (WorkpiecePresent and ClampClosed and not ClampOpen) or not (HubLocated and ShaftLocated and GuideQualified and FixtureQualified and DrawingQualified and MethodQualified and ForceCalibrationValid and TorqueCalibrationValid and PositionCalibrationValid and GeoMethodQualified and GeoCalibrationValid and DatumStable and AccessQualified and PartClean) or not (UnitReady and not UnitBusy and not UnitDone) or not (LinearHome and LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and CouplerClear and LoadRemoved and LiveForceN <= 2.0 and LivePositionMm <= 0.1))",
+        "code": 707,
+        "meaning": "retention/datum/cleanliness lost or press unit intrudes into metrology"
+      },
+      {
+        "if": "State not in (200, 205, 210, 220, 230, 235, 240, 250, 999) and not (GeoReady and not GeoBusy and not GeoDone and GeoHeadHome)",
+        "code": 708,
+        "meaning": "metrology head or old transaction obstructs assembly/release"
+      },
+      {
+        "if": "SeatingGapMm < 0.0 or SeatingGapMm > 2.0 or TipHeightMm < 0.0 or TipHeightMm > 25.0",
+        "code": 709,
+        "meaning": "measurement outside calibrated range"
+      }
+    ],
+    "proof_invariants": [
+      "State not in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75) or Retained",
+      "State not in (25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 90, 91) or AlignStarted",
+      "State not in (30, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 90, 91) or AlignSeen",
+      "State not in (35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 90, 91) or AlignCleared",
+      "State not in (40, 45, 50, 55) or AlignGood",
+      "State not in (45, 50, 55) or PressStarted",
+      "State not in (50, 55) or PressSeen",
+      "State not in (55,) or PressCleared",
+      "State not in (65, 70, 72, 75, 90, 91) or ReturnStarted",
+      "State not in (70, 72, 75, 90, 91) or ReturnSeen",
+      "State not in (72, 75, 90, 91) or ReturnCleared",
+      "State not in (75, 90, 91) or ReleaseVerified",
+      "State not in (30,35) or AlignGood or RejectLatched",
+      "State not in (40,45) or not RejectLatched",
+      "State not in (50,55) or PressGood or RejectLatched",
+      "State not in (60,65,70,72,75,90,91) or RejectLatched or (AlignGood and PressStarted and PressSeen and PressGood and PressCleared)",
+      "State != 90 or (AlignGood and PressGood and not RejectLatched and not Retained)",
+      "State != 91 or (RejectLatched and not Retained)",
+      "State not in (200, 205, 210, 220, 230, 235, 240, 250) or (Retained and AlignStarted and AlignSeen and AlignGood and AlignCleared and PressStarted and PressSeen and PressGood and PressCleared and ReturnStarted and ReturnSeen and ReturnCleared and not GeometryComplete)",
+      "State not in (200,205) or not RejectLatched",
+      "State not in (205, 210, 220, 230, 235, 240, 250) or GapStarted",
+      "State not in (210, 220, 230, 235, 240, 250) or (GapSeen and (GapGood or RejectLatched))",
+      "State not in (220, 230, 235, 240, 250) or GapCleared",
+      "not GeometryComplete or (GapStarted and GapSeen and GapCleared and (GapGood or RejectLatched))",
+      "State not in (75,90) or RejectLatched or GeometryComplete",
+      "State not in (230,235,240,250) or GapGood",
+      "State not in (230,235) or not RejectLatched",
+      "State not in (235,240,250) or TipStarted",
+      "State not in (240,250) or (TipSeen and (TipGood or RejectLatched))",
+      "State != 250 or TipCleared",
+      "not GeometryComplete or RejectLatched or (TipStarted and TipSeen and TipGood and TipCleared)"
+    ],
+    "reset_guard": "(SafetyOK and not UnitAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and UnitReady and not UnitBusy and not UnitDone and LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and LinearHome and CouplerClear and LoadRemoved and LiveForceN <= 2.0 and LivePositionMm <= 0.1 and GeoReady and not GeoBusy and not GeoDone and GeoHeadHome and not GeoAlarm) and (LiveForceN == LiveForceN and LiveForceN <= 3.4028234663852886e38 and LiveForceN >= -3.4028234663852886e38) and (LiveTorqueNm == LiveTorqueNm and LiveTorqueNm <= 3.4028234663852886e38 and LiveTorqueNm >= -3.4028234663852886e38) and (LivePositionMm == LivePositionMm and LivePositionMm <= 3.4028234663852886e38 and LivePositionMm >= -3.4028234663852886e38) and (LiveSpeedRpm == LiveSpeedRpm and LiveSpeedRpm <= 3.4028234663852886e38 and LiveSpeedRpm >= -3.4028234663852886e38) and (RecordSlipForceN == RecordSlipForceN and RecordSlipForceN <= 3.4028234663852886e38 and RecordSlipForceN >= -3.4028234663852886e38) and (RecordSlipDepthMm == RecordSlipDepthMm and RecordSlipDepthMm <= 3.4028234663852886e38 and RecordSlipDepthMm >= -3.4028234663852886e38) and (RecordSearchAngleDeg == RecordSearchAngleDeg and RecordSearchAngleDeg <= 3.4028234663852886e38 and RecordSearchAngleDeg >= -3.4028234663852886e38) and (RecordPressForceN == RecordPressForceN and RecordPressForceN <= 3.4028234663852886e38 and RecordPressForceN >= -3.4028234663852886e38) and (RecordPressPositionMm == RecordPressPositionMm and RecordPressPositionMm <= 3.4028234663852886e38 and RecordPressPositionMm >= -3.4028234663852886e38) and (SeatingGapMm == SeatingGapMm and SeatingGapMm <= 3.4028234663852886e38 and SeatingGapMm >= -3.4028234663852886e38) and (TipHeightMm == TipHeightMm and TipHeightMm <= 3.4028234663852886e38 and TipHeightMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not UnitExecute or (WorkpiecePresent and ClampClosed and not ClampOpen and HubLocated and ShaftLocated and GuideQualified and FixtureQualified and DrawingQualified and MethodQualified and ForceCalibrationValid and TorqueCalibrationValid and PositionCalibrationValid)",
+      "not (UnitExecute and RequestedStep == 2) or (AlignStarted and AlignSeen and AlignGood and AlignCleared and LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and ActualSplineEngaged and LivePositionMm >= 2.0 and LivePositionMm <= 3.0)",
+      "not ClampOpenCmd or (ReturnStarted and ReturnSeen and ReturnCleared and ReleaseVerified and LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and LinearHome and CouplerClear and LoadRemoved and LiveForceN <= 2.0 and LivePositionMm <= 0.1)",
+      "not UnloadPermit or (ReleaseVerified and not Retained and LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and LinearHome and CouplerClear and LoadRemoved and LiveForceN <= 2.0 and LivePositionMm <= 0.1)",
+      "not QualityOK or (AlignStarted and AlignSeen and AlignGood and AlignCleared and PressStarted and PressSeen and PressGood and PressCleared and ReleaseVerified)",
+      "not Fault or (UnitAbort and PressInhibit and not UnitExecute and not ClampOpenCmd and not UnloadPermit)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd",
+      "not GeoExecute or (Retained and AlignStarted and AlignSeen and AlignGood and AlignCleared and PressStarted and PressSeen and PressGood and PressCleared and ReturnStarted and ReturnSeen and ReturnCleared and WorkpiecePresent and ClampClosed and not ClampOpen and HubLocated and ShaftLocated and GuideQualified and FixtureQualified and DrawingQualified and MethodQualified and ForceCalibrationValid and TorqueCalibrationValid and PositionCalibrationValid and GeoMethodQualified and GeoCalibrationValid and DatumStable and AccessQualified and PartClean and UnitReady and not UnitBusy and not UnitDone and LinearHome and LinearStopped and LinearHeld and RotationStopped and LiveSpeedRpm == 0.0 and CouplerClear and LoadRemoved and LiveForceN <= 2.0 and LivePositionMm <= 0.1)",
+      "State not in (200, 205, 210, 220, 230, 235, 240, 250) or (not UnitExecute and not ClampOpenCmd and not UnloadPermit and PressInhibit)",
+      "not QualityOK or (GeometryComplete and GapStarted and GapSeen and GapGood and GapCleared)",
+      "not ClampOpenCmd or (GeoReady and not GeoBusy and not GeoDone and GeoHeadHome and (RejectLatched or GeometryComplete))",
+      "not Fault or (GeoAbort and not GeoExecute)",
+      "not (UnitExecute and GeoExecute)",
+      "not QualityOK or (TipStarted and TipSeen and TipGood and TipCleared)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "search_slip_force_n": [
+        40.0,
+        80.0
+      ],
+      "engagement_depth_mm": [
+        2.0,
+        3.0
+      ],
+      "maximum_search_angle_deg": 30.0,
+      "press_force_n": [
+        900.0,
+        1100.0
+      ],
+      "press_position_mm": [
+        19.9,
+        20.1
+      ],
+      "seating_gap_limit_mm": 0.05,
+      "independent_tip_height_required": true,
+      "tip_height_window_mm": [
+        9.9,
+        10.1
+      ]
+    },
+    "sources": [
+      "https://www.promessinc.com/remap-application/",
+      "https://www.promessinc.com/wp-content/uploads/2026/05/Promess-REMAP-Brochure.pdf",
+      "https://www.keyence.com/ss/products/measure/library/application/positioning.jsp",
+      "https://www.keyence.com/landing/gap_clearance.jsp",
+      "https://www.keyence.com/ss/products/measure/select/application/height_step_height.jsp"
+    ],
+    "mechanism": "夹紧轮毂并用独立防掉落导向支承花键轴 → 低轴向力旋转找正并监测滑入力、角度和插入深度 → 实际啮合保持和停止旋转 → 新压装并同时核对力/位置 → 独立受控卸载脱离退回 → 真实净空后松夹；找正NOK跳过压装，不自动重复找正或强行压入。 压装合格且实际卸载脱离后，保持装夹基准，新测规定贴合界面的最大间隙。间隙合格且测头回位后，独立新测轴端相对轮毂基准面的突出高度。各次记录清空且测头真实退出才松夹；尺寸NOK不得重压或重新寻齿。",
+    "process_family": "rotational_spline_alignment_press",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.promessinc.com/remap-application/",
+      "https://www.promessinc.com/wp-content/uploads/2026/05/Promess-REMAP-Brochure.pdf",
+      "https://www.keyence.com/ss/products/measure/library/application/positioning.jsp",
+      "https://www.keyence.com/landing/gap_clearance.jsp",
+      "https://www.keyence.com/ss/products/measure/select/application/height_step_height.jsp"
+    ],
+    "source_supported_mechanism": [
+      "Spline assembly can use controlled axial force and rotation to find alignment, monitor slip force, then press to force/position and gauge the result",
+      "Independent displacement sensors can detect press-fit failure; qualified gap and height/step measurement methods inspect assembly dimensions"
+    ],
+    "engineering_additions": [
+      "The calibrated two-axis controller owns the closed-loop search, contact acquisition, torque/force limiting and unloading. The PLC supervises fresh distinct search/press/return transactions; it is not a servo loop or safety-rated protective system",
+      "Fixture, drawing and guide qualification require a captive supported shaft, retained hub, and a torque coupling that can unload/disengage without extracting the inserted shaft. No unsupported shaft drops or gripper release inferred from a Done bit",
+      "Recipe63, slip force40-80N, slip depth2-3mm, search angle at most30degrees, search force120N/torque3Nm/speed8rpm, final force900-1100N and position19.9-20.1mm are illustrative qualified engineering windows, not Promess factory settings",
+      "A complete new search NOK skips pressing and requires controlled withdrawal; incomplete/wrong-step data faults. Pressing requires actual retained spline engagement and zero rotation. No automatic search retry, forced tooth override or re-press is permitted",
+      "Recorded press acceptance alone is insufficient. The return transaction must be cleared and actual decoupled home, stopped/held axes, low force and load removal verified before release; post-release faults must not re-clamp",
+      "A qualified independent scanner/probe measures the prescribed shaft-shoulder/hub seating interface after the press coupling has actually unloaded and withdrawn. The fixture retains the same stable hub datum; qualified access and cleanliness are required over every designated region",
+      "Recipe66, gap feature1/maximum0.05mm, separate tip-height feature2/9.9–10.1mm and immutable fresh feature-bound records are illustrative drawing/interface assumptions, not published sensor settings. Metrology owns calibrated acquisition and coverage; the PLC does not infer seating from the press ram position",
+      "The combined task requires a separate fresh tip measurement relative to the specified hub datum after gap acceptance and physical probe return. Gap NOK bypasses tip measurement. The gap-only task explicitly leaves tip-height conformity to downstream inspection",
+      "No new search, rotation or pressing follows dimensional NOK. Press/search NOK bypasses metrology; all paths still require actual probe return, unloaded assembly tools and safe retained release. These measurements do not certify spline torque capacity, internal cracks or fatigue life",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

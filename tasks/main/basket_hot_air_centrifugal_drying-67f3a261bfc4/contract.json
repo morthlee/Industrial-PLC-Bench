@@ -1,0 +1,726 @@
+{
+  "id": "basket_hot_air_centrifugal_drying-67f3a261bfc4",
+  "title": "机加工小件热风离心干燥、风冷停转及安全解锁",
+  "family": "basket_hot_air_centrifugal_drying",
+  "root_family": "basket_hot_air_centrifugal_drying",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "机加工小件热风离心干燥、风冷停转及安全解锁（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：湿式加工后的同类小型金属零件十件装篮→资格及配平→锁盖→实测送风→新鲜干燥事务→实际离心旋转→加热至合格工件温度→完整曝光覆盖→实际断热→持续风冷并等待真实停转→记录判定→清记录→实际停风→独立低温停机解锁权限→合格或隔离。禁止自动补烘；过程记录不代替残余水分检测。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "LidClosed": "BOOL",
+    "BasketLocated": "BOOL",
+    "BasketQualified": "BOOL",
+    "LoadBalanced": "BOOL",
+    "PartsCompatible": "BOOL",
+    "DrainOpenVerified": "BOOL",
+    "ExhaustOK": "BOOL",
+    "SafeUnlockPermission": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "FanReady": "BOOL",
+    "HeaterReady": "BOOL",
+    "HeaterOff": "BOOL",
+    "RotorStopped": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "CoverageComplete": "BOOL",
+    "RecordAccepted": "BOOL",
+    "RotorRpm": "REAL",
+    "AirM3s": "REAL",
+    "PartTempC": "REAL",
+    "RecordDurationSec": "REAL",
+    "RecordMinTempC": "REAL",
+    "RecordMaxTempC": "REAL",
+    "RecordMinRpm": "REAL",
+    "RecordMaxRpm": "REAL",
+    "LoadCount": "DINT",
+    "ResultRecipe": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "FanRunRequest": "BOOL",
+    "SpinPermit": "BOOL",
+    "HeatPermit": "BOOL",
+    "HeaterOffRequest": "BOOL",
+    "RotorStopRequest": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedRecipe": "DINT"
+  },
+  "industrial_contract": {
+    "family": "basket_hot_air_centrifugal_drying",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "LidClosed": "BOOL",
+      "BasketLocated": "BOOL",
+      "BasketQualified": "BOOL",
+      "LoadBalanced": "BOOL",
+      "PartsCompatible": "BOOL",
+      "DrainOpenVerified": "BOOL",
+      "ExhaustOK": "BOOL",
+      "SafeUnlockPermission": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "FanReady": "BOOL",
+      "HeaterReady": "BOOL",
+      "HeaterOff": "BOOL",
+      "RotorStopped": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "CoverageComplete": "BOOL",
+      "RecordAccepted": "BOOL",
+      "RotorRpm": "REAL",
+      "AirM3s": "REAL",
+      "PartTempC": "REAL",
+      "RecordDurationSec": "REAL",
+      "RecordMinTempC": "REAL",
+      "RecordMaxTempC": "REAL",
+      "RecordMinRpm": "REAL",
+      "RecordMaxRpm": "REAL",
+      "LoadCount": "DINT",
+      "ResultRecipe": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "FanRunRequest": "BOOL",
+      "SpinPermit": "BOOL",
+      "HeatPermit": "BOOL",
+      "HeaterOffRequest": "BOOL",
+      "RotorStopRequest": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedRecipe": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "已装十件合格且配平的篮筐，关闭上盖并核对实际低温停机",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and not ClampClosed and LidClosed and BasketLocated and BasketQualified and LoadBalanced and PartsCompatible and DrainOpenVerified and ExhaustOK and LoadCount == 10 and HeaterOff and PartTempC <= 40.0 and RotorStopped and RotorRpm <= 1.0 and AirM3s <= 0.005 and UnitReady and not UnitBusy and not UnitDone",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "AirEstablished": "False",
+              "Started": "False",
+              "SpinSeen": "False",
+              "HeatSeen": "False",
+              "Finished": "False",
+              "HeaterOffSeen": "False",
+              "CoolStoppedSeen": "False",
+              "RecordSeen": "False",
+              "ProcessGood": "False",
+              "RecordCleared": "False",
+              "FanStoppedSeen": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "机械锁盖，禁止以命令代替锁紧反馈",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 15,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "建立实际热风流量，尚未旋转或加热",
+        "transitions": [
+          {
+            "if": "AirM3s >= 0.08 and AirM3s <= 0.12",
+            "goto": 20,
+            "set": {
+              "AirEstablished": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "启动独立新鲜干燥记录事务",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 25,
+            "set": {
+              "Started": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "先建立实际离心转速",
+        "transitions": [
+          {
+            "if": "not RotorStopped and RotorRpm >= 800.0 and RotorRpm <= 1000.0",
+            "goto": 28,
+            "set": {
+              "SpinSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "28": {
+        "name": "风量和转速均合格后加热至工件温度窗口",
+        "transitions": [
+          {
+            "if": "not HeaterOff and PartTempC >= 80.0 and PartTempC <= 90.0",
+            "goto": 30,
+            "set": {
+              "HeatSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 15000",
+            "goto": 999,
+            "set": {
+              "Error": "128"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "保持合格温度风量转速，完成完整覆盖记录",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 35,
+            "set": {
+              "Finished": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 70000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "撤销加热与旋转许可，等待实际加热器断能",
+        "transitions": [
+          {
+            "if": "HeaterOff",
+            "goto": 40,
+            "set": {
+              "HeaterOffSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "继续送风冷却，等待工件低温及转子实际静止",
+        "transitions": [
+          {
+            "if": "HeaterOff and PartTempC <= 40.0 and RotorStopped and RotorRpm <= 1.0",
+            "goto": 45,
+            "set": {
+              "CoolStoppedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 15000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "核对完整新鲜过程记录；NOK仍走冷却解锁但隔离",
+        "transitions": [
+          {
+            "if": "RecordAccepted and RecordDurationSec >= 60.0 and RecordDurationSec <= 70.0 and RecordMinTempC >= 80.0 and RecordMaxTempC <= 90.0 and RecordMinRpm >= 800.0 and RecordMaxRpm <= 1000.0",
+            "goto": 50,
+            "set": {
+              "RecordSeen": "True",
+              "ProcessGood": "True"
+            }
+          },
+          {
+            "if": "True",
+            "goto": 50,
+            "set": {
+              "RecordSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "清除干燥记录握手",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 55,
+            "set": {
+              "RecordCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "关闭送风并核对实际风量归零",
+        "transitions": [
+          {
+            "if": "AirM3s <= 0.005",
+            "goto": 60,
+            "set": {
+              "FanStoppedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "低温断热停转停风且有独立权限才解锁",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and ProcessGood and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "干燥过程合格，残余水分需独立产品检测",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "过程不合格批次隔离，不自动补烘",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (15, 20, 25, 28, 30, 35, 40, 45, 50, 55, 10) or (State == 999 and Retained and not ClampOpen)",
+      "ClampOpenCmd": "State == 60 and HeaterOff and PartTempC <= 40.0 and RotorStopped and RotorRpm <= 1.0 and AirM3s <= 0.005 and UnitReady and not UnitBusy and not UnitDone and LidClosed and BasketLocated and BasketQualified and LoadBalanced and PartsCompatible and DrainOpenVerified and ExhaustOK and LoadCount == 10 and SafeUnlockPermission",
+      "FanRunRequest": "State in (15,20,25,28,30,35,40,45,50)",
+      "SpinPermit": "State in (25,28,30) and WorkpiecePresent and ClampClosed and not ClampOpen and LidClosed and BasketLocated and BasketQualified and LoadBalanced and PartsCompatible and DrainOpenVerified and ExhaustOK and LoadCount == 10 and AirM3s >= 0.08 and AirM3s <= 0.12",
+      "HeatPermit": "State in (28,30) and WorkpiecePresent and ClampClosed and not ClampOpen and LidClosed and BasketLocated and BasketQualified and LoadBalanced and PartsCompatible and DrainOpenVerified and ExhaustOK and LoadCount == 10 and AirM3s >= 0.08 and AirM3s <= 0.12 and not RotorStopped and RotorRpm >= 800.0 and RotorRpm <= 1000.0 and PartTempC <= 90.0",
+      "HeaterOffRequest": "State not in (28,30)",
+      "RotorStopRequest": "State not in (25,28,30)",
+      "UnitExecute": "State == 20 and WorkpiecePresent and ClampClosed and not ClampOpen and LidClosed and BasketLocated and BasketQualified and LoadBalanced and PartsCompatible and DrainOpenVerified and ExhaustOK and LoadCount == 10 and AirM3s >= 0.08 and AirM3s <= 0.12 and HeaterOff and PartTempC <= 40.0 and RotorStopped and RotorRpm <= 1.0 and UnitReady and not UnitBusy and not UnitDone",
+      "UnitAck": "State == 50",
+      "UnitAbort": "State == 999",
+      "RequestedRecipe": "95",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and Started)",
+      "UnloadPermit": "State in (90,91) and ClampOpen and not ClampClosed and HeaterOff and PartTempC <= 40.0 and RotorStopped and RotorRpm <= 1.0 and AirM3s <= 0.005 and UnitReady and not UnitBusy and not UnitDone and SafeUnlockPermission"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "AirEstablished": false,
+      "Started": false,
+      "SpinSeen": false,
+      "HeatSeen": false,
+      "Finished": false,
+      "HeaterOffSeen": false,
+      "CoolStoppedSeen": false,
+      "RecordSeen": false,
+      "ProcessGood": false,
+      "RecordCleared": false,
+      "FanStoppedSeen": false,
+      "RejectLatched": false
+    },
+    "proof_invariants": [
+      "State not in (15, 20, 25, 28, 30, 35, 40, 45, 50, 55, 60) or Retained",
+      "State not in (10,) or not Retained",
+      "State not in (20, 25, 28, 30, 35, 40, 45, 50, 55, 60) or AirEstablished",
+      "State not in (10, 15) or not AirEstablished",
+      "State not in (25, 28, 30, 35, 40, 45, 50, 55, 60) or Started",
+      "State not in (10, 15, 20) or not Started",
+      "State not in (28, 30, 35, 40, 45, 50, 55, 60) or SpinSeen",
+      "State not in (10, 15, 20, 25) or not SpinSeen",
+      "State not in (30, 35, 40, 45, 50, 55, 60) or HeatSeen",
+      "State not in (10, 15, 20, 25, 28) or not HeatSeen",
+      "State not in (35, 40, 45, 50, 55, 60) or Finished",
+      "State not in (10, 15, 20, 25, 28, 30) or not Finished",
+      "State not in (40, 45, 50, 55, 60) or HeaterOffSeen",
+      "State not in (10, 15, 20, 25, 28, 30, 35) or not HeaterOffSeen",
+      "State not in (45, 50, 55, 60) or CoolStoppedSeen",
+      "State not in (10, 15, 20, 25, 28, 30, 35, 40) or not CoolStoppedSeen",
+      "State not in (50, 55, 60) or RecordSeen",
+      "State not in (10, 15, 20, 25, 28, 30, 35, 40, 45) or not RecordSeen",
+      "State not in (55, 60) or RecordCleared",
+      "State not in (10, 15, 20, 25, 28, 30, 35, 40, 45, 50) or not RecordCleared",
+      "State not in (60,) or FanStoppedSeen",
+      "State not in (10, 15, 20, 25, 28, 30, 35, 40, 45, 50, 55) or not FanStoppedSeen",
+      "State not in (10,15,20,25,28,30,35,40,45) or (not ProcessGood and not RejectLatched)",
+      "State not in (50,55,60) or (ProcessGood or RejectLatched)",
+      "not (ProcessGood and RejectLatched)",
+      "State not in (90,91) or not Retained",
+      "State != 90 or (ProcessGood and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State not in (90,91) or (AirEstablished and Started and SpinSeen and HeatSeen and Finished and HeaterOffSeen and CoolStoppedSeen and RecordSeen and RecordCleared and FanStoppedSeen)"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent protection lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "scan period invalid"
+      },
+      {
+        "if": "not (RotorRpm == RotorRpm and RotorRpm <= 3.4028234663852886e38 and RotorRpm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "RotorRpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (AirM3s == AirM3s and AirM3s <= 3.4028234663852886e38 and AirM3s >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "AirM3s is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PartTempC == PartTempC and PartTempC <= 3.4028234663852886e38 and PartTempC >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "PartTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordDurationSec == RecordDurationSec and RecordDurationSec <= 3.4028234663852886e38 and RecordDurationSec >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "RecordDurationSec is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMinTempC == RecordMinTempC and RecordMinTempC <= 3.4028234663852886e38 and RecordMinTempC >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "RecordMinTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMaxTempC == RecordMaxTempC and RecordMaxTempC <= 3.4028234663852886e38 and RecordMaxTempC >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "RecordMaxTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMinRpm == RecordMinRpm and RecordMinRpm <= 3.4028234663852886e38 and RecordMinRpm >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "RecordMinRpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMaxRpm == RecordMaxRpm and RecordMaxRpm <= 3.4028234663852886e38 and RecordMaxRpm >= -3.4028234663852886e38)",
+        "code": 907,
+        "meaning": "RecordMaxRpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm or not FanReady or not HeaterReady or UnitAlarm",
+        "code": 5,
+        "meaning": "equipment unavailable"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or UnitBusy and UnitDone",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 15, 20, 25, 28, 30, 35, 40, 45, 50, 55, 60) and (not WorkpiecePresent or not (LidClosed and BasketLocated and BasketQualified and LoadBalanced and PartsCompatible and DrainOpenVerified and ExhaustOK and LoadCount == 10))",
+        "code": 7,
+        "meaning": "basket, lid, balance or flow path qualification lost"
+      },
+      {
+        "if": "State in (15, 20, 25, 28, 30, 35, 40, 45, 50, 55) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "lid lock lost"
+      },
+      {
+        "if": "State in (20,25,28,30,35,40,45,50) and not (AirM3s >= 0.08 and AirM3s <= 0.12)",
+        "code": 9,
+        "meaning": "required cooling/process air lost"
+      },
+      {
+        "if": "State in (28,30) and not (not RotorStopped and RotorRpm >= 800.0 and RotorRpm <= 1000.0)",
+        "code": 10,
+        "meaning": "qualified rotation lost"
+      },
+      {
+        "if": "State == 30 and not (not HeaterOff and PartTempC >= 80.0 and PartTempC <= 90.0)",
+        "code": 11,
+        "meaning": "qualified thermal exposure lost"
+      },
+      {
+        "if": "State in (10,15,20,45,50,55,60) and not (RotorStopped and RotorRpm <= 1.0)",
+        "code": 12,
+        "meaning": "unexpected rotor motion"
+      },
+      {
+        "if": "State in (10,15,20,25,40,45,50,55,60) and not HeaterOff",
+        "code": 13,
+        "meaning": "unexpected heating"
+      },
+      {
+        "if": "State in (45,50,55,60) and PartTempC > 40.0",
+        "code": 14,
+        "meaning": "safe handling temperature lost"
+      },
+      {
+        "if": "State in (10,15,20) and UnitDone",
+        "code": 15,
+        "meaning": "stale record"
+      },
+      {
+        "if": "State in (25,28,30) and not (UnitBusy or UnitDone)",
+        "code": 16,
+        "meaning": "transaction lost"
+      },
+      {
+        "if": "State in (35,40,45) and (not UnitDone or UnitBusy)",
+        "code": 17,
+        "meaning": "record lost before evaluation"
+      },
+      {
+        "if": "State == 45 and (not RecordComplete or not CoverageComplete or ResultRecipe != 95 or RecordMinTempC > RecordMaxTempC or RecordMinRpm > RecordMaxRpm)",
+        "code": 18,
+        "meaning": "incomplete or contradictory record"
+      },
+      {
+        "if": "RotorRpm > 1100.0 or PartTempC > 95.0",
+        "code": 19,
+        "meaning": "independent overspeed/overtemperature trip feedback"
+      },
+      {
+        "if": "RotorRpm < 0.0 or AirM3s < 0.0 or AirM3s > 0.2 or PartTempC < 0.0 or RecordDurationSec < 0.0 or RecordDurationSec > 1000.0 or RecordMinTempC < 0.0 or RecordMaxTempC > 150.0 or RecordMinRpm < 0.0 or RecordMaxRpm > 2000.0 or LoadCount < 0 or LoadCount > 20",
+        "code": 20,
+        "meaning": "invalid engineering range"
+      }
+    ],
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and FanReady and HeaterReady and not UnitAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and HeaterOff and PartTempC <= 40.0 and RotorStopped and RotorRpm <= 1.0 and AirM3s <= 0.005 and UnitReady and not UnitBusy and not UnitDone) and (RotorRpm == RotorRpm and RotorRpm <= 3.4028234663852886e38 and RotorRpm >= -3.4028234663852886e38) and (AirM3s == AirM3s and AirM3s <= 3.4028234663852886e38 and AirM3s >= -3.4028234663852886e38) and (PartTempC == PartTempC and PartTempC <= 3.4028234663852886e38 and PartTempC >= -3.4028234663852886e38) and (RecordDurationSec == RecordDurationSec and RecordDurationSec <= 3.4028234663852886e38 and RecordDurationSec >= -3.4028234663852886e38) and (RecordMinTempC == RecordMinTempC and RecordMinTempC <= 3.4028234663852886e38 and RecordMinTempC >= -3.4028234663852886e38) and (RecordMaxTempC == RecordMaxTempC and RecordMaxTempC <= 3.4028234663852886e38 and RecordMaxTempC >= -3.4028234663852886e38) and (RecordMinRpm == RecordMinRpm and RecordMinRpm <= 3.4028234663852886e38 and RecordMinRpm >= -3.4028234663852886e38) and (RecordMaxRpm == RecordMaxRpm and RecordMaxRpm <= 3.4028234663852886e38 and RecordMaxRpm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (HeatPermit and HeaterOffRequest)",
+      "not (SpinPermit and RotorStopRequest)",
+      "not HeatPermit or (Started and SpinSeen and WorkpiecePresent and ClampClosed and not ClampOpen and AirM3s >= 0.08 and AirM3s <= 0.12 and not RotorStopped and RotorRpm >= 800.0 and RotorRpm <= 1000.0)",
+      "not SpinPermit or (Started and AirEstablished and WorkpiecePresent and ClampClosed and not ClampOpen and AirM3s >= 0.08 and AirM3s <= 0.12)",
+      "not ClampOpenCmd or (Finished and HeaterOffSeen and CoolStoppedSeen and RecordSeen and RecordCleared and FanStoppedSeen and HeaterOff and PartTempC <= 40.0 and RotorStopped and RotorRpm <= 1.0 and AirM3s <= 0.005 and UnitReady and not UnitBusy and not UnitDone and SafeUnlockPermission)",
+      "not QualityOK or (ProcessGood and AirEstablished and Started and SpinSeen and HeatSeen and Finished and HeaterOffSeen and CoolStoppedSeen and RecordSeen and RecordCleared and FanStoppedSeen)",
+      "not Fault or (HeaterOffRequest and RotorStopRequest and UnitAbort and not HeatPermit and not SpinPermit and not UnitExecute and not ClampOpenCmd)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd"
+    ],
+    "sources": [
+      "https://www.rosler.com/en/products/mass-finishing/dryer",
+      "https://www.rosler.com/it/blog/detail/2022/09/27/hot-air-and-media-based-systems-offer-drying-options-for-mass-finishing"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 70000,
+      "batch_parts": 10,
+      "recipe": 95,
+      "exposure_sec": [
+        60.0,
+        70.0
+      ],
+      "part_temp_c": [
+        80.0,
+        90.0
+      ],
+      "rotor_rpm": [
+        800.0,
+        1000.0
+      ],
+      "air_m3s": [
+        0.08,
+        0.12
+      ],
+      "handling_temp_max_c": 40.0
+    },
+    "mechanism": "湿式加工后的同类小型金属零件十件装篮→资格及配平→锁盖→实测送风→新鲜干燥事务→实际离心旋转→加热至合格工件温度→完整曝光覆盖→实际断热→持续风冷并等待真实停转→记录判定→清记录→实际停风→独立低温停机解锁权限→合格或隔离。禁止自动补烘；过程记录不代替残余水分检测。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.rosler.com/en/products/mass-finishing/dryer",
+      "https://www.rosler.com/it/blog/detail/2022/09/27/hot-air-and-media-based-systems-offer-drying-options-for-mass-finishing"
+    ],
+    "source_supported_mechanism": [
+      "Manufacturer describes heated-air centrifugal drying for batches of small parts after wet mass finishing; basket loading and part compatibility require application qualification"
+    ],
+    "engineering_additions": [
+      "Illustrative ten-piece homogeneous metal load,800–1000rpm,80–90C part exposure for60–70s,0.08–0.12m3/s air and40C handling threshold are engineered examples, not manufacturer recipes or measured performance",
+      "Dedicated equipment controller owns speed and temperature regulation and complete exposure records. BOOL requests and recipe95 are an engineering adapter. Independent protection owns lid interlocking, overspeed, imbalance, overtemperature and fault cooling; the PLC cannot override that layer",
+      "Clamp means lid lock, not clamping the loose parts. WorkpiecePresent identifies the current registered basket; an upstream handler replaces it only after acknowledged removal. Drain/exhaust qualification and basket balance are explicit inputs",
+      "Done and record acknowledgment do not prove heat isolation, standstill or cool parts. Both OK and NOK must obtain actual heater-off, safe temperature, rotor standstill, stopped airflow and independent unlock permission. Faults require supervised recovery and do not authorize unlocking",
+      "Qualified sensor feedback and full record coverage are assumptions. Process acceptance does not establish residual moisture in hidden bores, cleanliness, corrosion protection or dimensional quality. No automatic reheating is allowed",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

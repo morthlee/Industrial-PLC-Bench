@@ -1,0 +1,1045 @@
+{
+  "id": "friction_bushing_geometry_surface-ccf471e238cb",
+  "title": "热熔钻孔套几何与可达表面检测",
+  "family": "friction_bushing_geometry_surface",
+  "root_family": "collared_friction_drilling",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "热熔钻孔套几何与可达表面检测（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：薄壁钢管背壁净空与工具配方确认 → 夹紧 → 本孔工作段薄膜微量润滑并退喷头 → 主轴升速 → CNC接触摩擦发热、穿透、圆柱段成形孔套并及时回撤 → 新过程记录判定 → 刀具实测退出 → 停转 → 温度与搬运许可确认 → 松夹隔离或放行；不自动二次成形。 成形过程合格且刀具退出、主轴停转后继续夹紧，等待独立测量热稳定与洁净基准。新测量检查孔径范围、有效直壁孔套长度、凸缘高度及规定可达内外表面的可见撕裂/折叠；清记录和测头物理退出分别确认才松夹，NOK不自动再成形。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "MaterialQualified": "BOOL",
+    "ToolingQualified": "BOOL",
+    "FixtureQualified": "BOOL",
+    "BacksideClear": "BOOL",
+    "PartLocated": "BOOL",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "HolderCoolingOK": "BOOL",
+    "LubeSafe": "BOOL",
+    "LubeReady": "BOOL",
+    "LubeBusy": "BOOL",
+    "LubeDone": "BOOL",
+    "LubeAlarm": "BOOL",
+    "LubeHome": "BOOL",
+    "FilmCoverageOK": "BOOL",
+    "SpinReady": "BOOL",
+    "SpinTurning": "BOOL",
+    "SpinStopped": "BOOL",
+    "SpinAlarm": "BOOL",
+    "HeadHome": "BOOL",
+    "AxisStopped": "BOOL",
+    "FormReady": "BOOL",
+    "FormBusy": "BOOL",
+    "FormDone": "BOOL",
+    "FormAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "PhaseOrderOK": "BOOL",
+    "HeatContactRecorded": "BOOL",
+    "PenetrationRecorded": "BOOL",
+    "FormingRecorded": "BOOL",
+    "WithdrawalRecorded": "BOOL",
+    "FullStroke": "BOOL",
+    "HandlingTempOK": "BOOL",
+    "WallMm": "REAL",
+    "DoseMg": "REAL",
+    "SpeedRpm": "REAL",
+    "LiveThrustN": "REAL",
+    "LiveTorqueNm": "REAL",
+    "PeakThrustN": "REAL",
+    "PeakTorqueNm": "REAL",
+    "ShoulderGapMm": "REAL",
+    "PartTempC": "REAL",
+    "LubeRecipe": "DINT",
+    "FormRecipe": "DINT",
+    "EndDwellMs": "DINT",
+    "InspectReady": "BOOL",
+    "InspectBusy": "BOOL",
+    "InspectDone": "BOOL",
+    "InspectAlarm": "BOOL",
+    "InspectHeadHome": "BOOL",
+    "InspectMethodQualified": "BOOL",
+    "InspectAccessQualified": "BOOL",
+    "InspectDatumStable": "BOOL",
+    "InspectPartClean": "BOOL",
+    "InspectThermalReady": "BOOL",
+    "GeometryCoverageComplete": "BOOL",
+    "SurfaceCoverageComplete": "BOOL",
+    "SurfaceAccepted": "BOOL",
+    "BoreMinMm": "REAL",
+    "BoreMaxMm": "REAL",
+    "UsableBushingLengthMm": "REAL",
+    "CollarHeightMm": "REAL",
+    "InspectRecipe": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "LubeExecute": "BOOL",
+    "LubeAck": "BOOL",
+    "LubeAbort": "BOOL",
+    "SpinRunCmd": "BOOL",
+    "SpinStopCmd": "BOOL",
+    "FormExecute": "BOOL",
+    "FormPermit": "BOOL",
+    "FormAck": "BOOL",
+    "FormAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "LubeRequest": "DINT",
+    "FormRequest": "DINT",
+    "InspectExecute": "BOOL",
+    "InspectAck": "BOOL",
+    "InspectAbort": "BOOL",
+    "InspectRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "friction_bushing_geometry_surface",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "MaterialQualified": "BOOL",
+      "ToolingQualified": "BOOL",
+      "FixtureQualified": "BOOL",
+      "BacksideClear": "BOOL",
+      "PartLocated": "BOOL",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "HolderCoolingOK": "BOOL",
+      "LubeSafe": "BOOL",
+      "LubeReady": "BOOL",
+      "LubeBusy": "BOOL",
+      "LubeDone": "BOOL",
+      "LubeAlarm": "BOOL",
+      "LubeHome": "BOOL",
+      "FilmCoverageOK": "BOOL",
+      "SpinReady": "BOOL",
+      "SpinTurning": "BOOL",
+      "SpinStopped": "BOOL",
+      "SpinAlarm": "BOOL",
+      "HeadHome": "BOOL",
+      "AxisStopped": "BOOL",
+      "FormReady": "BOOL",
+      "FormBusy": "BOOL",
+      "FormDone": "BOOL",
+      "FormAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "PhaseOrderOK": "BOOL",
+      "HeatContactRecorded": "BOOL",
+      "PenetrationRecorded": "BOOL",
+      "FormingRecorded": "BOOL",
+      "WithdrawalRecorded": "BOOL",
+      "FullStroke": "BOOL",
+      "HandlingTempOK": "BOOL",
+      "WallMm": "REAL",
+      "DoseMg": "REAL",
+      "SpeedRpm": "REAL",
+      "LiveThrustN": "REAL",
+      "LiveTorqueNm": "REAL",
+      "PeakThrustN": "REAL",
+      "PeakTorqueNm": "REAL",
+      "ShoulderGapMm": "REAL",
+      "PartTempC": "REAL",
+      "LubeRecipe": "DINT",
+      "FormRecipe": "DINT",
+      "EndDwellMs": "DINT",
+      "InspectReady": "BOOL",
+      "InspectBusy": "BOOL",
+      "InspectDone": "BOOL",
+      "InspectAlarm": "BOOL",
+      "InspectHeadHome": "BOOL",
+      "InspectMethodQualified": "BOOL",
+      "InspectAccessQualified": "BOOL",
+      "InspectDatumStable": "BOOL",
+      "InspectPartClean": "BOOL",
+      "InspectThermalReady": "BOOL",
+      "GeometryCoverageComplete": "BOOL",
+      "SurfaceCoverageComplete": "BOOL",
+      "SurfaceAccepted": "BOOL",
+      "BoreMinMm": "REAL",
+      "BoreMaxMm": "REAL",
+      "UsableBushingLengthMm": "REAL",
+      "CollarHeightMm": "REAL",
+      "InspectRecipe": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "LubeExecute": "BOOL",
+      "LubeAck": "BOOL",
+      "LubeAbort": "BOOL",
+      "SpinRunCmd": "BOOL",
+      "SpinStopCmd": "BOOL",
+      "FormExecute": "BOOL",
+      "FormPermit": "BOOL",
+      "FormAck": "BOOL",
+      "FormAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "LubeRequest": "DINT",
+      "FormRequest": "DINT",
+      "InspectExecute": "BOOL",
+      "InspectAck": "BOOL",
+      "InspectAbort": "BOOL",
+      "InspectRequest": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "薄壁钢管定位，背壁净空和带凸缘工装许可；刀具与自动润滑头均回零",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and PartLocated and MaterialQualified and ToolingQualified and FixtureQualified and BacksideClear and WallMm >= 1.9 and WallMm <= 2.1 and AirOK and HolderCoolingOK and SpinReady and ClampOpen and not ClampClosed and HeadHome and AxisStopped and SpinStopped and not SpinTurning and LubeReady and not LubeBusy and not LubeDone and LubeHome and LubeSafe and FormReady and not FormBusy and not FormDone and PartTempC <= 60.0 and HandlingTempOK and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and InspectMethodQualified and InspectAccessQualified",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "LubeStarted": "False",
+              "Lubricated": "False",
+              "LubeCleared": "False",
+              "FormStarted": "False",
+              "RecordSeen": "False",
+              "ProcessQualified": "False",
+              "ToolReturned": "False",
+              "SpinCleared": "False",
+              "Cooled": "False",
+              "RejectLatched": "False",
+              "InspectStarted": "False",
+              "GeometryQualified": "False",
+              "SurfaceQualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧并确认能承受轴向推力和扭矩的管件定位",
+        "transitions": [
+          {
+            "if": "ClampClosed and not ClampOpen and PartLocated and WorkpiecePresent",
+            "goto": 20,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "停转净空状态请求本孔的自动微量润滑",
+        "transitions": [
+          {
+            "if": "LubeBusy",
+            "goto": 21,
+            "set": {
+              "LubeStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "21": {
+        "name": "要求锥尖与圆柱工作段薄膜覆盖，核对本次计量结果",
+        "transitions": [
+          {
+            "if": "LubeDone and not LubeBusy and FilmCoverageOK and LubeRecipe == 34 and DoseMg >= 8.0 and DoseMg <= 12.0",
+            "goto": 22,
+            "set": {
+              "Lubricated": "True"
+            }
+          },
+          {
+            "if": "LubeDone and not LubeBusy",
+            "goto": 999,
+            "set": {
+              "Error": "621"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "121"
+            }
+          }
+        ]
+      },
+      "22": {
+        "name": "应答本件润滑记录并请求喷头退出",
+        "transitions": [
+          {
+            "if": "LubeReady and not LubeBusy and not LubeDone",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "122"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "润滑事务清除后仍须确认喷头物理回零",
+        "transitions": [
+          {
+            "if": "LubeHome",
+            "goto": 30,
+            "set": {
+              "LubeCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "带冷却环的主轴升至已验证热熔钻转速",
+        "transitions": [
+          {
+            "if": "SpinTurning and not SpinStopped and SpeedRpm >= 3000.0 and SpeedRpm <= 3400.0",
+            "goto": 35,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "请求本件带凸缘热熔钻循环，等待新Busy",
+        "transitions": [
+          {
+            "if": "FormBusy",
+            "goto": 40,
+            "set": {
+              "FormStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "专用CNC执行接触发热、穿透、圆柱段孔套成形与及时回撤，监督推力扭矩和转速",
+        "transitions": [
+          {
+            "if": "FormDone and not FormBusy and PhaseOrderOK and HeatContactRecorded and PenetrationRecorded and FormingRecorded and WithdrawalRecorded and FullStroke and PeakThrustN >= 800.0 and PeakThrustN <= 1800.0 and PeakTorqueNm <= 15.0 and ShoulderGapMm >= 1.0 and ShoulderGapMm <= 1.4 and EndDwellMs <= 100",
+            "goto": 45,
+            "set": {
+              "RecordSeen": "True",
+              "ProcessQualified": "True"
+            }
+          },
+          {
+            "if": "FormDone and not FormBusy",
+            "goto": 45,
+            "set": {
+              "RecordSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "确认本件过程记录，继续旋转并保持工件夹紧",
+        "transitions": [
+          {
+            "if": "FormReady and not FormBusy and not FormDone",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "等待独立轴位置和停止反馈，结果Done不等于刀具退出",
+        "transitions": [
+          {
+            "if": "HeadHome and AxisStopped",
+            "goto": 55,
+            "set": {
+              "ToolReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "刀具完全退出后才请求主轴停转",
+        "transitions": [
+          {
+            "if": "SpinStopped and not SpinTurning and SpeedRpm <= 5.0",
+            "goto": 60,
+            "set": {
+              "SpinCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "热孔套保持夹紧，实测接触区域降温且独立搬运许可成立后才卸件",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 500 and PartTempC <= 60.0 and HandlingTempOK and RejectLatched",
+            "goto": 70,
+            "set": {
+              "Cooled": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 500 and PartTempC <= 60.0 and HandlingTempOK and ProcessQualified and not RejectLatched",
+            "goto": 200,
+            "set": {
+              "Cooled": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "工具净空、主轴停转、工件冷却后松夹分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and ProcessQualified and not RejectLatched and GeometryQualified and SurfaceQualified",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "孔套几何及规定可达表面筛查合格；未覆盖的材料与后续螺纹另检",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "已冷却的过程NOK隔离，禁止二次热熔钻或强行再入孔",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "200": {
+        "name": "保持夹紧，等待测量热稳定、洁净基准和上下侧可达后启动本孔套测量",
+        "transitions": [
+          {
+            "if": "InspectBusy",
+            "goto": 201,
+            "set": {
+              "InspectStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "201": {
+        "name": "本件新孔径范围、有效孔套长度、凸缘高度和可达表面缺陷判定",
+        "transitions": [
+          {
+            "if": "InspectDone and not InspectBusy and BoreMinMm >= 5.35 and BoreMaxMm <= 5.45 and UsableBushingLengthMm >= 5.0 and CollarHeightMm >= 1.0 and CollarHeightMm <= 1.4 and SurfaceAccepted",
+            "goto": 202,
+            "set": {
+              "GeometryQualified": "True",
+              "SurfaceQualified": "True"
+            }
+          },
+          {
+            "if": "InspectDone and not InspectBusy",
+            "goto": 202,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "301"
+            }
+          }
+        ]
+      },
+      "202": {
+        "name": "应答本件测量记录，NOK也先退出检测头",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone",
+            "goto": 203,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "302"
+            }
+          }
+        ]
+      },
+      "203": {
+        "name": "独立确认检测头物理回零后才允许松夹",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "303"
+            }
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "(State in (10,20,21,22,25,30,35,40,45,50,55,60)) or State in (200, 201, 202, 203)",
+      "ClampOpenCmd": "State == 70 and HeadHome and AxisStopped and SpinStopped and not SpinTurning and SpeedRpm <= 5.0 and LubeReady and not LubeBusy and not LubeDone and LubeHome and FormReady and not FormBusy and not FormDone and PartTempC <= 60.0 and HandlingTempOK and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+      "LubeExecute": "State == 20 and ClampClosed and not ClampOpen and PartLocated and WorkpiecePresent and HeadHome and AxisStopped and SpinStopped and not SpinTurning and LubeSafe and FormReady and not FormBusy and not FormDone",
+      "LubeAck": "State == 22",
+      "LubeAbort": "State == 999",
+      "LubeRequest": "34",
+      "SpinRunCmd": "State in (30,35,40,45,50) and ClampClosed and not ClampOpen and PartLocated and WorkpiecePresent and LubeReady and not LubeBusy and not LubeDone and LubeHome and HolderCoolingOK",
+      "SpinStopCmd": "(State in (0,10,20,21,22,25,55,60,70,90,91,999)) or State in (200, 201, 202, 203)",
+      "FormExecute": "State == 35 and ClampClosed and not ClampOpen and PartLocated and WorkpiecePresent and MaterialQualified and ToolingQualified and FixtureQualified and BacksideClear and WallMm >= 1.9 and WallMm <= 2.1 and SpinTurning and not SpinStopped and SpeedRpm >= 3000.0 and SpeedRpm <= 3400.0 and HeadHome and AxisStopped and LubeReady and not LubeBusy and not LubeDone and LubeHome",
+      "FormPermit": "State in (35,40,45,50) and ClampClosed and not ClampOpen and PartLocated and WorkpiecePresent and MaterialQualified and ToolingQualified and FixtureQualified and BacksideClear and WallMm >= 1.9 and WallMm <= 2.1 and SpinTurning and not SpinStopped and SpeedRpm >= 3000.0 and SpeedRpm <= 3400.0 and LubeReady and not LubeBusy and not LubeDone and LubeHome and HolderCoolingOK",
+      "FormAck": "State == 45",
+      "FormAbort": "State == 999",
+      "FormRequest": "33",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and FormStarted)",
+      "InspectExecute": "State == 200 and ClampClosed and not ClampOpen and WorkpiecePresent and PartLocated and HeadHome and AxisStopped and SpinStopped and not SpinTurning and SpeedRpm <= 5.0 and LubeReady and not LubeBusy and not LubeDone and LubeHome and FormReady and not FormBusy and not FormDone and InspectMethodQualified and InspectAccessQualified and InspectDatumStable and InspectPartClean and InspectThermalReady and PartTempC <= 40.0 and HandlingTempOK and InspectHeadHome",
+      "InspectAck": "State == 202",
+      "InspectAbort": "State == 999",
+      "InspectRequest": "36"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort, retain hot/engaged workpiece for supervised recovery"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (WallMm == WallMm and WallMm <= 3.4028234663852886e38 and WallMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "WallMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (DoseMg == DoseMg and DoseMg <= 3.4028234663852886e38 and DoseMg >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "DoseMg is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SpeedRpm == SpeedRpm and SpeedRpm <= 3.4028234663852886e38 and SpeedRpm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "SpeedRpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LiveThrustN == LiveThrustN and LiveThrustN <= 3.4028234663852886e38 and LiveThrustN >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "LiveThrustN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LiveTorqueNm == LiveTorqueNm and LiveTorqueNm <= 3.4028234663852886e38 and LiveTorqueNm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "LiveTorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakThrustN == PeakThrustN and PeakThrustN <= 3.4028234663852886e38 and PeakThrustN >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "PeakThrustN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakTorqueNm == PeakTorqueNm and PeakTorqueNm <= 3.4028234663852886e38 and PeakTorqueNm >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "PeakTorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ShoulderGapMm == ShoulderGapMm and ShoulderGapMm <= 3.4028234663852886e38 and ShoulderGapMm >= -3.4028234663852886e38)",
+        "code": 907,
+        "meaning": "ShoulderGapMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PartTempC == PartTempC and PartTempC <= 3.4028234663852886e38 and PartTempC >= -3.4028234663852886e38)",
+        "code": 908,
+        "meaning": "PartTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (BoreMinMm == BoreMinMm and BoreMinMm <= 3.4028234663852886e38 and BoreMinMm >= -3.4028234663852886e38)",
+        "code": 909,
+        "meaning": "BoreMinMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (BoreMaxMm == BoreMaxMm and BoreMaxMm <= 3.4028234663852886e38 and BoreMaxMm >= -3.4028234663852886e38)",
+        "code": 910,
+        "meaning": "BoreMaxMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (UsableBushingLengthMm == UsableBushingLengthMm and UsableBushingLengthMm <= 3.4028234663852886e38 and UsableBushingLengthMm >= -3.4028234663852886e38)",
+        "code": 911,
+        "meaning": "UsableBushingLengthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CollarHeightMm == CollarHeightMm and CollarHeightMm <= 3.4028234663852886e38 and CollarHeightMm >= -3.4028234663852886e38)",
+        "code": 912,
+        "meaning": "CollarHeightMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (AirOK and HolderCoolingOK and SpinReady) or LubeAlarm or SpinAlarm or FormAlarm",
+        "code": 5,
+        "meaning": "utility, spindle heat removal or controller fault"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or SpinTurning and SpinStopped",
+        "code": 6,
+        "meaning": "contradictory actuator feedback"
+      },
+      {
+        "if": "State in (10, 20, 21, 22, 25, 30, 35, 40, 45, 50, 55, 60, 70) and (not WorkpiecePresent or not PartLocated or not (MaterialQualified and ToolingQualified and FixtureQualified and BacksideClear and WallMm >= 1.9 and WallMm <= 2.1))",
+        "code": 7,
+        "meaning": "part location, qualified recipe or opposite-wall clearance lost"
+      },
+      {
+        "if": "State in (20,21,22,25,30,35,40,45,50,55,60) and not ClampClosed",
+        "code": 8,
+        "meaning": "workholding lost"
+      },
+      {
+        "if": "State in (0,10,20,21,22,25,30,55,60,70,90,91) and not (HeadHome and AxisStopped)",
+        "code": 9,
+        "meaning": "unexpected feed-axis position/movement"
+      },
+      {
+        "if": "State in (0,10,20,21,22,25,60,70,90,91) and (not SpinStopped or SpinTurning or SpeedRpm > 5.0)",
+        "code": 10,
+        "meaning": "rotation during lube/loading/release"
+      },
+      {
+        "if": "State in (35,40,45,50) and not (SpinTurning and not SpinStopped and SpeedRpm >= 3000.0 and SpeedRpm <= 3400.0)",
+        "code": 11,
+        "meaning": "qualified rotation lost while forming or withdrawing"
+      },
+      {
+        "if": "State in (30,35,40,45,50,55,60,70,90,91) and (not (LubeReady and not LubeBusy and not LubeDone) or not LubeHome)",
+        "code": 12,
+        "meaning": "lubricator not clear of rotating tool"
+      },
+      {
+        "if": "State in (20,21) and not LubeSafe",
+        "code": 13,
+        "meaning": "automatic lubricant application not permitted at current tool condition"
+      },
+      {
+        "if": "LubeBusy and LubeDone",
+        "code": 14,
+        "meaning": "contradictory lubrication transaction"
+      },
+      {
+        "if": "LubeBusy and State not in (20,21,22)",
+        "code": 15,
+        "meaning": "unrequested lubrication"
+      },
+      {
+        "if": "LubeDone and State not in (21,22)",
+        "code": 16,
+        "meaning": "stale lubrication record"
+      },
+      {
+        "if": "State == 21 and not LubeBusy and not LubeDone",
+        "code": 17,
+        "meaning": "lubrication transaction disappeared"
+      },
+      {
+        "if": "FormBusy and FormDone",
+        "code": 18,
+        "meaning": "contradictory forming transaction"
+      },
+      {
+        "if": "FormBusy and State not in (35,40,45)",
+        "code": 19,
+        "meaning": "unrequested forming cycle"
+      },
+      {
+        "if": "FormDone and State not in (40,45)",
+        "code": 20,
+        "meaning": "stale forming record"
+      },
+      {
+        "if": "State == 40 and not FormBusy and not FormDone",
+        "code": 21,
+        "meaning": "forming transaction disappeared"
+      },
+      {
+        "if": "State in (40,45) and FormDone and not (RecordComplete and FormRecipe == 33)",
+        "code": 22,
+        "meaning": "wrong recipe or incomplete current process record"
+      },
+      {
+        "if": "State not in (35,40,45,999) and not (FormReady and not FormBusy and not FormDone)",
+        "code": 23,
+        "meaning": "uncleared forming controller"
+      },
+      {
+        "if": "State in (70,90,91) and (PartTempC > 60.0 or not HandlingTempOK)",
+        "code": 24,
+        "meaning": "hot workpiece must not be released"
+      },
+      {
+        "if": "WallMm < 0.0 or WallMm > 10.0 or DoseMg < 0.0 or DoseMg > 50.0 or SpeedRpm < 0.0 or SpeedRpm > 4000.0",
+        "code": 25,
+        "meaning": "invalid preparation or speed measurement"
+      },
+      {
+        "if": "LiveThrustN < 0.0 or LiveThrustN > 2500.0 or LiveTorqueNm < 0.0 or LiveTorqueNm > 25.0 or PeakThrustN < 0.0 or PeakThrustN > 2500.0 or PeakTorqueNm < 0.0 or PeakTorqueNm > 25.0",
+        "code": 26,
+        "meaning": "forming load hard limit"
+      },
+      {
+        "if": "ShoulderGapMm < 0.0 or ShoulderGapMm > 5.0 or EndDwellMs < 0 or EndDwellMs > 10000 or PartTempC < 0.0 or PartTempC > 900.0",
+        "code": 27,
+        "meaning": "invalid process record or thermal hard limit"
+      },
+      {
+        "if": "InspectAlarm",
+        "code": 700,
+        "meaning": "inspection controller alarm"
+      },
+      {
+        "if": "InspectBusy and InspectDone",
+        "code": 701,
+        "meaning": "contradictory inspection transaction"
+      },
+      {
+        "if": "InspectBusy and State not in (200,201,202)",
+        "code": 702,
+        "meaning": "unsolicited inspection"
+      },
+      {
+        "if": "InspectDone and State not in (201,202)",
+        "code": 703,
+        "meaning": "stale inspection record"
+      },
+      {
+        "if": "State == 201 and not InspectBusy and not InspectDone",
+        "code": 704,
+        "meaning": "current measurement disappeared"
+      },
+      {
+        "if": "State in (201,202) and InspectDone and (InspectRecipe != 36 or not GeometryCoverageComplete or not SurfaceCoverageComplete)",
+        "code": 705,
+        "meaning": "wrong recipe or incomplete current coverage"
+      },
+      {
+        "if": "State in (200, 201, 202, 203) and (not (ClampClosed and not ClampOpen and WorkpiecePresent and PartLocated) or not (HeadHome and AxisStopped and SpinStopped and not SpinTurning and SpeedRpm <= 5.0 and LubeReady and not LubeBusy and not LubeDone and LubeHome and FormReady and not FormBusy and not FormDone) or not (InspectMethodQualified and InspectAccessQualified))",
+        "code": 706,
+        "meaning": "fixture retention, process head clearance or qualified method lost"
+      },
+      {
+        "if": "State in (201,202) and not (InspectDatumStable and InspectPartClean and InspectThermalReady and PartTempC <= 40.0 and HandlingTempOK)",
+        "code": 707,
+        "meaning": "thermal/cleanliness/datum conditions lost while measuring"
+      },
+      {
+        "if": "State not in (200,201,202,203,999) and not (InspectReady and not InspectBusy and not InspectDone and InspectHeadHome)",
+        "code": 708,
+        "meaning": "inspection head or controller not cleared"
+      },
+      {
+        "if": "BoreMinMm < 0.0 or BoreMaxMm > 10.0 or BoreMinMm > BoreMaxMm or UsableBushingLengthMm < 0.0 or UsableBushingLengthMm > 15.0 or CollarHeightMm < 0.0 or CollarHeightMm > 5.0",
+        "code": 709,
+        "meaning": "invalid geometric measurement"
+      }
+    ],
+    "initial_latches": {
+      "Retained": false,
+      "LubeStarted": false,
+      "Lubricated": false,
+      "LubeCleared": false,
+      "FormStarted": false,
+      "RecordSeen": false,
+      "ProcessQualified": false,
+      "ToolReturned": false,
+      "SpinCleared": false,
+      "Cooled": false,
+      "RejectLatched": false,
+      "InspectStarted": false,
+      "GeometryQualified": false,
+      "SurfaceQualified": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and HolderCoolingOK and SpinReady and not LubeAlarm and not SpinAlarm and not FormAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and HeadHome and AxisStopped and SpinStopped and not SpinTurning and LubeReady and not LubeBusy and not LubeDone and LubeHome and FormReady and not FormBusy and not FormDone and PartTempC <= 60.0 and HandlingTempOK and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and InspectMethodQualified and InspectAccessQualified and not InspectAlarm) and (WallMm == WallMm and WallMm <= 3.4028234663852886e38 and WallMm >= -3.4028234663852886e38) and (DoseMg == DoseMg and DoseMg <= 3.4028234663852886e38 and DoseMg >= -3.4028234663852886e38) and (SpeedRpm == SpeedRpm and SpeedRpm <= 3.4028234663852886e38 and SpeedRpm >= -3.4028234663852886e38) and (LiveThrustN == LiveThrustN and LiveThrustN <= 3.4028234663852886e38 and LiveThrustN >= -3.4028234663852886e38) and (LiveTorqueNm == LiveTorqueNm and LiveTorqueNm <= 3.4028234663852886e38 and LiveTorqueNm >= -3.4028234663852886e38) and (PeakThrustN == PeakThrustN and PeakThrustN <= 3.4028234663852886e38 and PeakThrustN >= -3.4028234663852886e38) and (PeakTorqueNm == PeakTorqueNm and PeakTorqueNm <= 3.4028234663852886e38 and PeakTorqueNm >= -3.4028234663852886e38) and (ShoulderGapMm == ShoulderGapMm and ShoulderGapMm <= 3.4028234663852886e38 and ShoulderGapMm >= -3.4028234663852886e38) and (PartTempC == PartTempC and PartTempC <= 3.4028234663852886e38 and PartTempC >= -3.4028234663852886e38) and (BoreMinMm == BoreMinMm and BoreMinMm <= 3.4028234663852886e38 and BoreMinMm >= -3.4028234663852886e38) and (BoreMaxMm == BoreMaxMm and BoreMaxMm <= 3.4028234663852886e38 and BoreMaxMm >= -3.4028234663852886e38) and (UsableBushingLengthMm == UsableBushingLengthMm and UsableBushingLengthMm <= 3.4028234663852886e38 and UsableBushingLengthMm >= -3.4028234663852886e38) and (CollarHeightMm == CollarHeightMm and CollarHeightMm <= 3.4028234663852886e38 and CollarHeightMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (20, 21, 22, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90, 91) or Retained",
+      "State not in (21, 22, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90, 91) or LubeStarted",
+      "State not in (22, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90, 91) or Lubricated",
+      "State not in (30, 35, 40, 45, 50, 55, 60, 70, 90, 91) or LubeCleared",
+      "State not in (40, 45, 50, 55, 60, 70, 90, 91) or FormStarted",
+      "State not in (45, 50, 55, 60, 70, 90, 91) or RecordSeen",
+      "State not in (55, 60, 70, 90, 91) or ToolReturned",
+      "State not in (60, 70, 90, 91) or SpinCleared",
+      "State not in (70, 90, 91) or Cooled",
+      "State not in (45,50,55,60,70,90,91) or ProcessQualified or RejectLatched",
+      "State != 90 or (ProcessQualified and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State not in (200, 201, 202, 203) or (Retained and LubeStarted and Lubricated and LubeCleared and FormStarted and RecordSeen and ProcessQualified and ToolReturned and SpinCleared and Cooled)",
+      "State not in (201,202,203) or InspectStarted",
+      "State not in (202,203,70) or RejectLatched or (InspectStarted and GeometryQualified)",
+      "State != 90 or (InspectStarted and GeometryQualified)",
+      "State not in (202,203,70) or RejectLatched or SurfaceQualified",
+      "State != 90 or SurfaceQualified"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (SpinRunCmd and SpinStopCmd)",
+      "not (LubeExecute and LubeAck)",
+      "not (FormExecute and FormAck)",
+      "not SpinRunCmd or (Lubricated and LubeCleared and ClampClosed and not ClampOpen and PartLocated and WorkpiecePresent and LubeReady and not LubeBusy and not LubeDone and LubeHome)",
+      "not FormExecute or (Retained and Lubricated and LubeCleared and ClampClosed and not ClampOpen and PartLocated and WorkpiecePresent and SpinTurning and not SpinStopped and SpeedRpm >= 3000.0 and SpeedRpm <= 3400.0 and HeadHome and AxisStopped)",
+      "not ClampOpenCmd or (FormStarted and RecordSeen and ToolReturned and SpinCleared and Cooled and HeadHome and AxisStopped and SpinStopped and PartTempC <= 60.0 and HandlingTempOK)",
+      "not QualityOK or (Retained and LubeStarted and Lubricated and LubeCleared and FormStarted and RecordSeen and ProcessQualified and ToolReturned and SpinCleared and Cooled and not RejectLatched)",
+      "not Fault or (FormAbort and LubeAbort and SpinStopCmd and not FormPermit and not FormExecute and not LubeExecute and not ClampOpenCmd)",
+      "not (InspectExecute and InspectAck)",
+      "not InspectExecute or (ClampClosed and not ClampOpen and WorkpiecePresent and PartLocated and HeadHome and AxisStopped and SpinStopped and not SpinTurning and SpeedRpm <= 5.0 and LubeReady and not LubeBusy and not LubeDone and LubeHome and FormReady and not FormBusy and not FormDone and InspectDatumStable and InspectPartClean and InspectThermalReady and PartTempC <= 40.0 and HandlingTempOK and Retained and LubeStarted and Lubricated and LubeCleared and FormStarted and RecordSeen and ProcessQualified and ToolReturned and SpinCleared and Cooled)",
+      "not ClampOpenCmd or (InspectReady and not InspectBusy and not InspectDone and InspectHeadHome)",
+      "not QualityOK or (InspectStarted and GeometryQualified and SurfaceQualified)",
+      "not Fault or (InspectAbort and not InspectExecute and not ClampOpenCmd)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 10000,
+      "wall_mm": [
+        1.9,
+        2.1
+      ],
+      "working_speed_rpm": [
+        3000.0,
+        3400.0
+      ],
+      "per_hole_lubricant_mg": [
+        8.0,
+        12.0
+      ],
+      "peak_thrust_n": [
+        800.0,
+        1800.0
+      ],
+      "peak_torque_nm": 15.0,
+      "tool_shoulder_gap_mm": [
+        1.0,
+        1.4
+      ],
+      "maximum_recorded_end_dwell_ms": 100,
+      "release_temperature_c": 60.0,
+      "minimum_cooling_wait_ms": 500,
+      "inspection_recipe": 36,
+      "bore_range_mm": [
+        5.35,
+        5.45
+      ],
+      "minimum_usable_bushing_length_mm": 5.0,
+      "collar_height_mm": [
+        1.0,
+        1.4
+      ],
+      "maximum_measurement_temperature_c": 40.0,
+      "accessible_surface_screen": true
+    },
+    "mechanism": "薄壁钢管背壁净空与工具配方确认 → 夹紧 → 本孔工作段薄膜微量润滑并退喷头 → 主轴升速 → CNC接触摩擦发热、穿透、圆柱段成形孔套并及时回撤 → 新过程记录判定 → 刀具实测退出 → 停转 → 温度与搬运许可确认 → 松夹隔离或放行；不自动二次成形。 成形过程合格且刀具退出、主轴停转后继续夹紧，等待独立测量热稳定与洁净基准。新测量检查孔径范围、有效直壁孔套长度、凸缘高度及规定可达内外表面的可见撕裂/折叠；清记录和测头物理退出分别确认才松夹，NOK不自动再成形。",
+    "sources": [
+      "https://glowdrill.de/en/info-center/technology/quick-start-guide-friction-drilling/",
+      "https://flowdrill.com/technical-guidelines-for-correct-lubricant-application/",
+      "https://flowdrill.com/our-products-2/flowdrill-starter-set/",
+      "https://flowdrill.com/frequently-asked-questions/",
+      "https://www.zeiss.com/metrology/us/systems/cmms/vmms.html"
+    ],
+    "process_family": "collared_friction_drilling",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://glowdrill.de/en/info-center/technology/quick-start-guide-friction-drilling/",
+      "https://flowdrill.com/technical-guidelines-for-correct-lubricant-application/",
+      "https://flowdrill.com/our-products-2/flowdrill-starter-set/",
+      "https://flowdrill.com/frequently-asked-questions/",
+      "https://www.zeiss.com/metrology/us/systems/cmms/vmms.html"
+    ],
+    "source_supported_mechanism": [
+      "A rotating carbide friction drill locally heats and displaces thin-wall metal to form a bushing; the form-tool option retains a collar",
+      "Rigid workholding, suitable spindle power/speed and heat-dissipating holder are needed; withdrawal should follow the set endpoint without unnecessary dwell",
+      "Lubricant should form a thin continuous film over the conical and cylindrical working sections; automated micro-dosing can improve repeatability",
+      "Friction drilling displaces material into a bushing and a collar; formed geometry depends on tool/application selection",
+      "Optical metrology can combine dimensional measurement with accessible-surface imaging"
+    ],
+    "engineering_additions": [
+      "Qualified 2mm mild-steel tube and selected collar-forming tool; wall thickness, workholding stiffness, spindle power, tool stickout, backside/fixture clearance and tool-holder cooling are verified outside the PLC",
+      "A dedicated CNC macro owns contact feed, penetration, cylindrical bushing formation and immediate withdrawal; it records ordered phase evidence, achieved stroke, peak force/torque, final shoulder gap and actual endpoint dwell. PLC does not synthesize sub-scan motion",
+      "3000-3400rpm, 800-1800N peak thrust, 15Nm peak torque, 1.0-1.4mm shoulder-to-surface gap and at most 100ms recorded endpoint dwell are illustrative qualified-recipe limits, not universal vendor settings",
+      "An automatic metered applicator coats the working section while tool motion is stopped and LubeSafe is true. Each hole receives a qualified 8-12mg example dose with independently confirmed coverage. Applicator return feedback must precede spindle start",
+      "Process Done is a new record, not a physical axis-home or spindle-stop indication. The CNC must already initiate withdrawal independently of PLC acknowledgement; hold rotation and retention until independent home/axis-stop confirmation",
+      "Handling waits for representative calibrated part temperature at most 60C plus independent HandlingTempOK. The 500ms minimum is only a control delay; the simulated thermal curve is not a physical cooling prediction",
+      "Soft process NOK still withdraws, stops and cools before release. Faults abort and inhibit further release commands; external fail-safe holding retains a still-clamped part for supervised recovery. A later sensor contradiction cannot undo an already executed, previously permitted release. No automatic cold insertion, second forming pass or restart after a partial cycle",
+      "This station does not certify bushing dimensions, collar cracks, wall thinning or a finished thread. Subsequent geometry and thread-forming/gauging remain separate operations",
+      "A separately calibrated optical/bore inspection system is qualified for the complete drawing-defined bore sections, usable straight bushing length excluding the tapered/petalled exit, and collar height relative to the upper surface. Upper and lower access and fixture bias must be validated; the PLC consumes the measurement record, not a guessed value from drill force",
+      "5.35-5.45mm bore range, at least 5mm usable bushing length and 1.0-1.4mm collar height are illustrative drawing limits for this example. Temperature at most 40C is necessary but insufficient: independent thermal readiness, datum stability and cleanliness are required. Measurement uncertainty/compensation and acceptance guard bands are part of the qualified method",
+      "The surface variant additionally requires complete coverage and accepted visible-defect classification for the specified accessible collar and bushing surfaces. This is not proof of absence of subsurface cracks or an unrestricted material-integrity certificate. The geometry-only station leaves that screening to a later station",
+      "Fresh Busy/Done and recipe checks bind measurement to this retained part; acknowledgment cannot substitute for physical head-home. A process NOK bypasses metrology and follows the original cooled-release path. Geometry/surface NOK returns the head and quarantines without a second forming pass",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

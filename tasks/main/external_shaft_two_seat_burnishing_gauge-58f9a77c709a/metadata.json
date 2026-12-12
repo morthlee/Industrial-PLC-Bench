@@ -1,0 +1,40 @@
+{
+  "id": "external_shaft_two_seat_burnishing_gauge-58f9a77c709a",
+  "title": "双轴颈滚压后两处配合尺寸与直径差验收",
+  "family": "external_shaft_two_seat_burnishing_gauge",
+  "root_family": "external_shaft_roller_burnishing",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 467,
+    "function_blocks": 2,
+    "declared_states": 21,
+    "declared_transitions": 41,
+    "sustained_states": 0,
+    "retained_process_latches": 10,
+    "input_scalars": 36,
+    "real_inputs": 6,
+    "output_scalars": 26,
+    "global_fault_guards": 47
+  },
+  "verification_counts": {
+    "functional_scenarios": 80,
+    "functional_scans": 7673,
+    "lean_trace_theorems": 51,
+    "lean_safety_theorems": 33,
+    "lean_projection_theorems": 42,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 30
+  },
+  "sha256": {
+    "contract.json": "0d1b9973821f61f7eca4bfb036bca2c72644a09c069c6092e0d181328d6f9825",
+    "reference.st": "e44700ada98b74abec1112d4879a9c01dd1cba27408a2c0030866e9559b99023",
+    "vectors.txt.gz": "c095f47701f8cadeef41f25e2bcba5462c7911f2634d4a5ce98f9b1cef979eae",
+    "model.smv": "39df2997142d4a677ac3bb9b06a86bc41690077d6b18cb7783eea0b8da322ce1"
+  }
+}

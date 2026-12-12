@@ -1,0 +1,40 @@
+{
+  "id": "aluminium_melt_sample_milling_argon_oes_identity_disposition-a044d4b295ca",
+  "title": "铝合金炉前试样铣面、氩气光谱分析与编号绑定分选",
+  "family": "aluminium_melt_sample_milling_argon_oes_identity_disposition",
+  "root_family": "aluminium_melt_sample_milling_argon_oes_identity_disposition",
+  "cohort": "extended",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "ext_10"
+  ],
+  "metrics": {
+    "loc_noncomment": 302,
+    "function_blocks": 2,
+    "declared_states": 12,
+    "declared_transitions": 23,
+    "sustained_states": 0,
+    "retained_process_latches": 7,
+    "input_scalars": 32,
+    "real_inputs": 4,
+    "output_scalars": 20,
+    "global_fault_guards": 18
+  },
+  "verification_counts": {
+    "functional_scenarios": 45,
+    "functional_scans": 14914,
+    "lean_trace_theorems": 42,
+    "lean_safety_theorems": 17,
+    "lean_projection_theorems": 33,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 8
+  },
+  "sha256": {
+    "contract.json": "5c5e739736b351667cff4d6240aeddc8d6072e6818e693131065e6b2e58bf3f3",
+    "reference.st": "cccd4e7cc550ad457291c154775538f1ecbbcaea391c8aedc2e940686fc819ad",
+    "vectors.txt.gz": "2900e2b788c443e3e55e270ecfb6f5bbaa8b6a5b64ed947120580c6b02c686fd",
+    "model.smv": "07b08fbd5e2c70a48e2bae32eb2d22f8b74776462bb979eaca391dc54b8c70c2"
+  }
+}

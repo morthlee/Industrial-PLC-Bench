@@ -1,0 +1,984 @@
+{
+  "id": "thinwall_released_flange_flatness-a80c9aa23788",
+  "title": "薄壁壳体卸夹后密封面平面度检测",
+  "family": "thinwall_released_flange_flatness",
+  "root_family": "thinwall_supported_housing_milling",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "薄壁壳体卸夹后密封面平面度检测（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：薄壁壳体刚性基准定位主夹持 → 气动低力支承接触 → 液压锁紧并确认顺序阀压力 → 辅助摆动夹紧 → 新CNC铣削记录 → 退刀停转 → 先松辅助夹具 → 解锁并退支承 → 松主夹具分流；故障保载、不自动补铣。 加工合格后完全卸辅助载荷、退支承并松主夹具；工件仍在已验证不会强迫目标几何的支承上，等待稳定、清洁和独立温度许可，取得密封面平面度新测量。检测头物理净空后才允许下游取件，几何NOK不得自动重夹或补铣。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "HydraulicReady": "BOOL",
+    "FixtureQualified": "BOOL",
+    "CapacityQualified": "BOOL",
+    "PartSeated": "BOOL",
+    "MainOpen": "BOOL",
+    "MainClosed": "BOOL",
+    "SupportRetracted": "BOOL",
+    "SupportContact": "BOOL",
+    "SupportLocked": "BOOL",
+    "SequenceValveReady": "BOOL",
+    "AuxOpen": "BOOL",
+    "AuxClosed": "BOOL",
+    "CNCReady": "BOOL",
+    "CNCBusy": "BOOL",
+    "CNCDone": "BOOL",
+    "CNCAlarm": "BOOL",
+    "ToolHome": "BOOL",
+    "SpindleStopped": "BOOL",
+    "CuttingMotion": "BOOL",
+    "RecordComplete": "BOOL",
+    "PathComplete": "BOOL",
+    "ProcessAccepted": "BOOL",
+    "AdvanceForceN": "REAL",
+    "SupportBar": "REAL",
+    "AuxBar": "REAL",
+    "DepthMm": "REAL",
+    "PeakLoadPct": "REAL",
+    "CNCRecipe": "DINT",
+    "InspectReady": "BOOL",
+    "InspectBusy": "BOOL",
+    "InspectDone": "BOOL",
+    "InspectAlarm": "BOOL",
+    "InspectHeadHome": "BOOL",
+    "InspectMethodQualified": "BOOL",
+    "InspectAccessQualified": "BOOL",
+    "ReleasedSupportQualified": "BOOL",
+    "PartStable": "BOOL",
+    "ThermalReady": "BOOL",
+    "PartClean": "BOOL",
+    "FlatnessCoverageComplete": "BOOL",
+    "HoleCoverageComplete": "BOOL",
+    "DatumFrameValid": "BOOL",
+    "FlangeFlatnessMm": "REAL",
+    "MaxHolePositionMm": "REAL",
+    "InspectRecipe": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "MainCloseCmd": "BOOL",
+    "MainOpenCmd": "BOOL",
+    "SupportAdvanceCmd": "BOOL",
+    "SupportLockCmd": "BOOL",
+    "SupportUnlockCmd": "BOOL",
+    "SupportRetractCmd": "BOOL",
+    "AuxCloseCmd": "BOOL",
+    "AuxOpenCmd": "BOOL",
+    "CNCExecute": "BOOL",
+    "CNCPermit": "BOOL",
+    "CNCAck": "BOOL",
+    "CNCAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "CNCRequest": "DINT",
+    "InspectExecute": "BOOL",
+    "InspectAck": "BOOL",
+    "InspectAbort": "BOOL",
+    "InspectRequest": "DINT",
+    "ReleaseToDownstream": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "thinwall_released_flange_flatness",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "HydraulicReady": "BOOL",
+      "FixtureQualified": "BOOL",
+      "CapacityQualified": "BOOL",
+      "PartSeated": "BOOL",
+      "MainOpen": "BOOL",
+      "MainClosed": "BOOL",
+      "SupportRetracted": "BOOL",
+      "SupportContact": "BOOL",
+      "SupportLocked": "BOOL",
+      "SequenceValveReady": "BOOL",
+      "AuxOpen": "BOOL",
+      "AuxClosed": "BOOL",
+      "CNCReady": "BOOL",
+      "CNCBusy": "BOOL",
+      "CNCDone": "BOOL",
+      "CNCAlarm": "BOOL",
+      "ToolHome": "BOOL",
+      "SpindleStopped": "BOOL",
+      "CuttingMotion": "BOOL",
+      "RecordComplete": "BOOL",
+      "PathComplete": "BOOL",
+      "ProcessAccepted": "BOOL",
+      "AdvanceForceN": "REAL",
+      "SupportBar": "REAL",
+      "AuxBar": "REAL",
+      "DepthMm": "REAL",
+      "PeakLoadPct": "REAL",
+      "CNCRecipe": "DINT",
+      "InspectReady": "BOOL",
+      "InspectBusy": "BOOL",
+      "InspectDone": "BOOL",
+      "InspectAlarm": "BOOL",
+      "InspectHeadHome": "BOOL",
+      "InspectMethodQualified": "BOOL",
+      "InspectAccessQualified": "BOOL",
+      "ReleasedSupportQualified": "BOOL",
+      "PartStable": "BOOL",
+      "ThermalReady": "BOOL",
+      "PartClean": "BOOL",
+      "FlatnessCoverageComplete": "BOOL",
+      "HoleCoverageComplete": "BOOL",
+      "DatumFrameValid": "BOOL",
+      "FlangeFlatnessMm": "REAL",
+      "MaxHolePositionMm": "REAL",
+      "InspectRecipe": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "MainCloseCmd": "BOOL",
+      "MainOpenCmd": "BOOL",
+      "SupportAdvanceCmd": "BOOL",
+      "SupportLockCmd": "BOOL",
+      "SupportUnlockCmd": "BOOL",
+      "SupportRetractCmd": "BOOL",
+      "AuxCloseCmd": "BOOL",
+      "AuxOpenCmd": "BOOL",
+      "CNCExecute": "BOOL",
+      "CNCPermit": "BOOL",
+      "CNCAck": "BOOL",
+      "CNCAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "CNCRequest": "DINT",
+      "InspectExecute": "BOOL",
+      "InspectAck": "BOOL",
+      "InspectAbort": "BOOL",
+      "InspectRequest": "DINT",
+      "ReleaseToDownstream": "BOOL"
+    },
+    "states": {
+      "0": {
+        "name": "薄壁壳体落在刚性基准，主夹紧点位于加强筋；浮动支承和辅助摆动夹具均清空",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and PartSeated and FixtureQualified and CapacityQualified and MainOpen and not MainClosed and SupportRetracted and not SupportContact and not SupportLocked and SupportBar <= 5.0 and AuxOpen and not AuxClosed and AuxBar <= 5.0 and CNCReady and not CNCBusy and not CNCDone and ToolHome and SpindleStopped and not CuttingMotion and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and InspectMethodQualified and InspectAccessQualified and ReleasedSupportQualified",
+            "goto": 10,
+            "set": {
+              "MainRetained": "False",
+              "ContactSeen": "False",
+              "SupportSecured": "False",
+              "AuxRetained": "False",
+              "CutStarted": "False",
+              "ResultSeen": "False",
+              "CutQualified": "False",
+              "ToolReturned": "False",
+              "AuxReleased": "False",
+              "SupportReleased": "False",
+              "SupportWithdrawn": "False",
+              "RejectLatched": "False",
+              "InspectStarted": "False",
+              "FlatnessQualified": "False",
+              "HolePositionQualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "先在刚性定位点保持工件，不向未支承薄壁区域施加载荷",
+        "transitions": [
+          {
+            "if": "MainClosed and not MainOpen and PartSeated and WorkpiecePresent",
+            "goto": 20,
+            "set": {
+              "MainRetained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "气动低力推进浮动支承，接触工件实际内表面",
+        "transitions": [
+          {
+            "if": "SupportContact and not SupportRetracted and AdvanceForceN >= 2.0 and AdvanceForceN <= 8.0",
+            "goto": 30,
+            "set": {
+              "ContactSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "液压夹套锁住支承柱，等待独立顺序阀压力许可",
+        "transitions": [
+          {
+            "if": "SupportContact and not SupportRetracted and SupportLocked and SupportBar >= 80.0 and SupportBar <= 120.0 and SequenceValveReady",
+            "goto": 35,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "确认锁紧压力持续稳定200ms后才允许辅助夹紧",
+        "transitions": [
+          {
+            "if": "SupportContact and not SupportRetracted and SupportLocked and SupportBar >= 80.0 and SupportBar <= 120.0 and SequenceValveReady and ElapsedMs >= 200",
+            "goto": 40,
+            "set": {
+              "SupportSecured": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "辅助摆动夹具压向已锁紧支承上的薄壁面",
+        "transitions": [
+          {
+            "if": "AuxClosed and not AuxOpen and AuxBar >= 40.0 and AuxBar <= 60.0",
+            "goto": 45,
+            "set": {
+              "AuxRetained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "支承与夹紧压力稳定200ms后请求加工",
+        "transitions": [
+          {
+            "if": "AuxClosed and not AuxOpen and AuxBar >= 40.0 and AuxBar <= 60.0 and ElapsedMs >= 200",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "发起本件CNC铣削循环，必须看到新Busy",
+        "transitions": [
+          {
+            "if": "CNCBusy",
+            "goto": 60,
+            "set": {
+              "CutStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "保持支承和夹紧，等待本件完整铣削记录",
+        "transitions": [
+          {
+            "if": "CNCDone and not CNCBusy and PathComplete and ProcessAccepted and DepthMm >= 2.0 and DepthMm <= 2.1 and PeakLoadPct <= 70.0",
+            "goto": 65,
+            "set": {
+              "ResultSeen": "True",
+              "CutQualified": "True"
+            }
+          },
+          {
+            "if": "CNCDone and not CNCBusy",
+            "goto": 65,
+            "set": {
+              "ResultSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "确认本件记录并请求独立CNC退刀停转",
+        "transitions": [
+          {
+            "if": "CNCReady and not CNCBusy and not CNCDone",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "不以Done或Ack替代物理退刀、停转及运动停止",
+        "transitions": [
+          {
+            "if": "ToolHome and SpindleStopped and not CuttingMotion",
+            "goto": 75,
+            "set": {
+              "ToolReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "保持支承锁紧，先卸除辅助夹具载荷",
+        "transitions": [
+          {
+            "if": "AuxOpen and not AuxClosed and AuxBar <= 5.0",
+            "goto": 80,
+            "set": {
+              "AuxReleased": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "辅助夹具清空后才解除支承锁紧压力",
+        "transitions": [
+          {
+            "if": "not SupportLocked and SupportBar <= 5.0",
+            "goto": 85,
+            "set": {
+              "SupportReleased": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "撤掉低力推进气压并退回支承，保持主夹具",
+        "transitions": [
+          {
+            "if": "SupportRetracted and not SupportContact",
+            "goto": 88,
+            "set": {
+              "SupportWithdrawn": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "88": {
+        "name": "刀具、支承和辅助夹具净空后松主夹具并分流",
+        "transitions": [
+          {
+            "if": "MainOpen and not MainClosed and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "MainOpen and not MainClosed and CutQualified and not RejectLatched",
+            "goto": 200,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "188"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "卸夹后密封面平面度合格，其余质量项目另检",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "加工或测量NOK，检测头净空后隔离，禁止自动补铣和重新夹紧压平",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "200": {
+        "name": "主夹具已完全松开，工件仍在经验证不强迫变形的支承点上，等待稳定和独立温度许可",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 300 and WorkpiecePresent and PartSeated and PartStable and ThermalReady and PartClean and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+            "goto": 201,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "201": {
+        "name": "启动本件卸载后密封面光学检测",
+        "transitions": [
+          {
+            "if": "InspectBusy",
+            "goto": 202,
+            "set": {
+              "InspectStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "301"
+            }
+          }
+        ]
+      },
+      "202": {
+        "name": "接收本件完整几何测量，工件不得重新夹紧或自动补铣",
+        "transitions": [
+          {
+            "if": "InspectDone and not InspectBusy and FlangeFlatnessMm <= 0.05",
+            "goto": 203,
+            "set": {
+              "FlatnessQualified": "True",
+              "HolePositionQualified": "False"
+            }
+          },
+          {
+            "if": "InspectDone and not InspectBusy",
+            "goto": 203,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "302"
+            }
+          }
+        ]
+      },
+      "203": {
+        "name": "确认测量记录并请求检测头返回",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone",
+            "goto": 204,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "303"
+            }
+          }
+        ]
+      },
+      "204": {
+        "name": "检测头物理净空后按合格与隔离状态放行",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and FlatnessQualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "304"
+            }
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "MainCloseCmd": "State in (10,20,30,35,40,45,50,60,65,70,75,80,85)",
+      "MainOpenCmd": "State == 88 and ToolHome and SpindleStopped and not CuttingMotion and CNCReady and not CNCBusy and not CNCDone and AuxOpen and not AuxClosed and AuxBar <= 5.0 and SupportRetracted and not SupportContact and not SupportLocked and SupportBar <= 5.0",
+      "SupportAdvanceCmd": "State in (20,30,35,40,45,50,60,65,70,75,80)",
+      "SupportLockCmd": "State in (30,35,40,45,50,60,65,70,75) and MainClosed and not MainOpen and PartSeated and WorkpiecePresent",
+      "SupportUnlockCmd": "State == 80 and MainClosed and not MainOpen and PartSeated and WorkpiecePresent and ToolHome and SpindleStopped and not CuttingMotion and CNCReady and not CNCBusy and not CNCDone and AuxOpen and not AuxClosed and AuxBar <= 5.0",
+      "SupportRetractCmd": "State == 85 and MainClosed and not MainOpen and PartSeated and WorkpiecePresent and ToolHome and SpindleStopped and not CuttingMotion and not SupportLocked and SupportBar <= 5.0 and AuxOpen and not AuxClosed and AuxBar <= 5.0",
+      "AuxCloseCmd": "State in (40,45,50,60,65,70) and MainClosed and not MainOpen and PartSeated and WorkpiecePresent and SupportContact and not SupportRetracted and SupportLocked and SupportBar >= 80.0 and SupportBar <= 120.0 and SequenceValveReady",
+      "AuxOpenCmd": "State == 75 and MainClosed and not MainOpen and PartSeated and WorkpiecePresent and SupportContact and not SupportRetracted and SupportLocked and SupportBar >= 80.0 and SupportBar <= 120.0 and SequenceValveReady and ToolHome and SpindleStopped and not CuttingMotion and CNCReady and not CNCBusy and not CNCDone",
+      "CNCExecute": "State == 50 and MainClosed and not MainOpen and PartSeated and WorkpiecePresent and SupportContact and not SupportRetracted and SupportLocked and SupportBar >= 80.0 and SupportBar <= 120.0 and SequenceValveReady and AuxClosed and not AuxOpen and AuxBar >= 40.0 and AuxBar <= 60.0 and ToolHome and SpindleStopped and not CuttingMotion",
+      "CNCPermit": "State in (50,60) and MainClosed and not MainOpen and PartSeated and WorkpiecePresent and SupportContact and not SupportRetracted and SupportLocked and SupportBar >= 80.0 and SupportBar <= 120.0 and SequenceValveReady and AuxClosed and not AuxOpen and AuxBar >= 40.0 and AuxBar <= 60.0",
+      "CNCAck": "State == 65",
+      "CNCAbort": "State == 999",
+      "CNCRequest": "28",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and CutStarted)",
+      "InspectExecute": "State == 201 and MainOpen and not MainClosed and AuxOpen and not AuxClosed and AuxBar <= 5.0 and SupportRetracted and not SupportContact and not SupportLocked and SupportBar <= 5.0 and ToolHome and SpindleStopped and not CuttingMotion and CNCReady and not CNCBusy and not CNCDone and WorkpiecePresent and PartSeated and PartStable and ThermalReady and PartClean and InspectMethodQualified and InspectAccessQualified and ReleasedSupportQualified and InspectHeadHome",
+      "InspectAck": "State == 203",
+      "InspectAbort": "State == 999",
+      "InspectRequest": "31",
+      "ReleaseToDownstream": "State in (90,91) and MainOpen and not MainClosed and AuxOpen and not AuxClosed and AuxBar <= 5.0 and SupportRetracted and not SupportContact and not SupportLocked and SupportBar <= 5.0 and ToolHome and SpindleStopped and not CuttingMotion and CNCReady and not CNCBusy and not CNCDone and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort with retained support and clamps"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (AdvanceForceN == AdvanceForceN and AdvanceForceN <= 3.4028234663852886e38 and AdvanceForceN >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "AdvanceForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SupportBar == SupportBar and SupportBar <= 3.4028234663852886e38 and SupportBar >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "SupportBar is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (AuxBar == AuxBar and AuxBar <= 3.4028234663852886e38 and AuxBar >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "AuxBar is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "DepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakLoadPct == PeakLoadPct and PeakLoadPct <= 3.4028234663852886e38 and PeakLoadPct >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "PeakLoadPct is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (FlangeFlatnessMm == FlangeFlatnessMm and FlangeFlatnessMm <= 3.4028234663852886e38 and FlangeFlatnessMm >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "FlangeFlatnessMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MaxHolePositionMm == MaxHolePositionMm and MaxHolePositionMm <= 3.4028234663852886e38 and MaxHolePositionMm >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "MaxHolePositionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not HydraulicReady or CNCAlarm",
+        "code": 5,
+        "meaning": "utility or controller alarm"
+      },
+      {
+        "if": "MainOpen and MainClosed or AuxOpen and AuxClosed or SupportRetracted and SupportContact",
+        "code": 6,
+        "meaning": "contradictory actuator feedback"
+      },
+      {
+        "if": "State in (10, 20, 30, 35, 40, 45, 50, 60, 65, 70, 75, 80, 85, 88) and (not WorkpiecePresent or not PartSeated or not FixtureQualified or not CapacityQualified)",
+        "code": 7,
+        "meaning": "workpiece datum or qualified fixture/load path lost"
+      },
+      {
+        "if": "State in (20,30,35,40,45,50,60,65,70,75,80,85) and not MainClosed",
+        "code": 8,
+        "meaning": "main retention lost"
+      },
+      {
+        "if": "State in (30,35,40,45,50,60,65,70,75,80) and (not SupportContact or SupportRetracted)",
+        "code": 9,
+        "meaning": "support contact lost before unloading"
+      },
+      {
+        "if": "State in (30,35) and (AdvanceForceN < 2.0 or AdvanceForceN > 8.0)",
+        "code": 10,
+        "meaning": "contact preload outside qualified low-force range"
+      },
+      {
+        "if": "State in (35,40,45,50,60,65,70,75) and not (SupportContact and not SupportRetracted and SupportLocked and SupportBar >= 80.0 and SupportBar <= 120.0 and SequenceValveReady)",
+        "code": 11,
+        "meaning": "support lock pressure or sequence permission lost"
+      },
+      {
+        "if": "State in (45,50,60,65,70) and not (AuxClosed and not AuxOpen and AuxBar >= 40.0 and AuxBar <= 60.0)",
+        "code": 12,
+        "meaning": "auxiliary clamp load lost"
+      },
+      {
+        "if": "State in (0,10,20,30,35,80,85,88,90,91) and (not AuxOpen or AuxClosed or AuxBar > 5.0)",
+        "code": 13,
+        "meaning": "auxiliary clamp loaded outside permitted phase"
+      },
+      {
+        "if": "State in (85,88,90,91) and (SupportLocked or SupportBar > 5.0)",
+        "code": 14,
+        "meaning": "support not unloaded before retraction/release"
+      },
+      {
+        "if": "State in (0,10,20,30,35,40,45,75,80,85,88,90,91) and not (ToolHome and SpindleStopped and not CuttingMotion)",
+        "code": 15,
+        "meaning": "tool motion or spindle rotation outside guarded machining/return phases"
+      },
+      {
+        "if": "CNCBusy and CNCDone",
+        "code": 16,
+        "meaning": "contradictory CNC transaction"
+      },
+      {
+        "if": "CNCBusy and State not in (50,60,65)",
+        "code": 17,
+        "meaning": "unrequested CNC cycle"
+      },
+      {
+        "if": "CNCDone and State not in (60,65)",
+        "code": 18,
+        "meaning": "stale machining record"
+      },
+      {
+        "if": "State == 60 and not CNCBusy and not CNCDone",
+        "code": 19,
+        "meaning": "CNC cycle vanished"
+      },
+      {
+        "if": "State in (60,65) and CNCDone and (CNCRecipe != 28 or not RecordComplete)",
+        "code": 20,
+        "meaning": "wrong recipe or incomplete machining record"
+      },
+      {
+        "if": "State not in (50,60,65,999) and not (CNCReady and not CNCBusy and not CNCDone)",
+        "code": 21,
+        "meaning": "CNC result not cleared"
+      },
+      {
+        "if": "AdvanceForceN < 0.0 or AdvanceForceN > 12.0 or SupportBar < 0.0 or SupportBar > 150.0 or AuxBar < 0.0 or AuxBar > 80.0",
+        "code": 22,
+        "meaning": "invalid or excessive support/fixture load"
+      },
+      {
+        "if": "DepthMm < 0.0 or DepthMm > 5.0 or PeakLoadPct < 0.0 or PeakLoadPct > 95.0",
+        "code": 23,
+        "meaning": "invalid machining measurement or hard load limit"
+      },
+      {
+        "if": "InspectAlarm",
+        "code": 700,
+        "meaning": "metrology controller alarm"
+      },
+      {
+        "if": "InspectBusy and InspectDone",
+        "code": 701,
+        "meaning": "contradictory inspection transaction"
+      },
+      {
+        "if": "InspectBusy and State not in (201,202,203)",
+        "code": 702,
+        "meaning": "unrequested inspection cycle"
+      },
+      {
+        "if": "InspectDone and State not in (202,203)",
+        "code": 703,
+        "meaning": "stale inspection record"
+      },
+      {
+        "if": "State == 202 and not InspectBusy and not InspectDone",
+        "code": 704,
+        "meaning": "inspection transaction disappeared"
+      },
+      {
+        "if": "State in (202,203) and InspectDone and (InspectRecipe != 31 or not FlatnessCoverageComplete)",
+        "code": 705,
+        "meaning": "wrong recipe or incomplete qualified measurement coverage"
+      },
+      {
+        "if": "State in (200, 201, 202, 203, 204) and (not (MainOpen and not MainClosed and AuxOpen and not AuxClosed and AuxBar <= 5.0 and SupportRetracted and not SupportContact and not SupportLocked and SupportBar <= 5.0 and ToolHome and SpindleStopped and not CuttingMotion and CNCReady and not CNCBusy and not CNCDone) or not WorkpiecePresent or not PartSeated)",
+        "code": 706,
+        "meaning": "released condition, machining clearance or seated part lost"
+      },
+      {
+        "if": "State in (200, 201, 202, 203, 204) and not (InspectMethodQualified and InspectAccessQualified and ReleasedSupportQualified)",
+        "code": 707,
+        "meaning": "measurement method, support or access qualification lost"
+      },
+      {
+        "if": "State in (201,202,203) and (not PartStable or not ThermalReady or not PartClean)",
+        "code": 708,
+        "meaning": "stable clean thermally qualified measurement conditions lost"
+      },
+      {
+        "if": "State not in (201,202,203,204,999) and not (InspectReady and not InspectBusy and not InspectDone and InspectHeadHome)",
+        "code": 709,
+        "meaning": "inspection head/record not clear for machining or downstream release"
+      },
+      {
+        "if": "FlangeFlatnessMm < 0.0 or FlangeFlatnessMm > 2.0 or MaxHolePositionMm < 0.0 or MaxHolePositionMm > 5.0",
+        "code": 710,
+        "meaning": "invalid geometry result"
+      }
+    ],
+    "initial_latches": {
+      "MainRetained": false,
+      "ContactSeen": false,
+      "SupportSecured": false,
+      "AuxRetained": false,
+      "CutStarted": false,
+      "ResultSeen": false,
+      "CutQualified": false,
+      "ToolReturned": false,
+      "AuxReleased": false,
+      "SupportReleased": false,
+      "SupportWithdrawn": false,
+      "RejectLatched": false,
+      "InspectStarted": false,
+      "FlatnessQualified": false,
+      "HolePositionQualified": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and HydraulicReady and not CNCAlarm and not WorkpiecePresent and MainOpen and not MainClosed and AuxOpen and not AuxClosed and AuxBar <= 5.0 and SupportRetracted and not SupportContact and not SupportLocked and SupportBar <= 5.0 and CNCReady and not CNCBusy and not CNCDone and ToolHome and SpindleStopped and not CuttingMotion and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and InspectMethodQualified and InspectAccessQualified and ReleasedSupportQualified and not InspectAlarm) and (AdvanceForceN == AdvanceForceN and AdvanceForceN <= 3.4028234663852886e38 and AdvanceForceN >= -3.4028234663852886e38) and (SupportBar == SupportBar and SupportBar <= 3.4028234663852886e38 and SupportBar >= -3.4028234663852886e38) and (AuxBar == AuxBar and AuxBar <= 3.4028234663852886e38 and AuxBar >= -3.4028234663852886e38) and (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38) and (PeakLoadPct == PeakLoadPct and PeakLoadPct <= 3.4028234663852886e38 and PeakLoadPct >= -3.4028234663852886e38) and (FlangeFlatnessMm == FlangeFlatnessMm and FlangeFlatnessMm <= 3.4028234663852886e38 and FlangeFlatnessMm >= -3.4028234663852886e38) and (MaxHolePositionMm == MaxHolePositionMm and MaxHolePositionMm <= 3.4028234663852886e38 and MaxHolePositionMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (20, 30, 35, 40, 45, 50, 60, 65, 70, 75, 80, 85, 88, 90, 91) or MainRetained",
+      "State not in (30, 35, 40, 45, 50, 60, 65, 70, 75, 80, 85, 88, 90, 91) or ContactSeen",
+      "State not in (40, 45, 50, 60, 65, 70, 75, 80, 85, 88, 90, 91) or SupportSecured",
+      "State not in (45, 50, 60, 65, 70, 75, 80, 85, 88, 90, 91) or AuxRetained",
+      "State not in (60, 65, 70, 75, 80, 85, 88, 90, 91) or CutStarted",
+      "State not in (65, 70, 75, 80, 85, 88, 90, 91) or ResultSeen",
+      "State not in (75, 80, 85, 88, 90, 91) or ToolReturned",
+      "State not in (80, 85, 88, 90, 91) or AuxReleased",
+      "State not in (85, 88, 90, 91) or SupportReleased",
+      "State not in (88, 90, 91) or SupportWithdrawn",
+      "State not in (65,70,75,80,85,88,90,91) or CutQualified or RejectLatched",
+      "State != 90 or (CutQualified and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State not in (200, 201, 202, 203, 204) or (MainRetained and ContactSeen and SupportSecured and AuxRetained and CutStarted and ResultSeen and CutQualified and ToolReturned and AuxReleased and SupportReleased and SupportWithdrawn)",
+      "State not in (202,203,204) or InspectStarted",
+      "State not in (203,204) or FlatnessQualified or RejectLatched",
+      "State != 90 or (InspectStarted and FlatnessQualified)"
+    ],
+    "invariants": [
+      "not (MainCloseCmd and MainOpenCmd)",
+      "not (AuxCloseCmd and AuxOpenCmd)",
+      "not (SupportLockCmd and SupportUnlockCmd)",
+      "not (SupportAdvanceCmd and SupportRetractCmd)",
+      "not AuxCloseCmd or (MainRetained and ContactSeen and SupportSecured and MainClosed and not MainOpen and PartSeated and WorkpiecePresent and SupportContact and not SupportRetracted and SupportLocked and SupportBar >= 80.0 and SupportBar <= 120.0 and SequenceValveReady)",
+      "not CNCPermit or (MainRetained and ContactSeen and SupportSecured and AuxRetained and MainClosed and not MainOpen and PartSeated and WorkpiecePresent and SupportContact and not SupportRetracted and SupportLocked and SupportBar >= 80.0 and SupportBar <= 120.0 and SequenceValveReady and AuxClosed and not AuxOpen and AuxBar >= 40.0 and AuxBar <= 60.0)",
+      "not AuxOpenCmd or (CutStarted and ResultSeen and ToolReturned and ToolHome and SpindleStopped and not CuttingMotion and SupportContact and not SupportRetracted and SupportLocked and SupportBar >= 80.0 and SupportBar <= 120.0 and SequenceValveReady)",
+      "not SupportUnlockCmd or (ToolReturned and AuxReleased and AuxOpen and not AuxClosed and AuxBar <= 5.0)",
+      "not SupportRetractCmd or (AuxReleased and SupportReleased and not SupportLocked and SupportBar <= 5.0)",
+      "not MainOpenCmd or (ToolReturned and AuxReleased and SupportReleased and SupportWithdrawn and ToolHome and SpindleStopped and not CuttingMotion)",
+      "not QualityOK or (MainRetained and ContactSeen and SupportSecured and AuxRetained and CutStarted and ResultSeen and CutQualified and ToolReturned and AuxReleased and SupportReleased and SupportWithdrawn and not RejectLatched)",
+      "not Fault or (CNCAbort and not CNCPermit and not CNCExecute and not MainOpenCmd and not AuxOpenCmd and not SupportUnlockCmd and not SupportRetractCmd)",
+      "not (InspectExecute and InspectAck)",
+      "not InspectExecute or (MainOpen and not MainClosed and AuxOpen and not AuxClosed and AuxBar <= 5.0 and SupportRetracted and not SupportContact and not SupportLocked and SupportBar <= 5.0 and ToolHome and SpindleStopped and not CuttingMotion and CNCReady and not CNCBusy and not CNCDone and WorkpiecePresent and PartSeated and PartStable and ThermalReady and PartClean and MainRetained and ContactSeen and SupportSecured and AuxRetained and CutStarted and ResultSeen and CutQualified and ToolReturned and AuxReleased and SupportReleased and SupportWithdrawn)",
+      "State not in (200, 201, 202, 203, 204) or (not MainCloseCmd and not AuxCloseCmd and not SupportAdvanceCmd and not SupportLockCmd and not CNCExecute)",
+      "not ReleaseToDownstream or (MainOpen and not MainClosed and AuxOpen and not AuxClosed and AuxBar <= 5.0 and SupportRetracted and not SupportContact and not SupportLocked and SupportBar <= 5.0 and ToolHome and SpindleStopped and not CuttingMotion and CNCReady and not CNCBusy and not CNCDone and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome)",
+      "not QualityOK or (InspectStarted and FlatnessQualified)",
+      "not Fault or (InspectAbort and not InspectExecute and not ReleaseToDownstream)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "support_contact_preload_n": [
+        2.0,
+        8.0
+      ],
+      "support_lock_bar": [
+        80.0,
+        120.0
+      ],
+      "aux_clamp_bar": [
+        40.0,
+        60.0
+      ],
+      "pressure_settle_ms": 200,
+      "unloaded_bar": 5.0,
+      "accepted_depth_mm": [
+        2.0,
+        2.1
+      ],
+      "accepted_peak_load_pct": 70.0,
+      "inspection_recipe": 31,
+      "minimum_unloaded_settle_ms": 300,
+      "flange_flatness_mm": 0.05,
+      "max_hole_true_position_mm": 0.1,
+      "hole_position_in_acceptance": false
+    },
+    "mechanism": "薄壁壳体刚性基准定位主夹持 → 气动低力支承接触 → 液压锁紧并确认顺序阀压力 → 辅助摆动夹紧 → 新CNC铣削记录 → 退刀停转 → 先松辅助夹具 → 解锁并退支承 → 松主夹具分流；故障保载、不自动补铣。 加工合格后完全卸辅助载荷、退支承并松主夹具；工件仍在已验证不会强迫目标几何的支承上，等待稳定、清洁和独立温度许可，取得密封面平面度新测量。检测头物理净空后才允许下游取件，几何NOK不得自动重夹或补铣。",
+    "sources": [
+      "https://www.carrlane.com/engineering-resources/technical-information/power-workholding/design-information/work-supporting",
+      "https://www.renishaw.com/resourcecentre/download/%28ea298de13c1d4d97833cae7ed90c9007%29?userLanguage=en",
+      "https://www.zeiss.com/metrology/us/systems/cmms/vmms.html"
+    ],
+    "process_family": "thinwall_supported_housing_milling",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.carrlane.com/engineering-resources/technical-information/power-workholding/design-information/work-supporting",
+      "https://www.renishaw.com/resourcecentre/download/%28ea298de13c1d4d97833cae7ed90c9007%29?userLanguage=en",
+      "https://www.zeiss.com/metrology/us/systems/cmms/vmms.html"
+    ],
+    "source_supported_mechanism": [
+      "A work support conforms with low force and locks to resist deflection; it is not itself a work clamp",
+      "Air advance allows regulated contact force independently of hydraulic locking; support must lock before the clamp above it applies force",
+      "An independent sequence valve can delay clamp supply until support pressure is reached; capacity selection includes machining and dynamic clamping loads",
+      "Inspection fixtures must hold parts without clamp-induced deformation; non-contact optical measurement can be applied to sensitive thin-wall components"
+    ],
+    "engineering_additions": [
+      "Thin-wall aluminum housing on fixed rigid datums; main clamps act at strong ribs. The compliant region has an air-advance/hydraulic-lock support with an auxiliary swing clamp above it",
+      "Qualified fixture design covers contact-tip geometry, stiffness, dynamic clamp impact, cutting load, and support capacity at minimum allowed pressure; CapacityQualified is commissioning evidence, not a calculation of force from pressure alone",
+      "2-8N advance preload, 80-120bar support lock, 40-60bar auxiliary clamp, 200ms settling and 2.0-2.1mm machining depth are illustrative application limits, not manufacturer universal ratings",
+      "AdvanceForceN is the calibrated low-force approach preload, not total support reaction under clamping/cutting. Separate position/contact feedback and lock pressure supervise retention",
+      "CNC owns interpolation, travel limits, spindle control and calibrated depth/load records. Busy/Done identifies a fresh transaction; record acknowledgement cannot substitute for physical tool home and spindle stopped",
+      "NOK uses the same release sequence and cannot cause automatic remilling. Remove auxiliary load before unlocking support; retract support before main release",
+      "On faults the PLC aborts CNC and issues no release commands. Load-holding hydraulic valves, independent sequence valve and machine safety system retain clamps/support on loss of power; PLC booleans alone do not provide fail-safe retention",
+      "Process acceptance does not certify wall thickness, flatness, roughness or all dimensional tolerances; those remain separate metrology requirements",
+      "After machining, all active clamps and the floating work support release in the original safe sequence. The housing remains on independently qualified passive datums at rigid bosses; this support condition must not force the flange flat or bias the target geometry",
+      "A separate calibrated optical unit measures the complete drawing-defined sealing flange. Its reported flatness must use the qualified drawing evaluation, uncertainty allowance and coverage; the PLC does not infer flatness from CNC depth or calculate a plane from raw points",
+      "The combined task also acquires all specified mounting-hole axes and rigid-boss datum features, reporting maximum diametrical true-position deviation under a qualified fixed drawing datum frame. No best-fit realignment may remove a real pattern offset",
+      "0.05mm flatness and 0.10mm maximum hole-position deviation are illustrative drawing limits. The flatness-only task intentionally leaves mounting-hole acceptance to a separate downstream inspection",
+      "Minimum 300ms settling is a control delay, not proof of thermal equilibrium or stress relaxation. Independent PartStable and ThermalReady remain required through acquisition; temperature compensation, cleanliness, optical access and surface suitability need application validation",
+      "Downstream handling must wait for ReleaseToDownstream and route QualityNOK to quarantine. The metrology controller returns its head independently of result acknowledgement; no automatic re-clamping, remilling or forced flattening is allowed",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

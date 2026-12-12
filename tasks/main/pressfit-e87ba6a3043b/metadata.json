@@ -1,0 +1,43 @@
+{
+  "id": "pressfit-e87ba6a3043b",
+  "title": "轴套/轴承伺服压装与力位移判定",
+  "family": "pressfit",
+  "root_family": "pressfit",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "upgrade_15_parent"
+  ],
+  "metrics": {
+    "loc_noncomment": 210,
+    "function_blocks": 2,
+    "declared_states": 9,
+    "declared_transitions": 18,
+    "sustained_states": 0,
+    "retained_process_latches": 1,
+    "input_scalars": 16,
+    "real_inputs": 2,
+    "output_scalars": 15,
+    "global_fault_guards": 12
+  },
+  "verification_counts": {
+    "functional_scenarios": 20,
+    "functional_scans": 397,
+    "lean_trace_theorems": 31,
+    "lean_safety_theorems": 16,
+    "lean_projection_theorems": 22,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 13
+  },
+  "sha256": {
+    "contract.json": "1a841c459d8bddc9bb272743bde2ce01affa65f4124f4d3fb6b0bd4542459484",
+    "reference.st": "3aea086d2f33cebe9d3620ba04c89961d3ea175afb6b31fc4512d7ad7a2a8e42",
+    "vectors.txt.gz": "b2c434ebf0937dec0cd95c070891f38f6a3bf8c6a8676e15ed0e2f96e5ce2133",
+    "model.smv": "20fb930e14c9a505ff4707567882effc2fc3a6cf99bc8e8e2940105ab9068f00",
+    "public_spec.md": "b36162b6d5217193a22a9a4ecd734e8fb35343329f6841200b7e0ca59ddfdf14"
+  }
+}

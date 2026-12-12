@@ -1,0 +1,40 @@
+{
+  "id": "pressfit_cell_gauge_lube_depth-1d8c9fe94ce1",
+  "title": "压装单元：装前配合量测＋配合面定量润滑＋卸载独立测深",
+  "family": "pressfit_cell_gauge_lube_depth",
+  "root_family": "pressfit",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 488,
+    "function_blocks": 2,
+    "declared_states": 24,
+    "declared_transitions": 54,
+    "sustained_states": 0,
+    "retained_process_latches": 5,
+    "input_scalars": 39,
+    "real_inputs": 5,
+    "output_scalars": 28,
+    "global_fault_guards": 45
+  },
+  "verification_counts": {
+    "functional_scenarios": 63,
+    "functional_scans": 2856,
+    "lean_trace_theorems": 48,
+    "lean_safety_theorems": 33,
+    "lean_projection_theorems": 39,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 30
+  },
+  "sha256": {
+    "contract.json": "2c662bcc977d123bfead01af28056502ba04edf4261fe07a880a2f82b2b14643",
+    "reference.st": "64dbf3140220909881cdb8feaf76e61e210f6c6bd2b2abd25eca125fb206e933",
+    "vectors.txt.gz": "6a11eb3cc8c153a4a058f4c5ce90e38b26b61c16b552e937766f479c7d79086a",
+    "model.smv": "af999a973707faa76ca2ef06154291ab888d7940887711d365a1ccd1d0cedb8a"
+  }
+}

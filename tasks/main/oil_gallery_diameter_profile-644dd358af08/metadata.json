@@ -1,0 +1,40 @@
+{
+  "id": "oil_gallery_diameter_profile-644dd358af08",
+  "title": "歧管油道深孔钻后孔径轮廓判定",
+  "family": "oil_gallery_diameter_profile",
+  "root_family": "guided_single_lip_oil_gallery",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 530,
+    "function_blocks": 2,
+    "declared_states": 18,
+    "declared_transitions": 37,
+    "sustained_states": 0,
+    "retained_process_latches": 22,
+    "input_scalars": 73,
+    "real_inputs": 11,
+    "output_scalars": 29,
+    "global_fault_guards": 40
+  },
+  "verification_counts": {
+    "functional_scenarios": 142,
+    "functional_scans": 25005,
+    "lean_trace_theorems": 66,
+    "lean_safety_theorems": 34,
+    "lean_projection_theorems": 57,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 31
+  },
+  "sha256": {
+    "contract.json": "19fcfad86432e1ab32bc509bd6b4f1147c273c8bf563bd3c1f1be41b31f3633d",
+    "reference.st": "f6f0aff40f4b23be05d123637560b8ba622bf0ec62b732bfa873e54429294866",
+    "vectors.txt.gz": "778df43d673ea619dc6ad2a45c18f838fcfb442b102ae6212bb0143623feb1de",
+    "model.smv": "c28f5a07c935e4e2ce4de2bc6cd6a5c4f2e9175aaac1ca104cbd4a8b837333a0"
+  }
+}

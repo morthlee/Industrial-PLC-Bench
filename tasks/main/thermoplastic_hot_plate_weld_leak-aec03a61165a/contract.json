@@ -1,0 +1,837 @@
+{
+  "id": "thermoplastic_hot_plate_weld_leak-aec03a61165a",
+  "title": "热板焊接壳体冷却确认、气密检测与泄压分流",
+  "family": "thermoplastic_hot_plate_weld_leak",
+  "root_family": "thermoplastic_hot_plate_weld",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "热板焊接壳体冷却确认、气密检测与泄压分流（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：两个相容热塑料壳体半件分别固定 → 分离净空下插入热板 → 双面接触、低压熔融保持 → 在同一换板时限内分离焊面、撤出热板并合模 → 持续加压冷却且判定塌陷量 → 先释放上件抓持再开工装 → 下夹具松开分流。熔融后的异常件隔离，未人工移走两件前禁止复位重焊。 工艺NOK直接隔离；工艺合格件保持下夹具定位，确认测试温度/结构适用性后进行独立新气密测试。核对配方、测试压力与差压，保存本件结果并应答，泄压和接头净空后才松夹。气密NOK不重焊、不自动复测。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "LowerClamped": "BOOL",
+    "LowerOpen": "BOOL",
+    "UpperHeld": "BOOL",
+    "UpperReleased": "BOOL",
+    "UpperPartPresent": "BOOL",
+    "PartsOpen": "BOOL",
+    "HeatContact": "BOOL",
+    "JoinContact": "BOOL",
+    "PlatenParked": "BOOL",
+    "PlatenInPosition": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "TemperatureValid": "BOOL",
+    "MaterialPairQualified": "BOOL",
+    "FacesPrepared": "BOOL",
+    "PlatenTempC": "REAL",
+    "ForceN": "REAL",
+    "CollapseMm": "REAL",
+    "LeakReady": "BOOL",
+    "LeakBusy": "BOOL",
+    "LeakDone": "BOOL",
+    "LeakAlarm": "BOOL",
+    "ConnectorClear": "BOOL",
+    "LeakReferenceValid": "BOOL",
+    "PartTestReady": "BOOL",
+    "LeakRecipe": "DINT",
+    "ResidualPressureKPa": "REAL",
+    "TestPressureKPa": "REAL",
+    "LeakDropPa": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "LowerClampCmd": "BOOL",
+    "LowerReleaseCmd": "BOOL",
+    "UpperGripCmd": "BOOL",
+    "UpperReleaseCmd": "BOOL",
+    "PlatenInCmd": "BOOL",
+    "PlatenOutCmd": "BOOL",
+    "HeatApproachCmd": "BOOL",
+    "HeatHoldCmd": "BOOL",
+    "PartsOpenCmd": "BOOL",
+    "JoinCmd": "BOOL",
+    "ForceHoldCmd": "BOOL",
+    "HeaterEnable": "BOOL",
+    "MotionAbort": "BOOL",
+    "Quarantine": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "LeakExecute": "BOOL",
+    "LeakAck": "BOOL",
+    "LeakAbort": "BOOL",
+    "LeakRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "thermoplastic_hot_plate_weld_leak",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "LowerClamped": "BOOL",
+      "LowerOpen": "BOOL",
+      "UpperHeld": "BOOL",
+      "UpperReleased": "BOOL",
+      "UpperPartPresent": "BOOL",
+      "PartsOpen": "BOOL",
+      "HeatContact": "BOOL",
+      "JoinContact": "BOOL",
+      "PlatenParked": "BOOL",
+      "PlatenInPosition": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "TemperatureValid": "BOOL",
+      "MaterialPairQualified": "BOOL",
+      "FacesPrepared": "BOOL",
+      "PlatenTempC": "REAL",
+      "ForceN": "REAL",
+      "CollapseMm": "REAL",
+      "LeakReady": "BOOL",
+      "LeakBusy": "BOOL",
+      "LeakDone": "BOOL",
+      "LeakAlarm": "BOOL",
+      "ConnectorClear": "BOOL",
+      "LeakReferenceValid": "BOOL",
+      "PartTestReady": "BOOL",
+      "LeakRecipe": "DINT",
+      "ResidualPressureKPa": "REAL",
+      "TestPressureKPa": "REAL",
+      "LeakDropPa": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "LowerClampCmd": "BOOL",
+      "LowerReleaseCmd": "BOOL",
+      "UpperGripCmd": "BOOL",
+      "UpperReleaseCmd": "BOOL",
+      "PlatenInCmd": "BOOL",
+      "PlatenOutCmd": "BOOL",
+      "HeatApproachCmd": "BOOL",
+      "HeatHoldCmd": "BOOL",
+      "PartsOpenCmd": "BOOL",
+      "JoinCmd": "BOOL",
+      "ForceHoldCmd": "BOOL",
+      "HeaterEnable": "BOOL",
+      "MotionAbort": "BOOL",
+      "Quarantine": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "LeakExecute": "BOOL",
+      "LeakAck": "BOOL",
+      "LeakAbort": "BOOL",
+      "LeakRequest": "DINT"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "LowerClampCmd": "(State in (10,20,30,35,40,50,60,65)) or State in (210,211,212,213)",
+      "LowerReleaseCmd": "State == 80 and PartsOpen and not HeatContact and not JoinContact and PlatenParked and not PlatenInPosition and UpperReleased and not UpperHeld and LeakReady and ConnectorClear and not LeakBusy and not LeakDone and ResidualPressureKPa <= 5.0",
+      "UpperGripCmd": "State in (10,20,30,35,40,50)",
+      "UpperReleaseCmd": "State == 60 and Held and PlatenParked and not PlatenInPosition",
+      "PlatenInCmd": "State == 20 and PartsOpen and LowerClamped and UpperHeld and WorkpiecePresent and UpperPartPresent",
+      "PlatenOutCmd": "State == 40 and Separated and not PlateCleared and PartsOpen and LowerClamped and UpperHeld and WorkpiecePresent and UpperPartPresent",
+      "HeatApproachCmd": "State == 30 and PlatenInPosition and LowerClamped and UpperHeld and WorkpiecePresent and UpperPartPresent and TemperatureValid and PlatenTempC >= 230.0 and PlatenTempC <= 250.0",
+      "HeatHoldCmd": "State == 35",
+      "PartsOpenCmd": "(State == 40 and not Separated and PlatenInPosition and LowerClamped and UpperHeld and WorkpiecePresent and UpperPartPresent) or (State == 65 and UpperReleased and not UpperHeld and PlatenParked and not PlatenInPosition)",
+      "JoinCmd": "State == 40 and Separated and PlateCleared and PlatenParked and not PlatenInPosition and LowerClamped and UpperHeld and WorkpiecePresent and UpperPartPresent",
+      "ForceHoldCmd": "State in (50,60)",
+      "HeaterEnable": "State != 999",
+      "MotionAbort": "State == 999",
+      "Quarantine": "RejectLatched or (State == 999 and HeatStarted)",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "LeakExecute": "State == 210 and LowerClamped and WorkpiecePresent and UpperReleased and not UpperHeld and PartsOpen and not HeatContact and not JoinContact and PlatenParked and not PlatenInPosition and PartTestReady and LeakReferenceValid and not LeakAlarm",
+      "LeakAck": "State == 212",
+      "LeakAbort": "State == 999",
+      "LeakRequest": "7"
+    },
+    "states": {
+      "0": {
+        "name": "装入相容热塑料壳体两半，热板在隔离停放位预热",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and UpperPartPresent and MaterialPairQualified and FacesPrepared and LowerOpen and UpperReleased and PartsOpen and not HeatContact and not JoinContact and PlatenParked and not PlatenInPosition and TemperatureValid and PlatenTempC >= 230.0 and PlatenTempC <= 250.0 and LeakReady and ConnectorClear and not LeakBusy and not LeakDone and ResidualPressureKPa <= 5.0",
+            "goto": 10,
+            "set": {
+              "HeatStarted": "False",
+              "Melted": "False",
+              "Separated": "False",
+              "PlateCleared": "False",
+              "Joined": "False",
+              "Held": "False",
+              "WeldQualified": "False",
+              "RejectLatched": "False",
+              "LeakQualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "上下件分别固定在夹具中",
+        "transitions": [
+          {
+            "if": "LowerClamped and UpperHeld",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "两半件保持分离后插入热板",
+        "transitions": [
+          {
+            "if": "PlatenInPosition",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "两焊面接触热板并建立低压贴合",
+        "transitions": [
+          {
+            "if": "HeatContact and ForceN >= 80.0 and ForceN <= 120.0",
+            "goto": 35,
+            "set": {
+              "HeatStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "温度与接触力保持在窗口内完成熔融时间",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 2000",
+            "goto": 40,
+            "set": {
+              "Melted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "同一换板时限内分离焊面、撤板、合模",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 1000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          },
+          {
+            "if": "Separated and PlateCleared and JoinContact and ForceN >= 350.0 and ForceN <= 450.0",
+            "goto": 50,
+            "set": {
+              "Joined": "True"
+            }
+          },
+          {
+            "if": "Separated and not PlateCleared and PlatenParked and not PlatenInPosition",
+            "goto": 40,
+            "set": {
+              "PlateCleared": "True"
+            }
+          },
+          {
+            "if": "not Separated and PartsOpen",
+            "goto": 40,
+            "set": {
+              "Separated": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "热板净空下持续加压冷却并判断本件塌陷量",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 3000 and CollapseMm >= 0.4 and CollapseMm <= 0.7",
+            "goto": 60,
+            "set": {
+              "Held": "True",
+              "WeldQualified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 60,
+            "set": {
+              "Held": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "固化时间满足后释放上件抓持，装配体留在下夹具",
+        "transitions": [
+          {
+            "if": "UpperReleased and not UpperHeld",
+            "goto": 65,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "上抓持已释放才打开工装，避免拉裂焊缝",
+        "transitions": [
+          {
+            "if": "PartsOpen and not JoinContact and WeldQualified and not RejectLatched",
+            "goto": 210,
+            "set": {}
+          },
+          {
+            "if": "PartsOpen and not JoinContact",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "热板停放和工装净空后释放下夹具并分流",
+        "transitions": [
+          {
+            "if": "LowerOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "LowerOpen and WeldQualified and Held and not RejectLatched and LeakQualified",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "工艺监控及塌陷窗口通过，等待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "塌陷量不合格隔离，禁止自动重新熔焊",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "210": {
+        "name": "同件保留在下夹具，温度与壳体适用性确认后请求气密测试",
+        "transitions": [
+          {
+            "if": "LeakBusy",
+            "goto": 211,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "310"
+            }
+          }
+        ]
+      },
+      "211": {
+        "name": "核对本件新结果的测试压力和差压",
+        "transitions": [
+          {
+            "if": "LeakDone and not LeakBusy and TestPressureKPa >= 28.0 and TestPressureKPa <= 32.0 and LeakDropPa >= -10.0 and LeakDropPa <= 100.0",
+            "goto": 212,
+            "set": {
+              "LeakQualified": "True"
+            }
+          },
+          {
+            "if": "LeakDone and not LeakBusy",
+            "goto": 212,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "311"
+            }
+          }
+        ]
+      },
+      "212": {
+        "name": "应答检测结果，等待泄压与接头实际退出",
+        "transitions": [
+          {
+            "if": "LeakReady and ConnectorClear and not LeakBusy and not LeakDone and ResidualPressureKPa <= 5.0",
+            "goto": 213,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "312"
+            }
+          }
+        ]
+      },
+      "213": {
+        "name": "本件结果保存且无残压，转交下夹具分流",
+        "transitions": [
+          {
+            "if": "LeakQualified or RejectLatched",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 8000",
+            "goto": 999,
+            "set": {
+              "Error": "313"
+            }
+          }
+        ]
+      }
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external guarded hot-cell safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan time"
+      },
+      {
+        "if": "not (PlatenTempC == PlatenTempC and PlatenTempC <= 3.4028234663852886e38 and PlatenTempC >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PlatenTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CollapseMm == CollapseMm and CollapseMm <= 3.4028234663852886e38 and CollapseMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "CollapseMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ResidualPressureKPa == ResidualPressureKPa and ResidualPressureKPa <= 3.4028234663852886e38 and ResidualPressureKPa >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "ResidualPressureKPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (TestPressureKPa == TestPressureKPa and TestPressureKPa <= 3.4028234663852886e38 and TestPressureKPa >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "TestPressureKPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LeakDropPa == LeakDropPa and LeakDropPa <= 3.4028234663852886e38 and LeakDropPa >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "LeakDropPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not DriveReady or DriveAlarm",
+        "code": 5,
+        "meaning": "fixture/motion unavailable"
+      },
+      {
+        "if": "LowerClamped and LowerOpen",
+        "code": 6,
+        "meaning": "contradictory lower fixture feedback"
+      },
+      {
+        "if": "UpperHeld and UpperReleased",
+        "code": 7,
+        "meaning": "contradictory upper retainer feedback"
+      },
+      {
+        "if": "PlatenParked and PlatenInPosition",
+        "code": 8,
+        "meaning": "contradictory heated platen position"
+      },
+      {
+        "if": "(PartsOpen and (HeatContact or JoinContact)) or (HeatContact and JoinContact)",
+        "code": 9,
+        "meaning": "contradictory part positions"
+      },
+      {
+        "if": "not TemperatureValid or PlatenTempC < 0.0 or PlatenTempC > 280.0",
+        "code": 10,
+        "meaning": "invalid thermometry or hard overtemperature"
+      },
+      {
+        "if": "ForceN < 0.0 or ForceN > 500.0 or CollapseMm < 0.0 or CollapseMm > 1.0",
+        "code": 11,
+        "meaning": "force/collapse hard limit"
+      },
+      {
+        "if": "State in (10,20,30,35,40,50,60,65) and not WorkpiecePresent",
+        "code": 12,
+        "meaning": "lower part/assembly lost"
+      },
+      {
+        "if": "State in (20,30,35,40,50,60,65) and not LowerClamped",
+        "code": 13,
+        "meaning": "lower datum retention lost"
+      },
+      {
+        "if": "State in (20,30,35,40,50) and (not UpperHeld or not UpperPartPresent)",
+        "code": 14,
+        "meaning": "upper part retention lost"
+      },
+      {
+        "if": "State in (10,20,30,35) and (not MaterialPairQualified or not FacesPrepared)",
+        "code": 15,
+        "meaning": "material or joining-surface qualification lost"
+      },
+      {
+        "if": "State in (0,10,50,60,65,80,90,91) and not (PlatenParked and not PlatenInPosition)",
+        "code": 16,
+        "meaning": "hot platen must remain parked outside heating/changeover"
+      },
+      {
+        "if": "State in (0,10,20,80,90,91) and not PartsOpen",
+        "code": 17,
+        "meaning": "part fixture blocks platen or handling"
+      },
+      {
+        "if": "State in (30,35) and (not PlatenInPosition or not (TemperatureValid and PlatenTempC >= 230.0 and PlatenTempC <= 250.0))",
+        "code": 18,
+        "meaning": "platen/temperature lost during heating"
+      },
+      {
+        "if": "State == 35 and (not HeatContact or not (ForceN >= 80.0 and ForceN <= 120.0))",
+        "code": 19,
+        "meaning": "melt contact/force interrupted"
+      },
+      {
+        "if": "State == 40 and not Separated and not PlatenInPosition",
+        "code": 20,
+        "meaning": "platen withdrawal before part separation"
+      },
+      {
+        "if": "State == 40 and Separated and not PlateCleared and not PartsOpen",
+        "code": 21,
+        "meaning": "parts closed while platen is moving out"
+      },
+      {
+        "if": "State == 40 and PlateCleared and not (PlatenParked and not PlatenInPosition)",
+        "code": 22,
+        "meaning": "platen returned during joining"
+      },
+      {
+        "if": "State in (50,60) and (not JoinContact or not (ForceN >= 350.0 and ForceN <= 450.0))",
+        "code": 23,
+        "meaning": "consolidation contact/force lost"
+      },
+      {
+        "if": "State in (65,80,90,91) and (not UpperReleased or UpperHeld)",
+        "code": 24,
+        "meaning": "upper retainer would pull the joined assembly"
+      },
+      {
+        "if": "LeakAlarm or not LeakReferenceValid",
+        "code": 700,
+        "meaning": "test controller/reference unavailable"
+      },
+      {
+        "if": "ResidualPressureKPa < -1.0 or ResidualPressureKPa > 40.0",
+        "code": 701,
+        "meaning": "residual pressure outside supervised envelope"
+      },
+      {
+        "if": "LeakBusy and LeakDone",
+        "code": 702,
+        "meaning": "contradictory test transaction"
+      },
+      {
+        "if": "LeakBusy and State not in (210,211,212)",
+        "code": 703,
+        "meaning": "unrequested test motion"
+      },
+      {
+        "if": "LeakDone and State not in (211,212)",
+        "code": 704,
+        "meaning": "stale result cannot qualify a new weld"
+      },
+      {
+        "if": "State == 211 and not LeakBusy and not LeakDone",
+        "code": 705,
+        "meaning": "accepted test transaction disappeared"
+      },
+      {
+        "if": "State in (211,212) and LeakDone and LeakRecipe != 7",
+        "code": 706,
+        "meaning": "test recipe mismatch"
+      },
+      {
+        "if": "State in (210,211,212,213) and not (LowerClamped and WorkpiecePresent and UpperReleased and not UpperHeld and PartsOpen and not HeatContact and not JoinContact and PlatenParked and not PlatenInPosition)",
+        "code": 707,
+        "meaning": "retained cooled assembly envelope lost"
+      },
+      {
+        "if": "State not in (210,211,212,999) and not (LeakReady and ConnectorClear and not LeakBusy and not LeakDone and ResidualPressureKPa <= 5.0)",
+        "code": 708,
+        "meaning": "test connection or residual pressure blocks welding/handling"
+      },
+      {
+        "if": "State in (211,212,213) and not PartTestReady",
+        "code": 709,
+        "meaning": "temperature/material test qualification lost"
+      },
+      {
+        "if": "TestPressureKPa < 0.0 or TestPressureKPa > 40.0 or LeakDropPa < -10.0",
+        "code": 710,
+        "meaning": "invalid test pressure or negative differential"
+      }
+    ],
+    "initial_latches": {
+      "HeatStarted": false,
+      "Melted": false,
+      "Separated": false,
+      "PlateCleared": false,
+      "Joined": false,
+      "Held": false,
+      "WeldQualified": false,
+      "RejectLatched": false,
+      "LeakQualified": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and DriveReady and not DriveAlarm and TemperatureValid and PlatenTempC >= 0.0 and PlatenTempC <= 280.0 and LowerOpen and not LowerClamped and UpperReleased and not UpperHeld and not WorkpiecePresent and not UpperPartPresent and PartsOpen and not HeatContact and not JoinContact and PlatenParked and not PlatenInPosition and LeakReady and ConnectorClear and not LeakBusy and not LeakDone and ResidualPressureKPa <= 5.0 and LeakReferenceValid and not LeakAlarm) and (PlatenTempC == PlatenTempC and PlatenTempC <= 3.4028234663852886e38 and PlatenTempC >= -3.4028234663852886e38) and (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38) and (CollapseMm == CollapseMm and CollapseMm <= 3.4028234663852886e38 and CollapseMm >= -3.4028234663852886e38) and (ResidualPressureKPa == ResidualPressureKPa and ResidualPressureKPa <= 3.4028234663852886e38 and ResidualPressureKPa >= -3.4028234663852886e38) and (TestPressureKPa == TestPressureKPa and TestPressureKPa <= 3.4028234663852886e38 and TestPressureKPa >= -3.4028234663852886e38) and (LeakDropPa == LeakDropPa and LeakDropPa <= 3.4028234663852886e38 and LeakDropPa >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (35,40,50,60,65,80,90,91) or HeatStarted",
+      "State not in (40,50,60,65,80,90,91) or Melted",
+      "not PlateCleared or Separated",
+      "State not in (50,60,65,80,90,91) or (Separated and PlateCleared and Joined)",
+      "State not in (60,65,80,90,91) or Held",
+      "State not in (60,65,80) or WeldQualified or RejectLatched",
+      "State != 90 or (WeldQualified and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State not in (210,211,212,213) or (HeatStarted and Melted and Separated and PlateCleared and Joined and Held and WeldQualified)",
+      "State not in (212,213) or LeakQualified or RejectLatched",
+      "State != 90 or LeakQualified"
+    ],
+    "invariants": [
+      "not (LowerClampCmd and LowerReleaseCmd)",
+      "not (UpperGripCmd and UpperReleaseCmd)",
+      "not (PlatenInCmd and PlatenOutCmd)",
+      "not (HeatApproachCmd and JoinCmd)",
+      "not (PartsOpenCmd and (HeatApproachCmd or JoinCmd or ForceHoldCmd))",
+      "not (PlatenInCmd or PlatenOutCmd) or (PartsOpen and LowerClamped and UpperHeld and WorkpiecePresent and UpperPartPresent)",
+      "not JoinCmd or (Melted and Separated and PlateCleared and PlatenParked and not PlatenInPosition and LowerClamped and UpperHeld and WorkpiecePresent and UpperPartPresent)",
+      "not HeatHoldCmd or (HeatContact and PlatenInPosition and ForceN >= 80.0 and ForceN <= 120.0 and TemperatureValid and PlatenTempC >= 230.0 and PlatenTempC <= 250.0)",
+      "not UpperReleaseCmd or (Held and Joined and PlatenParked and not PlatenInPosition)",
+      "not LowerReleaseCmd or (Held and UpperReleased and PartsOpen and not HeatContact and not JoinContact and PlatenParked and not PlatenInPosition)",
+      "not QualityOK or (Melted and Joined and Held and WeldQualified and not RejectLatched)",
+      "not QualityNOK or (Held and RejectLatched)",
+      "not Fault or (MotionAbort and not HeaterEnable and not PlatenInCmd and not PlatenOutCmd and not JoinCmd and not PartsOpenCmd and not LowerReleaseCmd)",
+      "not LeakExecute or (LowerClamped and WorkpiecePresent and UpperReleased and not UpperHeld and PartsOpen and not HeatContact and not JoinContact and PlatenParked and not PlatenInPosition and PartTestReady and LeakReferenceValid and not LeakAlarm)",
+      "not (LeakExecute and LeakAck)",
+      "not LowerReleaseCmd or (LeakReady and ConnectorClear and not LeakBusy and not LeakDone and ResidualPressureKPa <= 5.0)",
+      "not (PlatenInCmd or PlatenOutCmd or HeatApproachCmd or JoinCmd or PartsOpenCmd) or (LeakReady and ConnectorClear and not LeakBusy and not LeakDone and ResidualPressureKPa <= 5.0)",
+      "not QualityOK or LeakQualified",
+      "not Fault or LeakAbort"
+    ],
+    "recipe": {
+      "transition_timeout_ms": 8000,
+      "scan_ms": 50,
+      "melt_hold_ms": 2000,
+      "changeover_limit_ms": 1000,
+      "consolidation_ms": 3000,
+      "platen_window_c": [
+        230.0,
+        250.0
+      ],
+      "melt_force_n": [
+        80.0,
+        120.0
+      ],
+      "join_force_n": [
+        350.0,
+        450.0
+      ],
+      "collapse_mm": [
+        0.4,
+        0.7
+      ],
+      "scope": "Illustrative qualified material/tooling recipe, not a universal polymer or vendor setting",
+      "leak_recipe": 7,
+      "test_pressure_kpa": [
+        28.0,
+        32.0
+      ],
+      "maximum_drop_pa": 100.0,
+      "safe_residual_kpa": 5.0,
+      "leak_timeout_ms": 8000
+    },
+    "mechanism": "两个相容热塑料壳体半件分别固定 → 分离净空下插入热板 → 双面接触、低压熔融保持 → 在同一换板时限内分离焊面、撤出热板并合模 → 持续加压冷却且判定塌陷量 → 先释放上件抓持再开工装 → 下夹具松开分流。熔融后的异常件隔离，未人工移走两件前禁止复位重焊。 工艺NOK直接隔离；工艺合格件保持下夹具定位，确认测试温度/结构适用性后进行独立新气密测试。核对配方、测试压力与差压，保存本件结果并应答，泄压和接头净空后才松夹。气密NOK不重焊、不自动复测。",
+    "sources": [
+      "https://www.dukane.com/products/hot-plate-welding-products",
+      "https://www.dukane.jp/technology/hot-plate-welding/",
+      "https://www.ateq-leaktesting.com/wp-content/uploads/2021/02/QSG_F670_363.00_EN_01_2021-02-09.pdf"
+    ],
+    "process_family": "thermoplastic_hot_plate_weld",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.dukane.com/products/hot-plate-welding-products",
+      "https://www.dukane.jp/technology/hot-plate-welding/",
+      "https://www.ateq-leaktesting.com/wp-content/uploads/2021/02/QSG_F670_363.00_EN_01_2021-02-09.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Heated tooling melts the two thermoplastic joining faces; the platen withdraws before the parts join and solidify under pressure",
+      "Hot-plate welding is used for housings and assemblies including automotive lamp and tank components",
+      "An independent leak tester executes filling, stabilization, differential measurement and dumping"
+    ],
+    "engineering_additions": [
+      "Two retained halves, independent platen axis, upper retainer release and lower assembly support are engineered fixture integration",
+      "An external temperature controller owns heater regulation; parked platen remains hot and inaccessible behind external guarding",
+      "240C platen, 2s melt, 1s changeover, 3s consolidation, force and collapse windows are example commissioning values, not material qualification",
+      "One unchanged phase clock spans face separation, platen withdrawal and joining; latch updates do not reset its deadline",
+      "Timed consolidation and collapse are process acceptance only; weld strength, leakage and actual safe part temperature require separate validation",
+      "A heat-started fault requires quarantining and externally supervised unloading; reset requires both parts removed, never automatic re-welding",
+      "Same-fixture connector access, latched lower retention and pressure-rated housing are engineering integration assumptions",
+      "PartTestReady externally confirms thermal equilibrium and pressure-test suitability; timed weld consolidation alone cannot assert it",
+      "External tester owns calibrated measurement, reference and pneumatic sequencing; Boolean handshake is an adapter contract, not an ATEQ register map",
+      "30kPa test and 100Pa differential limit are illustrative qualified part/volume/time settings, not a strength or universal leak-rate certification",
+      "LeakAbort requests venting; independent relief and mechanically retained fixture protect on controller/power loss",
+      "Both physical connector clearance and <=5kPa residual pressure are required before lower fixture release",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

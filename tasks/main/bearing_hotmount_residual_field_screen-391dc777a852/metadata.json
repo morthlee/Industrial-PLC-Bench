@@ -1,0 +1,40 @@
+{
+  "id": "bearing_hotmount_residual_field_screen-391dc777a852",
+  "title": "轴承热装后保持夹紧的屏蔽环境残磁筛查与探头净空确认",
+  "family": "bearing_hotmount_residual_field_screen",
+  "root_family": "bearing_induction_hot_mount",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 549,
+    "function_blocks": 2,
+    "declared_states": 25,
+    "declared_transitions": 52,
+    "sustained_states": 0,
+    "retained_process_latches": 13,
+    "input_scalars": 56,
+    "real_inputs": 6,
+    "output_scalars": 33,
+    "global_fault_guards": 48
+  },
+  "verification_counts": {
+    "functional_scenarios": 93,
+    "functional_scans": 11717,
+    "lean_trace_theorems": 61,
+    "lean_safety_theorems": 29,
+    "lean_projection_theorems": 52,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 26
+  },
+  "sha256": {
+    "contract.json": "8c455cb6a7ce10057900c01973a42f9778e6216c839aa1ba9c61874e8d4eaf10",
+    "reference.st": "2210ae18f39db36031b123f4e3ecab76bf0e1ede0208b8a044390ee004ef2309",
+    "vectors.txt.gz": "69856f85a020160fbf3e4055ea501fa659be9298071a88c471a76b16a538e6fc",
+    "model.smv": "600b1d387e5bbc02c87aed1979c90e326b858d145b80954e5562cdcae6b03f5d"
+  }
+}

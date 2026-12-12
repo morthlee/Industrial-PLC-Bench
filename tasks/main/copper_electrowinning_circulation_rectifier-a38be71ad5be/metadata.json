@@ -1,0 +1,43 @@
+{
+  "id": "copper_electrowinning_circulation_rectifier-a38be71ad5be",
+  "title": "铜电积槽循环、整流分级升降流及隔离后循环",
+  "family": "copper_electrowinning_circulation_rectifier",
+  "root_family": "copper_electrowinning_circulation_rectifier",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "process_manufacturing",
+  "regime": "continuous_operation",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 335,
+    "function_blocks": 2,
+    "declared_states": 11,
+    "declared_transitions": 18,
+    "sustained_states": 2,
+    "retained_process_latches": 11,
+    "input_scalars": 39,
+    "real_inputs": 7,
+    "output_scalars": 19,
+    "global_fault_guards": 21
+  },
+  "verification_counts": {
+    "functional_scenarios": 60,
+    "functional_scans": 22451,
+    "lean_trace_theorems": 45,
+    "lean_safety_theorems": 22,
+    "lean_projection_theorems": 126,
+    "lean_persistence_theorems": 26,
+    "ctl_properties": 23
+  },
+  "sha256": {
+    "contract.json": "1c17a5f74d2525a36698592d6b85adf661b03ab453933eb16abee3b141c04881",
+    "reference.st": "88cecf8ad18e5dda4778d24c05a525d47b37e1ee9a320617ac01a60cbe8cde9f",
+    "vectors.txt.gz": "0e52c52a082d853d0d0a3adce956af827fe12aa9a1ecfb07b55d5ab78f01bd8e",
+    "model.smv": "223f600315b88af6f354e3356c8a03faeca5e209d458905aa648436a1bc458b4",
+    "public_spec.md": "67668a37e15c99cde652c5fb348ac598e73c1a4bb620c2f8d4b64c514af54a8c"
+  }
+}

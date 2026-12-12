@@ -1,0 +1,743 @@
+{
+  "id": "dual_zone_vacuum_plate_milling-c3b0b8662013",
+  "title": "双区真空装夹铝板静态保持检查与浅腔铣削",
+  "family": "dual_zone_vacuum_plate_milling",
+  "root_family": "dual_zone_vacuum_plate_milling",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "双区真空装夹铝板静态保持检查与浅腔铣削（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：铝板定位并覆盖双区密封 → 两区抽气 → A区隔离静态保持并恢复 → B区隔离静态保持并恢复 → 双区稳定后新CNC浅腔铣削 → 持续真空监测 → 退刀停转 → 断开供气 → 破真空并实测释放；真空故障中止且禁止自动恢复切削。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "FixtureClean": "BOOL",
+    "PlateLocated": "BOOL",
+    "BothZonesCovered": "BOOL",
+    "HoldingPlanQualified": "BOOL",
+    "SealBoundaryQualified": "BOOL",
+    "GeneratorReady": "BOOL",
+    "SeparatorOK": "BOOL",
+    "ValveAOpen": "BOOL",
+    "ValveAClosed": "BOOL",
+    "ValveBOpen": "BOOL",
+    "ValveBClosed": "BOOL",
+    "VentClosed": "BOOL",
+    "CNCReady": "BOOL",
+    "CNCBusy": "BOOL",
+    "CNCDone": "BOOL",
+    "CNCAlarm": "BOOL",
+    "ToolHome": "BOOL",
+    "SpindleStopped": "BOOL",
+    "CuttingMotion": "BOOL",
+    "RecordComplete": "BOOL",
+    "PathComplete": "BOOL",
+    "ProcessAccepted": "BOOL",
+    "AmbientKpa": "REAL",
+    "ZoneAKpa": "REAL",
+    "ZoneBKpa": "REAL",
+    "DepthMm": "REAL",
+    "PeakLoadPct": "REAL",
+    "CNCRecipe": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "GeneratorCmd": "BOOL",
+    "ValveAOpenCmd": "BOOL",
+    "ValveACloseCmd": "BOOL",
+    "ValveBOpenCmd": "BOOL",
+    "ValveBCloseCmd": "BOOL",
+    "VentCmd": "BOOL",
+    "CNCExecute": "BOOL",
+    "CNCPermit": "BOOL",
+    "CNCAck": "BOOL",
+    "CNCAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "CNCRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "dual_zone_vacuum_plate_milling",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "FixtureClean": "BOOL",
+      "PlateLocated": "BOOL",
+      "BothZonesCovered": "BOOL",
+      "HoldingPlanQualified": "BOOL",
+      "SealBoundaryQualified": "BOOL",
+      "GeneratorReady": "BOOL",
+      "SeparatorOK": "BOOL",
+      "ValveAOpen": "BOOL",
+      "ValveAClosed": "BOOL",
+      "ValveBOpen": "BOOL",
+      "ValveBClosed": "BOOL",
+      "VentClosed": "BOOL",
+      "CNCReady": "BOOL",
+      "CNCBusy": "BOOL",
+      "CNCDone": "BOOL",
+      "CNCAlarm": "BOOL",
+      "ToolHome": "BOOL",
+      "SpindleStopped": "BOOL",
+      "CuttingMotion": "BOOL",
+      "RecordComplete": "BOOL",
+      "PathComplete": "BOOL",
+      "ProcessAccepted": "BOOL",
+      "AmbientKpa": "REAL",
+      "ZoneAKpa": "REAL",
+      "ZoneBKpa": "REAL",
+      "DepthMm": "REAL",
+      "PeakLoadPct": "REAL",
+      "CNCRecipe": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "GeneratorCmd": "BOOL",
+      "ValveAOpenCmd": "BOOL",
+      "ValveACloseCmd": "BOOL",
+      "ValveBOpenCmd": "BOOL",
+      "ValveBCloseCmd": "BOOL",
+      "VentCmd": "BOOL",
+      "CNCExecute": "BOOL",
+      "CNCPermit": "BOOL",
+      "CNCAck": "BOOL",
+      "CNCAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "CNCRequest": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "铝板落在刚性支承与定位挡块，清洁密封面，完整覆盖两个区域且刀具净空",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and FixtureClean and PlateLocated and BothZonesCovered and HoldingPlanQualified and SealBoundaryQualified and GeneratorReady and SeparatorOK and ValveAClosed and not ValveAOpen and ValveBClosed and not ValveBOpen and VentClosed and AmbientKpa - ZoneAKpa <= 2.0 and AmbientKpa - ZoneBKpa <= 2.0 and CNCReady and not CNCBusy and not CNCDone and ToolHome and SpindleStopped and not CuttingMotion",
+            "goto": 10,
+            "set": {
+              "Evacuated": "False",
+              "AHeld": "False",
+              "ARestored": "False",
+              "BHeld": "False",
+              "BRestored": "False",
+              "CutStarted": "False",
+              "RecordSeen": "False",
+              "CutQualified": "False",
+              "ToolReturned": "False",
+              "SupplyIsolated": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "两个独立区同时抽真空，压差达到80kPa后才开始75kPa静态保持检查",
+        "transitions": [
+          {
+            "if": "ValveAOpen and not ValveAClosed and ValveBOpen and not ValveBClosed and VentClosed and AmbientKpa - ZoneAKpa >= 80.0 and AmbientKpa - ZoneBKpa >= 80.0",
+            "goto": 20,
+            "set": {
+              "Evacuated": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "关闭A区供气阀，B区持续抽气；只在静止刀具下进行保持试验",
+        "transitions": [
+          {
+            "if": "ValveAClosed and not ValveAOpen",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "A区隔离供气保持500ms，全程保持规定压差",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 500",
+            "goto": 30,
+            "set": {
+              "AHeld": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "重新接通A区供气并恢复80kPa准备压差",
+        "transitions": [
+          {
+            "if": "ValveAOpen and not ValveAClosed and AmbientKpa - ZoneAKpa >= 80.0",
+            "goto": 35,
+            "set": {
+              "ARestored": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "确认两区80kPa准备压差后再开始B区隔离试验",
+        "transitions": [
+          {
+            "if": "AmbientKpa - ZoneAKpa >= 80.0 and AmbientKpa - ZoneBKpa >= 80.0",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "关闭B区供气阀，A区保持抽气",
+        "transitions": [
+          {
+            "if": "ValveBClosed and not ValveBOpen",
+            "goto": 45,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "B区隔离供气保持500ms，全程保持规定压差",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 500",
+            "goto": 50,
+            "set": {
+              "BHeld": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "重新接通B区并恢复加工前压差",
+        "transitions": [
+          {
+            "if": "ValveAOpen and not ValveAClosed and ValveBOpen and not ValveBClosed and AmbientKpa - ZoneAKpa >= 75.0 and AmbientKpa - ZoneBKpa >= 75.0",
+            "goto": 55,
+            "set": {
+              "BRestored": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "两区保持检查通过，恢复供气后稳定200ms",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 200",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "发起本件浅腔铣削循环，必须看到新Busy",
+        "transitions": [
+          {
+            "if": "CNCBusy",
+            "goto": 65,
+            "set": {
+              "CutStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "切削期间持续监测两个夹持区压差，接收本件完整加工记录",
+        "transitions": [
+          {
+            "if": "CNCDone and not CNCBusy and PathComplete and ProcessAccepted and DepthMm >= 1.95 and DepthMm <= 2.05 and PeakLoadPct <= 70.0",
+            "goto": 70,
+            "set": {
+              "RecordSeen": "True",
+              "CutQualified": "True"
+            }
+          },
+          {
+            "if": "CNCDone and not CNCBusy",
+            "goto": 70,
+            "set": {
+              "RecordSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "确认加工记录并请求受控退刀停转，继续真空保持",
+        "transitions": [
+          {
+            "if": "CNCReady and not CNCBusy and not CNCDone",
+            "goto": 75,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "确认刀具物理回零、主轴停转且轴运动停止",
+        "transitions": [
+          {
+            "if": "ToolHome and SpindleStopped and not CuttingMotion",
+            "goto": 80,
+            "set": {
+              "ToolReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "关闭两个供气阀并确认隔离，不以加工Done直接破真空",
+        "transitions": [
+          {
+            "if": "ValveAClosed and not ValveAOpen and ValveBClosed and not ValveBOpen",
+            "goto": 85,
+            "set": {
+              "SupplyIsolated": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "刀具净空和供气隔离后受控通气，实测两区压差消退后分流",
+        "transitions": [
+          {
+            "if": "AmbientKpa - ZoneAKpa <= 2.0 and AmbientKpa - ZoneBKpa <= 2.0 and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "AmbientKpa - ZoneAKpa <= 2.0 and AmbientKpa - ZoneBKpa <= 2.0 and CutQualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "指定加工过程合格，尺寸形位按检验计划另检",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "过程记录NOK且已安全释放，隔离待判，不自动重铣",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "GeneratorCmd": "State not in (0,85,90,91) and GeneratorReady and SeparatorOK",
+      "ValveAOpenCmd": "State in (10,30,35,40,45,50,55,60,65,70,75) or (State == 999 and GeneratorReady and SeparatorOK)",
+      "ValveBOpenCmd": "State in (10,20,25,30,35,50,55,60,65,70,75) or (State == 999 and GeneratorReady and SeparatorOK)",
+      "ValveACloseCmd": "State in (0,20,25,80,85,90,91) or (State == 999 and not (GeneratorReady and SeparatorOK))",
+      "ValveBCloseCmd": "State in (0,40,45,80,85,90,91) or (State == 999 and not (GeneratorReady and SeparatorOK))",
+      "VentCmd": "State == 85 and ValveAClosed and not ValveAOpen and ValveBClosed and not ValveBOpen and ToolHome and SpindleStopped and not CuttingMotion and CNCReady and not CNCBusy and not CNCDone",
+      "CNCExecute": "State == 60 and WorkpiecePresent and FixtureClean and PlateLocated and BothZonesCovered and HoldingPlanQualified and SealBoundaryQualified and GeneratorReady and SeparatorOK and ValveAOpen and not ValveAClosed and ValveBOpen and not ValveBClosed and VentClosed and AmbientKpa - ZoneAKpa >= 75.0 and AmbientKpa - ZoneBKpa >= 75.0 and ToolHome and SpindleStopped and not CuttingMotion",
+      "CNCPermit": "State in (60,65) and WorkpiecePresent and FixtureClean and PlateLocated and BothZonesCovered and HoldingPlanQualified and SealBoundaryQualified and GeneratorReady and SeparatorOK and ValveAOpen and not ValveAClosed and ValveBOpen and not ValveBClosed and VentClosed and AmbientKpa - ZoneAKpa >= 70.0 and AmbientKpa - ZoneBKpa >= 70.0",
+      "CNCAck": "State == 70",
+      "CNCAbort": "State == 999",
+      "CNCRequest": "30",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and CutStarted)"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort machining and retain vacuum without venting"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (AmbientKpa == AmbientKpa and AmbientKpa <= 3.4028234663852886e38 and AmbientKpa >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "AmbientKpa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ZoneAKpa == ZoneAKpa and ZoneAKpa <= 3.4028234663852886e38 and ZoneAKpa >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ZoneAKpa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ZoneBKpa == ZoneBKpa and ZoneBKpa <= 3.4028234663852886e38 and ZoneBKpa >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "ZoneBKpa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "DepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakLoadPct == PeakLoadPct and PeakLoadPct <= 3.4028234663852886e38 and PeakLoadPct >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "PeakLoadPct is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "CNCAlarm",
+        "code": 5,
+        "meaning": "CNC controller alarm"
+      },
+      {
+        "if": "ValveAOpen and ValveAClosed or ValveBOpen and ValveBClosed",
+        "code": 6,
+        "meaning": "contradictory valve feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85) and not (WorkpiecePresent and FixtureClean and PlateLocated and BothZonesCovered and HoldingPlanQualified and SealBoundaryQualified)",
+        "code": 7,
+        "meaning": "workpiece location, zone coverage, cleanliness or qualified seal/load plan lost"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85) and not (GeneratorReady and SeparatorOK)",
+        "code": 8,
+        "meaning": "vacuum generator or liquid separator unavailable"
+      },
+      {
+        "if": "State in (10,20,25,30,35,40,45,50,55,60,65,70,75,80) and not VentClosed",
+        "code": 9,
+        "meaning": "unexpected vent opening before release"
+      },
+      {
+        "if": "State in (20,25,30,35,40,45,50,55,60,65,70,75,80) and not (AmbientKpa - ZoneAKpa >= 70.0 and AmbientKpa - ZoneBKpa >= 70.0)",
+        "code": 10,
+        "meaning": "minimum holding differential lost in either zone"
+      },
+      {
+        "if": "State == 25 and (not ValveAClosed or ValveAOpen or not (AmbientKpa - ZoneAKpa >= 75.0))",
+        "code": 11,
+        "meaning": "A isolated hold invalid or differential insufficient"
+      },
+      {
+        "if": "State == 45 and (not ValveBClosed or ValveBOpen or not (AmbientKpa - ZoneBKpa >= 75.0))",
+        "code": 12,
+        "meaning": "B isolated hold invalid or differential insufficient"
+      },
+      {
+        "if": "State in (20,25,30,35) and (not ValveBOpen or ValveBClosed)",
+        "code": 13,
+        "meaning": "B supply not available during A test"
+      },
+      {
+        "if": "State in (35,40,45,50) and (not ValveAOpen or ValveAClosed)",
+        "code": 14,
+        "meaning": "A supply not restored before B test"
+      },
+      {
+        "if": "State in (55,60,65,70,75) and not (ValveAOpen and not ValveAClosed and ValveBOpen and not ValveBClosed)",
+        "code": 15,
+        "meaning": "both vacuum supplies must remain connected during machining and return"
+      },
+      {
+        "if": "State == 55 and not (AmbientKpa - ZoneAKpa >= 75.0 and AmbientKpa - ZoneBKpa >= 75.0)",
+        "code": 16,
+        "meaning": "pre-machining differential not stable"
+      },
+      {
+        "if": "State in (85,90,91) and not (ValveAClosed and not ValveAOpen and ValveBClosed and not ValveBOpen)",
+        "code": 17,
+        "meaning": "supply not isolated for venting and unloading"
+      },
+      {
+        "if": "State in (0,10,20,25,30,35,40,45,50,55,80,85,90,91) and not (ToolHome and SpindleStopped and not CuttingMotion)",
+        "code": 18,
+        "meaning": "motion outside guarded machining and return phases"
+      },
+      {
+        "if": "CNCBusy and CNCDone",
+        "code": 19,
+        "meaning": "contradictory CNC transaction"
+      },
+      {
+        "if": "CNCBusy and State not in (60,65,70)",
+        "code": 20,
+        "meaning": "unrequested CNC cycle"
+      },
+      {
+        "if": "CNCDone and State not in (65,70)",
+        "code": 21,
+        "meaning": "stale CNC record"
+      },
+      {
+        "if": "State == 65 and not CNCBusy and not CNCDone",
+        "code": 22,
+        "meaning": "CNC cycle disappeared"
+      },
+      {
+        "if": "State in (65,70) and CNCDone and (CNCRecipe != 30 or not RecordComplete)",
+        "code": 23,
+        "meaning": "wrong recipe or incomplete machining record"
+      },
+      {
+        "if": "State not in (60,65,70,999) and not (CNCReady and not CNCBusy and not CNCDone)",
+        "code": 24,
+        "meaning": "CNC record not cleared"
+      },
+      {
+        "if": "AmbientKpa < 80.0 or AmbientKpa > 110.0 or ZoneAKpa < 0.0 or ZoneBKpa < 0.0 or ZoneAKpa > 120.0 or ZoneBKpa > 120.0",
+        "code": 25,
+        "meaning": "pressure sensor outside qualified absolute-pressure range"
+      },
+      {
+        "if": "DepthMm < 0.0 or DepthMm > 2.5 or PeakLoadPct < 0.0 or PeakLoadPct > 95.0",
+        "code": 26,
+        "meaning": "hard machining depth/load limit or invalid record"
+      }
+    ],
+    "initial_latches": {
+      "Evacuated": false,
+      "AHeld": false,
+      "ARestored": false,
+      "BHeld": false,
+      "BRestored": false,
+      "CutStarted": false,
+      "RecordSeen": false,
+      "CutQualified": false,
+      "ToolReturned": false,
+      "SupplyIsolated": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and not CNCAlarm and not WorkpiecePresent and GeneratorReady and SeparatorOK and ValveAClosed and not ValveAOpen and ValveBClosed and not ValveBOpen and VentClosed and AmbientKpa - ZoneAKpa <= 2.0 and AmbientKpa - ZoneBKpa <= 2.0 and CNCReady and not CNCBusy and not CNCDone and ToolHome and SpindleStopped and not CuttingMotion) and (AmbientKpa == AmbientKpa and AmbientKpa <= 3.4028234663852886e38 and AmbientKpa >= -3.4028234663852886e38) and (ZoneAKpa == ZoneAKpa and ZoneAKpa <= 3.4028234663852886e38 and ZoneAKpa >= -3.4028234663852886e38) and (ZoneBKpa == ZoneBKpa and ZoneBKpa <= 3.4028234663852886e38 and ZoneBKpa >= -3.4028234663852886e38) and (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38) and (PeakLoadPct == PeakLoadPct and PeakLoadPct <= 3.4028234663852886e38 and PeakLoadPct >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 91) or Evacuated",
+      "State not in (30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 91) or AHeld",
+      "State not in (35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 91) or ARestored",
+      "State not in (50, 55, 60, 65, 70, 75, 80, 85, 90, 91) or BHeld",
+      "State not in (55, 60, 65, 70, 75, 80, 85, 90, 91) or BRestored",
+      "State not in (65, 70, 75, 80, 85, 90, 91) or CutStarted",
+      "State not in (70, 75, 80, 85, 90, 91) or RecordSeen",
+      "State not in (80, 85, 90, 91) or ToolReturned",
+      "State not in (85, 90, 91) or SupplyIsolated",
+      "State not in (70,75,80,85,90,91) or CutQualified or RejectLatched",
+      "State != 90 or (CutQualified and not RejectLatched)",
+      "State != 91 or RejectLatched"
+    ],
+    "invariants": [
+      "not (ValveAOpenCmd and ValveACloseCmd)",
+      "not (ValveBOpenCmd and ValveBCloseCmd)",
+      "not VentCmd or (not GeneratorCmd and not ValveAOpenCmd and not ValveBOpenCmd and ValveAClosed and not ValveAOpen and ValveBClosed and not ValveBOpen and ToolHome and SpindleStopped and not CuttingMotion)",
+      "not CNCPermit or (Evacuated and AHeld and ARestored and BHeld and BRestored and WorkpiecePresent and FixtureClean and PlateLocated and BothZonesCovered and HoldingPlanQualified and SealBoundaryQualified and ValveAOpen and not ValveAClosed and ValveBOpen and not ValveBClosed and VentClosed and AmbientKpa - ZoneAKpa >= 70.0 and AmbientKpa - ZoneBKpa >= 70.0)",
+      "not CNCExecute or (AHeld and ARestored and BHeld and BRestored and AmbientKpa - ZoneAKpa >= 75.0 and AmbientKpa - ZoneBKpa >= 75.0 and ToolHome and SpindleStopped and not CuttingMotion)",
+      "not VentCmd or (CutStarted and RecordSeen and ToolReturned and SupplyIsolated)",
+      "not QualityOK or (Evacuated and AHeld and ARestored and BHeld and BRestored and CutStarted and RecordSeen and CutQualified and ToolReturned and SupplyIsolated and not RejectLatched)",
+      "not Fault or (CNCAbort and not CNCExecute and not CNCPermit and not VentCmd)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "isolation_prepare_differential_kpa": 80.0,
+      "precut_differential_kpa": 75.0,
+      "minimum_cut_differential_kpa": 70.0,
+      "zone_hold_ms": 500,
+      "restored_settle_ms": 200,
+      "released_differential_kpa": 2.0,
+      "depth_mm": [
+        1.95,
+        2.05
+      ]
+    },
+    "mechanism": "铝板定位并覆盖双区密封 → 两区抽气 → A区隔离静态保持并恢复 → B区隔离静态保持并恢复 → 双区稳定后新CNC浅腔铣削 → 持续真空监测 → 退刀停转 → 断开供气 → 破真空并实测释放；真空故障中止且禁止自动恢复切削。",
+    "sources": [
+      "https://www.schmalz.com/en-gb/products/vacuum-clamping-technology-309409/clamping-equipment-for-metal-and-plastic-processing-309921",
+      "https://media.schmalz.com/MAM_Library/Dokumente/Montageanleitung/30/3030/303001/30300103560/2fa006c75f76_MONT_30.30.01.03560_en-EN.pdf",
+      "https://www.datron.com/cnc-machine-options/work-holding/"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.schmalz.com/en-gb/products/vacuum-clamping-technology-309409/clamping-equipment-for-metal-and-plastic-processing-309921",
+      "https://media.schmalz.com/MAM_Library/Dokumente/Montageanleitung/30/3030/303001/30300103560/2fa006c75f76_MONT_30.30.01.03560_en-EN.pdf",
+      "https://www.datron.com/cnc-machine-options/work-holding/"
+    ],
+    "source_supported_mechanism": [
+      "Vacuum fixtures are used for metal plate machining; available holding force depends on the effective sealed area and machining loads",
+      "Clean clamping surfaces and continuous vacuum monitoring near the workpiece are important; vacuum loss can result from leakage, line or power failures and machining through a sealed boundary"
+    ],
+    "engineering_additions": [
+      "The 5mm aluminum plate covers two independent sealed zones on rigid support lands and locators; a qualified shallow-pocket path leaves the sealing floor and perimeter intact. Neither zone is assumed sufficient alone",
+      "Ambient and zone absolute pressures are measured in kPa; PLC uses binary32 subtraction for actual pressure differential rather than assuming fixed atmospheric pressure. Required start/hold differential is 75kPa and minimum during cutting is 70kPa in this application",
+      "Quiet 500ms isolation checks test each zone while the other remains supplied. Both zones reach at least 80kPa differential before either isolation begins, providing margin above the unchanged 75kPa hold threshold. These checks do not calculate a volumetric leak rate or infer retention under an untested cutting load",
+      "Commissioning validates area, friction, plate stiffness, locators, cutter forces, reservoir/check-valve behavior and the stop distance following vacuum loss. Isolation/hold is performed only with the spindle stopped and tool clear",
+      "CNC owns motion and load limits and returns a fresh complete 2mm pocket record. Return/home/stop signals must be physically independent of the job acknowledgement",
+      "Vacuum fault aborts machining without an automatic retry or vent. Healthy supply is requested to preserve holding; a failed generator or full separator is isolated, with reserve vacuum and independent safety measures providing the qualified stopping interval",
+      "Release closes both supplies before venting and waits for measured differential at most 2kPa. NOK records use the same tool-clearance and vent sequence; no automatic remachining or restart after vacuum supply failure",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

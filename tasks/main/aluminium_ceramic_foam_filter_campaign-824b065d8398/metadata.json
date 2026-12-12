@@ -1,0 +1,43 @@
+{
+  "id": "aluminium_ceramic_foam_filter_campaign-824b065d8398",
+  "title": "铝液陶瓷泡沫在线过滤、压头监测及隔离热态排空",
+  "family": "aluminium_ceramic_foam_filter_campaign",
+  "root_family": "aluminium_ceramic_foam_filter_campaign",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "process_manufacturing",
+  "regime": "continuous_operation",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 296,
+    "function_blocks": 2,
+    "declared_states": 9,
+    "declared_transitions": 14,
+    "sustained_states": 2,
+    "retained_process_latches": 9,
+    "input_scalars": 37,
+    "real_inputs": 6,
+    "output_scalars": 20,
+    "global_fault_guards": 21
+  },
+  "verification_counts": {
+    "functional_scenarios": 55,
+    "functional_scans": 32104,
+    "lean_trace_theorems": 44,
+    "lean_safety_theorems": 23,
+    "lean_projection_theorems": 123,
+    "lean_persistence_theorems": 22,
+    "ctl_properties": 24
+  },
+  "sha256": {
+    "contract.json": "45fd5b17e6204211ca21f71a6b4490b5a8adf8c4a73b513485c82799fc5b7e82",
+    "reference.st": "f1a6ea3bad2b79911ea276f2e7de44623672cc4c72abed1627084ca898afbba5",
+    "vectors.txt.gz": "e38ddd53ac766e4de5efa7d2b24a955bca71451036fd04cfed9f7634825542c8",
+    "model.smv": "3eb5941ede7780a7925052cf60a14d4c7f7b01a8d1f5f544f7101940890eb015",
+    "public_spec.md": "d67f831731b6bc47d8128481269fbeb1f573f8a31c3a024e1d4ba72b5798c43e"
+  }
+}

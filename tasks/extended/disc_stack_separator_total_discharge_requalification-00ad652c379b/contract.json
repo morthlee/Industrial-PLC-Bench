@@ -1,0 +1,495 @@
+{
+  "id": "disc_stack_separator_total_discharge_requalification-00ad652c379b",
+  "title": "碟片式分离机全排渣与恢复生产移交",
+  "family": "disc_stack_separator_total_discharge_requalification",
+  "root_family": "disc_stack_separator_total_discharge_requalification",
+  "cohort": "extended",
+  "domain": "process_manufacturing",
+  "regime": "cyclic",
+  "requirements": "碟片式分离机全排渣与恢复生产移交（流程工业，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：已到速碟片分离机的隔离排渣事务：清零置换水、计量置换、关闭水路、清旧应答、观察忙后接收新排渣结果、闭碗、重新清零补液、设备恢复证明和新移交应答后才允许生产。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "RecipeQualified": "BOOL",
+    "ControllerHealthy": "BOOL",
+    "RotorAtSpeed": "BOOL",
+    "ReceiverReady": "BOOL",
+    "WaterAvailable": "BOOL",
+    "FeedClosed": "BOOL",
+    "WaterClosed": "BOOL",
+    "MeterResetAck": "BOOL",
+    "DischargeBusy": "BOOL",
+    "DischargeDone": "BOOL",
+    "DischargeOK": "BOOL",
+    "BowlClosed": "BOOL",
+    "SealProof": "BOOL",
+    "ReturnAck": "BOOL",
+    "FeedFlowLMin": "REAL",
+    "WaterTotalL": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ResetWaterMeter": "BOOL",
+    "WaterCmd": "BOOL",
+    "RecoveryRouteCmd": "BOOL",
+    "DischargeRequest": "BOOL",
+    "ReturnRequest": "BOOL",
+    "ProductionPermit": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "disc_stack_separator_total_discharge_requalification",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "RecipeQualified": "BOOL",
+      "ControllerHealthy": "BOOL",
+      "RotorAtSpeed": "BOOL",
+      "ReceiverReady": "BOOL",
+      "WaterAvailable": "BOOL",
+      "FeedClosed": "BOOL",
+      "WaterClosed": "BOOL",
+      "MeterResetAck": "BOOL",
+      "DischargeBusy": "BOOL",
+      "DischargeDone": "BOOL",
+      "DischargeOK": "BOOL",
+      "BowlClosed": "BOOL",
+      "SealProof": "BOOL",
+      "ReturnAck": "BOOL",
+      "FeedFlowLMin": "REAL",
+      "WaterTotalL": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ResetWaterMeter": "BOOL",
+      "WaterCmd": "BOOL",
+      "RecoveryRouteCmd": "BOOL",
+      "DischargeRequest": "BOOL",
+      "ReturnRequest": "BOOL",
+      "ProductionPermit": "BOOL"
+    },
+    "states": {
+      "0": {
+        "name": "等待隔离的排渣服务请求；不向上游发出生产许可",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and RecipeQualified and ControllerHealthy and RotorAtSpeed and ReceiverReady and WaterAvailable",
+            "goto": 10,
+            "set": {
+              "Displaced": "False",
+              "Discharged": "False",
+              "Refilled": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "等待进料切断与实测零流量，并清除旧计量应答",
+        "transitions": [
+          {
+            "if": "FeedClosed and FeedFlowLMin <= 0.1 and not MeterResetAck and WaterClosed",
+            "goto": 15,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "清零置换水计量；旧累计量不能作为本次置换",
+        "transitions": [
+          {
+            "if": "MeterResetAck and WaterTotalL <= 0.001 and WaterClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "回收路径上置换余料，按独立计量结束",
+        "transitions": [
+          {
+            "if": "WaterTotalL >= 2.0",
+            "goto": 30,
+            "set": {
+              "Displaced": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "关闭置换水并确认实际阀位",
+        "transitions": [
+          {
+            "if": "WaterClosed",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "排渣请求前等待旧完成和忙信号均清除",
+        "transitions": [
+          {
+            "if": "not DischargeBusy and not DischargeDone",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "请求合格设备控制器全排渣；先观察本次忙信号",
+        "transitions": [
+          {
+            "if": "DischargeBusy and not DischargeDone",
+            "goto": 55,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "保持请求，等待本次排渣完成及诊断通过",
+        "transitions": [
+          {
+            "if": "DischargeDone and not DischargeBusy and DischargeOK",
+            "goto": 60,
+            "set": {
+              "Discharged": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "设备控制器完成水力闭碗；补液前要求新的清零握手",
+        "transitions": [
+          {
+            "if": "BowlClosed and WaterClosed and not MeterResetAck",
+            "goto": 65,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "清零恢复补液计量，不能继承置换水量",
+        "transitions": [
+          {
+            "if": "MeterResetAck and WaterTotalL <= 0.001 and BowlClosed and WaterClosed",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "在实际闭碗条件下计量补液",
+        "transitions": [
+          {
+            "if": "WaterTotalL >= 1.0",
+            "goto": 75,
+            "set": {
+              "Refilled": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "关闭补液阀，等待实际关闭",
+        "transitions": [
+          {
+            "if": "WaterClosed",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "设备控制器证明恢复条件，清除旧生产移交应答",
+        "transitions": [
+          {
+            "if": "SealProof and BowlClosed and not ReturnAck",
+            "goto": 85,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "请求本次生产移交；完成前仍禁止上游进料",
+        "transitions": [
+          {
+            "if": "ReturnAck and SealProof and BowlClosed",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "维持有条件生产许可；本服务事务完成不等于机械检修许可",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ResetWaterMeter": "State in (15,65)",
+      "WaterCmd": "State in (20,70)",
+      "RecoveryRouteCmd": "State in (10,15,20,30)",
+      "DischargeRequest": "State in (50,55)",
+      "ReturnRequest": "State == 85",
+      "ProductionPermit": "State == 90"
+    },
+    "initial_latches": {
+      "Displaced": false,
+      "Discharged": false,
+      "Refilled": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent equipment protection unavailable"
+      },
+      {
+        "if": "StopCmd and State not in (0,90)",
+        "code": 2,
+        "meaning": "service aborted"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90)",
+        "code": 3,
+        "meaning": "service permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (FeedFlowLMin == FeedFlowLMin and FeedFlowLMin <= 3.4028234663852886e38 and FeedFlowLMin >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "FeedFlowLMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (WaterTotalL == WaterTotalL and WaterTotalL <= 3.4028234663852886e38 and WaterTotalL >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "WaterTotalL is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "State != 0 and not (RecipeQualified and ControllerHealthy and RotorAtSpeed and ReceiverReady and WaterAvailable)",
+        "code": 5,
+        "meaning": "controller, rotor, receiver or water permission lost"
+      },
+      {
+        "if": "State in (15, 20, 30, 40, 50, 55, 60, 65, 70, 75, 80, 85) and not (FeedClosed and FeedFlowLMin <= 0.1)",
+        "code": 6,
+        "meaning": "feed isolation lost during service"
+      },
+      {
+        "if": "DischargeBusy and DischargeDone",
+        "code": 7,
+        "meaning": "contradictory controller handshake"
+      },
+      {
+        "if": "State in (15,20,30,40,65,70,75,80,85,90) and not BowlClosed",
+        "code": 8,
+        "meaning": "closed bowl proof lost outside discharge/reclosure"
+      },
+      {
+        "if": "State in (40,50,55,60,65,80,85,90) and not WaterClosed",
+        "code": 9,
+        "meaning": "water isolation lost"
+      },
+      {
+        "if": "State in (85,90) and not SealProof",
+        "code": 10,
+        "meaning": "restoration proof lost"
+      },
+      {
+        "if": "FeedFlowLMin < 0.0 or FeedFlowLMin > 100.0 or WaterTotalL < 0.0 or WaterTotalL > 20.0",
+        "code": 11,
+        "meaning": "meter range invalid"
+      }
+    ],
+    "reset_guard": "(SafetyOK and ControllerHealthy and FeedClosed and FeedFlowLMin <= 0.1 and WaterClosed and not DischargeBusy and not DischargeDone) and (FeedFlowLMin == FeedFlowLMin and FeedFlowLMin <= 3.4028234663852886e38 and FeedFlowLMin >= -3.4028234663852886e38) and (WaterTotalL == WaterTotalL and WaterTotalL <= 3.4028234663852886e38 and WaterTotalL >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (30, 40, 50, 55, 60, 65, 70, 75, 80, 85, 90) or Displaced",
+      "State not in (60, 65, 70, 75, 80, 85, 90) or Discharged",
+      "State not in (75, 80, 85, 90) or Refilled"
+    ],
+    "invariants": [
+      "not WaterCmd or (RecipeQualified and ControllerHealthy and RotorAtSpeed and ReceiverReady and WaterAvailable and FeedClosed and FeedFlowLMin <= 0.1 and BowlClosed)",
+      "not DischargeRequest or (Displaced and RecipeQualified and ControllerHealthy and RotorAtSpeed and ReceiverReady and WaterAvailable and FeedClosed and FeedFlowLMin <= 0.1 and WaterClosed)",
+      "not ReturnRequest or (Displaced and Discharged and Refilled and SealProof and BowlClosed and WaterClosed)",
+      "not ProductionPermit or (Displaced and Discharged and Refilled and RecipeQualified and ControllerHealthy and RotorAtSpeed and ReceiverReady and WaterAvailable and SealProof and BowlClosed and WaterClosed)",
+      "not Fault or (not WaterCmd and not DischargeRequest and not ReturnRequest and not ProductionPermit)",
+      "not WaterCmd or not DischargeRequest"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "displacement_l": 2.0,
+      "refill_l": 1.0
+    },
+    "mechanism": "已到速碟片分离机的隔离排渣事务：清零置换水、计量置换、关闭水路、清旧应答、观察忙后接收新排渣结果、闭碗、重新清零补液、设备恢复证明和新移交应答后才允许生产。",
+    "sources": [
+      "https://www.alfalaval.com/globalassets/documents/products/separation/centrifugal-separators/separators/testing-capabilities/product_leaflet_explorer_-product-leaflets_en-gb.pdf",
+      "https://www.alfalaval.com/globalassets/documents/products/separation/centrifugal-separators/separators/clara/clara-600.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived supervisory engineering contract; not OEM firmware",
+    "sources": [
+      "https://www.alfalaval.com/globalassets/documents/products/separation/centrifugal-separators/separators/testing-capabilities/product_leaflet_explorer_-product-leaflets_en-gb.pdf",
+      "https://www.alfalaval.com/globalassets/documents/products/separation/centrifugal-separators/separators/clara/clara-600.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Alfa Laval Explorer describes total-volume intermittent solids discharge at operating speed by hydraulic movement of the bowl bottom.",
+      "Alfa Laval Clara describes timed or turbidity-triggered discharge and water-operated opening/closing."
+    ],
+    "engineering_additions": [
+      "This integration adopts total-discharge service with upstream feed isolation, measured displacement/refill and a fresh controller handover; these IOs and sequence are local engineering assumptions, not a vendor PLC design.",
+      "A qualified separator controller owns rotor dynamics, opening/closing water pulse timing, vibration and overspeed protection. BOOL status inputs are certified-device interface assumptions; this FB never drives high-speed bowl hydraulics directly.",
+      "The 2L displacement,1L refill and5s handshake timeout are declared pilot recipe assumptions, requiring equipment qualification before real use. Scripted IO traces check control behavior; they do not prove fluid dynamics or separation quality.",
+      "ProductionPermit is an enable consumed by the external feed controller; losing it inhibits feed. Transaction completion grants neither hood opening nor maintenance permission.",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

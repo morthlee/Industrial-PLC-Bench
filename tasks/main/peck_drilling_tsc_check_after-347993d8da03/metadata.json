@@ -1,0 +1,40 @@
+{
+  "id": "peck_drilling_tsc_check_after-347993d8da03",
+  "title": "全退排屑深孔钻削：中心冷却与after刀具检查",
+  "family": "peck_drilling_tsc_check_after",
+  "root_family": "peck_drilling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 464,
+    "function_blocks": 2,
+    "declared_states": 19,
+    "declared_transitions": 40,
+    "sustained_states": 0,
+    "retained_process_latches": 5,
+    "input_scalars": 30,
+    "real_inputs": 3,
+    "output_scalars": 21,
+    "global_fault_guards": 36
+  },
+  "verification_counts": {
+    "functional_scenarios": 44,
+    "functional_scans": 2640,
+    "lean_trace_theorems": 41,
+    "lean_safety_theorems": 26,
+    "lean_projection_theorems": 36,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 23
+  },
+  "sha256": {
+    "contract.json": "b6809adde3edd4317b903c456de920478bd63aa9ab2d1f6f46fafeab5a451ca8",
+    "reference.st": "dbc544188b75300a8653ce262688d64c32e42993c14eb2dac6bd8e81d8859e7e",
+    "vectors.txt.gz": "8e6c3093a312be74ac5bf4fcd0fd82d7d10789f315244928d5ffab56e8a37415",
+    "model.smv": "520e0f7abb7d8139cf3bd32c543078e75630191ce0e3aa3e9a394e5eeee199dd"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "coil_two_stage_vacuum_potting-f2b7c37f9faf",
+  "title": "线圈组件两阶段真空灌封及中间回压",
+  "family": "coil_two_stage_vacuum_potting",
+  "root_family": "coil_two_stage_vacuum_potting",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "heldout_10"
+  ],
+  "metrics": {
+    "loc_noncomment": 450,
+    "function_blocks": 2,
+    "declared_states": 19,
+    "declared_transitions": 39,
+    "sustained_states": 0,
+    "retained_process_latches": 7,
+    "input_scalars": 34,
+    "real_inputs": 3,
+    "output_scalars": 21,
+    "global_fault_guards": 24
+  },
+  "verification_counts": {
+    "functional_scenarios": 51,
+    "functional_scans": 4564,
+    "lean_trace_theorems": 43,
+    "lean_safety_theorems": 20,
+    "lean_projection_theorems": 34,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 17
+  },
+  "sha256": {
+    "contract.json": "e294b1a40813e9e8ac8b2f72de2c5f3f7484b71002b1b96dee1983a691e28625",
+    "reference.st": "639db545bc5e89500e2258774c90aa7366cb23d26a0481583f4f534a85e24baa",
+    "vectors.txt.gz": "400cfd1c190bd56580381e8904251d238314723838733fdee8bd9bb82ba9968d",
+    "model.smv": "d365ba4be52bbe4f69235e23b650595ab463c9757c67511f043e6b2b42ddf0a4"
+  }
+}

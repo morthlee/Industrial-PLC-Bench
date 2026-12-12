@@ -1,0 +1,40 @@
+{
+  "id": "peck_drilling_tsc-65822d68574f",
+  "title": "全退排屑深孔钻削：中心冷却与逐阶段压力卸载",
+  "family": "peck_drilling_tsc",
+  "root_family": "peck_drilling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 291,
+    "function_blocks": 2,
+    "declared_states": 14,
+    "declared_transitions": 27,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 24,
+    "real_inputs": 2,
+    "output_scalars": 16,
+    "global_fault_guards": 25
+  },
+  "verification_counts": {
+    "functional_scenarios": 29,
+    "functional_scans": 1502,
+    "lean_trace_theorems": 33,
+    "lean_safety_theorems": 17,
+    "lean_projection_theorems": 28,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 14
+  },
+  "sha256": {
+    "contract.json": "4b456a83d05332f761c985cfdce3a91d739cadab7073f8c83752d47d17910ebb",
+    "reference.st": "82b83657faf7f175c59280c289031721246e778fd62f8050a98cef94561ad474",
+    "vectors.txt.gz": "66c9a7ee654ccfef070981170d3274bb78324041d44b7bf079e7cb4a7d71f45c",
+    "model.smv": "042537aeeafdb39f831cd1d1f9e629e26ec822b4289f7621b0510c1dd4a2fe8e"
+  }
+}

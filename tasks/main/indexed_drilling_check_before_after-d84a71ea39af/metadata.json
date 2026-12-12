@@ -1,0 +1,40 @@
+{
+  "id": "indexed_drilling_check_before_after-d84a71ea39af",
+  "title": "同夹装分度双孔加工：逐孔后检查＋开工前检查",
+  "family": "indexed_drilling_check_before_after",
+  "root_family": "indexed_drilling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 461,
+    "function_blocks": 2,
+    "declared_states": 23,
+    "declared_transitions": 50,
+    "sustained_states": 0,
+    "retained_process_latches": 5,
+    "input_scalars": 27,
+    "real_inputs": 1,
+    "output_scalars": 23,
+    "global_fault_guards": 27
+  },
+  "verification_counts": {
+    "functional_scenarios": 31,
+    "functional_scans": 1812,
+    "lean_trace_theorems": 43,
+    "lean_safety_theorems": 23,
+    "lean_projection_theorems": 34,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 20
+  },
+  "sha256": {
+    "contract.json": "fd20f57ae7dee628aa54bc681bbf1aad967790821a0a1c4fdb7df021e4ae6ec4",
+    "reference.st": "2deae758de57b34f92ce7cfdde47c8ad96583da237485df57ad3c68e6eeb00c8",
+    "vectors.txt.gz": "0d92c6c0b8ec8f17085df9bef6890fa41921b79f4328e117b798413a388b5aac",
+    "model.smv": "d5808a07654dade1f7af127a8cd8d75ecb822b4c07c090d5d7e7ad58176fca02"
+  }
+}

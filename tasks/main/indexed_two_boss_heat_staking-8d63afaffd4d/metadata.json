@@ -1,0 +1,40 @@
+{
+  "id": "indexed_two_boss_heat_staking-8d63afaffd4d",
+  "title": "双柱塑料基体同夹装分度热铆金属支架",
+  "family": "indexed_two_boss_heat_staking",
+  "root_family": "plastic_boss_heat_staking",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 420,
+    "function_blocks": 2,
+    "declared_states": 18,
+    "declared_transitions": 39,
+    "sustained_states": 0,
+    "retained_process_latches": 10,
+    "input_scalars": 33,
+    "real_inputs": 3,
+    "output_scalars": 24,
+    "global_fault_guards": 34
+  },
+  "verification_counts": {
+    "functional_scenarios": 66,
+    "functional_scans": 7217,
+    "lean_trace_theorems": 49,
+    "lean_safety_theorems": 25,
+    "lean_projection_theorems": 40,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 22
+  },
+  "sha256": {
+    "contract.json": "72d11a24e243cd90bb67c2da17180d4eca6101f5fb2f55c86c6eff12df196138",
+    "reference.st": "4be4cd660220d7c231518c43d0b0ce8dff3a714c79516a2b2354fcebaf157295",
+    "vectors.txt.gz": "b10c279ea2dcfcdeab71175625c92c0683fb219a239746bdffaa608afe091403",
+    "model.smv": "3e9ac7bfc7b85b962f3cddc998489dfa631572e393e9532706e639080fb9ddbf"
+  }
+}

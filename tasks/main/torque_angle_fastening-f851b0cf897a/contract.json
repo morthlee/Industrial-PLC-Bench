@@ -1,0 +1,444 @@
+{
+  "id": "torque_angle_fastening-f851b0cf897a",
+  "title": "总成扭矩控制与转角监测拧紧工位",
+  "family": "torque_angle_fastening",
+  "root_family": "torque_angle_fastening",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "总成扭矩控制与转角监测拧紧工位（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：夹紧总成 → 套筒啮合 → 拧紧程序Busy握手 → 扭矩控制/转角窗口判定 → 确认停转 → 退出套筒 → 松夹及OK/NOK分流。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "ToolHome": "BOOL",
+    "ToolEngaged": "BOOL",
+    "BitPresent": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitStopped": "BOOL",
+    "UnitAlarm": "BOOL",
+    "TorqueNm": "REAL",
+    "AngleDeg": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "ToolDownCmd": "BOOL",
+    "ToolUpCmd": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAbort": "BOOL",
+    "UnitAck": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "TargetTorqueNm": "REAL"
+  },
+  "industrial_contract": {
+    "family": "torque_angle_fastening",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "target_torque_nm": 12.0,
+      "torque_window_nm": [
+        11.0,
+        13.0
+      ],
+      "angle_window_deg": [
+        180.0,
+        360.0
+      ]
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "ToolHome": "BOOL",
+      "ToolEngaged": "BOOL",
+      "BitPresent": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitStopped": "BOOL",
+      "UnitAlarm": "BOOL",
+      "TorqueNm": "REAL",
+      "AngleDeg": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "ToolDownCmd": "BOOL",
+      "ToolUpCmd": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAbort": "BOOL",
+      "UnitAck": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "TargetTorqueNm": "REAL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,30,40,50,60)",
+      "ClampOpenCmd": "State == 70 and ToolHome and UnitStopped",
+      "ToolDownCmd": "State == 20",
+      "ToolUpCmd": "State == 60 and UnitStopped",
+      "UnitExecute": "State == 30",
+      "UnitAbort": "State == 999",
+      "UnitAck": "CycleAck and State in (0,90,91)",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "TargetTorqueNm": "12.0 if State in (30,40) else 0.0"
+    },
+    "initial_latches": {
+      "Qualified": false,
+      "RejectLatched": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid task period"
+      },
+      {
+        "if": "not (TorqueNm == TorqueNm and TorqueNm <= 3.4028234663852886e38 and TorqueNm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "TorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (AngleDeg == AngleDeg and AngleDeg <= 3.4028234663852886e38 and AngleDeg >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "AngleDeg is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "fixture air supply lost; mechanical retention required"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory clamp feedback"
+      },
+      {
+        "if": "ToolHome and ToolEngaged",
+        "code": 84,
+        "meaning": "contradictory spindle carriage feedback"
+      },
+      {
+        "if": "UnitAlarm",
+        "code": 85,
+        "meaning": "tightening unit reports an alarm"
+      },
+      {
+        "if": "State in (20,30,40,50,60) and not ClampClosed",
+        "code": 86,
+        "meaning": "fixture clamp lost"
+      },
+      {
+        "if": "State in (10,20,30,40,50) and not WorkpiecePresent",
+        "code": 87,
+        "meaning": "assembly missing"
+      },
+      {
+        "if": "State in (20,30,40) and not BitPresent",
+        "code": 88,
+        "meaning": "socket/bit retention lost"
+      },
+      {
+        "if": "State in (30,40) and not ToolEngaged",
+        "code": 89,
+        "meaning": "tightening spindle disengaged"
+      },
+      {
+        "if": "State in (20,30,40) and TorqueNm > 15.0",
+        "code": 92,
+        "meaning": "hard over-torque abort; no automatic retry on damaged joint"
+      },
+      {
+        "if": "State == 30 and UnitDone and not UnitBusy",
+        "code": 93,
+        "meaning": "stale Done without Busy acknowledgement"
+      },
+      {
+        "if": "State == 40 and not UnitBusy and not UnitDone",
+        "code": 94,
+        "meaning": "tightening cycle vanished without result"
+      },
+      {
+        "if": "TorqueNm < 0.0 or AngleDeg < 0.0",
+        "code": 95,
+        "meaning": "invalid unsigned measurement feedback"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "装件与拧紧单元就绪",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and ToolHome and BitPresent and UnitReady and not UnitBusy and not UnitDone and UnitStopped",
+            "goto": 10,
+            "set": {
+              "Qualified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧总成",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "套筒下行啮合",
+        "transitions": [
+          {
+            "if": "ToolEngaged",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "发出拧紧程序请求并等Busy",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "等待最终扭矩转角并判定",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and TorqueNm >= 11.0 and TorqueNm <= 13.0 and AngleDeg >= 180.0 and AngleDeg <= 360.0",
+            "goto": 50,
+            "set": {
+              "Qualified": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 50,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "确认拧紧轴停止",
+        "transitions": [
+          {
+            "if": "UnitStopped",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "套筒退出到原位",
+        "transitions": [
+          {
+            "if": "ToolHome",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "松夹并确定分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and Qualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen",
+            "goto": 91,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "合格待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "扭矩或转角不合格隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and ToolHome and not ToolEngaged and UnitStopped and not UnitBusy and not UnitAlarm and ClampOpen and not ClampClosed and TorqueNm >= 0.0 and AngleDeg >= 0.0) and (TorqueNm == TorqueNm and TorqueNm <= 3.4028234663852886e38 and TorqueNm >= -3.4028234663852886e38) and (AngleDeg == AngleDeg and AngleDeg <= 3.4028234663852886e38 and AngleDeg >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State != 90 or (Qualified and not RejectLatched)"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (ToolDownCmd and ToolUpCmd)",
+      "not UnitExecute or (ClampClosed and WorkpiecePresent and ToolEngaged and BitPresent)",
+      "not ClampOpenCmd or (ToolHome and UnitStopped)",
+      "not ToolUpCmd or UnitStopped",
+      "not QualityOK or (Qualified and not RejectLatched)",
+      "not Fault or (UnitAbort and not UnitExecute and not Busy)"
+    ],
+    "mechanism": "夹紧总成 → 套筒啮合 → 拧紧程序Busy握手 → 扭矩控制/转角窗口判定 → 确认停转 → 退出套筒 → 松夹及OK/NOK分流。",
+    "sources": [
+      "https://picontent.atlascopco.com/cont/external/dir/f2/31226130443__html5_external/en-US/19004495371.html"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "engineering simulation grounded in public tightening strategy; not OEM control software",
+    "sources": [
+      "https://picontent.atlascopco.com/cont/external/dir/f2/31226130443__html5_external/en-US/19004495371.html"
+    ],
+    "source_supported_mechanism": "torque-controlled tightening with angle monitoring and torque/angle acceptance limits",
+    "engineering_additions": [
+      "fixture clamping, socket engagement/withdrawal and supervisory handshake are the case-specific integration design",
+      "torque/angle windows and motion delays are engineering simulation assumptions",
+      "supervisory I/O, not an OEM communication register map",
+      "unit performs torque regulation internally; ST does not replace its torque-control loop",
+      "over-torque abort requires inspection, not automatic blind retry",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

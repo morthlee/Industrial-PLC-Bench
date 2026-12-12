@@ -1,0 +1,662 @@
+{
+  "id": "hydraulic_hose_ferrule_crimp-e50fbbe72dc8",
+  "title": "液压软管预装端单次扣压与独立尺寸复核",
+  "family": "hydraulic_hose_ferrule_crimp",
+  "root_family": "hydraulic_hose_ferrule_crimp",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "液压软管预装端单次扣压与独立尺寸复核（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：预切、清洁和接头预装完成的软管端夹持 → 本件插入深度与标记检查 → 张模卸压条件下整段套筒移入匹配模具 → 单次扣压并取得本件结果 → 张模卸压及清结果 → 退出模具 → 独立四方向尺寸及插入保持测量 → 清量规后松夹分流；不合格不自动再次扣压。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "GripClosed": "BOOL",
+    "GripOpen": "BOOL",
+    "CarriageHome": "BOOL",
+    "AtCrimp": "BOOL",
+    "AxisStopped": "BOOL",
+    "ComponentsMatched": "BOOL",
+    "DieMatched": "BOOL",
+    "PreparationValid": "BOOL",
+    "InsertionMarkOK": "BOOL",
+    "CrimpReady": "BOOL",
+    "CrimpBusy": "BOOL",
+    "CrimpDone": "BOOL",
+    "CrimpAlarm": "BOOL",
+    "CrimpOpen": "BOOL",
+    "CrimpTargetReached": "BOOL",
+    "GaugeReady": "BOOL",
+    "GaugeBusy": "BOOL",
+    "GaugeDone": "BOOL",
+    "GaugeAlarm": "BOOL",
+    "GaugeClear": "BOOL",
+    "GaugeReferenceValid": "BOOL",
+    "FourReadingsValid": "BOOL",
+    "CrimpRecipe": "DINT",
+    "GaugeRecipe": "DINT",
+    "InsertionDepthMm": "REAL",
+    "CrimpPressureMPa": "REAL",
+    "MeanDiameterMm": "REAL",
+    "OvalityMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "GripCloseCmd": "BOOL",
+    "GripOpenCmd": "BOOL",
+    "TransferToCrimp": "BOOL",
+    "ReturnToGauge": "BOOL",
+    "CrimpExecute": "BOOL",
+    "CrimpAck": "BOOL",
+    "GaugeExecute": "BOOL",
+    "GaugeAck": "BOOL",
+    "AbortCmd": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "CrimpRequest": "DINT",
+    "GaugeRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "hydraulic_hose_ferrule_crimp",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "GripClosed": "BOOL",
+      "GripOpen": "BOOL",
+      "CarriageHome": "BOOL",
+      "AtCrimp": "BOOL",
+      "AxisStopped": "BOOL",
+      "ComponentsMatched": "BOOL",
+      "DieMatched": "BOOL",
+      "PreparationValid": "BOOL",
+      "InsertionMarkOK": "BOOL",
+      "CrimpReady": "BOOL",
+      "CrimpBusy": "BOOL",
+      "CrimpDone": "BOOL",
+      "CrimpAlarm": "BOOL",
+      "CrimpOpen": "BOOL",
+      "CrimpTargetReached": "BOOL",
+      "GaugeReady": "BOOL",
+      "GaugeBusy": "BOOL",
+      "GaugeDone": "BOOL",
+      "GaugeAlarm": "BOOL",
+      "GaugeClear": "BOOL",
+      "GaugeReferenceValid": "BOOL",
+      "FourReadingsValid": "BOOL",
+      "CrimpRecipe": "DINT",
+      "GaugeRecipe": "DINT",
+      "InsertionDepthMm": "REAL",
+      "CrimpPressureMPa": "REAL",
+      "MeanDiameterMm": "REAL",
+      "OvalityMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "GripCloseCmd": "BOOL",
+      "GripOpenCmd": "BOOL",
+      "TransferToCrimp": "BOOL",
+      "ReturnToGauge": "BOOL",
+      "CrimpExecute": "BOOL",
+      "CrimpAck": "BOOL",
+      "GaugeExecute": "BOOL",
+      "GaugeAck": "BOOL",
+      "AbortCmd": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "CrimpRequest": "DINT",
+      "GaugeRequest": "DINT"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "GripCloseCmd": "State in (10,15,20,30,31,32,40,50,51,52)",
+      "GripOpenCmd": "State == 80 and CarriageHome and not AtCrimp and AxisStopped and CrimpReady and not CrimpBusy and not CrimpDone and CrimpOpen and CrimpPressureMPa <= 0.1 and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone",
+      "TransferToCrimp": "State == 20 and GripClosed and WorkpiecePresent and InsertionQualified and CrimpReady and not CrimpBusy and not CrimpDone and CrimpOpen and CrimpPressureMPa <= 0.1 and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone",
+      "ReturnToGauge": "State == 40 and GripClosed and WorkpiecePresent and CrimpCompleted and CrimpReady and not CrimpBusy and not CrimpDone and CrimpOpen and CrimpPressureMPa <= 0.1 and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone",
+      "CrimpExecute": "State == 30 and InsertionQualified and AtCrimp and not CarriageHome and AxisStopped and GripClosed and WorkpiecePresent and ComponentsMatched and DieMatched and PreparationValid and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone",
+      "CrimpAck": "State == 32",
+      "GaugeExecute": "State == 50 and CrimpQualified and CarriageHome and not AtCrimp and AxisStopped and GripClosed and WorkpiecePresent and CrimpReady and not CrimpBusy and not CrimpDone and CrimpOpen and CrimpPressureMPa <= 0.1",
+      "GaugeAck": "State == 52",
+      "AbortCmd": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "CrimpRequest": "7",
+      "GaugeRequest": "7"
+    },
+    "states": {
+      "0": {
+        "name": "本件预切清洁和接头预装确认，模具与配方匹配",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and GripOpen and ComponentsMatched and DieMatched and PreparationValid and CarriageHome and not AtCrimp and AxisStopped and CrimpReady and not CrimpBusy and not CrimpDone and CrimpOpen and CrimpPressureMPa <= 0.1 and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone",
+            "goto": 10,
+            "set": {
+              "InsertionQualified": "False",
+              "CrimpCompleted": "False",
+              "CrimpQualified": "False",
+              "DimensionQualified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹持已预装的软管端部",
+        "transitions": [
+          {
+            "if": "GripClosed",
+            "goto": 15,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "检查插入深度和见证标记，失败禁止扣压",
+        "transitions": [
+          {
+            "if": "InsertionMarkOK and InsertionDepthMm >= 34.5 and InsertionDepthMm <= 35.5",
+            "goto": 20,
+            "set": {
+              "InsertionQualified": "True"
+            }
+          },
+          {
+            "if": "True",
+            "goto": 80,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "在张模卸压条件下把整个套筒定位到模具内",
+        "transitions": [
+          {
+            "if": "AtCrimp and AxisStopped",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "向专用扣压控制器请求本件单次扣压",
+        "transitions": [
+          {
+            "if": "CrimpBusy",
+            "goto": 31,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "31": {
+        "name": "等待本次扣压完成并打开模具卸压",
+        "transitions": [
+          {
+            "if": "CrimpDone and not CrimpBusy and CrimpOpen and CrimpPressureMPa <= 0.1 and CrimpTargetReached",
+            "goto": 32,
+            "set": {
+              "CrimpCompleted": "True",
+              "CrimpQualified": "True"
+            }
+          },
+          {
+            "if": "CrimpDone and not CrimpBusy and CrimpOpen and CrimpPressureMPa <= 0.1",
+            "goto": 32,
+            "set": {
+              "CrimpCompleted": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "131"
+            }
+          }
+        ]
+      },
+      "32": {
+        "name": "清除本件扣压结果，禁止重复扣压",
+        "transitions": [
+          {
+            "if": "CrimpReady and not CrimpBusy and not CrimpDone and CrimpOpen and CrimpPressureMPa <= 0.1",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "132"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "退出模具返回测量位",
+        "transitions": [
+          {
+            "if": "CarriageHome and not AtCrimp and AxisStopped and RejectLatched",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "CarriageHome and not AtCrimp and AxisStopped and CrimpQualified",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "请求独立四方向尺寸和插入标记检查",
+        "transitions": [
+          {
+            "if": "GaugeBusy",
+            "goto": 51,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "51": {
+        "name": "保存四点平均直径、椭圆度和插入保持判定",
+        "transitions": [
+          {
+            "if": "GaugeDone and not GaugeBusy and FourReadingsValid and MeanDiameterMm >= 23.3 and MeanDiameterMm <= 23.5 and OvalityMm >= 0.0 and OvalityMm <= 0.2 and InsertionMarkOK",
+            "goto": 52,
+            "set": {
+              "DimensionQualified": "True"
+            }
+          },
+          {
+            "if": "GaugeDone and not GaugeBusy",
+            "goto": 52,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "151"
+            }
+          }
+        ]
+      },
+      "52": {
+        "name": "应答新测量并确认测头退出",
+        "transitions": [
+          {
+            "if": "GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "152"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "原位且扣压机和量规净空后松开夹持并分流",
+        "transitions": [
+          {
+            "if": "GripOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "GripOpen and InsertionQualified and CrimpCompleted and CrimpQualified and DimensionQualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "本端扣压及尺寸检查完成",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "插入、扣压或尺寸不合格隔离，禁止自动二次扣压",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (InsertionDepthMm == InsertionDepthMm and InsertionDepthMm <= 3.4028234663852886e38 and InsertionDepthMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "InsertionDepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CrimpPressureMPa == CrimpPressureMPa and CrimpPressureMPa <= 3.4028234663852886e38 and CrimpPressureMPa >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "CrimpPressureMPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MeanDiameterMm == MeanDiameterMm and MeanDiameterMm <= 3.4028234663852886e38 and MeanDiameterMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "MeanDiameterMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (OvalityMm == OvalityMm and OvalityMm <= 3.4028234663852886e38 and OvalityMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "OvalityMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or CrimpAlarm or GaugeAlarm or not GaugeReferenceValid",
+        "code": 5,
+        "meaning": "machine or calibrated metrology unavailable"
+      },
+      {
+        "if": "GripClosed and GripOpen",
+        "code": 6,
+        "meaning": "contradictory grip feedback"
+      },
+      {
+        "if": "CarriageHome and AtCrimp",
+        "code": 7,
+        "meaning": "contradictory carriage positions"
+      },
+      {
+        "if": "State in (10,15,20,30,31,32,40,50,51,52) and not WorkpiecePresent",
+        "code": 8,
+        "meaning": "assembly lost"
+      },
+      {
+        "if": "State in (15,20,30,31,32,40,50,51,52) and not GripClosed",
+        "code": 9,
+        "meaning": "hose fixture lost"
+      },
+      {
+        "if": "State in (10,15,20,30,31,32,40,50,51,52) and not (ComponentsMatched and DieMatched and PreparationValid)",
+        "code": 10,
+        "meaning": "component, preparation or die identity changed"
+      },
+      {
+        "if": "CrimpBusy and CrimpDone",
+        "code": 11,
+        "meaning": "conflicting crimp transaction feedback"
+      },
+      {
+        "if": "CrimpBusy and State not in (30,31)",
+        "code": 12,
+        "meaning": "unrequested crimp motion"
+      },
+      {
+        "if": "CrimpDone and State not in (31,32)",
+        "code": 13,
+        "meaning": "stale crimp result"
+      },
+      {
+        "if": "State == 31 and not CrimpBusy and not CrimpDone",
+        "code": 14,
+        "meaning": "crimp transaction disappeared"
+      },
+      {
+        "if": "State in (31,32) and CrimpDone and CrimpRecipe != 7",
+        "code": 15,
+        "meaning": "wrong crimp recipe result"
+      },
+      {
+        "if": "State in (30,31,32) and not (AtCrimp and not CarriageHome and AxisStopped and GripClosed and WorkpiecePresent)",
+        "code": 16,
+        "meaning": "hose moved in crimp tooling"
+      },
+      {
+        "if": "State not in (30,31,32,999) and not (CrimpReady and not CrimpBusy and not CrimpDone and CrimpOpen and CrimpPressureMPa <= 0.1)",
+        "code": 17,
+        "meaning": "tooling must be open and depressurized before transfer or gauging"
+      },
+      {
+        "if": "GaugeBusy and GaugeDone",
+        "code": 18,
+        "meaning": "conflicting measurement feedback"
+      },
+      {
+        "if": "GaugeBusy and State not in (50,51,52)",
+        "code": 19,
+        "meaning": "unrequested gauge motion"
+      },
+      {
+        "if": "GaugeDone and State not in (51,52)",
+        "code": 20,
+        "meaning": "stale dimensional result"
+      },
+      {
+        "if": "State == 51 and not GaugeBusy and not GaugeDone",
+        "code": 21,
+        "meaning": "measurement transaction disappeared"
+      },
+      {
+        "if": "State in (51,52) and GaugeDone and GaugeRecipe != 7",
+        "code": 22,
+        "meaning": "wrong measurement recipe"
+      },
+      {
+        "if": "State in (0,10,15,50,51,52,80,90,91) and not (CarriageHome and not AtCrimp and AxisStopped)",
+        "code": 23,
+        "meaning": "carriage must be at loading/metrology position"
+      },
+      {
+        "if": "State not in (50,51,52,999) and not (GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone)",
+        "code": 24,
+        "meaning": "gauge blocks transfer/crimp"
+      },
+      {
+        "if": "InsertionDepthMm < 0.0 or MeanDiameterMm < 0.0 or OvalityMm < 0.0",
+        "code": 25,
+        "meaning": "invalid signed dimensional feedback"
+      },
+      {
+        "if": "CrimpPressureMPa < 0.0 or CrimpPressureMPa > 30.0",
+        "code": 26,
+        "meaning": "crimp hydraulic pressure outside supervised equipment range"
+      }
+    ],
+    "initial_latches": {
+      "InsertionQualified": false,
+      "CrimpCompleted": false,
+      "CrimpQualified": false,
+      "DimensionQualified": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and not CrimpAlarm and not GaugeAlarm and GaugeReferenceValid and GripOpen and not GripClosed and ComponentsMatched and DieMatched and PreparationValid and CarriageHome and not AtCrimp and AxisStopped and CrimpReady and not CrimpBusy and not CrimpDone and CrimpOpen and CrimpPressureMPa <= 0.1 and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone) and (InsertionDepthMm == InsertionDepthMm and InsertionDepthMm <= 3.4028234663852886e38 and InsertionDepthMm >= -3.4028234663852886e38) and (CrimpPressureMPa == CrimpPressureMPa and CrimpPressureMPa <= 3.4028234663852886e38 and CrimpPressureMPa >= -3.4028234663852886e38) and (MeanDiameterMm == MeanDiameterMm and MeanDiameterMm <= 3.4028234663852886e38 and MeanDiameterMm >= -3.4028234663852886e38) and (OvalityMm == OvalityMm and OvalityMm <= 3.4028234663852886e38 and OvalityMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (20,30,31,32,40,50,51,52,90) or InsertionQualified",
+      "State not in (32,40,50,51,52,90) or CrimpCompleted",
+      "State not in (50,51,52,90) or CrimpQualified",
+      "State != 52 or DimensionQualified or RejectLatched",
+      "State != 80 or RejectLatched or (InsertionQualified and CrimpCompleted and CrimpQualified and DimensionQualified)",
+      "State != 90 or (InsertionQualified and CrimpCompleted and CrimpQualified and DimensionQualified and not RejectLatched)",
+      "State != 91 or RejectLatched"
+    ],
+    "invariants": [
+      "not (GripCloseCmd and GripOpenCmd)",
+      "not (TransferToCrimp and ReturnToGauge)",
+      "not (CrimpExecute and CrimpAck)",
+      "not (GaugeExecute and GaugeAck)",
+      "not (CrimpExecute and GaugeExecute)",
+      "not CrimpExecute or (InsertionQualified and AtCrimp and not CarriageHome and AxisStopped and GripClosed and WorkpiecePresent and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone)",
+      "not (TransferToCrimp or ReturnToGauge) or (GripClosed and WorkpiecePresent and CrimpReady and not CrimpBusy and not CrimpDone and CrimpOpen and CrimpPressureMPa <= 0.1 and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone)",
+      "not GaugeExecute or (CrimpQualified and CarriageHome and not AtCrimp and AxisStopped and CrimpReady and not CrimpBusy and not CrimpDone and CrimpOpen and CrimpPressureMPa <= 0.1)",
+      "not GripOpenCmd or (CarriageHome and not AtCrimp and AxisStopped and CrimpReady and not CrimpBusy and not CrimpDone and CrimpOpen and CrimpPressureMPa <= 0.1 and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone)",
+      "not QualityOK or (InsertionQualified and CrimpCompleted and CrimpQualified and DimensionQualified and not RejectLatched)",
+      "not QualityNOK or RejectLatched",
+      "not Fault or (AbortCmd and not CrimpExecute and not GaugeExecute and not TransferToCrimp and not ReturnToGauge)"
+    ],
+    "recipe": {
+      "transition_timeout_ms": 4000,
+      "scan_ms": 50,
+      "request_recipe": 7,
+      "insertion_depth_mm": [
+        34.5,
+        35.5
+      ],
+      "mean_crimp_diameter_mm": [
+        23.3,
+        23.5
+      ],
+      "maximum_ovality_mm": 0.2,
+      "scope": "Illustrative qualified production recipe and integrated handling cell; not a selectable hose/fitting product specification"
+    },
+    "mechanism": "预切、清洁和接头预装完成的软管端夹持 → 本件插入深度与标记检查 → 张模卸压条件下整段套筒移入匹配模具 → 单次扣压并取得本件结果 → 张模卸压及清结果 → 退出模具 → 独立四方向尺寸及插入保持测量 → 清量规后松夹分流；不合格不自动再次扣压。",
+    "sources": [
+      "https://manuli-hydraulics.com/technical-centre/hydraulic-style-hose-assembly-instructions/",
+      "https://www.gates.com/us/en/fluid-power/hydraulic-hose-and-couplings/hydraulic-accessories.p.7482-000000-000000.html"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://manuli-hydraulics.com/technical-centre/hydraulic-style-hose-assembly-instructions/",
+      "https://www.gates.com/us/en/fluid-power/hydraulic-hose-and-couplings/hydraulic-accessories.p.7482-000000-000000.html"
+    ],
+    "source_supported_mechanism": [
+      "Check insertion witness marks and compatible hose/fitting/die setup before crimping",
+      "Measure the crimped ferrule using four directions; check average diameter and ovality; production double striking is prohibited"
+    ],
+    "engineering_additions": [
+      "This is one prepared hose end with independently qualified cutting, cleaning and any required skiving; it is not the full hose manufacturing line",
+      "A dedicated crimper owns radial motion, endpoint regulation, hydraulic control, opening and depressurization; the PLC supervises its fresh transaction",
+      "Automated handling, independent metrology positioning, recipe 7 and all handshake signals are engineering additions, not a manufacturer API",
+      "A calibrated metrology controller supplies the four-direction average/ovality and FourReadingsValid; measurement locations exclude die ridges",
+      "The 35mm insertion window, illustrative 23.5mm nominal recipe and 30MPa equipment limit are not a specification for an actual selectable hose product",
+      "Dimensions and mark checks do not establish burst, leakage, impulse-life or pressure-proof certification; those are separate required processes when applicable",
+      "Rejects are isolated without automatic recipe adjustment or recrimp; independent safety and retained workholding govern fault recovery",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

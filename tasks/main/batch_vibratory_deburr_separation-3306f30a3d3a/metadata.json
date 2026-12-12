@@ -1,0 +1,41 @@
+{
+  "id": "batch_vibratory_deburr_separation-3306f30a3d3a",
+  "title": "批量湿式振动去毛刺及受控工件磨料筛分",
+  "family": "batch_vibratory_deburr_separation",
+  "root_family": "batch_vibratory_deburr_separation",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 512,
+    "function_blocks": 2,
+    "declared_states": 19,
+    "declared_transitions": 37,
+    "sustained_states": 0,
+    "retained_process_latches": 17,
+    "input_scalars": 49,
+    "real_inputs": 7,
+    "output_scalars": 27,
+    "global_fault_guards": 31
+  },
+  "verification_counts": {
+    "functional_scenarios": 83,
+    "functional_scans": 93984,
+    "lean_trace_theorems": 59,
+    "lean_safety_theorems": 24,
+    "lean_projection_theorems": 50,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 21
+  },
+  "sha256": {
+    "contract.json": "77ba70b36fafde26844cb60d8dcb3170aa729d2be8d873894b91eddf24c01ed4",
+    "reference.st": "37e63a582a95cdbcfaf5dfb797e6d4c2538498703350e00201462fa7f0749fa1",
+    "vectors.txt.gz": "31b003fcfc1ebdc6e8e666d4b3db037c4f136893783a215b4f4af2e97f5cbcd7",
+    "model.smv": "ad6e1e6242c5a4f1fa628041c2b312044b864d0eb20764a11e9d7f619d1fddbd"
+  }
+}

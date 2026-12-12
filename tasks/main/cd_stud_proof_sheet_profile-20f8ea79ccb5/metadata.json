@@ -1,0 +1,40 @@
+{
+  "id": "cd_stud_proof_sheet_profile-20f8ea79ccb5",
+  "title": "电容放电螺柱焊后规定轴向载荷试验及卸载后局部板面复测",
+  "family": "cd_stud_proof_sheet_profile",
+  "root_family": "contact_capacitor_discharge_stud_weld",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 733,
+    "function_blocks": 2,
+    "declared_states": 26,
+    "declared_transitions": 58,
+    "sustained_states": 0,
+    "retained_process_latches": 25,
+    "input_scalars": 76,
+    "real_inputs": 11,
+    "output_scalars": 31,
+    "global_fault_guards": 49
+  },
+  "verification_counts": {
+    "functional_scenarios": 155,
+    "functional_scans": 12074,
+    "lean_trace_theorems": 71,
+    "lean_safety_theorems": 38,
+    "lean_projection_theorems": 62,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 35
+  },
+  "sha256": {
+    "contract.json": "240e8641654965044ced55d4331e0c8a2240c9c373fb3383ef7f80ce096673c5",
+    "reference.st": "ca5f05205b017327da0e9e5ac91c4b47bad5106b073530aba3707c80f6dbdc10",
+    "vectors.txt.gz": "18cab101b6ea25eca187e4b85aa8b8a8d09032f460cb7a974595d3e87b303af7",
+    "model.smv": "0774930501491ac75b637b85d7fd02b26823242f8acb126d56cfe0c2c337801d"
+  }
+}

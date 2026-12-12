@@ -1,0 +1,610 @@
+{
+  "id": "aluminium_ladle_rotary_degassing-c2c30295a717",
+  "title": "铝液炉次转子除气、有效处理窗口及停转带气撤出",
+  "family": "aluminium_ladle_rotary_degassing",
+  "root_family": "aluminium_ladle_rotary_degassing",
+  "cohort": "main",
+  "domain": "process_manufacturing",
+  "regime": "cyclic",
+  "requirements": "铝液炉次转子除气、有效处理窗口及停转带气撤出（流程工业，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：铝液炉次转子除气：核对合金/配方、干燥预热转子和挡板→带气静止浸入→建立实测转速→温度/气量/浸入/转速持续600秒→带气停转→停转撤出→实测断气→同炉次新鲜记录确认及清除。异常禁止自动继续或撤出，保持独立机构控制并请求经许可的应急吹扫；完成处理不等于含氢量合格。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "LadleLocated": "BOOL",
+    "LadleQualified": "BOOL",
+    "AlloyMatched": "BOOL",
+    "RecipeQualified": "BOOL",
+    "RotorDryPreheated": "BOOL",
+    "BaffleInstalled": "BOOL",
+    "ExhaustOK": "BOOL",
+    "GasReady": "BOOL",
+    "GasIdentityOK": "BOOL",
+    "EmergencyPurgePermitted": "BOOL",
+    "LiftReady": "BOOL",
+    "DriveReady": "BOOL",
+    "EquipmentAlarm": "BOOL",
+    "MeasurementsValid": "BOOL",
+    "RotorUp": "BOOL",
+    "RotorStopped": "BOOL",
+    "RecordBusy": "BOOL",
+    "RecordStored": "BOOL",
+    "RecordAlarm": "BOOL",
+    "DepthMm": "REAL",
+    "RotorRpm": "REAL",
+    "GasLMin": "REAL",
+    "MeltTempC": "REAL",
+    "BatchId": "DINT",
+    "RecordBatchId": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "LowerCmd": "BOOL",
+    "RaiseCmd": "BOOL",
+    "SpinPermit": "BOOL",
+    "RotorStopRequest": "BOOL",
+    "LiftHoldRequest": "BOOL",
+    "GasEnable": "BOOL",
+    "EmergencyPurgeRequest": "BOOL",
+    "RecordRequest": "BOOL",
+    "RecordAck": "BOOL",
+    "ProcessComplete": "BOOL",
+    "TransferPermit": "BOOL",
+    "Quarantine": "BOOL",
+    "GasSetLMin": "REAL",
+    "SpeedSetRpm": "REAL",
+    "RecordExposureMs": "DINT",
+    "RequestedBatchId": "DINT"
+  },
+  "industrial_contract": {
+    "family": "aluminium_ladle_rotary_degassing",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "LadleLocated": "BOOL",
+      "LadleQualified": "BOOL",
+      "AlloyMatched": "BOOL",
+      "RecipeQualified": "BOOL",
+      "RotorDryPreheated": "BOOL",
+      "BaffleInstalled": "BOOL",
+      "ExhaustOK": "BOOL",
+      "GasReady": "BOOL",
+      "GasIdentityOK": "BOOL",
+      "EmergencyPurgePermitted": "BOOL",
+      "LiftReady": "BOOL",
+      "DriveReady": "BOOL",
+      "EquipmentAlarm": "BOOL",
+      "MeasurementsValid": "BOOL",
+      "RotorUp": "BOOL",
+      "RotorStopped": "BOOL",
+      "RecordBusy": "BOOL",
+      "RecordStored": "BOOL",
+      "RecordAlarm": "BOOL",
+      "DepthMm": "REAL",
+      "RotorRpm": "REAL",
+      "GasLMin": "REAL",
+      "MeltTempC": "REAL",
+      "BatchId": "DINT",
+      "RecordBatchId": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "LowerCmd": "BOOL",
+      "RaiseCmd": "BOOL",
+      "SpinPermit": "BOOL",
+      "RotorStopRequest": "BOOL",
+      "LiftHoldRequest": "BOOL",
+      "GasEnable": "BOOL",
+      "EmergencyPurgeRequest": "BOOL",
+      "RecordRequest": "BOOL",
+      "RecordAck": "BOOL",
+      "ProcessComplete": "BOOL",
+      "TransferPermit": "BOOL",
+      "Quarantine": "BOOL",
+      "GasSetLMin": "REAL",
+      "SpeedSetRpm": "REAL",
+      "RecordExposureMs": "DINT",
+      "RequestedBatchId": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "核对炉次、合金配方、干燥预热转子及挡板；必须在转子已抬起且停转断气时启动",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and LadleLocated and LadleQualified and AlloyMatched and RecipeQualified and RotorDryPreheated and BaffleInstalled and ExhaustOK and GasReady and GasIdentityOK and MeasurementsValid and BatchId > 0 and RotorUp and DepthMm <= 5.0 and RotorStopped and RotorRpm <= 1.0 and GasLMin <= 0.1 and MeltTempC >= 700.0 and MeltTempC <= 740.0 and not RecordBusy and not RecordStored",
+            "goto": 10,
+            "set": {
+              "Started": "True",
+              "GasEstablished": "False",
+              "ImmersedSeen": "False",
+              "SpeedEstablished": "False",
+              "Treated": "False",
+              "StoppedSeen": "False",
+              "RaisedSeen": "False",
+              "GasOffSeen": "False",
+              "RecordStarted": "False",
+              "RecordSeen": "False",
+              "RecordCleared": "False",
+              "SelectedBatch": "BatchId",
+              "ExposureMs": "0"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "在合格排风和气体条件下先建立实测吹扫流量",
+        "transitions": [
+          {
+            "if": "GasLMin >= 8.0 and GasLMin <= 12.0",
+            "goto": 20,
+            "set": {
+              "GasEstablished": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "带气下放已干燥预热的静止转子至合格浸入深度",
+        "transitions": [
+          {
+            "if": "not RotorUp and DepthMm >= 240.0 and DepthMm <= 260.0",
+            "goto": 30,
+            "set": {
+              "ImmersedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "浸入且供气正常后建立实际转速",
+        "transitions": [
+          {
+            "if": "not RotorStopped and RotorRpm >= 450.0 and RotorRpm <= 550.0",
+            "goto": 40,
+            "set": {
+              "SpeedEstablished": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "连续保持实测温度、流量、浸入深度和转速至少600秒；窗口丢失即故障，不补计无效时间",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 600000",
+            "goto": 50,
+            "set": {
+              "Treated": "True",
+              "ExposureMs": "ElapsedMs"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 605000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "保持浸入与供气，先等待转子实际静止",
+        "transitions": [
+          {
+            "if": "RotorStopped and RotorRpm <= 1.0",
+            "goto": 60,
+            "set": {
+              "StoppedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "静止带气撤出转子，等待实际上位与深度确认",
+        "transitions": [
+          {
+            "if": "RotorUp and DepthMm <= 5.0",
+            "goto": 70,
+            "set": {
+              "RaisedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "已撤出并停转后关闭气路，核对实测断气",
+        "transitions": [
+          {
+            "if": "GasLMin <= 0.1",
+            "goto": 80,
+            "set": {
+              "GasOffSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "启动新鲜炉次处理记录事务",
+        "transitions": [
+          {
+            "if": "RecordBusy and not RecordStored",
+            "goto": 85,
+            "set": {
+              "RecordStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "等待同炉次记录落盘确认",
+        "transitions": [
+          {
+            "if": "RecordStored and not RecordBusy and RecordBatchId == SelectedBatch",
+            "goto": 87,
+            "set": {
+              "RecordSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "87": {
+        "name": "清除已完成记录握手",
+        "transitions": [
+          {
+            "if": "not RecordBusy and not RecordStored",
+            "goto": 90,
+            "set": {
+              "RecordCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "187"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "处理操作完成，含氢量及夹杂物质量仍需独立检测",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "LowerCmd": "State == 20 and WorkpiecePresent and LadleLocated and LadleQualified and AlloyMatched and RecipeQualified and RotorDryPreheated and BaffleInstalled and ExhaustOK and GasReady and GasIdentityOK and MeasurementsValid and BatchId > 0 and RotorStopped and RotorRpm <= 1.0 and GasLMin >= 8.0 and GasLMin <= 12.0",
+      "RaiseCmd": "State == 60 and WorkpiecePresent and LadleLocated and LadleQualified and AlloyMatched and RecipeQualified and RotorDryPreheated and BaffleInstalled and ExhaustOK and GasReady and GasIdentityOK and MeasurementsValid and BatchId > 0 and RotorStopped and RotorRpm <= 1.0 and GasLMin >= 8.0 and GasLMin <= 12.0",
+      "SpinPermit": "State in (30,40) and WorkpiecePresent and LadleLocated and LadleQualified and AlloyMatched and RecipeQualified and RotorDryPreheated and BaffleInstalled and ExhaustOK and GasReady and GasIdentityOK and MeasurementsValid and BatchId > 0 and GasLMin >= 8.0 and GasLMin <= 12.0 and not RotorUp and DepthMm >= 240.0 and DepthMm <= 260.0 and MeltTempC >= 700.0 and MeltTempC <= 740.0",
+      "RotorStopRequest": "State not in (30,40)",
+      "LiftHoldRequest": "State not in (20,60)",
+      "GasEnable": "State in (10,20,30,40,50,60) or (State == 999 and DepthMm > 5.0 and not RotorUp and EmergencyPurgePermitted and GasReady and GasIdentityOK and ExhaustOK)",
+      "EmergencyPurgeRequest": "State == 999 and DepthMm > 5.0 and not RotorUp and EmergencyPurgePermitted and GasReady and GasIdentityOK and ExhaustOK",
+      "GasSetLMin": "10.0 if State in (10,20,30,40,50,60) else (5.0 if State == 999 and DepthMm > 5.0 and not RotorUp and EmergencyPurgePermitted and GasReady and GasIdentityOK and ExhaustOK else 0.0)",
+      "SpeedSetRpm": "500.0 if State in (30,40) else 0.0",
+      "RecordRequest": "State == 80 and not RecordBusy and not RecordStored",
+      "RecordAck": "State == 87",
+      "RequestedBatchId": "SelectedBatch",
+      "RecordExposureMs": "ExposureMs",
+      "ProcessComplete": "State == 90",
+      "TransferPermit": "State == 90 and RotorUp and DepthMm <= 5.0 and RotorStopped and RotorRpm <= 1.0 and GasLMin <= 0.1 and not RecordBusy and not RecordStored",
+      "Quarantine": "State == 999 and Started"
+    },
+    "initial_latches": {
+      "Started": false,
+      "GasEstablished": false,
+      "ImmersedSeen": false,
+      "SpeedEstablished": false,
+      "Treated": false,
+      "StoppedSeen": false,
+      "RaisedSeen": false,
+      "GasOffSeen": false,
+      "RecordStarted": false,
+      "RecordSeen": false,
+      "RecordCleared": false,
+      "SelectedBatch": 0,
+      "ExposureMs": 0
+    },
+    "proof_invariants": [
+      "State not in (10, 20, 30, 40, 50, 60, 70, 80, 85, 87, 90) or (Started and SelectedBatch > 0)",
+      "State not in (20, 30, 40, 50, 60, 70, 80, 85, 87, 90) or GasEstablished",
+      "State not in (10,) or not GasEstablished",
+      "State not in (30, 40, 50, 60, 70, 80, 85, 87, 90) or ImmersedSeen",
+      "State not in (10, 20) or not ImmersedSeen",
+      "State not in (40, 50, 60, 70, 80, 85, 87, 90) or SpeedEstablished",
+      "State not in (10, 20, 30) or not SpeedEstablished",
+      "State not in (50, 60, 70, 80, 85, 87, 90) or Treated",
+      "State not in (10, 20, 30, 40) or not Treated",
+      "State not in (60, 70, 80, 85, 87, 90) or StoppedSeen",
+      "State not in (10, 20, 30, 40, 50) or not StoppedSeen",
+      "State not in (70, 80, 85, 87, 90) or RaisedSeen",
+      "State not in (10, 20, 30, 40, 50, 60) or not RaisedSeen",
+      "State not in (80, 85, 87, 90) or GasOffSeen",
+      "State not in (10, 20, 30, 40, 50, 60, 70) or not GasOffSeen",
+      "State not in (85, 87, 90) or RecordStarted",
+      "State not in (10, 20, 30, 40, 50, 60, 70, 80) or not RecordStarted",
+      "State not in (87, 90) or RecordSeen",
+      "State not in (10, 20, 30, 40, 50, 60, 70, 80, 85) or not RecordSeen",
+      "State != 40 or (ElapsedMs >= 0 and ElapsedMs < 600000)",
+      "State not in (10,20,30,40) or ExposureMs == 0",
+      "State not in (50,60,70,80,85,87,90) or (ExposureMs >= 600000 and ExposureMs <= 605100)",
+      "State != 90 or RecordCleared"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent machine protection lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90)",
+        "code": 2,
+        "meaning": "abnormal batch stop"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan interval"
+      },
+      {
+        "if": "not (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "DepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RotorRpm == RotorRpm and RotorRpm <= 3.4028234663852886e38 and RotorRpm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "RotorRpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (GasLMin == GasLMin and GasLMin <= 3.4028234663852886e38 and GasLMin >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "GasLMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MeltTempC == MeltTempC and MeltTempC <= 3.4028234663852886e38 and MeltTempC >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "MeltTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not LiftReady or not DriveReady or EquipmentAlarm or RecordAlarm",
+        "code": 5,
+        "meaning": "equipment or recorder fault"
+      },
+      {
+        "if": "RotorUp and DepthMm > 5.0 or RotorStopped and RotorRpm > 1.0 or RecordBusy and RecordStored",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 20, 30, 40, 50, 60, 70, 80, 85, 87) and (not (WorkpiecePresent and LadleLocated and LadleQualified and AlloyMatched and RecipeQualified and RotorDryPreheated and BaffleInstalled and ExhaustOK and GasReady and GasIdentityOK and MeasurementsValid and BatchId > 0) or BatchId != SelectedBatch)",
+        "code": 7,
+        "meaning": "batch identity or qualified installation changed"
+      },
+      {
+        "if": "State in (20,30,40,50,60) and not (GasLMin >= 8.0 and GasLMin <= 12.0)",
+        "code": 8,
+        "meaning": "qualified gas flow lost"
+      },
+      {
+        "if": "State in (30,40,50) and not (not RotorUp and DepthMm >= 240.0 and DepthMm <= 260.0)",
+        "code": 9,
+        "meaning": "immersion lost"
+      },
+      {
+        "if": "State in (10,20,30,40) and not (MeltTempC >= 700.0 and MeltTempC <= 740.0)",
+        "code": 10,
+        "meaning": "melt outside qualified treatment temperature"
+      },
+      {
+        "if": "State == 40 and not (not RotorStopped and RotorRpm >= 450.0 and RotorRpm <= 550.0)",
+        "code": 11,
+        "meaning": "effective exposure speed lost"
+      },
+      {
+        "if": "State in (10,20,60,70,80,85,87) and not (RotorStopped and RotorRpm <= 1.0)",
+        "code": 12,
+        "meaning": "unexpected rotation during insertion or withdrawal"
+      },
+      {
+        "if": "State in (10,70,80,85,87) and not (RotorUp and DepthMm <= 5.0)",
+        "code": 13,
+        "meaning": "unexpected immersed rotor"
+      },
+      {
+        "if": "State in (80,85,87) and GasLMin > 0.1",
+        "code": 14,
+        "meaning": "gas isolation lost"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60,70) and not (not RecordBusy and not RecordStored)",
+        "code": 15,
+        "meaning": "stale or unsolicited record"
+      },
+      {
+        "if": "State == 80 and RecordStored",
+        "code": 16,
+        "meaning": "record completion without fresh busy handshake"
+      },
+      {
+        "if": "State == 85 and (not (RecordBusy or RecordStored) or RecordStored and RecordBatchId != SelectedBatch)",
+        "code": 17,
+        "meaning": "missing or wrong-batch record"
+      },
+      {
+        "if": "DepthMm < 0.0 or DepthMm > 300.0 or RotorRpm < 0.0 or RotorRpm > 650.0 or GasLMin < 0.0 or GasLMin > 20.0 or MeltTempC < 600.0 or MeltTempC > 800.0 or BatchId < 0 or RecordBatchId < 0",
+        "code": 18,
+        "meaning": "invalid engineering measurement"
+      }
+    ],
+    "reset_guard": "(SafetyOK and LiftReady and DriveReady and not EquipmentAlarm and not RecordAlarm and not WorkpiecePresent and RotorUp and DepthMm <= 5.0 and RotorStopped and RotorRpm <= 1.0 and GasLMin <= 0.1 and not RecordBusy and not RecordStored) and (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38) and (RotorRpm == RotorRpm and RotorRpm <= 3.4028234663852886e38 and RotorRpm >= -3.4028234663852886e38) and (GasLMin == GasLMin and GasLMin <= 3.4028234663852886e38 and GasLMin >= -3.4028234663852886e38) and (MeltTempC == MeltTempC and MeltTempC <= 3.4028234663852886e38 and MeltTempC >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "invariants": [
+      "not (LowerCmd and RaiseCmd)",
+      "not (SpinPermit and RotorStopRequest)",
+      "not SpinPermit or (Started and GasEstablished and ImmersedSeen and GasLMin >= 8.0 and GasLMin <= 12.0 and not RotorUp and DepthMm >= 240.0 and DepthMm <= 260.0 and MeltTempC >= 700.0 and MeltTempC <= 740.0)",
+      "not RaiseCmd or (Treated and StoppedSeen and RotorStopped and RotorRpm <= 1.0 and GasLMin >= 8.0 and GasLMin <= 12.0)",
+      "not RecordRequest or (Treated and RaisedSeen and GasOffSeen and ExposureMs >= 600000 and RotorUp and DepthMm <= 5.0 and RotorStopped and RotorRpm <= 1.0 and GasLMin <= 0.1)",
+      "not ProcessComplete or (Started and Treated and RecordStarted and RecordSeen and RecordCleared and ExposureMs >= 600000)",
+      "not Fault or (RotorStopRequest and LiftHoldRequest and not LowerCmd and not RaiseCmd and not SpinPermit and not RecordRequest and not TransferPermit)",
+      "not EmergencyPurgeRequest or (Fault and GasEnable and GasSetLMin == 5.0 and EmergencyPurgePermitted and GasReady and GasIdentityOK and ExhaustOK)",
+      "GasSetLMin >= 0.0 and GasSetLMin <= 10.0"
+    ],
+    "sources": [
+      "https://www.vesuvius.com/content/dam/vesuvius/corporate/Our-solutions/our-solutions-master-english/foundry/non-ferrous-foundry/melt-treatment/brochures/FDU-e.pdf.downloadasset.pdf",
+      "https://www.vesuvius.com/en/our-solutions/en-us/foundry/non-ferrous-foundry/melt-treatment/SMARTT-Degassing.html"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 605000,
+      "treatment_ms": 600000,
+      "depth_mm": [
+        240.0,
+        260.0
+      ],
+      "rotor_rpm": [
+        450.0,
+        550.0
+      ],
+      "gas_l_min": [
+        8.0,
+        12.0
+      ],
+      "melt_temp_c": [
+        700.0,
+        740.0
+      ]
+    },
+    "mechanism": "铝液炉次转子除气：核对合金/配方、干燥预热转子和挡板→带气静止浸入→建立实测转速→温度/气量/浸入/转速持续600秒→带气停转→停转撤出→实测断气→同炉次新鲜记录确认及清除。异常禁止自动继续或撤出，保持独立机构控制并请求经许可的应急吹扫；完成处理不等于含氢量合格。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.vesuvius.com/content/dam/vesuvius/corporate/Our-solutions/our-solutions-master-english/foundry/non-ferrous-foundry/melt-treatment/brochures/FDU-e.pdf.downloadasset.pdf",
+      "https://www.vesuvius.com/en/our-solutions/en-us/foundry/non-ferrous-foundry/melt-treatment/SMARTT-Degassing.html"
+    ],
+    "source_supported_mechanism": [
+      "FDU equipment disperses inert gas into aluminium melts using rotating impellers. Treatment depends on alloy, vessel geometry, melt temperature, actual gas flow, rotor speed and time. Mass-flow control and PLC treatment-data interfaces are available."
+    ],
+    "engineering_additions": [
+      "Engineering example for a qualified ladle/rotor/alloy combination: 240–260mm immersion,450–550rpm,8–12L/min,700–740C and600s uninterrupted effective exposure. These values are illustrative commissioning requirements, not a universal vendor recipe. Actual temperature, gas, position and speed feedback are mandatory; individual low-level drive and gas loops are external qualified controllers.",
+      "The case-owned plant integrates insertion/withdrawal at100mm/s,500rpm/s spin acceleration/deceleration,200ms gas tracking and0.01C/s thermal loss. It retains the entire600s treatment at sampled scan intervals. This dynamic model tests supervisory sequencing and feedback; it does not simulate hydrogen mass transfer, inclusion removal or certify final metallurgy.",
+      "A qualified dry/preheated graphite rotor and baffle are prerequisites. This installation uses measured gas flow before insertion and until stopped withdrawal to limit melt backflow. The sequence must be adapted to the chosen equipment; no universal insertion practice is asserted.",
+      "Abnormal stop inhibits automatic lifting/rotation and requests independent holding and stopping. Emergency low-flow purge is requested only with explicit permission, gas identity/readiness and extraction available; independent machinery protection owns the physical response and supervised hot recovery. Reset requires verified raised/stopped/isolated state and removed ladle.",
+      "WorkpiecePresent identifies the registered ladle. BatchId remains fixed throughout treatment. A fresh busy/stored/clear handshake associates the process record with the same batch. GoodCount and ProcessComplete indicate completion of this process operation, not an acceptable hydrogen or inclusion result; downstream release needs independent quality measurement.",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

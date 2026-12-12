@@ -1,0 +1,490 @@
+{
+  "id": "coating_pipeline_pig_recovery_isolation_unload-af096f59d637",
+  "title": "水性涂料管线清管回收、双段卸压与取球复锁",
+  "family": "coating_pipeline_pig_recovery_isolation_unload",
+  "root_family": "coating_pipeline_pig_recovery_isolation_unload",
+  "cohort": "extended",
+  "domain": "process_manufacturing",
+  "regime": "cyclic",
+  "requirements": "水性涂料管线清管回收、双段卸压与取球复锁（流程工业，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：水性涂料单向清管回收：隔离产品供给、证明回收路径与端盖、关闭排气后供气、先离开发射位再到接收位、实阀断气、双压力卸压、隔离接收路径、实际开盖取球并复锁后完成。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "RecipeQualified": "BOOL",
+    "InstrumentHealthy": "BOOL",
+    "ReceiverCapacityOK": "BOOL",
+    "ProductSupplyClosed": "BOOL",
+    "LauncherLocked": "BOOL",
+    "ReceiverLocked": "BOOL",
+    "ReceiverOpen": "BOOL",
+    "AirOpen": "BOOL",
+    "AirClosed": "BOOL",
+    "VentOpen": "BOOL",
+    "VentClosed": "BOOL",
+    "RouteOpen": "BOOL",
+    "RouteClosed": "BOOL",
+    "PigHome": "BOOL",
+    "PigReceived": "BOOL",
+    "PigRemoved": "BOOL",
+    "LineBar": "REAL",
+    "ReceiverBar": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "RecoveryRouteCmd": "BOOL",
+    "AirCmd": "BOOL",
+    "VentCmd": "BOOL",
+    "ReceiverUnlockPermit": "BOOL",
+    "RecoveryComplete": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "coating_pipeline_pig_recovery_isolation_unload",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "RecipeQualified": "BOOL",
+      "InstrumentHealthy": "BOOL",
+      "ReceiverCapacityOK": "BOOL",
+      "ProductSupplyClosed": "BOOL",
+      "LauncherLocked": "BOOL",
+      "ReceiverLocked": "BOOL",
+      "ReceiverOpen": "BOOL",
+      "AirOpen": "BOOL",
+      "AirClosed": "BOOL",
+      "VentOpen": "BOOL",
+      "VentClosed": "BOOL",
+      "RouteOpen": "BOOL",
+      "RouteClosed": "BOOL",
+      "PigHome": "BOOL",
+      "PigReceived": "BOOL",
+      "PigRemoved": "BOOL",
+      "LineBar": "REAL",
+      "ReceiverBar": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "RecoveryRouteCmd": "BOOL",
+      "AirCmd": "BOOL",
+      "VentCmd": "BOOL",
+      "ReceiverUnlockPermit": "BOOL",
+      "RecoveryComplete": "BOOL"
+    },
+    "states": {
+      "0": {
+        "name": "等待已隔离的水性涂料清管事务，初始确认发射端有球、接收端无球",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and RecipeQualified and InstrumentHealthy and ReceiverCapacityOK and ProductSupplyClosed and LauncherLocked and ReceiverLocked and not ReceiverOpen and AirClosed and not AirOpen and VentOpen and not VentClosed and LineBar <= 0.1 and ReceiverBar <= 0.1 and RouteClosed and not RouteOpen and PigHome and not PigReceived and not PigRemoved",
+            "goto": 10,
+            "set": {
+              "Departed": "False",
+              "Arrived": "False",
+              "Vented": "False",
+              "Removed": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "建立产品回收接收路径",
+        "transitions": [
+          {
+            "if": "RouteOpen and not RouteClosed and ReceiverLocked and not ReceiverOpen and AirClosed and not AirOpen",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "关闭排气，确认回收路径与端盖锁定后才能供气",
+        "transitions": [
+          {
+            "if": "VentClosed and not VentOpen and RouteOpen and not RouteClosed and ReceiverLocked and not ReceiverOpen and AirClosed and not AirOpen and PigHome and not PigReceived",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "受调压供气，等待实际阀位与驱动压力",
+        "transitions": [
+          {
+            "if": "AirOpen and not AirClosed and LineBar >= 2.0 and LineBar <= 3.5",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "确认清管器离开发射位置，不能直接使用到达信号跳过出发",
+        "transitions": [
+          {
+            "if": "not PigHome and not PigReceived",
+            "goto": 50,
+            "set": {
+              "Departed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "保持封闭回收通路，等待实际清管器到达",
+        "transitions": [
+          {
+            "if": "PigReceived and not PigHome and not PigRemoved",
+            "goto": 60,
+            "set": {
+              "Arrived": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "关闭供气，必须等待供气阀实际关闭",
+        "transitions": [
+          {
+            "if": "AirClosed and not AirOpen",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "打开受控排气，分别确认线路和接收腔卸压",
+        "transitions": [
+          {
+            "if": "AirClosed and not AirOpen and VentOpen and not VentClosed and LineBar <= 0.1 and ReceiverBar <= 0.1 and PigReceived and not PigRemoved",
+            "goto": 75,
+            "set": {
+              "Vented": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "卸压后隔离产品接收路径，再允许接收站操作",
+        "transitions": [
+          {
+            "if": "RouteClosed and not RouteOpen and AirClosed and not AirOpen and VentOpen and not VentClosed and LineBar <= 0.1 and ReceiverBar <= 0.1 and PigReceived and not PigRemoved",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "仅在双压力和阀位确认下给出开盖许可，先观察实际打开",
+        "transitions": [
+          {
+            "if": "ReceiverOpen and not ReceiverLocked and not PigRemoved",
+            "goto": 82,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "82": {
+        "name": "保持隔离卸压，等待本次清管器取出并确认接收位置清空",
+        "transitions": [
+          {
+            "if": "PigRemoved and not PigReceived",
+            "goto": 85,
+            "set": {
+              "Removed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "182"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "撤销打开许可，等待接收端重新关闭锁定",
+        "transitions": [
+          {
+            "if": "ReceiverLocked and not ReceiverOpen and AirClosed and not AirOpen and VentOpen and not VentClosed and LineBar <= 0.1 and ReceiverBar <= 0.1 and RouteClosed and not RouteOpen",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "回收事务完成；下一事务仍要求清管器重新装入发射端",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "RecoveryRouteCmd": "State in (10,20,30,40,50,60,70)",
+      "AirCmd": "State in (30,40,50)",
+      "VentCmd": "State in (0,70,75,80,82,85,90,999)",
+      "ReceiverUnlockPermit": "State in (80,82)",
+      "RecoveryComplete": "State == 90"
+    },
+    "initial_latches": {
+      "Departed": false,
+      "Arrived": false,
+      "Vented": false,
+      "Removed": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent enclosure and pressure protection unavailable"
+      },
+      {
+        "if": "StopCmd and State not in (0,90)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (LineBar == LineBar and LineBar <= 3.4028234663852886e38 and LineBar >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "LineBar is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ReceiverBar == ReceiverBar and ReceiverBar <= 3.4028234663852886e38 and ReceiverBar >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ReceiverBar is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "State != 0 and not (RecipeQualified and InstrumentHealthy and ReceiverCapacityOK and ProductSupplyClosed and LauncherLocked)",
+        "code": 5,
+        "meaning": "product source, receiver or launch enclosure permission lost"
+      },
+      {
+        "if": "(AirOpen and AirClosed) or (VentOpen and VentClosed) or (RouteOpen and RouteClosed) or (ReceiverOpen and ReceiverLocked) or (PigHome and PigReceived)",
+        "code": 6,
+        "meaning": "contradictory valve, enclosure or pig feedback"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60,70,75,90) and not (ReceiverLocked and not ReceiverOpen)",
+        "code": 7,
+        "meaning": "receiver enclosure opened without unloading phase"
+      },
+      {
+        "if": "State in (30,40,50) and not (VentClosed and not VentOpen and RouteOpen and not RouteClosed)",
+        "code": 8,
+        "meaning": "propellant containment or recovery path lost"
+      },
+      {
+        "if": "State in (20,30,40,50,60,70) and not (RouteOpen and not RouteClosed)",
+        "code": 9,
+        "meaning": "recovery path not proven"
+      },
+      {
+        "if": "State in (40,50) and (not AirOpen or AirClosed or LineBar < 2.0)",
+        "code": 10,
+        "meaning": "propellant delivery lost"
+      },
+      {
+        "if": "State in (10,20,30,40) and PigReceived",
+        "code": 11,
+        "meaning": "arrival reported before observed departure"
+      },
+      {
+        "if": "State in (75,80,82,85,90) and not (AirClosed and not AirOpen and VentOpen and not VentClosed and LineBar <= 0.1 and ReceiverBar <= 0.1)",
+        "code": 12,
+        "meaning": "pressure or propellant isolation lost after vent proof"
+      },
+      {
+        "if": "State in (80,82,85,90) and not (RouteClosed and not RouteOpen)",
+        "code": 13,
+        "meaning": "product route reopened during access"
+      },
+      {
+        "if": "State in (60,70,75,80) and PigRemoved",
+        "code": 14,
+        "meaning": "stale removal status before access"
+      },
+      {
+        "if": "LineBar < 0.0 or LineBar > 4.5 or ReceiverBar < 0.0 or ReceiverBar > 4.5",
+        "code": 15,
+        "meaning": "pressure outside declared pilot envelope"
+      }
+    ],
+    "reset_guard": "(SafetyOK and InstrumentHealthy and ProductSupplyClosed and LauncherLocked and ReceiverLocked and not ReceiverOpen and AirClosed and not AirOpen and VentOpen and not VentClosed and LineBar <= 0.1 and ReceiverBar <= 0.1 and RouteClosed and not RouteOpen) and (LineBar == LineBar and LineBar <= 3.4028234663852886e38 and LineBar >= -3.4028234663852886e38) and (ReceiverBar == ReceiverBar and ReceiverBar <= 3.4028234663852886e38 and ReceiverBar >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (50, 60, 70, 75, 80, 82, 85, 90) or Departed",
+      "State not in (60, 70, 75, 80, 82, 85, 90) or Arrived",
+      "State not in (75, 80, 82, 85, 90) or Vented",
+      "State not in (85, 90) or Removed"
+    ],
+    "invariants": [
+      "not AirCmd or (RecipeQualified and InstrumentHealthy and ReceiverCapacityOK and ProductSupplyClosed and LauncherLocked and ReceiverLocked and not ReceiverOpen and VentClosed and not VentOpen and RouteOpen and not RouteClosed)",
+      "not ReceiverUnlockPermit or (Departed and Arrived and Vented and RecipeQualified and InstrumentHealthy and ReceiverCapacityOK and ProductSupplyClosed and LauncherLocked and AirClosed and not AirOpen and VentOpen and not VentClosed and LineBar <= 0.1 and ReceiverBar <= 0.1 and RouteClosed and not RouteOpen)",
+      "not RecoveryComplete or (Departed and Arrived and Vented and Removed and ReceiverLocked and not ReceiverOpen and AirClosed and not AirOpen and VentOpen and not VentClosed and LineBar <= 0.1 and ReceiverBar <= 0.1 and RouteClosed and not RouteOpen)",
+      "not AirCmd or not VentCmd",
+      "not Fault or (not AirCmd and not ReceiverUnlockPermit and not RecoveryComplete)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 60000,
+      "propellant_min_bar": 2.0,
+      "propellant_nominal_bar": 2.5,
+      "maximum_bar": 4.5,
+      "access_max_bar": 0.1
+    },
+    "mechanism": "水性涂料单向清管回收：隔离产品供给、证明回收路径与端盖、关闭排气后供气、先离开发射位再到接收位、实阀断气、双压力卸压、隔离接收路径、实际开盖取球并复锁后完成。",
+    "sources": [
+      "https://www.hps-pigging.com/key-components-of-a-pigging-system/",
+      "https://www.hps-pigging.com/key-questions-and-answers-about-pigging-launch-and-receive-stations/",
+      "https://www.hps-pigging.com/pigging-system-safety/"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived supervisory engineering contract; not OEM control software",
+    "sources": [
+      "https://www.hps-pigging.com/key-components-of-a-pigging-system/",
+      "https://www.hps-pigging.com/key-questions-and-answers-about-pigging-launch-and-receive-stations/",
+      "https://www.hps-pigging.com/pigging-system-safety/"
+    ],
+    "source_supported_mechanism": [
+      "HPS describes product recovery with a driven pipeline pig, launch/receive stations, valves and detector signals to the PLC; paints and coatings are application examples.",
+      "HPS identifies reliable detection and appropriate venting/depressurisation as essential process design concerns."
+    ],
+    "engineering_additions": [
+      "Single-direction pilot recovery of nonflammable water-based coating with a manually serviced receiver. The IO layout, isolation sequence, dual pressure channels and cap interlocks are local integration assumptions, not an HPS design.",
+      "Qualified independent mechanical/pressure safeguards, regulated air, retained closures, adequate capture/vent paths and valid instruments are assumed. This supervisory proof does not certify personnel safety, blocked-pressure pockets, pipe strength or valve leakage.",
+      "2.5bar nominal propulsion,2bar minimum,4.5bar envelope,0.1bar access indication and60s phase deadlines are explicit pilot assumptions requiring equipment qualification; the test tape contains a20s transit observation rather than a physical trajectory model.",
+      "Reset from a fault requires isolation and locked covers; a new start additionally requires the pig at the launcher. No automatic reversal or retry is defined.",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

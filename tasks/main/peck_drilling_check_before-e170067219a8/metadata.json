@@ -1,0 +1,41 @@
+{
+  "id": "peck_drilling_check_before-e170067219a8",
+  "title": "全退排屑深孔钻削：开工前检查",
+  "family": "peck_drilling_check_before",
+  "root_family": "peck_drilling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "upgrade_15_child"
+  ],
+  "metrics": {
+    "loc_noncomment": 328,
+    "function_blocks": 2,
+    "declared_states": 16,
+    "declared_transitions": 34,
+    "sustained_states": 0,
+    "retained_process_latches": 5,
+    "input_scalars": 24,
+    "real_inputs": 2,
+    "output_scalars": 20,
+    "global_fault_guards": 25
+  },
+  "verification_counts": {
+    "functional_scenarios": 32,
+    "functional_scans": 1341,
+    "lean_trace_theorems": 40,
+    "lean_safety_theorems": 20,
+    "lean_projection_theorems": 34,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 17
+  },
+  "sha256": {
+    "contract.json": "04a5983c080b10b0233e4abaceb1f572aeaa8854baeaf62358258858bc08034b",
+    "reference.st": "c28d8e698a8ac557b53da2f4682ec8479cd4d323e9fa18ccbe04333375673ea5",
+    "vectors.txt.gz": "115b8964b7ea61ea340c3fe40ec45fd466c910f4ea5fe470ca6739cc1959da1b",
+    "model.smv": "0a80c6f8af6353d09f11a793114eb701fc33f33f9de1eb54b8bffd289d20af7c"
+  }
+}

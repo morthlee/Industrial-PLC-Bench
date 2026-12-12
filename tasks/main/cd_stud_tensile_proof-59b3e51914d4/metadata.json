@@ -1,0 +1,40 @@
+{
+  "id": "cd_stud_tensile_proof-59b3e51914d4",
+  "title": "电容放电螺柱焊后规定轴向载荷试验",
+  "family": "cd_stud_tensile_proof",
+  "root_family": "contact_capacitor_discharge_stud_weld",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 674,
+    "function_blocks": 2,
+    "declared_states": 22,
+    "declared_transitions": 49,
+    "sustained_states": 0,
+    "retained_process_latches": 25,
+    "input_scalars": 76,
+    "real_inputs": 11,
+    "output_scalars": 31,
+    "global_fault_guards": 46
+  },
+  "verification_counts": {
+    "functional_scenarios": 137,
+    "functional_scans": 9271,
+    "lean_trace_theorems": 71,
+    "lean_safety_theorems": 36,
+    "lean_projection_theorems": 62,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 33
+  },
+  "sha256": {
+    "contract.json": "f33b9662ea6818a59ae15588f61a71d34b4c9944dd108a8f36e1fda49a84f628",
+    "reference.st": "fe2901172396daeb65c04ddd69b6fe58c4f91124685919c46ce99b062c0e3c07",
+    "vectors.txt.gz": "9a90753fee8158c5543433d7a19cabb772e073f7d98ec378d2166927d87ff317",
+    "model.smv": "4a1deb2c8c978f49c94a1a6534c9d6680ceaef85ae9abd187d7fa1068f2ab4c5"
+  }
+}

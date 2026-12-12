@@ -1,0 +1,43 @@
+{
+  "id": "pallet_seat_clamping-01f5f6473b47",
+  "title": "托盘吹扫落座与弹簧夹紧机器人交接",
+  "family": "pallet_seat_clamping",
+  "root_family": "pallet_seat_clamping",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "heldout_10"
+  ],
+  "metrics": {
+    "loc_noncomment": 235,
+    "function_blocks": 2,
+    "declared_states": 9,
+    "declared_transitions": 16,
+    "sustained_states": 0,
+    "retained_process_latches": 3,
+    "input_scalars": 21,
+    "real_inputs": 3,
+    "output_scalars": 13,
+    "global_fault_guards": 22
+  },
+  "verification_counts": {
+    "functional_scenarios": 29,
+    "functional_scans": 1089,
+    "lean_trace_theorems": 31,
+    "lean_safety_theorems": 17,
+    "lean_projection_theorems": 22,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 14
+  },
+  "sha256": {
+    "contract.json": "a9c7d4cb4c66d369d91d6f024478ef73d0ea6e0c05348e20474a714f0013a72e",
+    "reference.st": "1c1e3d8f7ea7f202c16fe4ba0da8127e7641de45ac61bb9e500f61cd223df8ec",
+    "vectors.txt.gz": "dad29d40f6f80de6a5f2fce23d4ac37d26ae2934a8e8fcfbc37d757648e83d74",
+    "model.smv": "e7d2c120002d9e8ebe2e9b6c0ba4ea3fc96b3ed169eac2d8479f2b67ca7db41a",
+    "public_spec.md": "0fd9895748e0b9c5e6bf1b17d73b372e715d6df1adcc7e72cb4d552fb3fcfb7c"
+  }
+}

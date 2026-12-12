@@ -1,0 +1,872 @@
+{
+  "id": "batch_vibratory_deburr_separation-3306f30a3d3a",
+  "title": "批量湿式振动去毛刺及受控工件磨料筛分",
+  "family": "batch_vibratory_deburr_separation",
+  "root_family": "batch_vibratory_deburr_separation",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "批量湿式振动去毛刺及受控工件磨料筛分（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：十件机加工小支架湿式振动去毛刺：核对磨料/筛网及批次→锁定收料箱→水与助剂→新加工事务→实际振动及完整时间覆盖→实际停机断水→记录判定→清记录→停机开筛分翻板→独立较低转速筛分→槽中无件/筛面清空/磨料保留/收料数核对→实际停机→清记录关翻板→释放收料箱。过程NOK仍受控筛分后隔离；不得自动追加加工。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "BatchQualified": "BOOL",
+    "MediaQualified": "BOOL",
+    "ScreenQualified": "BOOL",
+    "GuardLocked": "BOOL",
+    "BinDocked": "BOOL",
+    "BinIdentityOK": "BOOL",
+    "FlapOpen": "BOOL",
+    "FlapClosed": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "BowlStopped": "BOOL",
+    "WaterReady": "BOOL",
+    "CompoundValid": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "RecordAccepted": "BOOL",
+    "CoverageComplete": "BOOL",
+    "SepReady": "BOOL",
+    "SepBusy": "BOOL",
+    "SepDone": "BOOL",
+    "SepAlarm": "BOOL",
+    "SepRecordComplete": "BOOL",
+    "BowlPartsAbsent": "BOOL",
+    "ScreenEmpty": "BOOL",
+    "MediaRetained": "BOOL",
+    "HandlingPermission": "BOOL",
+    "WaterLpm": "REAL",
+    "CompoundPct": "REAL",
+    "MotorRpm": "REAL",
+    "AmplitudeMm": "REAL",
+    "RecordDurationSec": "REAL",
+    "RecordMinAmplitudeMm": "REAL",
+    "RecordMaxAmplitudeMm": "REAL",
+    "ResultRecipe": "DINT",
+    "SepRecipe": "DINT",
+    "BinCount": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "WaterDemand": "BOOL",
+    "FinishRunPermit": "BOOL",
+    "SepRunPermit": "BOOL",
+    "MotorStopRequest": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "FlapOpenCmd": "BOOL",
+    "FlapCloseCmd": "BOOL",
+    "SepExecute": "BOOL",
+    "SepAck": "BOOL",
+    "SepAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedRecipe": "DINT",
+    "SepRequestedRecipe": "DINT"
+  },
+  "industrial_contract": {
+    "family": "batch_vibratory_deburr_separation",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "BatchQualified": "BOOL",
+      "MediaQualified": "BOOL",
+      "ScreenQualified": "BOOL",
+      "GuardLocked": "BOOL",
+      "BinDocked": "BOOL",
+      "BinIdentityOK": "BOOL",
+      "FlapOpen": "BOOL",
+      "FlapClosed": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "BowlStopped": "BOOL",
+      "WaterReady": "BOOL",
+      "CompoundValid": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "RecordAccepted": "BOOL",
+      "CoverageComplete": "BOOL",
+      "SepReady": "BOOL",
+      "SepBusy": "BOOL",
+      "SepDone": "BOOL",
+      "SepAlarm": "BOOL",
+      "SepRecordComplete": "BOOL",
+      "BowlPartsAbsent": "BOOL",
+      "ScreenEmpty": "BOOL",
+      "MediaRetained": "BOOL",
+      "HandlingPermission": "BOOL",
+      "WaterLpm": "REAL",
+      "CompoundPct": "REAL",
+      "MotorRpm": "REAL",
+      "AmplitudeMm": "REAL",
+      "RecordDurationSec": "REAL",
+      "RecordMinAmplitudeMm": "REAL",
+      "RecordMaxAmplitudeMm": "REAL",
+      "ResultRecipe": "DINT",
+      "SepRecipe": "DINT",
+      "BinCount": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "WaterDemand": "BOOL",
+      "FinishRunPermit": "BOOL",
+      "SepRunPermit": "BOOL",
+      "MotorStopRequest": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "FlapOpenCmd": "BOOL",
+      "FlapCloseCmd": "BOOL",
+      "SepExecute": "BOOL",
+      "SepAck": "BOOL",
+      "SepAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedRecipe": "DINT",
+      "SepRequestedRecipe": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "核对已装料批次、磨料/筛网适配及锁定收料箱身份",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and BatchQualified and MediaQualified and ScreenQualified and GuardLocked and BinDocked and BinIdentityOK and ClampOpen and not ClampClosed and FlapClosed and not FlapOpen and BowlStopped and MotorRpm <= 1.0 and WaterLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and SepReady and not SepBusy and not SepDone and not BowlPartsAbsent and BinCount == 0",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "LiquidEstablished": "False",
+              "Started": "False",
+              "VibrationSeen": "False",
+              "Finished": "False",
+              "StoppedSeen": "False",
+              "RecordSeen": "False",
+              "ProcessGood": "False",
+              "RecordCleared": "False",
+              "FlapOpened": "False",
+              "SeparationStarted": "False",
+              "SeparationMotion": "False",
+              "Accounted": "False",
+              "SeparationStopped": "False",
+              "SeparationCleared": "False",
+              "FlapShut": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "锁定收料箱，夹紧反馈指收料箱机械锁而非槽中散件",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 15,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "建立实际水量和研磨助剂浓度",
+        "transitions": [
+          {
+            "if": "WaterReady and CompoundValid and WaterLpm >= 0.4 and WaterLpm <= 0.8 and CompoundPct >= 2.0 and CompoundPct <= 4.0",
+            "goto": 20,
+            "set": {
+              "LiquidEstablished": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "一次新鲜合格配方加工事务",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 25,
+            "set": {
+              "Started": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "实际振动转速及振幅建立",
+        "transitions": [
+          {
+            "if": "not BowlStopped and MotorRpm >= 1200.0 and MotorRpm <= 1500.0 and AmplitudeMm >= 2.0 and AmplitudeMm <= 4.0",
+            "goto": 30,
+            "set": {
+              "VibrationSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "完成规定湿式加工时间及覆盖，事务结束不代表电机停止",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 35,
+            "set": {
+              "Finished": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 130000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "先实际停振并关闭供水",
+        "transitions": [
+          {
+            "if": "BowlStopped and MotorRpm <= 1.0 and WaterLpm <= 0.1",
+            "goto": 40,
+            "set": {
+              "StoppedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "核对新鲜完整过程记录，NOK仍受控筛分并隔离",
+        "transitions": [
+          {
+            "if": "RecordAccepted and RecordDurationSec >= 120.0 and RecordDurationSec <= 130.0 and RecordMinAmplitudeMm >= 2.0 and RecordMaxAmplitudeMm <= 4.0",
+            "goto": 45,
+            "set": {
+              "RecordSeen": "True",
+              "ProcessGood": "True"
+            }
+          },
+          {
+            "if": "True",
+            "goto": 45,
+            "set": {
+              "RecordSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "清除加工记录",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 50,
+            "set": {
+              "RecordCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "实际停机后打开筛分翻板",
+        "transitions": [
+          {
+            "if": "FlapOpen and not FlapClosed",
+            "goto": 55,
+            "set": {
+              "FlapOpened": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "独立新鲜筛分事务",
+        "transitions": [
+          {
+            "if": "SepBusy",
+            "goto": 58,
+            "set": {
+              "SeparationStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "58": {
+        "name": "建立较低筛分转速",
+        "transitions": [
+          {
+            "if": "not BowlStopped and MotorRpm >= 800.0 and MotorRpm <= 1000.0",
+            "goto": 60,
+            "set": {
+              "SeparationMotion": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "158"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "核对槽中无遗留、筛面清空、磨料保留和十件入箱",
+        "transitions": [
+          {
+            "if": "SepDone and not SepBusy and BowlPartsAbsent and ScreenEmpty and MediaRetained and BinCount == 10",
+            "goto": 65,
+            "set": {
+              "Accounted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 15000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "筛分完成后等待实际停振",
+        "transitions": [
+          {
+            "if": "BowlStopped and MotorRpm <= 1.0",
+            "goto": 70,
+            "set": {
+              "SeparationStopped": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "清除筛分记录，完成握手",
+        "transitions": [
+          {
+            "if": "SepReady and not SepBusy and not SepDone",
+            "goto": 75,
+            "set": {
+              "SeparationCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "停机后关闭筛分翻板",
+        "transitions": [
+          {
+            "if": "FlapClosed and not FlapOpen",
+            "goto": 80,
+            "set": {
+              "FlapShut": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "所有物料去向及机械状态确认后释放收料箱",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and ProcessGood and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "过程及收料合格；毛刺尺寸/残留磨料由后续独立检验确认",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "批次隔离，不自动追加加工或重筛分",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (15, 20, 25, 30, 35, 40, 45, 50, 55, 58, 60, 65, 70, 75, 10) or (State == 999 and Retained and not ClampOpen)",
+      "ClampOpenCmd": "State == 80 and BowlStopped and MotorRpm <= 1.0 and WaterLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and SepReady and not SepBusy and not SepDone and FlapClosed and not FlapOpen and BowlPartsAbsent and ScreenEmpty and MediaRetained and BinCount == 10 and HandlingPermission",
+      "WaterDemand": "State in (15,20,25,30)",
+      "FinishRunPermit": "State in (25,30) and WorkpiecePresent and ClampClosed and not ClampOpen and BatchQualified and MediaQualified and ScreenQualified and GuardLocked and BinDocked and BinIdentityOK and FlapClosed and not FlapOpen and WaterReady and CompoundValid and WaterLpm >= 0.4 and WaterLpm <= 0.8 and CompoundPct >= 2.0 and CompoundPct <= 4.0",
+      "SepRunPermit": "State in (58,60) and WorkpiecePresent and ClampClosed and not ClampOpen and BatchQualified and MediaQualified and ScreenQualified and GuardLocked and BinDocked and BinIdentityOK and FlapOpen and not FlapClosed and WaterLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone",
+      "MotorStopRequest": "State not in (25,30,58,60)",
+      "UnitExecute": "State == 20 and UnitReady and not UnitBusy and not UnitDone and WorkpiecePresent and ClampClosed and not ClampOpen and BatchQualified and MediaQualified and ScreenQualified and GuardLocked and BinDocked and BinIdentityOK and BowlStopped and MotorRpm <= 1.0 and FlapClosed and not FlapOpen and WaterReady and CompoundValid and WaterLpm >= 0.4 and WaterLpm <= 0.8 and CompoundPct >= 2.0 and CompoundPct <= 4.0 and SepReady and not SepBusy and not SepDone",
+      "UnitAck": "State == 45",
+      "UnitAbort": "State == 999",
+      "FlapOpenCmd": "State == 50 and WorkpiecePresent and ClampClosed and not ClampOpen and BowlStopped and MotorRpm <= 1.0 and WaterLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and SepReady and not SepBusy and not SepDone",
+      "FlapCloseCmd": "State == 75 and WorkpiecePresent and ClampClosed and not ClampOpen and BowlStopped and MotorRpm <= 1.0 and WaterLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and SepReady and not SepBusy and not SepDone and BowlPartsAbsent and ScreenEmpty and MediaRetained and BinCount == 10",
+      "SepExecute": "State == 55 and WorkpiecePresent and ClampClosed and not ClampOpen and BatchQualified and MediaQualified and ScreenQualified and GuardLocked and BinDocked and BinIdentityOK and BowlStopped and MotorRpm <= 1.0 and WaterLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and SepReady and not SepBusy and not SepDone and FlapOpen and not FlapClosed",
+      "SepAck": "State == 70",
+      "SepAbort": "State == 999",
+      "RequestedRecipe": "92",
+      "SepRequestedRecipe": "93",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and Started)",
+      "UnloadPermit": "State in (90,91) and BowlStopped and MotorRpm <= 1.0 and WaterLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and SepReady and not SepBusy and not SepDone and FlapClosed and not FlapOpen and BowlPartsAbsent and ScreenEmpty and MediaRetained and BinCount == 10 and ClampOpen and not ClampClosed and HandlingPermission"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "LiquidEstablished": false,
+      "Started": false,
+      "VibrationSeen": false,
+      "Finished": false,
+      "StoppedSeen": false,
+      "RecordSeen": false,
+      "ProcessGood": false,
+      "RecordCleared": false,
+      "FlapOpened": false,
+      "SeparationStarted": false,
+      "SeparationMotion": false,
+      "Accounted": false,
+      "SeparationStopped": false,
+      "SeparationCleared": false,
+      "FlapShut": false,
+      "RejectLatched": false
+    },
+    "proof_invariants": [
+      "State not in (15, 20, 25, 30, 35, 40, 45, 50, 55, 58, 60, 65, 70, 75, 80) or Retained",
+      "State not in (10,) or not Retained",
+      "State not in (20, 25, 30, 35, 40, 45, 50, 55, 58, 60, 65, 70, 75, 80) or LiquidEstablished",
+      "State not in (10, 15) or not LiquidEstablished",
+      "State not in (25, 30, 35, 40, 45, 50, 55, 58, 60, 65, 70, 75, 80) or Started",
+      "State not in (10, 15, 20) or not Started",
+      "State not in (30, 35, 40, 45, 50, 55, 58, 60, 65, 70, 75, 80) or VibrationSeen",
+      "State not in (10, 15, 20, 25) or not VibrationSeen",
+      "State not in (35, 40, 45, 50, 55, 58, 60, 65, 70, 75, 80) or Finished",
+      "State not in (10, 15, 20, 25, 30) or not Finished",
+      "State not in (40, 45, 50, 55, 58, 60, 65, 70, 75, 80) or StoppedSeen",
+      "State not in (10, 15, 20, 25, 30, 35) or not StoppedSeen",
+      "State not in (45, 50, 55, 58, 60, 65, 70, 75, 80) or RecordSeen",
+      "State not in (10, 15, 20, 25, 30, 35, 40) or not RecordSeen",
+      "State not in (50, 55, 58, 60, 65, 70, 75, 80) or RecordCleared",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45) or not RecordCleared",
+      "State not in (55, 58, 60, 65, 70, 75, 80) or FlapOpened",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50) or not FlapOpened",
+      "State not in (58, 60, 65, 70, 75, 80) or SeparationStarted",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55) or not SeparationStarted",
+      "State not in (60, 65, 70, 75, 80) or SeparationMotion",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 58) or not SeparationMotion",
+      "State not in (65, 70, 75, 80) or Accounted",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 58, 60) or not Accounted",
+      "State not in (70, 75, 80) or SeparationStopped",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 58, 60, 65) or not SeparationStopped",
+      "State not in (75, 80) or SeparationCleared",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 58, 60, 65, 70) or not SeparationCleared",
+      "State not in (80,) or FlapShut",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 58, 60, 65, 70, 75) or not FlapShut",
+      "State not in (10,15,20,25,30,35,40) or (not ProcessGood and not RejectLatched)",
+      "State not in (45,50,55,58,60,65,70,75,80) or (ProcessGood or RejectLatched)",
+      "not (ProcessGood and RejectLatched)",
+      "State not in (90,91) or not Retained",
+      "State != 90 or (ProcessGood and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State not in (90,91) or (LiquidEstablished and Started and VibrationSeen and Finished and StoppedSeen and RecordSeen and RecordCleared and FlapOpened and SeparationStarted and SeparationMotion and Accounted and SeparationStopped and SeparationCleared and FlapShut)"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent protection lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "scan period invalid"
+      },
+      {
+        "if": "not (WaterLpm == WaterLpm and WaterLpm <= 3.4028234663852886e38 and WaterLpm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "WaterLpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CompoundPct == CompoundPct and CompoundPct <= 3.4028234663852886e38 and CompoundPct >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "CompoundPct is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MotorRpm == MotorRpm and MotorRpm <= 3.4028234663852886e38 and MotorRpm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "MotorRpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (AmplitudeMm == AmplitudeMm and AmplitudeMm <= 3.4028234663852886e38 and AmplitudeMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "AmplitudeMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordDurationSec == RecordDurationSec and RecordDurationSec <= 3.4028234663852886e38 and RecordDurationSec >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "RecordDurationSec is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMinAmplitudeMm == RecordMinAmplitudeMm and RecordMinAmplitudeMm <= 3.4028234663852886e38 and RecordMinAmplitudeMm >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "RecordMinAmplitudeMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMaxAmplitudeMm == RecordMaxAmplitudeMm and RecordMaxAmplitudeMm <= 3.4028234663852886e38 and RecordMaxAmplitudeMm >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "RecordMaxAmplitudeMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm or UnitAlarm or SepAlarm",
+        "code": 5,
+        "meaning": "controller unavailable"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or FlapOpen and FlapClosed or UnitBusy and UnitDone or SepBusy and SepDone",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 58, 60, 65, 70, 75, 80) and (not WorkpiecePresent or not (BatchQualified and MediaQualified and ScreenQualified and GuardLocked and BinDocked and BinIdentityOK))",
+        "code": 7,
+        "meaning": "batch setup lost"
+      },
+      {
+        "if": "State in (15, 20, 25, 30, 35, 40, 45, 50, 55, 58, 60, 65, 70, 75) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "receiving bin lock lost"
+      },
+      {
+        "if": "State in (20,25,30) and not (WaterReady and CompoundValid and WaterLpm >= 0.4 and WaterLpm <= 0.8 and CompoundPct >= 2.0 and CompoundPct <= 4.0)",
+        "code": 9,
+        "meaning": "water or compound lost"
+      },
+      {
+        "if": "State == 30 and not (not BowlStopped and MotorRpm >= 1200.0 and MotorRpm <= 1500.0 and AmplitudeMm >= 2.0 and AmplitudeMm <= 4.0)",
+        "code": 10,
+        "meaning": "qualified vibration lost"
+      },
+      {
+        "if": "State == 60 and not (not BowlStopped and MotorRpm >= 800.0 and MotorRpm <= 1000.0)",
+        "code": 11,
+        "meaning": "separation speed lost"
+      },
+      {
+        "if": "State in (10,15,20,25,30,35,40,45,80) and not (FlapClosed and not FlapOpen)",
+        "code": 12,
+        "meaning": "flap unexpectedly open"
+      },
+      {
+        "if": "State in (55,58,60,65,70) and not (FlapOpen and not FlapClosed)",
+        "code": 13,
+        "meaning": "separation path lost"
+      },
+      {
+        "if": "State in (10,15,20,40,45,50,55,70,75,80) and not (BowlStopped and MotorRpm <= 1.0)",
+        "code": 14,
+        "meaning": "unexpected vibration"
+      },
+      {
+        "if": "State in (40,45,50,55,58,60,65,70,75,80) and not (WaterLpm <= 0.1)",
+        "code": 15,
+        "meaning": "water remains after shutdown"
+      },
+      {
+        "if": "State in (10,15,20) and UnitDone",
+        "code": 16,
+        "meaning": "stale process record"
+      },
+      {
+        "if": "State in (25,30) and not (UnitBusy or UnitDone)",
+        "code": 17,
+        "meaning": "process transaction lost"
+      },
+      {
+        "if": "State in (35,40) and (not UnitDone or UnitBusy)",
+        "code": 18,
+        "meaning": "process record lost"
+      },
+      {
+        "if": "State == 40 and (not RecordComplete or not CoverageComplete or ResultRecipe != 92 or RecordMinAmplitudeMm > RecordMaxAmplitudeMm)",
+        "code": 19,
+        "meaning": "incomplete, contradictory or wrong process record"
+      },
+      {
+        "if": "State in (10,15,20,25,30,35,40,45,50,55) and SepDone",
+        "code": 20,
+        "meaning": "stale separation record"
+      },
+      {
+        "if": "State in (58,60) and not (SepBusy or SepDone)",
+        "code": 21,
+        "meaning": "separation transaction lost"
+      },
+      {
+        "if": "State in (60,65,70) and SepDone and (not SepRecordComplete or SepRecipe != 93 or not (BowlPartsAbsent and ScreenEmpty and MediaRetained and BinCount == 10))",
+        "code": 22,
+        "meaning": "missing parts or invalid separation evidence"
+      },
+      {
+        "if": "State in (65,70,75,80) and not (BowlPartsAbsent and ScreenEmpty and MediaRetained and BinCount == 10)",
+        "code": 23,
+        "meaning": "batch accounting lost after separation"
+      },
+      {
+        "if": "WaterLpm < 0.0 or WaterLpm > 2.0 or CompoundPct < 0.0 or CompoundPct > 10.0 or MotorRpm < 0.0 or MotorRpm > 2000.0 or AmplitudeMm < 0.0 or AmplitudeMm > 10.0 or RecordDurationSec < 0.0 or RecordDurationSec > 1000.0 or RecordMinAmplitudeMm < 0.0 or RecordMinAmplitudeMm > 10.0 or RecordMaxAmplitudeMm < 0.0 or RecordMaxAmplitudeMm > 10.0 or BinCount < 0 or BinCount > 20",
+        "code": 24,
+        "meaning": "invalid engineering range"
+      }
+    ],
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and not UnitAlarm and not SepAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and BowlStopped and MotorRpm <= 1.0 and WaterLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and SepReady and not SepBusy and not SepDone and FlapClosed and not FlapOpen) and (WaterLpm == WaterLpm and WaterLpm <= 3.4028234663852886e38 and WaterLpm >= -3.4028234663852886e38) and (CompoundPct == CompoundPct and CompoundPct <= 3.4028234663852886e38 and CompoundPct >= -3.4028234663852886e38) and (MotorRpm == MotorRpm and MotorRpm <= 3.4028234663852886e38 and MotorRpm >= -3.4028234663852886e38) and (AmplitudeMm == AmplitudeMm and AmplitudeMm <= 3.4028234663852886e38 and AmplitudeMm >= -3.4028234663852886e38) and (RecordDurationSec == RecordDurationSec and RecordDurationSec <= 3.4028234663852886e38 and RecordDurationSec >= -3.4028234663852886e38) and (RecordMinAmplitudeMm == RecordMinAmplitudeMm and RecordMinAmplitudeMm <= 3.4028234663852886e38 and RecordMinAmplitudeMm >= -3.4028234663852886e38) and (RecordMaxAmplitudeMm == RecordMaxAmplitudeMm and RecordMaxAmplitudeMm <= 3.4028234663852886e38 and RecordMaxAmplitudeMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (FinishRunPermit and SepRunPermit)",
+      "not (MotorStopRequest and (FinishRunPermit or SepRunPermit))",
+      "not FinishRunPermit or (Started and LiquidEstablished and WorkpiecePresent and ClampClosed and not ClampOpen and WaterReady and CompoundValid and WaterLpm >= 0.4 and WaterLpm <= 0.8 and CompoundPct >= 2.0 and CompoundPct <= 4.0 and FlapClosed and not FlapOpen)",
+      "not FlapOpenCmd or (Finished and StoppedSeen and RecordCleared and BowlStopped and MotorRpm <= 1.0 and WaterLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and SepReady and not SepBusy and not SepDone)",
+      "not SepExecute or (RecordSeen and RecordCleared and FlapOpened and BowlStopped and MotorRpm <= 1.0 and WaterLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and SepReady and not SepBusy and not SepDone and WorkpiecePresent and ClampClosed and not ClampOpen)",
+      "not ClampOpenCmd or (Accounted and SeparationStopped and SeparationCleared and FlapShut and BowlStopped and MotorRpm <= 1.0 and WaterLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and SepReady and not SepBusy and not SepDone and BowlPartsAbsent and ScreenEmpty and MediaRetained and BinCount == 10)",
+      "not QualityOK or (ProcessGood and LiquidEstablished and Started and VibrationSeen and Finished and StoppedSeen and RecordSeen and RecordCleared and FlapOpened and SeparationStarted and SeparationMotion and Accounted and SeparationStopped and SeparationCleared and FlapShut)",
+      "not Fault or (MotorStopRequest and UnitAbort and SepAbort and not WaterDemand and not FinishRunPermit and not SepRunPermit and not FlapOpenCmd and not ClampOpenCmd)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd"
+    ],
+    "sources": [
+      "https://www.rosler.com/en/blog/detail/2022/07/06/mass-finishing-work-piece-handling-series-part-1-selecting-the-best-work-piece-media-separation-method",
+      "https://www.spaleck.com/en/solutions/surface-finishing-technology/vibration-systems/roundtub-vibrators/"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 130000,
+      "batch_parts": 10,
+      "process_duration_sec": [
+        120.0,
+        130.0
+      ],
+      "water_lpm": [
+        0.4,
+        0.8
+      ],
+      "compound_pct": [
+        2.0,
+        4.0
+      ],
+      "finish_rpm": [
+        1200.0,
+        1500.0
+      ],
+      "separation_rpm": [
+        800.0,
+        1000.0
+      ],
+      "amplitude_mm": [
+        2.0,
+        4.0
+      ]
+    },
+    "mechanism": "十件机加工小支架湿式振动去毛刺：核对磨料/筛网及批次→锁定收料箱→水与助剂→新加工事务→实际振动及完整时间覆盖→实际停机断水→记录判定→清记录→停机开筛分翻板→独立较低转速筛分→槽中无件/筛面清空/磨料保留/收料数核对→实际停机→清记录关翻板→释放收料箱。过程NOK仍受控筛分后隔离；不得自动追加加工。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.rosler.com/en/blog/detail/2022/07/06/mass-finishing-work-piece-handling-series-part-1-selecting-the-best-work-piece-media-separation-method",
+      "https://www.spaleck.com/en/solutions/surface-finishing-technology/vibration-systems/roundtub-vibrators/"
+    ],
+    "source_supported_mechanism": [
+      "Public manufacturer descriptions support loose workpiece/media vibratory finishing and internal screen separation; lower drive speed can aid separation",
+      "Circular bowl machines may have pneumatic separation flaps; screens and media must be selected for actual part geometry"
+    ],
+    "engineering_additions": [
+      "Illustrative batch of10 machined brackets, qualified media and screen,120s processing,1200–1500rpm finish and800–1000rpm separation,2–4mm amplitude,0.4–0.8L/min water and2–4% compound are engineering examples requiring trials; these are not vendor validated universal settings or measured throughput",
+      "Clamp inputs/outputs refer only to a mechanically locked identified receiving bin; the parts tumble freely. WorkpiecePresent indicates the registered batch remains in the guarded cell, not that parts remain in the bowl. Upstream loading replaces the batch only after acknowledged removal",
+      "This engineered cell stops the bowl before changing the pneumatic separation flap. A dedicated recipe controller owns vibration and120s coverage, while independent physical feedback confirms actual stop, separation state and all10 pieces collected. Record acknowledgment is not a stop sensor",
+      "Complete fresh records and qualified sensing of an empty bowl/screen and retained media are explicit assumptions. These conditions do not prove absence of media lodged inside each part, burr dimensional conformance, surface roughness or subsequent drying; independent product inspection is required",
+      "ProcessNOK still completes controlled screening before quarantine. Missing parts, media loss, record identity failure or lost interlocks latch a fault; no automatic extra finishing, unattended recovery or bin release",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

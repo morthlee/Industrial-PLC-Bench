@@ -1,0 +1,471 @@
+{
+  "id": "ultrasonic_energy_weld-4c21becc28c1",
+  "title": "塑料总成超声能量焊接与无超声保压",
+  "family": "ultrasonic_energy_weld",
+  "root_family": "ultrasonic_energy_weld",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "塑料总成超声能量焊接与无超声保压（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：夹持总成 → 焊头接触 → 触发力与能量清零 → 超声能量终止/塌陷量判定 → 确认超声关闭 → 无超声保压 → 回程 → 合格分流。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "HornHome": "BOOL",
+    "HornContact": "BOOL",
+    "GeneratorReady": "BOOL",
+    "SonicsActive": "BOOL",
+    "GeneratorAlarm": "BOOL",
+    "ForceN": "REAL",
+    "EnergyJ": "REAL",
+    "CollapseMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "HornDown": "BOOL",
+    "HornUp": "BOOL",
+    "ForceHold": "BOOL",
+    "SonicsCmd": "BOOL",
+    "EnergyReset": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "ForceSetpointN": "REAL"
+  },
+  "industrial_contract": {
+    "family": "ultrasonic_energy_weld",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "energy_j": 600.0,
+      "trigger_force_n": 200.0,
+      "hold_force_n": 250.0,
+      "maximum_weld_ms": 1000,
+      "hold_ms": 500,
+      "collapse_window_mm": [
+        0.3,
+        0.6
+      ]
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "HornHome": "BOOL",
+      "HornContact": "BOOL",
+      "GeneratorReady": "BOOL",
+      "SonicsActive": "BOOL",
+      "GeneratorAlarm": "BOOL",
+      "ForceN": "REAL",
+      "EnergyJ": "REAL",
+      "CollapseMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "HornDown": "BOOL",
+      "HornUp": "BOOL",
+      "ForceHold": "BOOL",
+      "SonicsCmd": "BOOL",
+      "EnergyReset": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "ForceSetpointN": "REAL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,30,40,45,50,60)",
+      "ClampOpenCmd": "State == 70 and HornHome and not SonicsActive",
+      "HornDown": "State == 20",
+      "HornUp": "State == 60 and not SonicsActive",
+      "ForceHold": "State in (30,40,45,50)",
+      "ForceSetpointN": "250.0 if State in (30,40,45,50) else 0.0",
+      "SonicsCmd": "State == 40",
+      "EnergyReset": "State == 30 and not SonicsActive",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "initial_latches": {
+      "Qualified": false,
+      "RejectLatched": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic task period"
+      },
+      {
+        "if": "not (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (EnergyJ == EnergyJ and EnergyJ <= 3.4028234663852886e38 and EnergyJ >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "EnergyJ is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CollapseMm == CollapseMm and CollapseMm <= 3.4028234663852886e38 and CollapseMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "CollapseMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "fixture supply lost"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "conflicting fixture feedback"
+      },
+      {
+        "if": "HornHome and HornContact",
+        "code": 10,
+        "meaning": "conflicting horn feedback"
+      },
+      {
+        "if": "GeneratorAlarm",
+        "code": 11,
+        "meaning": "ultrasonic generator fault"
+      },
+      {
+        "if": "State in (20,30,40,45,50,60) and not ClampClosed",
+        "code": 12,
+        "meaning": "fixture retention lost"
+      },
+      {
+        "if": "State in (10,20,30,40,45,50) and not WorkpiecePresent",
+        "code": 13,
+        "meaning": "assembly missing"
+      },
+      {
+        "if": "State in (30,40,45,50) and not HornContact",
+        "code": 14,
+        "meaning": "horn contact lost"
+      },
+      {
+        "if": "State in (40,45,50) and ForceN < 150.0",
+        "code": 15,
+        "meaning": "joining or hold force lost"
+      },
+      {
+        "if": "ForceN > 400.0 or CollapseMm > 0.8",
+        "code": 16,
+        "meaning": "force or displacement hard limit exceeded"
+      },
+      {
+        "if": "State in (0,10,20,30,50,60,70,90,91) and SonicsActive",
+        "code": 17,
+        "meaning": "unexpected ultrasonic output outside weld/stop-confirmation phase"
+      },
+      {
+        "if": "State in (30,40) and not GeneratorReady",
+        "code": 18,
+        "meaning": "generator not ready"
+      },
+      {
+        "if": "ForceN < 0.0 or EnergyJ < 0.0 or CollapseMm < 0.0",
+        "code": 19,
+        "meaning": "negative unsigned process feedback"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "装配件与焊接单元原位",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and HornHome and GeneratorReady and not SonicsActive",
+            "goto": 10,
+            "set": {
+              "Qualified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹持装配件",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "焊头接近并接触",
+        "transitions": [
+          {
+            "if": "HornContact",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "触发力确认并清零能量",
+        "transitions": [
+          {
+            "if": "ForceN >= 200.0 and EnergyJ == 0.0",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "超声能量闭环终止",
+        "transitions": [
+          {
+            "if": "EnergyJ >= 600.0 and CollapseMm >= 0.3 and CollapseMm <= 0.6",
+            "goto": 45,
+            "set": {
+              "Qualified": "True"
+            }
+          },
+          {
+            "if": "EnergyJ >= 600.0",
+            "goto": 45,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 1000",
+            "goto": 45,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "确认超声实际关闭",
+        "transitions": [
+          {
+            "if": "not SonicsActive",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "无超声保压固化",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 500",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "焊头回程",
+        "transitions": [
+          {
+            "if": "HornHome",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "松夹并判定分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and Qualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen",
+            "goto": 91,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "焊接合格待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "焊接不合格隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and ClampOpen and not ClampClosed and HornHome and not HornContact and GeneratorReady and not SonicsActive and not GeneratorAlarm) and (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38) and (EnergyJ == EnergyJ and EnergyJ <= 3.4028234663852886e38 and EnergyJ >= -3.4028234663852886e38) and (CollapseMm == CollapseMm and CollapseMm <= 3.4028234663852886e38 and CollapseMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State != 90 or (Qualified and not RejectLatched)"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (HornDown and HornUp)",
+      "not SonicsCmd or (ClampClosed and WorkpiecePresent and HornContact and ForceN >= 150.0 and GeneratorReady)",
+      "State != 50 or (ForceHold and not SonicsCmd and not SonicsActive)",
+      "not HornUp or not SonicsActive",
+      "not ClampOpenCmd or (HornHome and not SonicsActive)",
+      "not QualityOK or (Qualified and not RejectLatched)",
+      "not (QualityOK and QualityNOK)",
+      "not Fault or not (SonicsCmd or HornDown or HornUp or ForceHold)"
+    ],
+    "mechanism": "夹持总成 → 焊头接触 → 触发力与能量清零 → 超声能量终止/塌陷量判定 → 确认超声关闭 → 无超声保压 → 回程 → 合格分流。",
+    "sources": [
+      "https://www.emerson.com/is/content/emerson/en/corporate/branson/documents/1032609-gsx-e1-v2-system-manual.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived supervisory engineering simulation; not production welding recipe",
+    "sources": [
+      "https://www.emerson.com/is/content/emerson/en/corporate/branson/documents/1032609-gsx-e1-v2-system-manual.pdf"
+    ],
+    "source_supported_mechanism": "energy termination, trigger force, maximum sonics time, hold force/time and reject limits",
+    "engineering_additions": [
+      "abstract actuator/generator interface, not Branson fieldbus register map",
+      "energy, force, collapse and delays are illustrative material/process assumptions",
+      "external generator owns ultrasonic frequency/amplitude and hardware limits",
+      "independent hardware disables sonics after a fault; afterburst and pretrigger are disabled",
+      "simulated quality flags do not establish joint strength or leak tightness",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

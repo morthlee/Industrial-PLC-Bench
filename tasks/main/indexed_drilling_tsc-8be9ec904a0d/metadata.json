@@ -1,0 +1,41 @@
+{
+  "id": "indexed_drilling_tsc-8be9ec904a0d",
+  "title": "同夹装分度双孔加工：中心冷却与逐阶段压力卸载",
+  "family": "indexed_drilling_tsc",
+  "root_family": "indexed_drilling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "upgrade_15_child"
+  ],
+  "metrics": {
+    "loc_noncomment": 320,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 33,
+    "sustained_states": 0,
+    "retained_process_latches": 1,
+    "input_scalars": 27,
+    "real_inputs": 1,
+    "output_scalars": 19,
+    "global_fault_guards": 27
+  },
+  "verification_counts": {
+    "functional_scenarios": 26,
+    "functional_scans": 1866,
+    "lean_trace_theorems": 35,
+    "lean_safety_theorems": 20,
+    "lean_projection_theorems": 26,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 17
+  },
+  "sha256": {
+    "contract.json": "6fd4be015e48f90bea0f771eb514a9a9689e28b5d827f0b290ae38642e974835",
+    "reference.st": "827cc3f16098fab74dfd287d7ddddcb97b57d36111ddd41243bcca8dc5166b55",
+    "vectors.txt.gz": "db9423e7ef8e238b243ed042fb0c4867d67ca636f54c1327025f89f5e14d4281",
+    "model.smv": "80674d4b77f29d2ca8367b0c3c7038694b1627c0a268a4920f3944a91ae6813f"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "fine_boring-08d7b4e10c64",
+  "title": "定向让刀精镗与孔壁保护退刀",
+  "family": "fine_boring",
+  "root_family": "fine_boring",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "contract40_pool",
+    "core_21",
+    "upgrade_15_parent"
+  ],
+  "metrics": {
+    "loc_noncomment": 302,
+    "function_blocks": 2,
+    "declared_states": 12,
+    "declared_transitions": 22,
+    "sustained_states": 0,
+    "retained_process_latches": 1,
+    "input_scalars": 19,
+    "real_inputs": 1,
+    "output_scalars": 16,
+    "global_fault_guards": 19
+  },
+  "verification_counts": {
+    "functional_scenarios": 18,
+    "functional_scans": 1020,
+    "lean_trace_theorems": 32,
+    "lean_safety_theorems": 18,
+    "lean_projection_theorems": 23,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 15
+  },
+  "sha256": {
+    "contract.json": "6fe484c23c757aed74adbb8c8d3b129b3caef19f096163a8d02065f061b721f8",
+    "reference.st": "d283edc86db0f0b768c35077e9d4ed664303092615c595ddc6efecf887ad05e3",
+    "vectors.txt.gz": "299c9f53c61db90d1cd467c4fcd97bd662cc3c2b348cee908c9197ce3e9a163f",
+    "model.smv": "325518d378db9b98cb18a3eb143014611cc8f1ae646383ce6b51b6efcdb82aca",
+    "public_spec.md": "571e151f583def3a4b630fd2a22466f535ffcd5ca7bda31d6ac1e0223ae2daf1"
+  }
+}

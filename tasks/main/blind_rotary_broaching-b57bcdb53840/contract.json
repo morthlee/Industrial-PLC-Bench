@@ -1,0 +1,530 @@
+{
+  "id": "blind_rotary_broaching-b57bcdb53840",
+  "title": "预制盲孔内六角旋转拉削",
+  "family": "blind_rotary_broaching",
+  "root_family": "blind_rotary_broaching",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "预制盲孔内六角旋转拉削（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：盲孔及倒角许可 → 夹紧/刀尖预润滑 → 低速切入倒角 → 连续进给升速拉削 → 旋转退刀 → 停转松夹；积液、超推力和缺失有效切削负载分别处理。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "HeadHome": "BOOL",
+    "AtFace": "BOOL",
+    "PilotReady": "BOOL",
+    "ChamferReady": "BOOL",
+    "HolderAligned": "BOOL",
+    "TipWet": "BOOL",
+    "HoleFluidPresent": "BOOL",
+    "SpinTurning": "BOOL",
+    "SlowAtSpeed": "BOOL",
+    "CutAtSpeed": "BOOL",
+    "SpinStopped": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "DepthMm": "REAL",
+    "ThrustN": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "TipLubeCmd": "BOOL",
+    "SlowSpeedCmd": "BOOL",
+    "CutSpeedCmd": "BOOL",
+    "SpinStopCmd": "BOOL",
+    "ApproachCmd": "BOOL",
+    "BroachFeedCmd": "BOOL",
+    "RapidRetractCmd": "BOOL",
+    "AbortCmd": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "blind_rotary_broaching",
+    "recipe": {
+      "transition_timeout_ms": 5000,
+      "scan_ms": 50,
+      "tip_lube_ms": 200,
+      "entry_depth_mm": 0.254,
+      "broach_depth_mm": 8.0,
+      "sampled_thrust_min_n": 300.0
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "HeadHome": "BOOL",
+      "AtFace": "BOOL",
+      "PilotReady": "BOOL",
+      "ChamferReady": "BOOL",
+      "HolderAligned": "BOOL",
+      "TipWet": "BOOL",
+      "HoleFluidPresent": "BOOL",
+      "SpinTurning": "BOOL",
+      "SlowAtSpeed": "BOOL",
+      "CutAtSpeed": "BOOL",
+      "SpinStopped": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "DepthMm": "REAL",
+      "ThrustN": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "TipLubeCmd": "BOOL",
+      "SlowSpeedCmd": "BOOL",
+      "CutSpeedCmd": "BOOL",
+      "SpinStopCmd": "BOOL",
+      "ApproachCmd": "BOOL",
+      "BroachFeedCmd": "BOOL",
+      "RapidRetractCmd": "BOOL",
+      "AbortCmd": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,25,30,40,50,60,70,80)",
+      "ClampOpenCmd": "State == 85 and HeadHome and SpinStopped",
+      "TipLubeCmd": "State == 20 and HeadHome and SpinStopped and ClampClosed",
+      "SlowSpeedCmd": "State in (25,30,40) and ClampClosed and WorkpiecePresent",
+      "CutSpeedCmd": "State in (50,60,70) and ClampClosed and WorkpiecePresent",
+      "SpinStopCmd": "State in (80,85,90,91,999)",
+      "ApproachCmd": "State == 30 and SlowAtSpeed and SpinTurning and ClampClosed",
+      "BroachFeedCmd": "State in (40,50,60) and SpinTurning and ClampClosed and WorkpiecePresent and not HoleFluidPresent",
+      "RapidRetractCmd": "State == 70 and SpinTurning and ClampClosed",
+      "AbortCmd": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "initial_latches": {
+      "Loaded": false,
+      "Reached": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort and inspect partly broached workpiece"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "DepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ThrustN == ThrustN and ThrustN <= 3.4028234663852886e38 and ThrustN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ThrustN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm",
+        "code": 5,
+        "meaning": "spindle/feed subsystem unavailable"
+      },
+      {
+        "if": "ClampOpen and ClampClosed",
+        "code": 10,
+        "meaning": "contradictory workholding feedback"
+      },
+      {
+        "if": "HeadHome and AtFace",
+        "code": 11,
+        "meaning": "contradictory broach positions"
+      },
+      {
+        "if": "(SpinTurning and SpinStopped) or (SlowAtSpeed and CutAtSpeed) or ((SlowAtSpeed or CutAtSpeed) and not SpinTurning)",
+        "code": 12,
+        "meaning": "contradictory spindle status"
+      },
+      {
+        "if": "State in (20,25,30,40,50,60,70,80) and not ClampClosed",
+        "code": 13,
+        "meaning": "workholding lost during loaded machining"
+      },
+      {
+        "if": "State in (10,20,25,30,40,50,60,70) and not WorkpiecePresent",
+        "code": 14,
+        "meaning": "workpiece lost"
+      },
+      {
+        "if": "State in (10,20,25,30,40,50,60) and (not PilotReady or not ChamferReady or not HolderAligned)",
+        "code": 15,
+        "meaning": "prepared blind hole or holder setup permission lost"
+      },
+      {
+        "if": "State in (10,20,25,30,40,50,60) and HoleFluidPresent",
+        "code": 16,
+        "meaning": "fluid trapped in blind pilot hole; inhibit broaching"
+      },
+      {
+        "if": "State in (0,10,20,85,90,91) and not SpinStopped",
+        "code": 17,
+        "meaning": "spindle not stopped for lubrication/loading/release"
+      },
+      {
+        "if": "State in (30,40) and (not SpinTurning or not SlowAtSpeed)",
+        "code": 18,
+        "meaning": "slow entry speed lost"
+      },
+      {
+        "if": "State in (50,60,70) and not SpinTurning",
+        "code": 19,
+        "meaning": "rotation lost while broach is engaged"
+      },
+      {
+        "if": "State == 60 and not CutAtSpeed",
+        "code": 20,
+        "meaning": "cutting speed not maintained"
+      },
+      {
+        "if": "State in (25,30) and not TipWet",
+        "code": 21,
+        "meaning": "tip lubrication not confirmed before contact"
+      },
+      {
+        "if": "State in (10,20,25) and not HeadHome",
+        "code": 22,
+        "meaning": "head moved before tip preparation and spindle startup"
+      },
+      {
+        "if": "DepthMm < 0.0 or DepthMm > 8.2 or ThrustN < 0.0 or ThrustN > 1200.0",
+        "code": 23,
+        "meaning": "stroke/axial load hard limit or invalid process reading"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "导孔深度/直径、倒角及刀架找正已确认",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and HeadHome and SpinStopped and PilotReady and ChamferReady and HolderAligned and not HoleFluidPresent",
+            "goto": 10,
+            "set": {
+              "Loaded": "False",
+              "Reached": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧预制盲孔工件",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "刀尖预润滑，禁止向盲孔灌液",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 200 and TipWet",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "低速启动至切入转速",
+        "transitions": [
+          {
+            "if": "SlowAtSpeed and SpinTurning",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "低速接近倒角",
+        "transitions": [
+          {
+            "if": "AtFace",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "低速进给进入倒角",
+        "transitions": [
+          {
+            "if": "DepthMm >= 0.254",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "保持进给并升至切削转速",
+        "transitions": [
+          {
+            "if": "CutAtSpeed",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "成形内多边形并监测轴向负载",
+        "transitions": [
+          {
+            "if": "DepthMm >= 8.0 and Loaded",
+            "goto": 70,
+            "set": {
+              "Reached": "True"
+            }
+          },
+          {
+            "if": "DepthMm >= 8.0",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "DepthMm >= 1.0 and DepthMm <= 7.0 and ThrustN >= 300.0 and not Loaded",
+            "goto": 60,
+            "set": {
+              "Loaded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "保持旋转快速退离工件",
+        "transitions": [
+          {
+            "if": "HeadHome",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "刀具退出后停止旋转",
+        "transitions": [
+          {
+            "if": "SpinStopped",
+            "goto": 85,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "松夹并按加工深度/切削负载分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and Reached and Loaded",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "深度及切削负载过程判定通过",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "未获得有效切削负载，隔离待检",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and HeadHome and not AtFace and SpinStopped and not SpinTurning and not SlowAtSpeed and not CutAtSpeed and ClampOpen and not ClampClosed and not HoleFluidPresent) and (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38) and (ThrustN == ThrustN and ThrustN <= 3.4028234663852886e38 and ThrustN >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "not Reached or Loaded",
+      "State != 90 or Reached"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (SlowSpeedCmd and CutSpeedCmd)",
+      "not ((SlowSpeedCmd or CutSpeedCmd) and SpinStopCmd)",
+      "not (BroachFeedCmd and RapidRetractCmd)",
+      "not TipLubeCmd or (HeadHome and SpinStopped and ClampClosed)",
+      "not BroachFeedCmd or (SpinTurning and ClampClosed and WorkpiecePresent and not HoleFluidPresent)",
+      "not RapidRetractCmd or (SpinTurning and ClampClosed)",
+      "not ClampOpenCmd or (HeadHome and SpinStopped)",
+      "not QualityOK or (Loaded and Reached)",
+      "not Fault or (AbortCmd and SpinStopCmd and not TipLubeCmd and not BroachFeedCmd and not RapidRetractCmd)"
+    ],
+    "mechanism": "盲孔及倒角许可 → 夹紧/刀尖预润滑 → 低速切入倒角 → 连续进给升速拉削 → 旋转退刀 → 停转松夹；积液、超推力和缺失有效切削负载分别处理。",
+    "sources": [
+      "https://www.slatertools.com/resources/eight-steps-to-successful-broaching",
+      "https://www.slatertools.com/support/troubleshooting-solutions",
+      "https://www.slatertools.com/support/fluids-lubrication-parts-and-tool-care"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.slatertools.com/resources/eight-steps-to-successful-broaching",
+      "https://www.slatertools.com/support/troubleshooting-solutions",
+      "https://www.slatertools.com/support/fluids-lubrication-parts-and-tool-care"
+    ],
+    "source_supported_mechanism": "internal rotary broaching needs a prepared pilot with chip space and lead chamfer; blind-hole lubrication goes on the tip; lower-speed initial engagement precedes higher-speed cutting",
+    "engineering_additions": [
+      "PilotReady/ChamferReady/HolderAligned are independently established setup permits, including diameter, greater pilot depth, chip space and holder alignment; this PLC does not measure those dimensions",
+      "8 mm example depth, force thresholds and integrated wetness/pooled-fluid detection are engineering assumptions; no universal material recipe is asserted",
+      "CNC/drive owns feed-per-revolution and rotary broach kinematics; speed change retains axial feed, and controlled rotating withdrawal is an explicit cell assumption",
+      "QualityOK is only sampled-load and depth process acceptance, not a guarantee of across-flats size, concentricity or socket fit; downstream gauging remains necessary",
+      "faults hold the workpiece and require independent mechanical recovery; no automatic second pass through a damaged blind socket",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

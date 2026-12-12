@@ -1,0 +1,43 @@
+{
+  "id": "wire_terminal_pull_hold-9b49b80a906b",
+  "title": "线束端子非破坏性拉力保持试验",
+  "family": "wire_terminal_pull_hold",
+  "root_family": "wire_terminal_pull_hold",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "heldout_10"
+  ],
+  "metrics": {
+    "loc_noncomment": 231,
+    "function_blocks": 2,
+    "declared_states": 10,
+    "declared_transitions": 21,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 21,
+    "real_inputs": 2,
+    "output_scalars": 17,
+    "global_fault_guards": 14
+  },
+  "verification_counts": {
+    "functional_scenarios": 32,
+    "functional_scans": 1253,
+    "lean_trace_theorems": 34,
+    "lean_safety_theorems": 19,
+    "lean_projection_theorems": 25,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 16
+  },
+  "sha256": {
+    "contract.json": "6c4bb64ff6cc82d5953a5a4c2836c8cd4be7e1eec53ac943bea814d4b098fbd5",
+    "reference.st": "7accb88d0081876ae080e47901b9e01af25d1f1cdc0568d1c309f7483305243c",
+    "vectors.txt.gz": "910b3dc23178fbe2291c17c3b877dd67734bc96a2445dfda6b42dd29352311c2",
+    "model.smv": "0e341ecc1470ea1b702efbd0b7c35f9d2ac47ff90ffb821b58fe53d32220c183",
+    "public_spec.md": "0848d9848d63075179cd2fe730b2e86e9c3a4b30daf3c5b2f57cfd7e36bfb691"
+  }
+}

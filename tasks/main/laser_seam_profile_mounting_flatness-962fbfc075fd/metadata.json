@@ -1,0 +1,40 @@
+{
+  "id": "laser_seam_profile_mounting_flatness-962fbfc075fd",
+  "title": "激光焊后松夹组件外部焊缝轮廓及安装面平面度检测",
+  "family": "laser_seam_profile_mounting_flatness",
+  "root_family": "tracked_stainless_laser_seam",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 614,
+    "function_blocks": 2,
+    "declared_states": 22,
+    "declared_transitions": 47,
+    "sustained_states": 0,
+    "retained_process_latches": 16,
+    "input_scalars": 65,
+    "real_inputs": 11,
+    "output_scalars": 28,
+    "global_fault_guards": 49
+  },
+  "verification_counts": {
+    "functional_scenarios": 140,
+    "functional_scans": 12627,
+    "lean_trace_theorems": 59,
+    "lean_safety_theorems": 34,
+    "lean_projection_theorems": 192,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 31
+  },
+  "sha256": {
+    "contract.json": "fe26039592b27626222cec52598bb3fed6fe316290b81b7241a3085a9d2cabc5",
+    "reference.st": "a85ce75ab942d6238724977978f0af10d67db0ca40629368d2385d9b2cb63748",
+    "vectors.txt.gz": "230d8dbd9e1bdc7e5d12141e542d8a68cb74226b87f072fbec1e79548c79c7ba",
+    "model.smv": "082737260c057b3b86207834341e33a7da46f43535752cc80af140abfdc17505"
+  }
+}

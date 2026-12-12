@@ -1,0 +1,44 @@
+{
+  "id": "industrial_wastewater_batch_neutralization-7a6b3a87d1df",
+  "title": "工业废液批次中和、独立取样与在线复核转移",
+  "family": "industrial_wastewater_batch_neutralization",
+  "root_family": "industrial_wastewater_batch_neutralization",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "process_manufacturing",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "contract40_pool",
+    "core_21"
+  ],
+  "metrics": {
+    "loc_noncomment": 375,
+    "function_blocks": 2,
+    "declared_states": 14,
+    "declared_transitions": 27,
+    "sustained_states": 0,
+    "retained_process_latches": 6,
+    "input_scalars": 31,
+    "real_inputs": 5,
+    "output_scalars": 18,
+    "global_fault_guards": 24
+  },
+  "verification_counts": {
+    "functional_scenarios": 49,
+    "functional_scans": 50524,
+    "lean_trace_theorems": 39,
+    "lean_safety_theorems": 20,
+    "lean_projection_theorems": 30,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 17
+  },
+  "sha256": {
+    "contract.json": "bdd97d43ecd16ca91c82d6a47e79a2d30aecbf9b18c2dbc346b1d80124c85540",
+    "reference.st": "fba223b0413ba346f78985f3a7c3ff7d4f6f8a9ed8132ce1b47a3d9dbc8ae86d",
+    "vectors.txt.gz": "a8027d79b34e314aca08b266c33fc7cf14dc8df854cab62e0acd3bc17cc9e379",
+    "model.smv": "895338b3179bbbe06b8be2a8b089c35a506670b31d435681ec33a8861ab8019e",
+    "public_spec.md": "976165a1a59d8a0fd31a6b5b90841a23abdc5f656324a970831833a4706fab49"
+  }
+}

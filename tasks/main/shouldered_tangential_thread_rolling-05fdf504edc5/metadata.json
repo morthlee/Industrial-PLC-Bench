@@ -1,0 +1,43 @@
+{
+  "id": "shouldered_tangential_thread_rolling-05fdf504edc5",
+  "title": "轴肩附近短外螺纹切向滚压与连续运动监督",
+  "family": "shouldered_tangential_thread_rolling",
+  "root_family": "shouldered_tangential_thread_rolling",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool",
+    "core_21",
+    "upgrade_15_parent"
+  ],
+  "metrics": {
+    "loc_noncomment": 383,
+    "function_blocks": 2,
+    "declared_states": 15,
+    "declared_transitions": 31,
+    "sustained_states": 0,
+    "retained_process_latches": 8,
+    "input_scalars": 34,
+    "real_inputs": 3,
+    "output_scalars": 20,
+    "global_fault_guards": 25
+  },
+  "verification_counts": {
+    "functional_scenarios": 51,
+    "functional_scans": 3507,
+    "lean_trace_theorems": 43,
+    "lean_safety_theorems": 17,
+    "lean_projection_theorems": 34,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 14
+  },
+  "sha256": {
+    "contract.json": "a651bc66a5e774efe720e631d5016805831e7dbfd15a593a4833f767163b8008",
+    "reference.st": "146b4252ea37eb5627bb8b950fef5c70c60859408b86569c129cc9b1b6e5e754",
+    "vectors.txt.gz": "7701446de76e36d29d880f561ba9c6c7042303ffb5932ae049d809230e843b4f",
+    "model.smv": "65cb44bf426de11376f0a42040eac72acd3cac78d082aa41cd4dbd39cb75761a"
+  }
+}

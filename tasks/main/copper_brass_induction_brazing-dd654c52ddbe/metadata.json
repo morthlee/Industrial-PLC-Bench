@@ -1,0 +1,40 @@
+{
+  "id": "copper_brass_induction_brazing-dd654c52ddbe",
+  "title": "铜管黄铜接头感应钎焊与断电冷却检查",
+  "family": "copper_brass_induction_brazing",
+  "root_family": "copper_brass_induction_brazing",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 325,
+    "function_blocks": 2,
+    "declared_states": 15,
+    "declared_transitions": 32,
+    "sustained_states": 0,
+    "retained_process_latches": 5,
+    "input_scalars": 27,
+    "real_inputs": 1,
+    "output_scalars": 19,
+    "global_fault_guards": 24
+  },
+  "verification_counts": {
+    "functional_scenarios": 31,
+    "functional_scans": 25799,
+    "lean_trace_theorems": 39,
+    "lean_safety_theorems": 17,
+    "lean_projection_theorems": 30,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 14
+  },
+  "sha256": {
+    "contract.json": "ade9b8a41f79fa3e0437028ed58f622a3581c64143fcf2932dc184c84c7e29ef",
+    "reference.st": "b02ba587d65173db9da6ec586c741757f6697647575c72640962331b835b09f8",
+    "vectors.txt.gz": "0f60cb0f3468b3b5a7af5563a6c6d41e2da08b36f84ae345b77003c481d53744",
+    "model.smv": "f9a1917ee2f82aef0282c56808d2d14283732415cf8c99f9883a8f68b18cf047"
+  }
+}

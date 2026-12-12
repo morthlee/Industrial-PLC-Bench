@@ -1,0 +1,41 @@
+{
+  "id": "adhesive_heatshrink_splice_sealing-f0f5036ea162",
+  "title": "线束接续点带胶热缩套管封护、冷却及两端覆盖检查",
+  "family": "adhesive_heatshrink_splice_sealing",
+  "root_family": "adhesive_heatshrink_splice_sealing",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 379,
+    "function_blocks": 2,
+    "declared_states": 15,
+    "declared_transitions": 31,
+    "sustained_states": 0,
+    "retained_process_latches": 8,
+    "input_scalars": 44,
+    "real_inputs": 5,
+    "output_scalars": 24,
+    "global_fault_guards": 32
+  },
+  "verification_counts": {
+    "functional_scenarios": 72,
+    "functional_scans": 7607,
+    "lean_trace_theorems": 47,
+    "lean_safety_theorems": 20,
+    "lean_projection_theorems": 38,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 17
+  },
+  "sha256": {
+    "contract.json": "db29d6747cf63cbca56cb558b50b864f07f75de6a9c35e05ab552898894f84fb",
+    "reference.st": "c2df47a004c4086ea8a76e7494a0fb3feca59418d0a824959038db4acf12bb6a",
+    "vectors.txt.gz": "4871c0a1c5299da9c48ef9b6850a6ee36d8e2ae88226e6425f827a74d5ab25c2",
+    "model.smv": "35c7f7a4f1f7c91bdbcf433207f46badef3f56a1a833a677992745eef0e83ca0"
+  }
+}

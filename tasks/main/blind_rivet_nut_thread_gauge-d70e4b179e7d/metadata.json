@@ -1,0 +1,40 @@
+{
+  "id": "blind_rivet_nut_thread_gauge-d70e4b179e7d",
+  "title": "同夹装铆螺母拉铆、旋出退枪及内螺纹通止规检验",
+  "family": "blind_rivet_nut_thread_gauge",
+  "root_family": "blind_rivet_nut_assembly",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 615,
+    "function_blocks": 2,
+    "declared_states": 34,
+    "declared_transitions": 71,
+    "sustained_states": 0,
+    "retained_process_latches": 6,
+    "input_scalars": 50,
+    "real_inputs": 6,
+    "output_scalars": 25,
+    "global_fault_guards": 58
+  },
+  "verification_counts": {
+    "functional_scenarios": 65,
+    "functional_scans": 3242,
+    "lean_trace_theorems": 46,
+    "lean_safety_theorems": 38,
+    "lean_projection_theorems": 37,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 35
+  },
+  "sha256": {
+    "contract.json": "04a4a4ef2a57aabd6a7c20b5c32b9355cfdf8e58cb047b1f65b28ee4c8cded60",
+    "reference.st": "c35594fbe4f4e7c46fa70603bdd8132c2434de34cafae761419d16b73b1c28e8",
+    "vectors.txt.gz": "9e3fb265129351e5406c007c712f40f32aba4cb12f19a56905869615dc8d06c3",
+    "model.smv": "ecccaf822b863435f18566d5a1a35cdc8c21feb818989381016e9926fe902837"
+  }
+}

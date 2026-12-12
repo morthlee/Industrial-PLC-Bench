@@ -1,0 +1,40 @@
+{
+  "id": "hemmed_panel_external_profile-160c437e1b48",
+  "title": "滚边板件松夹后独立轮廓检测",
+  "family": "hemmed_panel_external_profile",
+  "root_family": "robotic_two_pass_panel_hemming",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 451,
+    "function_blocks": 2,
+    "declared_states": 21,
+    "declared_transitions": 45,
+    "sustained_states": 0,
+    "retained_process_latches": 19,
+    "input_scalars": 63,
+    "real_inputs": 12,
+    "output_scalars": 25,
+    "global_fault_guards": 43
+  },
+  "verification_counts": {
+    "functional_scenarios": 158,
+    "functional_scans": 13243,
+    "lean_trace_theorems": 59,
+    "lean_safety_theorems": 36,
+    "lean_projection_theorems": 192,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 33
+  },
+  "sha256": {
+    "contract.json": "467d9093f784de93849be2a7c6d1159bdadb2881dc379ab5c27d4e3cefafd235",
+    "reference.st": "205b88fe632bd656df08c9a1977fec9c2fedb27cfa898f81fe9e77b456cee8c8",
+    "vectors.txt.gz": "b779ded33afb93daa8671bb2f3250f90cd8d8aa2fe2880f3c3f58bea6e195500",
+    "model.smv": "edd0023ddac2888fa3c9fbb7035f44d85bea6311f01303c5f0c37930df241557"
+  }
+}

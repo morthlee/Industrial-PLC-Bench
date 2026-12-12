@@ -1,0 +1,40 @@
+{
+  "id": "continuous_through_hole_finish_reaming-02911433c6f3",
+  "title": "定位通孔连续精铰、同向旋转进给退出与独立终孔测量",
+  "family": "continuous_through_hole_finish_reaming",
+  "root_family": "continuous_through_hole_finish_reaming",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 591,
+    "function_blocks": 2,
+    "declared_states": 18,
+    "declared_transitions": 37,
+    "sustained_states": 0,
+    "retained_process_latches": 17,
+    "input_scalars": 68,
+    "real_inputs": 13,
+    "output_scalars": 29,
+    "global_fault_guards": 37
+  },
+  "verification_counts": {
+    "functional_scenarios": 119,
+    "functional_scans": 20262,
+    "lean_trace_theorems": 61,
+    "lean_safety_theorems": 30,
+    "lean_projection_theorems": 52,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 27
+  },
+  "sha256": {
+    "contract.json": "819b834b7e22456d5be11db8df86081364d7e882d01407d19547a5540a443f93",
+    "reference.st": "1022d042e6ce733ddfad094d3d9570f685f071a57cc189e7e3794286c35345d6",
+    "vectors.txt.gz": "98ba88d4b2d1e4319f6f56f02f574a87e130ac82edf8436d7e2a4044bd48daaf",
+    "model.smv": "b7f892c7206c15a2a522edcb69d18d0b1ed0d0acae13560e9c5fa43c753d26b4"
+  }
+}

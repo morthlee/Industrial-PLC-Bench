@@ -1,0 +1,742 @@
+{
+  "id": "servo_sheet_piercing_slug_accounting-1d7b4aa4dd0d",
+  "title": "伺服单孔冲裁、保持压料退冲头及唯一废料清空确认",
+  "family": "servo_sheet_piercing_slug_accounting",
+  "root_family": "servo_sheet_piercing_slug_accounting",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "伺服单孔冲裁、保持压料退冲头及唯一废料清空确认（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：板材单孔剪切冲裁：核对冲头凹模与总间隙、板厚、锁定废料箱和零计数→夹紧→实际卸料板压料→封闭通道抽吸→新鲜单次伺服冲裁事务→贯穿终点→卸料板持续压料下退冲头至零载荷净空→唯一废料落下及通道清空→完整过程记录判定→清事务→抬卸料板→抽吸断流→松夹分流；NOK不补冲，未确认废料绝不自动再冲。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "SheetLocated": "BOOL",
+    "MaterialQualified": "BOOL",
+    "ToolingQualified": "BOOL",
+    "PunchDieAligned": "BOOL",
+    "StripperQualified": "BOOL",
+    "GuardLocked": "BOOL",
+    "BinDocked": "BOOL",
+    "BinIdentityOK": "BOOL",
+    "CollectorReady": "BOOL",
+    "CollectorAlarm": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "PunchHome": "BOOL",
+    "PunchStopped": "BOOL",
+    "PunchAtBottom": "BOOL",
+    "PunchTipClear": "BOOL",
+    "BreakthroughVerified": "BOOL",
+    "StripperUp": "BOOL",
+    "StripperDown": "BOOL",
+    "StripperLoadValid": "BOOL",
+    "ChuteClear": "BOOL",
+    "HandlingPermission": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "RecordAccepted": "BOOL",
+    "StrokeCoverageComplete": "BOOL",
+    "StripCoverageComplete": "BOOL",
+    "ThicknessMm": "REAL",
+    "TotalDieClearanceMm": "REAL",
+    "PunchPositionMm": "REAL",
+    "PunchForceKN": "REAL",
+    "ExtractionM3min": "REAL",
+    "RecordPeakForceKN": "REAL",
+    "RecordBottomMm": "REAL",
+    "SlugCount": "DINT",
+    "RecordStrokeCount": "DINT",
+    "ResultRecipe": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "StripperDownCmd": "BOOL",
+    "StripperUpCmd": "BOOL",
+    "CollectorRun": "BOOL",
+    "PunchDownPermit": "BOOL",
+    "PunchReturnPermit": "BOOL",
+    "PunchStopRequest": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedRecipe": "DINT"
+  },
+  "industrial_contract": {
+    "family": "servo_sheet_piercing_slug_accounting",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "SheetLocated": "BOOL",
+      "MaterialQualified": "BOOL",
+      "ToolingQualified": "BOOL",
+      "PunchDieAligned": "BOOL",
+      "StripperQualified": "BOOL",
+      "GuardLocked": "BOOL",
+      "BinDocked": "BOOL",
+      "BinIdentityOK": "BOOL",
+      "CollectorReady": "BOOL",
+      "CollectorAlarm": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "PunchHome": "BOOL",
+      "PunchStopped": "BOOL",
+      "PunchAtBottom": "BOOL",
+      "PunchTipClear": "BOOL",
+      "BreakthroughVerified": "BOOL",
+      "StripperUp": "BOOL",
+      "StripperDown": "BOOL",
+      "StripperLoadValid": "BOOL",
+      "ChuteClear": "BOOL",
+      "HandlingPermission": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "RecordAccepted": "BOOL",
+      "StrokeCoverageComplete": "BOOL",
+      "StripCoverageComplete": "BOOL",
+      "ThicknessMm": "REAL",
+      "TotalDieClearanceMm": "REAL",
+      "PunchPositionMm": "REAL",
+      "PunchForceKN": "REAL",
+      "ExtractionM3min": "REAL",
+      "RecordPeakForceKN": "REAL",
+      "RecordBottomMm": "REAL",
+      "SlugCount": "DINT",
+      "RecordStrokeCount": "DINT",
+      "ResultRecipe": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "StripperDownCmd": "BOOL",
+      "StripperUpCmd": "BOOL",
+      "CollectorRun": "BOOL",
+      "PunchDownPermit": "BOOL",
+      "PunchReturnPermit": "BOOL",
+      "PunchStopRequest": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedRecipe": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "核对板厚、总模间隙、配套冲头凹模及零废料计数，收集箱锁定且通道清空",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and SheetLocated and MaterialQualified and ToolingQualified and PunchDieAligned and StripperQualified and GuardLocked and BinDocked and BinIdentityOK and ThicknessMm >= 1.9 and ThicknessMm <= 2.1 and TotalDieClearanceMm >= 0.24 and TotalDieClearanceMm <= 0.36 and ClampOpen and not ClampClosed and PunchHome and PunchStopped and not PunchAtBottom and PunchTipClear and PunchPositionMm <= 0.01 and PunchForceKN <= 0.5 and StripperUp and not StripperDown and ExtractionM3min <= 0.005 and UnitReady and not UnitBusy and not UnitDone and SlugCount == 0 and ChuteClear",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "Stripped": "False",
+              "ExtractionSeen": "False",
+              "Started": "False",
+              "Pierced": "False",
+              "Returned": "False",
+              "SlugAccounted": "False",
+              "RecordSeen": "False",
+              "ProcessGood": "False",
+              "RecordCleared": "False",
+              "StripperReleased": "False",
+              "ExtractionStopped": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "定位夹紧板材",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 15,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "独立卸料板压住板材并确认实际载荷",
+        "transitions": [
+          {
+            "if": "StripperDown and not StripperUp and StripperLoadValid",
+            "goto": 20,
+            "set": {
+              "Stripped": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "建立封闭废料通道的实际抽吸流量",
+        "transitions": [
+          {
+            "if": "ExtractionM3min >= 0.1 and ExtractionM3min <= 0.2",
+            "goto": 25,
+            "set": {
+              "ExtractionSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "单次新鲜冲孔事务；禁止用旧完成信号代替新动作",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 30,
+            "set": {
+              "Started": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "伺服单次冲裁至合格终点，确认实际贯穿与事务结束",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and PunchAtBottom and PunchStopped and not PunchHome and not PunchTipClear and BreakthroughVerified and PunchPositionMm >= 6.0 and PunchPositionMm <= 6.5",
+            "goto": 35,
+            "set": {
+              "Pierced": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "保持卸料板压料，受控退冲头至实际零载荷净空",
+        "transitions": [
+          {
+            "if": "PunchHome and PunchStopped and not PunchAtBottom and PunchTipClear and PunchPositionMm <= 0.01 and PunchForceKN <= 0.5",
+            "goto": 40,
+            "set": {
+              "Returned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "要求本件唯一废料已落下且凹模通道实际清空，不补冲",
+        "transitions": [
+          {
+            "if": "SlugCount == 1 and ChuteClear",
+            "goto": 45,
+            "set": {
+              "SlugAccounted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "核对单次冲裁和剥离的完整新鲜记录",
+        "transitions": [
+          {
+            "if": "RecordAccepted and RecordPeakForceKN >= 15.0 and RecordPeakForceKN <= 25.0 and RecordBottomMm >= 6.0 and RecordBottomMm <= 6.5",
+            "goto": 50,
+            "set": {
+              "RecordSeen": "True",
+              "ProcessGood": "True"
+            }
+          },
+          {
+            "if": "True",
+            "goto": 50,
+            "set": {
+              "RecordSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "清除冲裁结果事务",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 55,
+            "set": {
+              "RecordCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "冲头已完全脱离板材，才抬起卸料板",
+        "transitions": [
+          {
+            "if": "StripperUp and not StripperDown",
+            "goto": 60,
+            "set": {
+              "StripperReleased": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "关闭集屑抽吸并验证实际断流",
+        "transitions": [
+          {
+            "if": "ExtractionM3min <= 0.005",
+            "goto": 65,
+            "set": {
+              "ExtractionStopped": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "净空、已计废料且卸料板抬起，松夹后分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and ProcessGood and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "冲裁过程合格，孔尺寸和毛刺需另行终检",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "过程NOK隔离，不自动二次冲孔",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 10) or (State == 999 and Retained and not ClampOpen)",
+      "ClampOpenCmd": "State == 65 and PunchHome and PunchStopped and not PunchAtBottom and PunchTipClear and PunchPositionMm <= 0.01 and PunchForceKN <= 0.5 and StripperUp and not StripperDown and ExtractionM3min <= 0.005 and UnitReady and not UnitBusy and not UnitDone and SlugCount == 1 and ChuteClear and HandlingPermission",
+      "StripperDownCmd": "State in (15,20,25,30,35,40,45,50) or (State == 999 and Retained and StripperDown and not PunchTipClear)",
+      "StripperUpCmd": "State == 55 and PunchHome and PunchStopped and not PunchAtBottom and PunchTipClear and PunchPositionMm <= 0.01 and PunchForceKN <= 0.5 and UnitReady and not UnitBusy and not UnitDone and SlugCount == 1 and ChuteClear",
+      "CollectorRun": "State in (20,25,30,35,40,45,50,55)",
+      "PunchDownPermit": "State == 30 and WorkpiecePresent and ClampClosed and not ClampOpen and StripperDown and not StripperUp and StripperLoadValid and SheetLocated and MaterialQualified and ToolingQualified and PunchDieAligned and StripperQualified and GuardLocked and BinDocked and BinIdentityOK and ExtractionM3min >= 0.1 and ExtractionM3min <= 0.2 and UnitBusy and not UnitDone",
+      "PunchReturnPermit": "State == 35 and WorkpiecePresent and ClampClosed and not ClampOpen and StripperDown and not StripperUp and StripperLoadValid and SheetLocated and MaterialQualified and ToolingQualified and PunchDieAligned and StripperQualified and GuardLocked and BinDocked and BinIdentityOK and ExtractionM3min >= 0.1 and ExtractionM3min <= 0.2 and UnitDone and not UnitBusy",
+      "PunchStopRequest": "State not in (30,35)",
+      "UnitExecute": "State == 25 and WorkpiecePresent and ClampClosed and not ClampOpen and StripperDown and not StripperUp and StripperLoadValid and SheetLocated and MaterialQualified and ToolingQualified and PunchDieAligned and StripperQualified and GuardLocked and BinDocked and BinIdentityOK and ThicknessMm >= 1.9 and ThicknessMm <= 2.1 and TotalDieClearanceMm >= 0.24 and TotalDieClearanceMm <= 0.36 and PunchHome and PunchStopped and not PunchAtBottom and PunchTipClear and PunchPositionMm <= 0.01 and PunchForceKN <= 0.5 and ExtractionM3min >= 0.1 and ExtractionM3min <= 0.2 and UnitReady and not UnitBusy and not UnitDone",
+      "UnitAck": "State == 50",
+      "UnitAbort": "State == 999",
+      "RequestedRecipe": "99",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and Started)",
+      "UnloadPermit": "State in (90,91) and ClampOpen and not ClampClosed and PunchHome and PunchStopped and not PunchAtBottom and PunchTipClear and PunchPositionMm <= 0.01 and PunchForceKN <= 0.5 and StripperUp and not StripperDown and ExtractionM3min <= 0.005 and UnitReady and not UnitBusy and not UnitDone and SlugCount == 1 and ChuteClear and HandlingPermission"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "Stripped": false,
+      "ExtractionSeen": false,
+      "Started": false,
+      "Pierced": false,
+      "Returned": false,
+      "SlugAccounted": false,
+      "RecordSeen": false,
+      "ProcessGood": false,
+      "RecordCleared": false,
+      "StripperReleased": false,
+      "ExtractionStopped": false,
+      "RejectLatched": false
+    },
+    "proof_invariants": [
+      "State not in (15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65) or Retained",
+      "State not in (10,) or not Retained",
+      "State not in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65) or Stripped",
+      "State not in (10, 15) or not Stripped",
+      "State not in (25, 30, 35, 40, 45, 50, 55, 60, 65) or ExtractionSeen",
+      "State not in (10, 15, 20) or not ExtractionSeen",
+      "State not in (30, 35, 40, 45, 50, 55, 60, 65) or Started",
+      "State not in (10, 15, 20, 25) or not Started",
+      "State not in (35, 40, 45, 50, 55, 60, 65) or Pierced",
+      "State not in (10, 15, 20, 25, 30) or not Pierced",
+      "State not in (40, 45, 50, 55, 60, 65) or Returned",
+      "State not in (10, 15, 20, 25, 30, 35) or not Returned",
+      "State not in (45, 50, 55, 60, 65) or SlugAccounted",
+      "State not in (10, 15, 20, 25, 30, 35, 40) or not SlugAccounted",
+      "State not in (50, 55, 60, 65) or RecordSeen",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45) or not RecordSeen",
+      "State not in (55, 60, 65) or RecordCleared",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50) or not RecordCleared",
+      "State not in (60, 65) or StripperReleased",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55) or not StripperReleased",
+      "State not in (65,) or ExtractionStopped",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60) or not ExtractionStopped",
+      "State not in (10,15,20,25,30,35,40,45) or (not ProcessGood and not RejectLatched)",
+      "State not in (50,55,60,65) or (ProcessGood or RejectLatched)",
+      "not (ProcessGood and RejectLatched)",
+      "State not in (90,91) or not Retained",
+      "State != 90 or (ProcessGood and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State not in (90,91) or (Stripped and ExtractionSeen and Started and Pierced and Returned and SlugAccounted and RecordSeen and RecordCleared and StripperReleased and ExtractionStopped)"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "scan period invalid"
+      },
+      {
+        "if": "not (ThicknessMm == ThicknessMm and ThicknessMm <= 3.4028234663852886e38 and ThicknessMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ThicknessMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (TotalDieClearanceMm == TotalDieClearanceMm and TotalDieClearanceMm <= 3.4028234663852886e38 and TotalDieClearanceMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "TotalDieClearanceMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PunchPositionMm == PunchPositionMm and PunchPositionMm <= 3.4028234663852886e38 and PunchPositionMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "PunchPositionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PunchForceKN == PunchForceKN and PunchForceKN <= 3.4028234663852886e38 and PunchForceKN >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "PunchForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ExtractionM3min == ExtractionM3min and ExtractionM3min <= 3.4028234663852886e38 and ExtractionM3min >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "ExtractionM3min is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordPeakForceKN == RecordPeakForceKN and RecordPeakForceKN <= 3.4028234663852886e38 and RecordPeakForceKN >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "RecordPeakForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordBottomMm == RecordBottomMm and RecordBottomMm <= 3.4028234663852886e38 and RecordBottomMm >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "RecordBottomMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm or not CollectorReady or CollectorAlarm or UnitAlarm",
+        "code": 5,
+        "meaning": "equipment unavailable"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or StripperUp and StripperDown or PunchHome and PunchAtBottom or UnitBusy and UnitDone",
+        "code": 6,
+        "meaning": "contradictory physical/transaction feedback"
+      },
+      {
+        "if": "State in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65) and (not WorkpiecePresent or not (SheetLocated and MaterialQualified and ToolingQualified and PunchDieAligned and StripperQualified and GuardLocked and BinDocked and BinIdentityOK))",
+        "code": 7,
+        "meaning": "sheet, tooling, guarded collector or geometry qualification lost"
+      },
+      {
+        "if": "State in (15, 20, 25, 30, 35, 40, 45, 50, 55, 60) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "sheet retention lost"
+      },
+      {
+        "if": "State in (20,25,30,35,40,45,50) and not (StripperDown and not StripperUp and StripperLoadValid)",
+        "code": 9,
+        "meaning": "stripper support lost before safe withdrawal"
+      },
+      {
+        "if": "State in (25,30,35,40,45,50,55) and not (ExtractionM3min >= 0.1 and ExtractionM3min <= 0.2)",
+        "code": 10,
+        "meaning": "actual captured-slug extraction lost"
+      },
+      {
+        "if": "State in (10,15,20,25,40,45,50,55,60,65) and not (PunchHome and PunchStopped and not PunchAtBottom and PunchTipClear and PunchPositionMm <= 0.01 and PunchForceKN <= 0.5)",
+        "code": 11,
+        "meaning": "unexpected punch motion, load or loss of actual tip clearance"
+      },
+      {
+        "if": "State in (10,15,20,25) and UnitDone",
+        "code": 12,
+        "meaning": "stale stroke result"
+      },
+      {
+        "if": "State == 30 and not (UnitBusy or UnitDone)",
+        "code": 13,
+        "meaning": "stroke transaction disappeared"
+      },
+      {
+        "if": "State in (35,40,45) and (not UnitDone or UnitBusy)",
+        "code": 14,
+        "meaning": "new stroke record lost"
+      },
+      {
+        "if": "State == 45 and (not RecordComplete or not StrokeCoverageComplete or not StripCoverageComplete or RecordStrokeCount != 1 or ResultRecipe != 99)",
+        "code": 15,
+        "meaning": "incomplete, repeated stroke or wrong recipe"
+      },
+      {
+        "if": "State in (45,50,55,60,65) and not (SlugCount == 1 and ChuteClear)",
+        "code": 16,
+        "meaning": "counted slug or clear chute confirmation lost"
+      },
+      {
+        "if": "State in (60,65) and not (StripperUp and not StripperDown)",
+        "code": 17,
+        "meaning": "stripper failed to stay clear"
+      },
+      {
+        "if": "PunchForceKN > 30.0 or PunchPositionMm > 7.0 or SlugCount > 1",
+        "code": 18,
+        "meaning": "punch overload/overtravel or double slug"
+      },
+      {
+        "if": "ThicknessMm < 0.0 or ThicknessMm > 10.0 or TotalDieClearanceMm < 0.0 or TotalDieClearanceMm > 2.0 or PunchPositionMm < 0.0 or PunchForceKN < 0.0 or ExtractionM3min < 0.0 or ExtractionM3min > 1.0 or RecordPeakForceKN < 0.0 or RecordPeakForceKN > 100.0 or RecordBottomMm < 0.0 or RecordBottomMm > 20.0 or SlugCount < 0 or RecordStrokeCount < 0 or RecordStrokeCount > 10",
+        "code": 19,
+        "meaning": "invalid engineering input"
+      }
+    ],
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and CollectorReady and not CollectorAlarm and not UnitAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and PunchHome and PunchStopped and not PunchAtBottom and PunchTipClear and PunchPositionMm <= 0.01 and PunchForceKN <= 0.5 and StripperUp and not StripperDown and ExtractionM3min <= 0.005 and UnitReady and not UnitBusy and not UnitDone) and (ThicknessMm == ThicknessMm and ThicknessMm <= 3.4028234663852886e38 and ThicknessMm >= -3.4028234663852886e38) and (TotalDieClearanceMm == TotalDieClearanceMm and TotalDieClearanceMm <= 3.4028234663852886e38 and TotalDieClearanceMm >= -3.4028234663852886e38) and (PunchPositionMm == PunchPositionMm and PunchPositionMm <= 3.4028234663852886e38 and PunchPositionMm >= -3.4028234663852886e38) and (PunchForceKN == PunchForceKN and PunchForceKN <= 3.4028234663852886e38 and PunchForceKN >= -3.4028234663852886e38) and (ExtractionM3min == ExtractionM3min and ExtractionM3min <= 3.4028234663852886e38 and ExtractionM3min >= -3.4028234663852886e38) and (RecordPeakForceKN == RecordPeakForceKN and RecordPeakForceKN <= 3.4028234663852886e38 and RecordPeakForceKN >= -3.4028234663852886e38) and (RecordBottomMm == RecordBottomMm and RecordBottomMm <= 3.4028234663852886e38 and RecordBottomMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (StripperDownCmd and StripperUpCmd)",
+      "not (PunchDownPermit and PunchReturnPermit)",
+      "not (PunchDownPermit or PunchReturnPermit) or (Started and WorkpiecePresent and ClampClosed and not ClampOpen and StripperDown and not StripperUp and StripperLoadValid and SheetLocated and MaterialQualified and ToolingQualified and PunchDieAligned and StripperQualified and GuardLocked and BinDocked and BinIdentityOK and ExtractionM3min >= 0.1 and ExtractionM3min <= 0.2)",
+      "not PunchReturnPermit or Pierced",
+      "not StripperUpCmd or (Pierced and Returned and SlugAccounted and RecordCleared and PunchHome and PunchStopped and not PunchAtBottom and PunchTipClear and PunchPositionMm <= 0.01 and PunchForceKN <= 0.5)",
+      "not ClampOpenCmd or (Stripped and ExtractionSeen and Started and Pierced and Returned and SlugAccounted and RecordSeen and RecordCleared and StripperReleased and ExtractionStopped and PunchHome and PunchStopped and not PunchAtBottom and PunchTipClear and PunchPositionMm <= 0.01 and PunchForceKN <= 0.5 and StripperUp and not StripperDown and ExtractionM3min <= 0.005 and UnitReady and not UnitBusy and not UnitDone and SlugCount == 1 and ChuteClear)",
+      "not QualityOK or (ProcessGood and Stripped and ExtractionSeen and Started and Pierced and Returned and SlugAccounted and RecordSeen and RecordCleared and StripperReleased and ExtractionStopped)",
+      "not Fault or (PunchStopRequest and UnitAbort and not PunchDownPermit and not PunchReturnPermit and not UnitExecute and not ClampOpenCmd and not StripperUpCmd)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd"
+    ],
+    "sources": [
+      "https://www.trumpf.com/en_GB/solutions/applications/punching-and-nibbling/",
+      "https://www.mate.com/technical-resources/punch-press-resources/tips-techniques/punching/die-clearance/"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "recipe": 99,
+      "nominal_hole_mm": 10.0,
+      "thickness_mm": [
+        1.9,
+        2.1
+      ],
+      "total_die_clearance_mm": [
+        0.24,
+        0.36
+      ],
+      "peak_force_kn": [
+        15.0,
+        25.0
+      ],
+      "bottom_mm": [
+        6.0,
+        6.5
+      ],
+      "extraction_m3min": [
+        0.1,
+        0.2
+      ],
+      "slug_count": 1
+    },
+    "mechanism": "板材单孔剪切冲裁：核对冲头凹模与总间隙、板厚、锁定废料箱和零计数→夹紧→实际卸料板压料→封闭通道抽吸→新鲜单次伺服冲裁事务→贯穿终点→卸料板持续压料下退冲头至零载荷净空→唯一废料落下及通道清空→完整过程记录判定→清事务→抬卸料板→抽吸断流→松夹分流；NOK不补冲，未确认废料绝不自动再冲。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.trumpf.com/en_GB/solutions/applications/punching-and-nibbling/",
+      "https://www.mate.com/technical-resources/punch-press-resources/tips-techniques/punching/die-clearance/"
+    ],
+    "source_supported_mechanism": [
+      "TRUMPF describes sheet shearing between punch and die, downward slug ejection and stripper separation during punch withdrawal; die clearance and slug pulling affect process reliability"
+    ],
+    "engineering_additions": [
+      "Illustrative10mm hole in1.9-2.1mm sheet, total punch/die clearance0.24-0.36mm,15-25kN peak force and6.0-6.5mm absolute ram endpoint are engineered examples. Absolute endpoint is NOT penetration into a specific branded die. Material strength, tooling clearance, die-entry depth and servo profile require actual qualification",
+      "An independent servo controller owns the piercing and return trajectories. PLC permissions cannot replace safety-rated press guards, drive stopping, holding brakes or retained stripper force on a midstroke fault. Fault recovery is supervised; no automatic restrike",
+      "Separate sheet clamp and loaded stripper maintain position; stripper must remain down during punch withdrawal and may lift only after actual tip clearance and unloaded ram home. Guarded extraction to an identified docked bin captures the single slug; bin is not exchanged during a cycle",
+      "The independent slug counter is reset/associated with each new sheet before start, must record exactly one ejected slug, and requires actual chute-clear confirmation. Missing or double slugs never justify another stroke. Counter identity and sensors are physical assumptions",
+      "Recipe99 record includes exactly one completed stroke, breakthrough/position/force coverage and actual stripping coverage. ProcessNOK follows withdrawal and slug accounting before isolation; these records do not certify hole diameter, burr height, cracks or tool life",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "indexed_two_point_self_pierce_head-129067c02649",
+  "title": "保持式板层双点自冲铆接与逐点铆钉头高度检测",
+  "family": "indexed_two_point_self_pierce_head",
+  "root_family": "sheet_stack_self_pierce_riveting",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 596,
+    "function_blocks": 2,
+    "declared_states": 24,
+    "declared_transitions": 54,
+    "sustained_states": 0,
+    "retained_process_latches": 14,
+    "input_scalars": 62,
+    "real_inputs": 5,
+    "output_scalars": 35,
+    "global_fault_guards": 53
+  },
+  "verification_counts": {
+    "functional_scenarios": 109,
+    "functional_scans": 7035,
+    "lean_trace_theorems": 64,
+    "lean_safety_theorems": 33,
+    "lean_projection_theorems": 55,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 30
+  },
+  "sha256": {
+    "contract.json": "f0d58b83adc8266da75c4ba1c7f7c937f5f476874ffe6f29159b1f09a0d249ca",
+    "reference.st": "1a34c3ec23a6d92b96cb56e8d0e0f630daccaa60d5fc8c278a84a0cf26d8bdc1",
+    "vectors.txt.gz": "119a6d3712ef20baec87599ef2aad4c3192c71111652bd781fe3192321ff8805",
+    "model.smv": "1437c78a9404b8e29cdaf4c507bdc8e29156b9a6f6ee04d3e08fe4d7c814ecd0"
+  }
+}

@@ -1,0 +1,792 @@
+{
+  "id": "piston_external_oring_assembly-2dd376c81d13",
+  "title": "活塞外沟槽O型圈定量润滑滑装与全周就位检查",
+  "family": "piston_external_oring_assembly",
+  "root_family": "piston_external_oring_assembly",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "活塞外沟槽O型圈定量润滑滑装与全周就位检查（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：单个匹配O型圈已在保护芯轴前端 → 夹紧活塞 → 定量相容润滑 → 活塞沿芯轴进入装配深度 → 剥离套轴向滑装并采集力行程 → 卸力退剥离套 → 活塞退出芯轴 → 等待弹性恢复 → 新全周就位/可见损伤检测 → 清结果松夹分流；NOK不自动叠装。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "CarrierHome": "BOOL",
+    "AtInstall": "BOOL",
+    "AxisStopped": "BOOL",
+    "StripperHome": "BOOL",
+    "StripperEnd": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "RingAtFront": "BOOL",
+    "OneRingOnly": "BOOL",
+    "ToolingQualified": "BOOL",
+    "SealMaterialMatched": "BOOL",
+    "LubeCompatible": "BOOL",
+    "LubeReady": "BOOL",
+    "LubeBusy": "BOOL",
+    "LubeDone": "BOOL",
+    "LubeAlarm": "BOOL",
+    "VisionReady": "BOOL",
+    "VisionBusy": "BOOL",
+    "VisionDone": "BOOL",
+    "VisionAlarm": "BOOL",
+    "VisionReferenceValid": "BOOL",
+    "CoverageComplete": "BOOL",
+    "SealPresent": "BOOL",
+    "VisibleDamage": "BOOL",
+    "LubeRecipe": "DINT",
+    "VisionRecipe": "DINT",
+    "DoseMl": "REAL",
+    "StripTravelMm": "REAL",
+    "StripForceN": "REAL",
+    "AxialOffsetMm": "REAL",
+    "MinProtrusionMm": "REAL",
+    "MaxProtrusionMm": "REAL",
+    "GapMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "LubeExecute": "BOOL",
+    "LubeAck": "BOOL",
+    "CarrierAdvance": "BOOL",
+    "StripAdvance": "BOOL",
+    "StripUnload": "BOOL",
+    "StripReturn": "BOOL",
+    "CarrierReturn": "BOOL",
+    "VisionExecute": "BOOL",
+    "VisionAck": "BOOL",
+    "AbortCmd": "BOOL",
+    "Quarantine": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "LubeRequest": "DINT",
+    "VisionRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "piston_external_oring_assembly",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "CarrierHome": "BOOL",
+      "AtInstall": "BOOL",
+      "AxisStopped": "BOOL",
+      "StripperHome": "BOOL",
+      "StripperEnd": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "RingAtFront": "BOOL",
+      "OneRingOnly": "BOOL",
+      "ToolingQualified": "BOOL",
+      "SealMaterialMatched": "BOOL",
+      "LubeCompatible": "BOOL",
+      "LubeReady": "BOOL",
+      "LubeBusy": "BOOL",
+      "LubeDone": "BOOL",
+      "LubeAlarm": "BOOL",
+      "VisionReady": "BOOL",
+      "VisionBusy": "BOOL",
+      "VisionDone": "BOOL",
+      "VisionAlarm": "BOOL",
+      "VisionReferenceValid": "BOOL",
+      "CoverageComplete": "BOOL",
+      "SealPresent": "BOOL",
+      "VisibleDamage": "BOOL",
+      "LubeRecipe": "DINT",
+      "VisionRecipe": "DINT",
+      "DoseMl": "REAL",
+      "StripTravelMm": "REAL",
+      "StripForceN": "REAL",
+      "AxialOffsetMm": "REAL",
+      "MinProtrusionMm": "REAL",
+      "MaxProtrusionMm": "REAL",
+      "GapMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "LubeExecute": "BOOL",
+      "LubeAck": "BOOL",
+      "CarrierAdvance": "BOOL",
+      "StripAdvance": "BOOL",
+      "StripUnload": "BOOL",
+      "StripReturn": "BOOL",
+      "CarrierReturn": "BOOL",
+      "VisionExecute": "BOOL",
+      "VisionAck": "BOOL",
+      "AbortCmd": "BOOL",
+      "Quarantine": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "LubeRequest": "DINT",
+      "VisionRequest": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "单个正确密封圈已由上游装到导向芯轴，装入活塞",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and CarrierHome and not AtInstall and AxisStopped and StripperHome and RingAtFront and OneRingOnly and ToolingQualified and SealMaterialMatched and LubeCompatible and LubeReady and not LubeBusy and not LubeDone and VisionReady and not VisionBusy and not VisionDone",
+            "goto": 10,
+            "set": {
+              "Lubricated": "False",
+              "StripStarted": "False",
+              "LoadSeen": "False",
+              "Transferred": "False",
+              "Relaxed": "False",
+              "VisionQualified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧活塞并保留轴向定位",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "请求相容润滑剂的本次定量涂布",
+        "transitions": [
+          {
+            "if": "LubeBusy",
+            "goto": 21,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "21": {
+        "name": "核对新剂量，剂量不合格禁止滑装",
+        "transitions": [
+          {
+            "if": "LubeDone and not LubeBusy and DoseMl >= 0.02 and DoseMl <= 0.04",
+            "goto": 22,
+            "set": {
+              "Lubricated": "True"
+            }
+          },
+          {
+            "if": "LubeDone and not LubeBusy",
+            "goto": 999,
+            "set": {
+              "Error": "221"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "121"
+            }
+          }
+        ]
+      },
+      "22": {
+        "name": "应答本件润滑结果后移入装配位置",
+        "transitions": [
+          {
+            "if": "LubeReady and not LubeBusy and not LubeDone",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "122"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "活塞沿导向芯轴进入已验证装配深度",
+        "transitions": [
+          {
+            "if": "AtInstall and not CarrierHome and AxisStopped",
+            "goto": 40,
+            "set": {
+              "StripStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "剥离套轴向推送O型圈入沟槽，禁止滚动装配",
+        "transitions": [
+          {
+            "if": "StripperEnd and not RingAtFront and LoadSeen",
+            "goto": 45,
+            "set": {
+              "Transferred": "True"
+            }
+          },
+          {
+            "if": "StripTravelMm >= 0.5 and StripTravelMm <= 2.5 and not LoadSeen",
+            "goto": 40,
+            "set": {
+              "LoadSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "滑装完成后先卸除剥离套推力",
+        "transitions": [
+          {
+            "if": "StripForceN <= 2.0",
+            "goto": 46,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "46": {
+        "name": "保持活塞位置，卸力剥离套返回",
+        "transitions": [
+          {
+            "if": "StripperHome",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "146"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "剥离套净空后退出芯轴并回检测位",
+        "transitions": [
+          {
+            "if": "CarrierHome and not AtInstall and AxisStopped",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "独立配方规定的弹性恢复最小等待",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 500",
+            "goto": 70,
+            "set": {
+              "Relaxed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "请求全周就位和可见缺陷检测",
+        "transitions": [
+          {
+            "if": "VisionBusy",
+            "goto": 71,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "71": {
+        "name": "本件全周结果决定放行或隔离",
+        "transitions": [
+          {
+            "if": "VisionDone and not VisionBusy and SealPresent and not VisibleDamage and AxialOffsetMm >= -0.15 and AxialOffsetMm <= 0.15 and MinProtrusionMm >= 1.7 and MaxProtrusionMm <= 2.3 and GapMm <= 0.1",
+            "goto": 72,
+            "set": {
+              "VisionQualified": "True"
+            }
+          },
+          {
+            "if": "VisionDone and not VisionBusy",
+            "goto": 72,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "171"
+            }
+          }
+        ]
+      },
+      "72": {
+        "name": "应答并清除本件视觉结果",
+        "transitions": [
+          {
+            "if": "VisionReady and not VisionBusy and not VisionDone",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "172"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "装配头净空且检测已清除后松夹分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and VisionQualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "外沟槽O型圈装配和可见就位检查完成",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "密封圈就位NOK隔离，不自动叠装第二个圈",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,21,22,30,40,45,46,50,60,70,71,72)",
+      "ClampOpenCmd": "State == 80 and CarrierHome and not AtInstall and AxisStopped and StripperHome and StripForceN <= 2.0 and LubeReady and not LubeBusy and not LubeDone and VisionReady and not VisionBusy and not VisionDone",
+      "LubeExecute": "State == 20 and ClampClosed and WorkpiecePresent and RingAtFront and OneRingOnly and CarrierHome and not AtInstall and AxisStopped and StripperHome and ToolingQualified and SealMaterialMatched and LubeCompatible",
+      "LubeAck": "State == 22",
+      "CarrierAdvance": "State == 30 and Lubricated and RingAtFront and OneRingOnly and ClampClosed and StripperHome and LubeReady and not LubeBusy and not LubeDone and VisionReady and not VisionBusy and not VisionDone",
+      "StripAdvance": "State == 40 and AtInstall and not CarrierHome and AxisStopped and ClampClosed and WorkpiecePresent and Lubricated and ToolingQualified and SealMaterialMatched and LubeCompatible",
+      "StripUnload": "State == 45",
+      "StripReturn": "State == 46 and AtInstall and not CarrierHome and AxisStopped and ClampClosed and StripForceN <= 2.0",
+      "CarrierReturn": "State == 50 and ClampClosed and StripperHome and StripForceN <= 2.0 and Transferred",
+      "VisionExecute": "State == 70 and CarrierHome and not AtInstall and AxisStopped and StripperHome and ClampClosed and WorkpiecePresent and Transferred and Relaxed",
+      "VisionAck": "State == 72",
+      "AbortCmd": "State == 999",
+      "Quarantine": "RejectLatched or (State == 999 and StripStarted)",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "LubeRequest": "5",
+      "VisionRequest": "5"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (DoseMl == DoseMl and DoseMl <= 3.4028234663852886e38 and DoseMl >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "DoseMl is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (StripTravelMm == StripTravelMm and StripTravelMm <= 3.4028234663852886e38 and StripTravelMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "StripTravelMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (StripForceN == StripForceN and StripForceN <= 3.4028234663852886e38 and StripForceN >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "StripForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (AxialOffsetMm == AxialOffsetMm and AxialOffsetMm <= 3.4028234663852886e38 and AxialOffsetMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "AxialOffsetMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MinProtrusionMm == MinProtrusionMm and MinProtrusionMm <= 3.4028234663852886e38 and MinProtrusionMm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "MinProtrusionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MaxProtrusionMm == MaxProtrusionMm and MaxProtrusionMm <= 3.4028234663852886e38 and MaxProtrusionMm >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "MaxProtrusionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (GapMm == GapMm and GapMm <= 3.4028234663852886e38 and GapMm >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "GapMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not DriveReady or DriveAlarm or LubeAlarm or VisionAlarm or not VisionReferenceValid",
+        "code": 5,
+        "meaning": "equipment or metrology unavailable"
+      },
+      {
+        "if": "(ClampClosed and ClampOpen) or (CarrierHome and AtInstall) or (StripperHome and StripperEnd)",
+        "code": 6,
+        "meaning": "contradictory position feedback"
+      },
+      {
+        "if": "State in (10,20,21,22,30,40,45,46,50,60,70,71,72) and not WorkpiecePresent",
+        "code": 7,
+        "meaning": "piston lost"
+      },
+      {
+        "if": "State in (20,21,22,30,40,45,46,50,60,70,71,72) and not ClampClosed",
+        "code": 8,
+        "meaning": "piston restraint lost"
+      },
+      {
+        "if": "State in (10,20,21,22,30,40,45,46,50,60,70,71,72) and not (ToolingQualified and SealMaterialMatched and LubeCompatible)",
+        "code": 9,
+        "meaning": "material, lubricant or protecting tooling qualification lost"
+      },
+      {
+        "if": "State in (10,20,21,22,30) and (not RingAtFront or not OneRingOnly)",
+        "code": 10,
+        "meaning": "prepared seal missing or double-fed"
+      },
+      {
+        "if": "State in (40,45,46) and not (AtInstall and not CarrierHome and AxisStopped)",
+        "code": 11,
+        "meaning": "piston moved while stripping"
+      },
+      {
+        "if": "State in (0,10,20,21,22,60,70,71,72,80,90,91) and not (CarrierHome and not AtInstall and AxisStopped)",
+        "code": 12,
+        "meaning": "carrier must be home for preparation/inspection/release"
+      },
+      {
+        "if": "State not in (40,45,46,999) and not StripperHome",
+        "code": 13,
+        "meaning": "stripper obstructs carrier or handling"
+      },
+      {
+        "if": "StripTravelMm < 0.0 or StripTravelMm > 3.5 or StripForceN < 0.0 or StripForceN > 60.0 or DoseMl < 0.0",
+        "code": 14,
+        "meaning": "stroke, force or metering invalid"
+      },
+      {
+        "if": "State == 40 and StripTravelMm >= 0.5 and StripTravelMm <= 2.5 and (StripForceN < 5.0 or StripForceN > 30.0)",
+        "code": 15,
+        "meaning": "sliding load outside qualified process window"
+      },
+      {
+        "if": "State == 40 and StripperEnd and (RingAtFront or not LoadSeen)",
+        "code": 16,
+        "meaning": "stroke completed without fresh transfer history"
+      },
+      {
+        "if": "State == 40 and not RingAtFront and not StripperEnd",
+        "code": 17,
+        "meaning": "seal disappeared before completed stripping"
+      },
+      {
+        "if": "State in (45,46,50,60,70,71,72,80) and RingAtFront",
+        "code": 18,
+        "meaning": "seal stayed on tooling or another seal was fed too soon"
+      },
+      {
+        "if": "State in (46,50,60,70,71,72,80,90,91) and StripForceN > 2.0",
+        "code": 19,
+        "meaning": "unreleased strip force"
+      },
+      {
+        "if": "LubeBusy and LubeDone",
+        "code": 20,
+        "meaning": "contradictory metering transaction"
+      },
+      {
+        "if": "LubeBusy and State not in (20,21,22)",
+        "code": 21,
+        "meaning": "unrequested dose"
+      },
+      {
+        "if": "LubeDone and State not in (21,22)",
+        "code": 22,
+        "meaning": "stale lubricant result"
+      },
+      {
+        "if": "State == 21 and not LubeBusy and not LubeDone",
+        "code": 23,
+        "meaning": "dose transaction disappeared"
+      },
+      {
+        "if": "State in (21,22) and LubeDone and LubeRecipe != 5",
+        "code": 24,
+        "meaning": "wrong dose recipe"
+      },
+      {
+        "if": "State not in (20,21,22,999) and not (LubeReady and not LubeBusy and not LubeDone)",
+        "code": 25,
+        "meaning": "metering not cleared"
+      },
+      {
+        "if": "VisionBusy and VisionDone",
+        "code": 26,
+        "meaning": "contradictory inspection transaction"
+      },
+      {
+        "if": "VisionBusy and State not in (70,71,72)",
+        "code": 27,
+        "meaning": "unrequested inspection"
+      },
+      {
+        "if": "VisionDone and State not in (71,72)",
+        "code": 28,
+        "meaning": "stale inspection result"
+      },
+      {
+        "if": "State == 71 and not VisionBusy and not VisionDone",
+        "code": 29,
+        "meaning": "inspection disappeared"
+      },
+      {
+        "if": "State in (71,72) and VisionDone and (VisionRecipe != 5 or not CoverageComplete)",
+        "code": 30,
+        "meaning": "wrong or incompletely covered inspection"
+      },
+      {
+        "if": "State not in (70,71,72,999) and not (VisionReady and not VisionBusy and not VisionDone)",
+        "code": 31,
+        "meaning": "inspection not cleared"
+      },
+      {
+        "if": "MinProtrusionMm < 0.0 or MaxProtrusionMm < MinProtrusionMm or GapMm < 0.0",
+        "code": 32,
+        "meaning": "invalid geometric measurement"
+      }
+    ],
+    "initial_latches": {
+      "Lubricated": false,
+      "StripStarted": false,
+      "LoadSeen": false,
+      "Transferred": false,
+      "Relaxed": false,
+      "VisionQualified": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and DriveReady and not DriveAlarm and not LubeAlarm and not VisionAlarm and VisionReferenceValid and ClampOpen and not ClampClosed and not WorkpiecePresent and CarrierHome and not AtInstall and AxisStopped and StripperHome and StripForceN <= 2.0 and LubeReady and not LubeBusy and not LubeDone and VisionReady and not VisionBusy and not VisionDone) and (DoseMl == DoseMl and DoseMl <= 3.4028234663852886e38 and DoseMl >= -3.4028234663852886e38) and (StripTravelMm == StripTravelMm and StripTravelMm <= 3.4028234663852886e38 and StripTravelMm >= -3.4028234663852886e38) and (StripForceN == StripForceN and StripForceN <= 3.4028234663852886e38 and StripForceN >= -3.4028234663852886e38) and (AxialOffsetMm == AxialOffsetMm and AxialOffsetMm <= 3.4028234663852886e38 and AxialOffsetMm >= -3.4028234663852886e38) and (MinProtrusionMm == MinProtrusionMm and MinProtrusionMm <= 3.4028234663852886e38 and MinProtrusionMm >= -3.4028234663852886e38) and (MaxProtrusionMm == MaxProtrusionMm and MaxProtrusionMm <= 3.4028234663852886e38 and MaxProtrusionMm >= -3.4028234663852886e38) and (GapMm == GapMm and GapMm <= 3.4028234663852886e38 and GapMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (22,30,40,45,46,50,60,70,71,72,80,90,91) or Lubricated",
+      "State not in (40,45,46,50,60,70,71,72,80,90,91) or StripStarted",
+      "State not in (45,46,50,60,70,71,72,80,90,91) or (Transferred and LoadSeen)",
+      "State not in (70,71,72,80,90,91) or Relaxed",
+      "State not in (72,80,90,91) or VisionQualified or RejectLatched",
+      "State != 90 or (VisionQualified and not RejectLatched)",
+      "State != 91 or RejectLatched"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (StripAdvance and StripReturn)",
+      "not (CarrierAdvance and CarrierReturn)",
+      "not StripAdvance or (Lubricated and ClampClosed and WorkpiecePresent and AtInstall and not CarrierHome and AxisStopped)",
+      "not StripReturn or (ClampClosed and StripForceN <= 2.0 and AtInstall and not CarrierHome and AxisStopped)",
+      "not CarrierReturn or (StripperHome and StripForceN <= 2.0 and Transferred)",
+      "not VisionExecute or (Transferred and Relaxed and ClampClosed and CarrierHome and not AtInstall and AxisStopped and StripperHome)",
+      "not ClampOpenCmd or (CarrierHome and not AtInstall and AxisStopped and StripperHome and VisionReady and not VisionBusy and not VisionDone and LubeReady and not LubeBusy and not LubeDone)",
+      "not QualityOK or (Lubricated and LoadSeen and Transferred and Relaxed and VisionQualified and not RejectLatched)",
+      "not Fault or (AbortCmd and not LubeExecute and not CarrierAdvance and not StripAdvance and not CarrierReturn and not ClampOpenCmd)"
+    ],
+    "recipe": {
+      "transition_timeout_ms": 5000,
+      "scan_ms": 50,
+      "dose_ml": [
+        0.02,
+        0.04
+      ],
+      "strip_travel_mm": 3.0,
+      "sliding_force_n": [
+        5.0,
+        30.0
+      ],
+      "relaxation_min_ms": 500,
+      "axial_offset_mm": [
+        -0.15,
+        0.15
+      ],
+      "protrusion_mm": [
+        1.7,
+        2.3
+      ],
+      "gap_max_mm": 0.1
+    },
+    "mechanism": "单个匹配O型圈已在保护芯轴前端 → 夹紧活塞 → 定量相容润滑 → 活塞沿芯轴进入装配深度 → 剥离套轴向滑装并采集力行程 → 卸力退剥离套 → 活塞退出芯轴 → 等待弹性恢复 → 新全周就位/可见损伤检测 → 清结果松夹分流；NOK不自动叠装。",
+    "sources": [
+      "https://www.parker.com/content/dam/Parker-com/Literature/Praedifa/Catalogs/Catalog_O-Ring-Handbook_PTD5705-EN.pdf",
+      "https://www.oringassembly.eu/External-Seal-Installation-Tech-Tour-Oring-Assembly/",
+      "https://www.ohrmann.de/en/products/o-ring-assembly-machine/external/"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.parker.com/content/dam/Parker-com/Literature/Praedifa/Catalogs/Catalog_O-Ring-Handbook_PTD5705-EN.pdf",
+      "https://www.oringassembly.eu/External-Seal-Installation-Tech-Tour-Oring-Assembly/",
+      "https://www.ohrmann.de/en/products/o-ring-assembly-machine/external/"
+    ],
+    "source_supported_mechanism": [
+      "Protected fitting aids guide an O-ring past edges; axial sliding and lubrication reduce installation rolling",
+      "An installation head can use a mandrel and stripper jaws to transfer a prepared external seal onto a component"
+    ],
+    "engineering_additions": [
+      "Single matched ring is preloaded by upstream equipment only outside this cycle; its sorting/feeding is a separate controller scope",
+      "Protected mandrel, groove location, elastic stretch and compatible lubricant are externally qualified for the actual seal compound and part",
+      "Carrier/stripper commands are engineered module interfaces; dedicated drives own motion control, not vendor register mappings",
+      "0.02-0.04ml, 3mm stroke, 5-30N and 500ms recovery are illustrative qualified recipe requirements, not manufacturer values",
+      "Full circumference inspection uses externally calibrated non-obstructing optics; incomplete coverage invalidates the result",
+      "Optical seating and visible damage checks do not certify hidden twist, internal defects or sealing performance; no automatic second-ring insertion",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

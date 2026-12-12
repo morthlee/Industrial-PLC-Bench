@@ -1,0 +1,40 @@
+{
+  "id": "tracked_stainless_laser_seam-a1411bfcbdbe",
+  "title": "不锈钢组件寻缝跟踪激光焊接与停光冷却松夹",
+  "family": "tracked_stainless_laser_seam",
+  "root_family": "tracked_stainless_laser_seam",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 467,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 35,
+    "sustained_states": 0,
+    "retained_process_latches": 12,
+    "input_scalars": 45,
+    "real_inputs": 7,
+    "output_scalars": 23,
+    "global_fault_guards": 34
+  },
+  "verification_counts": {
+    "functional_scenarios": 87,
+    "functional_scans": 7677,
+    "lean_trace_theorems": 50,
+    "lean_safety_theorems": 23,
+    "lean_projection_theorems": 41,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 20
+  },
+  "sha256": {
+    "contract.json": "fd2d69f6c7e1ea4d5851347037cd785ca22a5c945ddd8a70207c17bb1ab74c7e",
+    "reference.st": "101e409d00d52fdc41c21ae60ebb166bf3157346b8f3bf5f86a8edc0f370d3d4",
+    "vectors.txt.gz": "a1771553f738234a64f56bece7965db6b84e1aa88d0f7b3a45210310ddcec5c2",
+    "model.smv": "f403f94287aee4ee65b1f1fdad4394c877d5a790baa82a34b47a60c76f6d380c"
+  }
+}

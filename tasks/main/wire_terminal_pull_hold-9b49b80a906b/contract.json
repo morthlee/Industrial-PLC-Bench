@@ -1,0 +1,444 @@
+{
+  "id": "wire_terminal_pull_hold-9b49b80a906b",
+  "title": "线束端子非破坏性拉力保持试验",
+  "family": "wire_terminal_pull_hold",
+  "root_family": "wire_terminal_pull_hold",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "线束端子非破坏性拉力保持试验（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：端子支承及线材装夹 → 低力预拉 → 升至验证载荷 → 力带内保持 → 受控卸载 → 无载回程 → 松夹与合格/隔离分流。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "FixtureMatched": "BOOL",
+    "TerminalHeld": "BOOL",
+    "AxisHome": "BOOL",
+    "AxisStopped": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "ForceModeReady": "BOOL",
+    "CalibrationValid": "BOOL",
+    "TareValid": "BOOL",
+    "ForceN": "REAL",
+    "PullMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "LoadRampCmd": "BOOL",
+    "LoadHoldCmd": "BOOL",
+    "UnloadCmd": "BOOL",
+    "ReturnCmd": "BOOL",
+    "AbortCmd": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "TargetForceN": "REAL"
+  },
+  "industrial_contract": {
+    "family": "wire_terminal_pull_hold",
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "preload_n": [
+        8.0,
+        12.0
+      ],
+      "target_force_n": 40.0,
+      "hold_force_n": [
+        38.0,
+        42.0
+      ],
+      "hold_ms": 500,
+      "maximum_test_travel_mm": 5.0,
+      "release_force_n": [
+        -1.0,
+        1.0
+      ]
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "FixtureMatched": "BOOL",
+      "TerminalHeld": "BOOL",
+      "AxisHome": "BOOL",
+      "AxisStopped": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "ForceModeReady": "BOOL",
+      "CalibrationValid": "BOOL",
+      "TareValid": "BOOL",
+      "ForceN": "REAL",
+      "PullMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "LoadRampCmd": "BOOL",
+      "LoadHoldCmd": "BOOL",
+      "UnloadCmd": "BOOL",
+      "ReturnCmd": "BOOL",
+      "AbortCmd": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "TargetForceN": "REAL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,30,40,50,60)",
+      "ClampOpenCmd": "State == 70 and AxisHome and AxisStopped and ForceN >= -1.0 and ForceN <= 1.0",
+      "LoadRampCmd": "State in (20,30) and ClampClosed and TerminalHeld and ForceModeReady and ((State == 20 and ForceN < 10.0) or (State == 30 and ForceN < 40.0))",
+      "LoadHoldCmd": "State == 40 and ClampClosed and TerminalHeld and ForceModeReady",
+      "UnloadCmd": "State == 50 and ClampClosed and TerminalHeld",
+      "ReturnCmd": "State == 60 and ClampClosed and TerminalHeld and ForceN >= -1.0 and ForceN <= 1.0",
+      "TargetForceN": "10.0 if State == 20 else (40.0 if State in (30,40) else 0.0)",
+      "AbortCmd": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "initial_latches": {
+      "Preloaded": false,
+      "HoldPassed": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost; hold fixture and request axis abort"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort; manual unloaded recovery required"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic scan interval"
+      },
+      {
+        "if": "not (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PullMm == PullMm and PullMm <= 3.4028234663852886e38 and PullMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "PullMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm or not ForceModeReady",
+        "code": 5,
+        "meaning": "load-controlled drive unavailable"
+      },
+      {
+        "if": "not CalibrationValid or not TareValid or not FixtureMatched",
+        "code": 6,
+        "meaning": "calibration, unloaded tare or matched holding fixture unavailable"
+      },
+      {
+        "if": "ClampOpen and ClampClosed",
+        "code": 10,
+        "meaning": "contradictory grip feedback"
+      },
+      {
+        "if": "State in (20,30,40,50,60) and not ClampClosed",
+        "code": 11,
+        "meaning": "wire grip lost during loading or unloading"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60) and (not TerminalHeld or not WorkpiecePresent)",
+        "code": 12,
+        "meaning": "terminal fixture/part lost before controlled release"
+      },
+      {
+        "if": "AxisHome and PullMm > 0.1",
+        "code": 13,
+        "meaning": "home feedback contradicts measured pull travel"
+      },
+      {
+        "if": "ForceN < -1.0 or ForceN > 80.0 or PullMm < -0.1 or PullMm > 6.0",
+        "code": 14,
+        "meaning": "load overload, reverse force or travel outside supervised envelope"
+      },
+      {
+        "if": "State in (60,70) and (ForceN < -1.0 or ForceN > 1.0)",
+        "code": 15,
+        "meaning": "residual/reapplied tension forbids return or opening the grip"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "已校准和去皮，匹配端子夹具准备",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and TerminalHeld and ClampOpen and not ClampClosed and AxisHome and AxisStopped and ForceN >= -1.0 and ForceN <= 1.0",
+            "goto": 10,
+            "set": {
+              "Preloaded": "False",
+              "HoldPassed": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧线材并确认端子支承",
+        "transitions": [
+          {
+            "if": "ClampClosed and TerminalHeld and WorkpiecePresent and AxisHome and AxisStopped and ForceN <= 1.0",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "低载荷预拉消除松弛",
+        "transitions": [
+          {
+            "if": "ForceN > 12.0 or PullMm >= 5.0",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ForceN >= 8.0 and ForceN <= 12.0",
+            "goto": 30,
+            "set": {
+              "Preloaded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "以受控速度升至规定验证载荷",
+        "transitions": [
+          {
+            "if": "ForceN < 5.0 or ForceN > 42.0 or PullMm >= 5.0",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ForceN >= 38.0 and ForceN <= 42.0",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "规定力带内保持，低力滑移或过力先判不合格",
+        "transitions": [
+          {
+            "if": "ForceN < 38.0 or ForceN > 42.0 or PullMm >= 5.0",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 500",
+            "goto": 50,
+            "set": {
+              "HoldPassed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "夹具保持，轴受控卸除拉力",
+        "transitions": [
+          {
+            "if": "ForceN >= -1.0 and ForceN <= 1.0 and AxisStopped",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "无载回到起始位置",
+        "transitions": [
+          {
+            "if": "AxisHome and AxisStopped and ForceN >= -1.0 and ForceN <= 1.0",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "确认无载原位后松夹并分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and HoldPassed and Preloaded",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "本次规定力保持试验通过",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "连接低力/滑移或过载过程隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and ForceModeReady and CalibrationValid and TareValid and FixtureMatched and ClampOpen and not ClampClosed and AxisHome and AxisStopped and ForceN >= -1.0 and ForceN <= 1.0 and PullMm >= -0.1 and PullMm <= 0.1) and (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38) and (PullMm == PullMm and PullMm <= 3.4028234663852886e38 and PullMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (30,40) or Preloaded",
+      "not HoldPassed or Preloaded",
+      "State != 90 or (Preloaded and HoldPassed)"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (LoadRampCmd and LoadHoldCmd)",
+      "not (LoadRampCmd and UnloadCmd)",
+      "not (ReturnCmd and (LoadRampCmd or LoadHoldCmd or UnloadCmd))",
+      "not LoadRampCmd or (ClampClosed and TerminalHeld and ForceModeReady)",
+      "not LoadHoldCmd or (ClampClosed and TerminalHeld and ForceModeReady)",
+      "not ReturnCmd or (ClampClosed and ForceN >= -1.0 and ForceN <= 1.0)",
+      "not ClampOpenCmd or (AxisHome and AxisStopped and ForceN >= -1.0 and ForceN <= 1.0)",
+      "not QualityOK or (Preloaded and HoldPassed)",
+      "not Fault or (AbortCmd and not LoadRampCmd and not LoadHoldCmd and not UnloadCmd and not ReturnCmd and not ClampOpenCmd)"
+    ],
+    "mechanism": "端子支承及线材装夹 → 低力预拉 → 升至验证载荷 → 力带内保持 → 受控卸载 → 无载回程 → 松夹与合格/隔离分流。",
+    "sources": [
+      "https://www.schleuniger.com/fileadmin/schleuniger.com/products/quality-assurance/pull-force-testing/pulltester-26-t/datasheets/PullTester_26T_KMF_DS_2019_05_23_EN_A4.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.schleuniger.com/fileadmin/schleuniger.com/products/quality-assurance/pull-force-testing/pulltester-26-t/datasheets/PullTester_26T_KMF_DS_2019_05_23_EN_A4.pdf"
+    ],
+    "source_supported_mechanism": "manufacturer describes motor-driven terminal connection force tests, matched holding fixtures, and nondestructive pull-to-force/hold and pull/return modes",
+    "engineering_additions": [
+      "Dedicated drive performs force/velocity regulation; PLC outputs are supervisory setpoints, not an implementation of vendor drive firmware",
+      "Preload, force band, dwell, travel and residual-load thresholds are illustrative engineering recipes, not extracted acceptance requirements of a wire standard",
+      "Fixture matching, calibration and unloaded tare are setup prerequisites; PLC does not automatically tare a loaded sensor",
+      "Terminal and wire are restrained throughout load removal and return; external safety abort does not command automatic grip opening",
+      "The gripping fixture mechanically retains its state unless an explicit open command is permitted; force unloading moves the servo through elastic recovery before the separate slack-travel return",
+      "A passed nondestructive proof load is not a measurement of ultimate joint strength, fatigue life or production certification",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

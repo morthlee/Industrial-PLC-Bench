@@ -1,0 +1,484 @@
+{
+  "id": "oriented_spin_weld-fccc4a8a3a67",
+  "title": "塑料圆形总成定向旋转摩擦焊与静止保压",
+  "family": "oriented_spin_weld",
+  "root_family": "oriented_spin_weld",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "塑料圆形总成定向旋转摩擦焊与静止保压（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：夹紧下件 → 净空加速/能量清零 → 旋转接触 → 能量与塌陷量判定 → 保压定向停止 → 静止固化 → 退出松夹分流。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "HeadHome": "BOOL",
+    "HeadContact": "BOOL",
+    "SpinAtSpeed": "BOOL",
+    "SpinStopped": "BOOL",
+    "OrientationDone": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "ForceN": "REAL",
+    "EnergyJ": "REAL",
+    "CollapseMm": "REAL",
+    "AngleDeg": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "ApproachCmd": "BOOL",
+    "RetractCmd": "BOOL",
+    "SpinRunCmd": "BOOL",
+    "OrientStopCmd": "BOOL",
+    "ForceHoldCmd": "BOOL",
+    "EnergyReset": "BOOL",
+    "AbortCmd": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "oriented_spin_weld",
+    "recipe": {
+      "transition_timeout_ms": 5000,
+      "scan_ms": 50,
+      "energy_j": 600.0,
+      "maximum_weld_ms": 4000,
+      "hold_ms": 600,
+      "orientation_deg": 120.0,
+      "orientation_window_deg": [
+        119.0,
+        121.0
+      ],
+      "collapse_window_mm": [
+        0.3,
+        0.6
+      ]
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "HeadHome": "BOOL",
+      "HeadContact": "BOOL",
+      "SpinAtSpeed": "BOOL",
+      "SpinStopped": "BOOL",
+      "OrientationDone": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "ForceN": "REAL",
+      "EnergyJ": "REAL",
+      "CollapseMm": "REAL",
+      "AngleDeg": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "ApproachCmd": "BOOL",
+      "RetractCmd": "BOOL",
+      "SpinRunCmd": "BOOL",
+      "OrientStopCmd": "BOOL",
+      "ForceHoldCmd": "BOOL",
+      "EnergyReset": "BOOL",
+      "AbortCmd": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,30,40,50,60,70)",
+      "ClampOpenCmd": "State == 80 and HeadHome and SpinStopped",
+      "ApproachCmd": "State == 30 and SpinAtSpeed and ClampClosed and WorkpiecePresent",
+      "RetractCmd": "State == 70 and SpinStopped",
+      "SpinRunCmd": "State in (20,30,40) and ClampClosed and WorkpiecePresent",
+      "OrientStopCmd": "State == 50",
+      "ForceHoldCmd": "State in (40,50,60)",
+      "EnergyReset": "State == 20",
+      "AbortCmd": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "initial_latches": {
+      "WeldQualified": false,
+      "Held": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort; do not re-weld automatically"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (EnergyJ == EnergyJ and EnergyJ <= 3.4028234663852886e38 and EnergyJ >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "EnergyJ is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CollapseMm == CollapseMm and CollapseMm <= 3.4028234663852886e38 and CollapseMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "CollapseMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (AngleDeg == AngleDeg and AngleDeg <= 3.4028234663852886e38 and AngleDeg >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "AngleDeg is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "DriveAlarm or not DriveReady",
+        "code": 5,
+        "meaning": "spin/vertical drive not available"
+      },
+      {
+        "if": "ClampOpen and ClampClosed",
+        "code": 10,
+        "meaning": "conflicting fixture feedback"
+      },
+      {
+        "if": "HeadHome and HeadContact",
+        "code": 11,
+        "meaning": "conflicting head feedback"
+      },
+      {
+        "if": "SpinAtSpeed and SpinStopped",
+        "code": 12,
+        "meaning": "conflicting rotation feedback"
+      },
+      {
+        "if": "State in (20,30,40,50,60,70) and not ClampClosed",
+        "code": 13,
+        "meaning": "fixture retention lost"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60) and not WorkpiecePresent",
+        "code": 14,
+        "meaning": "assembly lost"
+      },
+      {
+        "if": "State in (10,20) and not HeadHome",
+        "code": 15,
+        "meaning": "head left clearance before speed confirmation"
+      },
+      {
+        "if": "State in (30,40) and not SpinAtSpeed",
+        "code": 16,
+        "meaning": "friction welding speed lost"
+      },
+      {
+        "if": "State in (40,50,60) and (not HeadContact or ForceN < 150.0)",
+        "code": 17,
+        "meaning": "weld/hold contact or force lost"
+      },
+      {
+        "if": "State in (0,10,60,70,80,90,91) and not SpinStopped",
+        "code": 18,
+        "meaning": "rotation outside permitted acceleration/weld/orientation phases"
+      },
+      {
+        "if": "State == 60 and (not OrientationDone or AngleDeg < 119.0 or AngleDeg > 121.0)",
+        "code": 19,
+        "meaning": "orientation drift during consolidation"
+      },
+      {
+        "if": "ForceN > 400.0 or CollapseMm > 0.8",
+        "code": 20,
+        "meaning": "force or collapse hard limit exceeded"
+      },
+      {
+        "if": "ForceN < 0.0 or EnergyJ < 0.0 or CollapseMm < 0.0 or AngleDeg < 0.0 or AngleDeg >= 360.0",
+        "code": 21,
+        "meaning": "invalid unsigned/normalized process measurement"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "装入圆形塑料总成并保持主轴静止",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and HeadHome and SpinStopped",
+            "goto": 10,
+            "set": {
+              "WeldQualified": "False",
+              "Held": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧下件防转",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "在净空位置加速并清零能量",
+        "transitions": [
+          {
+            "if": "SpinAtSpeed and EnergyJ == 0.0",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "到速后下压建立接触力",
+        "transitions": [
+          {
+            "if": "HeadContact and ForceN >= 200.0",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "摩擦熔融至能量目标并检查塌陷量",
+        "transitions": [
+          {
+            "if": "EnergyJ >= 600.0 and CollapseMm >= 0.3 and CollapseMm <= 0.6",
+            "goto": 50,
+            "set": {
+              "WeldQualified": "True"
+            }
+          },
+          {
+            "if": "EnergyJ >= 600.0 or ElapsedMs >= 4000",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "保持压力并定向停止到指定角度",
+        "transitions": [
+          {
+            "if": "SpinStopped and OrientationDone and AngleDeg >= 119.0 and AngleDeg <= 121.0",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "停止旋转后的固化保压",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 600",
+            "goto": 70,
+            "set": {
+              "Held": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "主轴静止后退回",
+        "transitions": [
+          {
+            "if": "HeadHome",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "松开下件夹具并分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and WeldQualified and Held",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "焊接合格待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "能量或塌陷量不合格隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and HeadHome and not HeadContact and SpinStopped and not SpinAtSpeed and ClampOpen and not ClampClosed) and (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38) and (EnergyJ == EnergyJ and EnergyJ <= 3.4028234663852886e38 and EnergyJ >= -3.4028234663852886e38) and (CollapseMm == CollapseMm and CollapseMm <= 3.4028234663852886e38 and CollapseMm >= -3.4028234663852886e38) and (AngleDeg == AngleDeg and AngleDeg <= 3.4028234663852886e38 and AngleDeg >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (70,80,90,91) or Held",
+      "State != 90 or WeldQualified"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (ApproachCmd and RetractCmd)",
+      "not (SpinRunCmd and OrientStopCmd)",
+      "not SpinRunCmd or (ClampClosed and WorkpiecePresent)",
+      "not ApproachCmd or SpinAtSpeed",
+      "not RetractCmd or SpinStopped",
+      "not ClampOpenCmd or (HeadHome and SpinStopped)",
+      "State != 60 or (ForceHoldCmd and SpinStopped and not SpinRunCmd and OrientationDone and AngleDeg >= 119.0 and AngleDeg <= 121.0)",
+      "not QualityOK or (WeldQualified and Held)",
+      "not Fault or (AbortCmd and not SpinRunCmd and not OrientStopCmd and not ApproachCmd and not RetractCmd and not ForceHoldCmd)"
+    ],
+    "mechanism": "夹紧下件 → 净空加速/能量清零 → 旋转接触 → 能量与塌陷量判定 → 保压定向停止 → 静止固化 → 退出松夹分流。",
+    "sources": [
+      "https://www.dukane.com/products/spin-welding-products/servo-weld-plus-spin-welder"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.dukane.com/products/spin-welding-products/servo-weld-plus-spin-welder"
+    ],
+    "source_supported_mechanism": "rotational friction joining, energy/collapse termination, angular stopping orientation and post-weld hold",
+    "engineering_additions": [
+      "separate PLC phase commands are an abstract integration, not Dukane fieldbus registers or OEM motion-control implementation",
+      "bottom fixture prevents part rotation; spin and vertical servo loops, fast collision limits and safety stopping belong to lower-level hardware",
+      "600 J, 120 degree orientation, 600 ms static hold, collapse/force windows and 5-second phase deadlines are illustrative commissioning assumptions",
+      "circular plastic joint geometry, material melt rate and fixture compliance are explicit simplified plant assumptions; no measured bond strength is claimed",
+      "energy/collapse rejection still completes controlled stop and consolidation; wrong orientation or loss of hold force faults and requires inspection",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

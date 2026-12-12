@@ -1,0 +1,78 @@
+{
+  "split": "heldout_10",
+  "paper_name": "Heldout-10",
+  "count": 10,
+  "description": "10 post-freeze held-out discrete families selected from the 57 remaining core families outside contract40_pool.",
+  "tasks": [
+    {
+      "id": "peck_drilling-b4e90c8ff26b",
+      "root_family": "peck_drilling",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/peck_drilling-b4e90c8ff26b"
+    },
+    {
+      "id": "wire_terminal_pull_hold-9b49b80a906b",
+      "root_family": "wire_terminal_pull_hold",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/wire_terminal_pull_hold-9b49b80a906b"
+    },
+    {
+      "id": "rotary_air_peening_media_cutoff_purge-d0cc0a80bda4",
+      "root_family": "rotary_air_peening_media_cutoff_purge",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/rotary_air_peening_media_cutoff_purge-d0cc0a80bda4"
+    },
+    {
+      "id": "back_boring-188cb006911e",
+      "root_family": "back_boring",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/back_boring-188cb006911e"
+    },
+    {
+      "id": "tube_ram_neck_beading-a81e4e104637",
+      "root_family": "tube_ram_neck_beading",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/tube_ram_neck_beading-a81e4e104637"
+    },
+    {
+      "id": "induction_tool_shrinkfit-e971b956a47b",
+      "root_family": "induction_tool_shrinkfit",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/induction_tool_shrinkfit-e971b956a47b"
+    },
+    {
+      "id": "coil_two_stage_vacuum_potting-f2b7c37f9faf",
+      "root_family": "coil_two_stage_vacuum_potting",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/coil_two_stage_vacuum_potting-f2b7c37f9faf"
+    },
+    {
+      "id": "thermoplastic_hot_plate_weld-c6b6336792e0",
+      "root_family": "thermoplastic_hot_plate_weld",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/thermoplastic_hot_plate_weld-c6b6336792e0"
+    },
+    {
+      "id": "cylinder_bore_collapsible_roller_burnishing-f96851aac755",
+      "root_family": "cylinder_bore_collapsible_roller_burnishing",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/cylinder_bore_collapsible_roller_burnishing-f96851aac755"
+    },
+    {
+      "id": "pallet_seat_clamping-01f5f6473b47",
+      "root_family": "pallet_seat_clamping",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/pallet_seat_clamping-01f5f6473b47"
+    }
+  ]
+}

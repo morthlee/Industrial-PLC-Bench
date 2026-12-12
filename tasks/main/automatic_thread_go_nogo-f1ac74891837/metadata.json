@@ -1,0 +1,44 @@
+{
+  "id": "automatic_thread_go_nogo-f1ac74891837",
+  "title": "加工后双量规螺纹通止检验",
+  "family": "automatic_thread_go_nogo",
+  "root_family": "automatic_thread_go_nogo",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "contract40_pool",
+    "core_21"
+  ],
+  "metrics": {
+    "loc_noncomment": 390,
+    "function_blocks": 2,
+    "declared_states": 21,
+    "declared_transitions": 43,
+    "sustained_states": 0,
+    "retained_process_latches": 3,
+    "input_scalars": 31,
+    "real_inputs": 3,
+    "output_scalars": 19,
+    "global_fault_guards": 30
+  },
+  "verification_counts": {
+    "functional_scenarios": 44,
+    "functional_scans": 1525,
+    "lean_trace_theorems": 37,
+    "lean_safety_theorems": 22,
+    "lean_projection_theorems": 28,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 19
+  },
+  "sha256": {
+    "contract.json": "b6ee8e2dda76742233f44dd83f7186360fd76fd3141db506e92d7bb1286228e1",
+    "reference.st": "869392cb276a9db5c2d8c905b39d4082f85339c59c33b78c429db13be352656d",
+    "vectors.txt.gz": "7afdb33295de85e3231bc70a82320e261cbb75e85fbfa276d8386c50513a3024",
+    "model.smv": "a237f89936c0c215f6f60f02eb1d74b58b998168f2d20ec07098833f7db27912",
+    "public_spec.md": "0c70735d9155a35b2b824800acf8616f37f191fe0b08eaa97ff5c192cea7efbd"
+  }
+}

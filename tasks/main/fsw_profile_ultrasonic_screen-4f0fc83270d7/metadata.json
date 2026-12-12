@@ -1,0 +1,40 @@
+{
+  "id": "fsw_profile_ultrasonic_screen-4f0fc83270d7",
+  "title": "搅拌摩擦焊后表面轮廓及独立超声筛查与隔离判定",
+  "family": "fsw_profile_ultrasonic_screen",
+  "root_family": "backed_aluminium_friction_stir_seam",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 699,
+    "function_blocks": 2,
+    "declared_states": 24,
+    "declared_transitions": 51,
+    "sustained_states": 0,
+    "retained_process_latches": 24,
+    "input_scalars": 78,
+    "real_inputs": 14,
+    "output_scalars": 31,
+    "global_fault_guards": 46
+  },
+  "verification_counts": {
+    "functional_scenarios": 160,
+    "functional_scans": 21850,
+    "lean_trace_theorems": 70,
+    "lean_safety_theorems": 36,
+    "lean_projection_theorems": 61,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 33
+  },
+  "sha256": {
+    "contract.json": "78eed7b3feabe227bb40d5a2dbd05b56d178c4338c33bf0cb09571cafac42672",
+    "reference.st": "8d973df1b7a093356316dce7bc163540312e6c5b1302881d9c69486a579dda1c",
+    "vectors.txt.gz": "747345ff4be5d974e336ca6b184aecafb616ac3f97c928a8fad8c9b715eb42f9",
+    "model.smv": "56e5ff50e50196c3aed18d67c8a40b0be1ff6e6a00376bbf5eadd9469c331983"
+  }
+}

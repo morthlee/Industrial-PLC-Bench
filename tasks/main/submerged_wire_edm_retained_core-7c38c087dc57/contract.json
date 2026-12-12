@@ -1,0 +1,958 @@
+{
+  "id": "submerged_wire_edm_retained_core-7c38c087dc57",
+  "title": "浸液线切割闭合轮廓及受控移芯",
+  "family": "submerged_wire_edm_retained_core",
+  "root_family": "submerged_wire_edm_retained_core",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "浸液线切割闭合轮廓及受控移芯（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：导电薄板浸液线切割：核对穿丝/起丝孔/刀路/防落芯支承→夹持→液位与水质→运丝张力和冲液→新CNC事务→实际放电→轮廓切断及捕芯→实际断能停丝→完整记录→断丝/轴及喷嘴实际净空→排液→新鲜移芯事务与实际机器人返回→外框释放。断丝不自动重穿，NOK不自动重切。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "ConductiveStockQualified": "BOOL",
+    "PathQualified": "BOOL",
+    "StartHoleQualified": "BOOL",
+    "WireQualified": "BOOL",
+    "GuideQualified": "BOOL",
+    "CoreSupportQualified": "BOOL",
+    "DatumQualified": "BOOL",
+    "GuardLocked": "BOOL",
+    "GeneratorReady": "BOOL",
+    "GeneratorAlarm": "BOOL",
+    "PulseActive": "BOOL",
+    "PulseOffVerified": "BOOL",
+    "WireThreaded": "BOOL",
+    "WireBroken": "BOOL",
+    "WireMoving": "BOOL",
+    "WireStopped": "BOOL",
+    "WireCleared": "BOOL",
+    "TensionReleased": "BOOL",
+    "AxisStopped": "BOOL",
+    "AxisParked": "BOOL",
+    "NozzleHome": "BOOL",
+    "TankLevelOK": "BOOL",
+    "TankEmpty": "BOOL",
+    "FlushingOK": "BOOL",
+    "FilterReady": "BOOL",
+    "ResinReady": "BOOL",
+    "WaterTempValid": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "ContourComplete": "BOOL",
+    "CoreCaptured": "BOOL",
+    "RecordComplete": "BOOL",
+    "RecordAccepted": "BOOL",
+    "PathCoverageComplete": "BOOL",
+    "DischargeCoverageComplete": "BOOL",
+    "CoreRobotReady": "BOOL",
+    "CoreRobotBusy": "BOOL",
+    "CoreRobotDone": "BOOL",
+    "CoreRobotAlarm": "BOOL",
+    "CoreRobotHome": "BOOL",
+    "CoreGripped": "BOOL",
+    "CoreInTray": "BOOL",
+    "CoreAbsent": "BOOL",
+    "CoreVacuumOff": "BOOL",
+    "CoreRecordComplete": "BOOL",
+    "HandlingPermission": "BOOL",
+    "ConductivityUS": "REAL",
+    "WaterTempC": "REAL",
+    "WireTensionN": "REAL",
+    "WireSpeedMMin": "REAL",
+    "FlushLpm": "REAL",
+    "PathLengthMm": "REAL",
+    "RecordMaxConductivityUS": "REAL",
+    "RecordMinTensionN": "REAL",
+    "ResultRecipe": "DINT",
+    "CoreRecipe": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "DielectricDemand": "BOOL",
+    "FlushDemand": "BOOL",
+    "WireFeedPermit": "BOOL",
+    "WireStopRequest": "BOOL",
+    "PulsePermit": "BOOL",
+    "PowerOffRequest": "BOOL",
+    "ContourFeedPermit": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "WireClearParkRequest": "BOOL",
+    "DrainRequest": "BOOL",
+    "CoreExecute": "BOOL",
+    "CoreAck": "BOOL",
+    "CoreAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedRecipe": "DINT",
+    "CoreRequestedRecipe": "DINT"
+  },
+  "industrial_contract": {
+    "family": "submerged_wire_edm_retained_core",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "ConductiveStockQualified": "BOOL",
+      "PathQualified": "BOOL",
+      "StartHoleQualified": "BOOL",
+      "WireQualified": "BOOL",
+      "GuideQualified": "BOOL",
+      "CoreSupportQualified": "BOOL",
+      "DatumQualified": "BOOL",
+      "GuardLocked": "BOOL",
+      "GeneratorReady": "BOOL",
+      "GeneratorAlarm": "BOOL",
+      "PulseActive": "BOOL",
+      "PulseOffVerified": "BOOL",
+      "WireThreaded": "BOOL",
+      "WireBroken": "BOOL",
+      "WireMoving": "BOOL",
+      "WireStopped": "BOOL",
+      "WireCleared": "BOOL",
+      "TensionReleased": "BOOL",
+      "AxisStopped": "BOOL",
+      "AxisParked": "BOOL",
+      "NozzleHome": "BOOL",
+      "TankLevelOK": "BOOL",
+      "TankEmpty": "BOOL",
+      "FlushingOK": "BOOL",
+      "FilterReady": "BOOL",
+      "ResinReady": "BOOL",
+      "WaterTempValid": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "ContourComplete": "BOOL",
+      "CoreCaptured": "BOOL",
+      "RecordComplete": "BOOL",
+      "RecordAccepted": "BOOL",
+      "PathCoverageComplete": "BOOL",
+      "DischargeCoverageComplete": "BOOL",
+      "CoreRobotReady": "BOOL",
+      "CoreRobotBusy": "BOOL",
+      "CoreRobotDone": "BOOL",
+      "CoreRobotAlarm": "BOOL",
+      "CoreRobotHome": "BOOL",
+      "CoreGripped": "BOOL",
+      "CoreInTray": "BOOL",
+      "CoreAbsent": "BOOL",
+      "CoreVacuumOff": "BOOL",
+      "CoreRecordComplete": "BOOL",
+      "HandlingPermission": "BOOL",
+      "ConductivityUS": "REAL",
+      "WaterTempC": "REAL",
+      "WireTensionN": "REAL",
+      "WireSpeedMMin": "REAL",
+      "FlushLpm": "REAL",
+      "PathLengthMm": "REAL",
+      "RecordMaxConductivityUS": "REAL",
+      "RecordMinTensionN": "REAL",
+      "ResultRecipe": "DINT",
+      "CoreRecipe": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "DielectricDemand": "BOOL",
+      "FlushDemand": "BOOL",
+      "WireFeedPermit": "BOOL",
+      "WireStopRequest": "BOOL",
+      "PulsePermit": "BOOL",
+      "PowerOffRequest": "BOOL",
+      "ContourFeedPermit": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "WireClearParkRequest": "BOOL",
+      "DrainRequest": "BOOL",
+      "CoreExecute": "BOOL",
+      "CoreAck": "BOOL",
+      "CoreAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedRecipe": "DINT",
+      "CoreRequestedRecipe": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "核对导电薄板、起丝孔、合格路径及防落芯支承；人工/上游完成穿丝",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ConductiveStockQualified and PathQualified and StartHoleQualified and WireQualified and GuideQualified and CoreSupportQualified and DatumQualified and GuardLocked and FilterReady and ResinReady and ClampOpen and not ClampClosed and PulseOffVerified and not PulseActive and WireStopped and not WireMoving and WireSpeedMMin <= 0.1 and WireThreaded and not WireBroken and AxisStopped and AxisParked and NozzleHome and UnitReady and not UnitBusy and not UnitDone and TankEmpty and not TankLevelOK and not FlushingOK and FlushLpm <= 0.1 and CoreRobotReady and not CoreRobotBusy and not CoreRobotDone and CoreRobotHome and CoreVacuumOff",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "Filled": "False",
+              "WireEstablished": "False",
+              "CycleStarted": "False",
+              "SparkSeen": "False",
+              "CutSeen": "False",
+              "OffSeen": "False",
+              "WireStoppedSeen": "False",
+              "RecordSeen": "False",
+              "ProcessGood": "False",
+              "RecordCleared": "False",
+              "ClearanceSeen": "False",
+              "Drained": "False",
+              "CoreStarted": "False",
+              "CoreSeen": "False",
+              "CoreCleared": "False",
+              "RobotReturned": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧外框，独立支承保持切断芯料",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 15,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "建立实际浸没液位、受控电导率及水温",
+        "transitions": [
+          {
+            "if": "TankLevelOK and not TankEmpty and ConductivityUS >= 5.0 and ConductivityUS <= 15.0 and WaterTempValid and WaterTempC >= 18.0 and WaterTempC <= 24.0",
+            "goto": 20,
+            "set": {
+              "Filled": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "建立实际运丝、张力和冲液，不以启动命令代替反馈",
+        "transitions": [
+          {
+            "if": "WireThreaded and not WireBroken and WireMoving and not WireStopped and WireSpeedMMin >= 4.0 and WireSpeedMMin <= 6.0 and WireTensionN >= 8.0 and WireTensionN <= 12.0 and FlushingOK and FlushLpm >= 2.0 and FlushLpm <= 4.0",
+            "goto": 25,
+            "set": {
+              "WireEstablished": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "一次新鲜CNC轮廓切割事务",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 28,
+            "set": {
+              "CycleStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "28": {
+        "name": "实际放电建立后才允许轮廓进给",
+        "transitions": [
+          {
+            "if": "PulseActive and not PulseOffVerified",
+            "goto": 30,
+            "set": {
+              "SparkSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "128"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "CNC完成规定闭合轮廓，实际停轴且芯料被支承捕获",
+        "transitions": [
+          {
+            "if": "ContourComplete and AxisStopped and CoreCaptured",
+            "goto": 35,
+            "set": {
+              "CutSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "保持液位和运丝，先确认实际脉冲断能",
+        "transitions": [
+          {
+            "if": "PulseOffVerified and not PulseActive",
+            "goto": 40,
+            "set": {
+              "OffSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "断能后停止运丝并解除张力",
+        "transitions": [
+          {
+            "if": "WireStopped and not WireMoving and WireSpeedMMin <= 0.1 and TensionReleased",
+            "goto": 45,
+            "set": {
+              "WireStoppedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "完整路径及放电覆盖记录；过程NOK仍受控回收芯料",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted and PathLengthMm >= 19.9 and PathLengthMm <= 20.1 and RecordMaxConductivityUS <= 15.0 and RecordMinTensionN >= 8.0",
+            "goto": 50,
+            "set": {
+              "RecordSeen": "True",
+              "ProcessGood": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 50,
+            "set": {
+              "RecordSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "清除切割记录",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 55,
+            "set": {
+              "RecordCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "专用CNC断丝并退出工件区，实际停轴停丝及喷嘴归位",
+        "transitions": [
+          {
+            "if": "PulseOffVerified and not PulseActive and WireStopped and not WireMoving and WireSpeedMMin <= 0.1 and WireCleared and TensionReleased and AxisStopped and AxisParked and NozzleHome and UnitReady and not UnitBusy and not UnitDone",
+            "goto": 60,
+            "set": {
+              "ClearanceSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "断能净空后排液，实际空槽而非排液命令",
+        "transitions": [
+          {
+            "if": "TankEmpty and not TankLevelOK and not FlushingOK and FlushLpm <= 0.1",
+            "goto": 65,
+            "set": {
+              "Drained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "夹持外框，向独立移芯机器人发出新事务",
+        "transitions": [
+          {
+            "if": "CoreRobotBusy and CoreGripped",
+            "goto": 70,
+            "set": {
+              "CoreStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "核对芯料实际离开工件并进入收料位的新完整记录",
+        "transitions": [
+          {
+            "if": "CoreRobotDone and not CoreRobotBusy and CoreInTray and CoreAbsent",
+            "goto": 75,
+            "set": {
+              "CoreSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "清除移芯记录，仍不能把确认视为机器人退出",
+        "transitions": [
+          {
+            "if": "CoreRobotReady and not CoreRobotBusy and not CoreRobotDone",
+            "goto": 80,
+            "set": {
+              "CoreCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "机器人实际回安全位并解除吸持后才松夹",
+        "transitions": [
+          {
+            "if": "CoreRobotReady and not CoreRobotBusy and not CoreRobotDone and CoreRobotHome and CoreVacuumOff",
+            "goto": 85,
+            "set": {
+              "RobotReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "空槽净空后释放外框，并按过程记录分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and ProcessGood and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "轮廓切割过程与芯料移除合格；轮廓尺寸和表面完整性另检",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "过程NOK隔离，不自动重切、重穿丝或再次放电",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (15, 20, 25, 28, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 10) or (State == 999 and Retained and not ClampOpen)",
+      "ClampOpenCmd": "State == 85 and PulseOffVerified and not PulseActive and WireStopped and not WireMoving and WireSpeedMMin <= 0.1 and WireCleared and TensionReleased and AxisStopped and AxisParked and NozzleHome and UnitReady and not UnitBusy and not UnitDone and TankEmpty and not TankLevelOK and not FlushingOK and FlushLpm <= 0.1 and CoreRobotReady and not CoreRobotBusy and not CoreRobotDone and CoreRobotHome and CoreVacuumOff and CoreAbsent and CoreInTray and HandlingPermission",
+      "DielectricDemand": "State in (15,20,25,28,30,35,40,45,50,55) or not (PulseOffVerified and not PulseActive)",
+      "FlushDemand": "State in (20,25,28,30,35) or not (PulseOffVerified and not PulseActive)",
+      "WireFeedPermit": "State in (20,25,28,30,35) and WorkpiecePresent and ClampClosed and not ClampOpen and ConductiveStockQualified and PathQualified and StartHoleQualified and WireQualified and GuideQualified and CoreSupportQualified and DatumQualified and GuardLocked and FilterReady and ResinReady and TankLevelOK and not TankEmpty and ConductivityUS >= 5.0 and ConductivityUS <= 15.0 and WaterTempValid and WaterTempC >= 18.0 and WaterTempC <= 24.0 and CoreRobotReady and not CoreRobotBusy and not CoreRobotDone and CoreRobotHome and CoreVacuumOff and not WireBroken",
+      "WireStopRequest": "State not in (20,25,28,30,35)",
+      "PulsePermit": "State in (28,30) and UnitBusy and not UnitDone and WorkpiecePresent and ClampClosed and not ClampOpen and ConductiveStockQualified and PathQualified and StartHoleQualified and WireQualified and GuideQualified and CoreSupportQualified and DatumQualified and GuardLocked and FilterReady and ResinReady and TankLevelOK and not TankEmpty and ConductivityUS >= 5.0 and ConductivityUS <= 15.0 and WaterTempValid and WaterTempC >= 18.0 and WaterTempC <= 24.0 and FlushingOK and FlushLpm >= 2.0 and FlushLpm <= 4.0 and WireThreaded and not WireBroken and WireMoving and not WireStopped and WireSpeedMMin >= 4.0 and WireSpeedMMin <= 6.0 and WireTensionN >= 8.0 and WireTensionN <= 12.0 and CoreRobotReady and not CoreRobotBusy and not CoreRobotDone and CoreRobotHome and CoreVacuumOff",
+      "PowerOffRequest": "State not in (28,30)",
+      "ContourFeedPermit": "State == 30 and PulseActive and not PulseOffVerified and UnitBusy and WorkpiecePresent and ClampClosed and not ClampOpen and ConductiveStockQualified and PathQualified and StartHoleQualified and WireQualified and GuideQualified and CoreSupportQualified and DatumQualified and GuardLocked and FilterReady and ResinReady and TankLevelOK and not TankEmpty and ConductivityUS >= 5.0 and ConductivityUS <= 15.0 and WaterTempValid and WaterTempC >= 18.0 and WaterTempC <= 24.0 and FlushingOK and FlushLpm >= 2.0 and FlushLpm <= 4.0 and WireThreaded and not WireBroken and WireMoving and not WireStopped and WireSpeedMMin >= 4.0 and WireSpeedMMin <= 6.0 and WireTensionN >= 8.0 and WireTensionN <= 12.0 and CoreRobotReady and not CoreRobotBusy and not CoreRobotDone and CoreRobotHome and CoreVacuumOff",
+      "UnitExecute": "State == 25 and UnitReady and not UnitBusy and not UnitDone and WorkpiecePresent and ClampClosed and not ClampOpen and ConductiveStockQualified and PathQualified and StartHoleQualified and WireQualified and GuideQualified and CoreSupportQualified and DatumQualified and GuardLocked and FilterReady and ResinReady and TankLevelOK and not TankEmpty and ConductivityUS >= 5.0 and ConductivityUS <= 15.0 and WaterTempValid and WaterTempC >= 18.0 and WaterTempC <= 24.0 and FlushingOK and FlushLpm >= 2.0 and FlushLpm <= 4.0 and WireThreaded and not WireBroken and WireMoving and not WireStopped and WireSpeedMMin >= 4.0 and WireSpeedMMin <= 6.0 and WireTensionN >= 8.0 and WireTensionN <= 12.0 and PulseOffVerified and not PulseActive and CoreRobotReady and not CoreRobotBusy and not CoreRobotDone and CoreRobotHome and CoreVacuumOff",
+      "UnitAck": "State == 50",
+      "UnitAbort": "State == 999",
+      "WireClearParkRequest": "State == 55 and PulseOffVerified and not PulseActive and WireStopped and not WireMoving and WireSpeedMMin <= 0.1 and TensionReleased and WorkpiecePresent and ClampClosed and not ClampOpen and UnitReady and not UnitBusy and not UnitDone and CoreRobotReady and not CoreRobotBusy and not CoreRobotDone and CoreRobotHome and CoreVacuumOff",
+      "DrainRequest": "State in (60,65,70,75,80,85,90,91) and PulseOffVerified and not PulseActive and WireStopped and not WireMoving and WireSpeedMMin <= 0.1 and WireCleared and TensionReleased and AxisStopped and AxisParked and NozzleHome and UnitReady and not UnitBusy and not UnitDone",
+      "CoreExecute": "State == 65 and WorkpiecePresent and ClampClosed and not ClampOpen and PulseOffVerified and not PulseActive and WireStopped and not WireMoving and WireSpeedMMin <= 0.1 and WireCleared and TensionReleased and AxisStopped and AxisParked and NozzleHome and UnitReady and not UnitBusy and not UnitDone and TankEmpty and not TankLevelOK and not FlushingOK and FlushLpm <= 0.1 and CoreRobotReady and not CoreRobotBusy and not CoreRobotDone and CoreRobotHome and CoreVacuumOff and CoreCaptured",
+      "CoreAck": "State == 75",
+      "CoreAbort": "State == 999",
+      "RequestedRecipe": "90",
+      "CoreRequestedRecipe": "91",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and CycleStarted)",
+      "UnloadPermit": "State in (90,91) and PulseOffVerified and not PulseActive and WireStopped and not WireMoving and WireSpeedMMin <= 0.1 and WireCleared and TensionReleased and AxisStopped and AxisParked and NozzleHome and UnitReady and not UnitBusy and not UnitDone and TankEmpty and not TankLevelOK and not FlushingOK and FlushLpm <= 0.1 and CoreRobotReady and not CoreRobotBusy and not CoreRobotDone and CoreRobotHome and CoreVacuumOff and ClampOpen and not ClampClosed and CoreAbsent and HandlingPermission"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "Filled": false,
+      "WireEstablished": false,
+      "CycleStarted": false,
+      "SparkSeen": false,
+      "CutSeen": false,
+      "OffSeen": false,
+      "WireStoppedSeen": false,
+      "RecordSeen": false,
+      "ProcessGood": false,
+      "RecordCleared": false,
+      "ClearanceSeen": false,
+      "Drained": false,
+      "CoreStarted": false,
+      "CoreSeen": false,
+      "CoreCleared": false,
+      "RobotReturned": false,
+      "RejectLatched": false
+    },
+    "proof_invariants": [
+      "State not in (15, 20, 25, 28, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85) or Retained",
+      "State not in (10,) or not Retained",
+      "State not in (20, 25, 28, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85) or Filled",
+      "State not in (10, 15) or not Filled",
+      "State not in (25, 28, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85) or WireEstablished",
+      "State not in (10, 15, 20) or not WireEstablished",
+      "State not in (28, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85) or CycleStarted",
+      "State not in (10, 15, 20, 25) or not CycleStarted",
+      "State not in (30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85) or SparkSeen",
+      "State not in (10, 15, 20, 25, 28) or not SparkSeen",
+      "State not in (35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85) or CutSeen",
+      "State not in (10, 15, 20, 25, 28, 30) or not CutSeen",
+      "State not in (40, 45, 50, 55, 60, 65, 70, 75, 80, 85) or OffSeen",
+      "State not in (10, 15, 20, 25, 28, 30, 35) or not OffSeen",
+      "State not in (45, 50, 55, 60, 65, 70, 75, 80, 85) or WireStoppedSeen",
+      "State not in (10, 15, 20, 25, 28, 30, 35, 40) or not WireStoppedSeen",
+      "State not in (50, 55, 60, 65, 70, 75, 80, 85) or RecordSeen",
+      "State not in (10, 15, 20, 25, 28, 30, 35, 40, 45) or not RecordSeen",
+      "State not in (55, 60, 65, 70, 75, 80, 85) or RecordCleared",
+      "State not in (10, 15, 20, 25, 28, 30, 35, 40, 45, 50) or not RecordCleared",
+      "State not in (60, 65, 70, 75, 80, 85) or ClearanceSeen",
+      "State not in (10, 15, 20, 25, 28, 30, 35, 40, 45, 50, 55) or not ClearanceSeen",
+      "State not in (65, 70, 75, 80, 85) or Drained",
+      "State not in (10, 15, 20, 25, 28, 30, 35, 40, 45, 50, 55, 60) or not Drained",
+      "State not in (70, 75, 80, 85) or CoreStarted",
+      "State not in (10, 15, 20, 25, 28, 30, 35, 40, 45, 50, 55, 60, 65) or not CoreStarted",
+      "State not in (75, 80, 85) or CoreSeen",
+      "State not in (10, 15, 20, 25, 28, 30, 35, 40, 45, 50, 55, 60, 65, 70) or not CoreSeen",
+      "State not in (80, 85) or CoreCleared",
+      "State not in (10, 15, 20, 25, 28, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75) or not CoreCleared",
+      "State not in (85,) or RobotReturned",
+      "State not in (10, 15, 20, 25, 28, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80) or not RobotReturned",
+      "State not in (10,15,20,25,28,30,35,40,45) or (not ProcessGood and not RejectLatched)",
+      "State not in (50,55,60,65,70,75,80,85) or (ProcessGood or RejectLatched)",
+      "not (ProcessGood and RejectLatched)",
+      "State not in (90,91) or not Retained",
+      "State != 90 or (ProcessGood and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State not in (90,91) or (Filled and WireEstablished and CycleStarted and SparkSeen and CutSeen and OffSeen and WireStoppedSeen and RecordSeen and RecordCleared and ClearanceSeen and Drained and CoreStarted and CoreSeen and CoreCleared and RobotReturned)"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent protection lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "scan period invalid"
+      },
+      {
+        "if": "not (ConductivityUS == ConductivityUS and ConductivityUS <= 3.4028234663852886e38 and ConductivityUS >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ConductivityUS is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (WaterTempC == WaterTempC and WaterTempC <= 3.4028234663852886e38 and WaterTempC >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "WaterTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (WireTensionN == WireTensionN and WireTensionN <= 3.4028234663852886e38 and WireTensionN >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "WireTensionN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (WireSpeedMMin == WireSpeedMMin and WireSpeedMMin <= 3.4028234663852886e38 and WireSpeedMMin >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "WireSpeedMMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (FlushLpm == FlushLpm and FlushLpm <= 3.4028234663852886e38 and FlushLpm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "FlushLpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PathLengthMm == PathLengthMm and PathLengthMm <= 3.4028234663852886e38 and PathLengthMm >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "PathLengthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMaxConductivityUS == RecordMaxConductivityUS and RecordMaxConductivityUS <= 3.4028234663852886e38 and RecordMaxConductivityUS >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "RecordMaxConductivityUS is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMinTensionN == RecordMinTensionN and RecordMinTensionN <= 3.4028234663852886e38 and RecordMinTensionN >= -3.4028234663852886e38)",
+        "code": 907,
+        "meaning": "RecordMinTensionN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not GeneratorReady or GeneratorAlarm or UnitAlarm or CoreRobotAlarm",
+        "code": 5,
+        "meaning": "controller unavailable"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or PulseActive and PulseOffVerified or WireMoving and WireStopped or UnitBusy and UnitDone or CoreRobotBusy and CoreRobotDone or TankEmpty and TankLevelOK",
+        "code": 6,
+        "meaning": "contradictory physical feedback"
+      },
+      {
+        "if": "State in (10, 15, 20, 25, 28, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85) and (not WorkpiecePresent or not (ConductiveStockQualified and PathQualified and StartHoleQualified and WireQualified and GuideQualified and CoreSupportQualified and DatumQualified and GuardLocked and FilterReady and ResinReady))",
+        "code": 7,
+        "meaning": "setup or part lost"
+      },
+      {
+        "if": "State in (15, 20, 25, 28, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "retention lost"
+      },
+      {
+        "if": "State in (20,25,28,30,35,40,45,50,55) and not (TankLevelOK and not TankEmpty and ConductivityUS >= 5.0 and ConductivityUS <= 15.0 and WaterTempValid and WaterTempC >= 18.0 and WaterTempC <= 24.0)",
+        "code": 9,
+        "meaning": "dielectric condition lost"
+      },
+      {
+        "if": "State in (25,28,30,35) and (not (WireThreaded and not WireBroken and WireMoving and not WireStopped and WireSpeedMMin >= 4.0 and WireSpeedMMin <= 6.0 and WireTensionN >= 8.0 and WireTensionN <= 12.0) or not (FlushingOK and FlushLpm >= 2.0 and FlushLpm <= 4.0))",
+        "code": 10,
+        "meaning": "wire transport or flushing lost"
+      },
+      {
+        "if": "WireBroken and State not in (0,55,60,65,70,75,80,85,90,91)",
+        "code": 11,
+        "meaning": "wire break requires attended recovery"
+      },
+      {
+        "if": "PulseActive and State not in (28,30,35)",
+        "code": 12,
+        "meaning": "unexpected discharge"
+      },
+      {
+        "if": "State == 30 and not PulseActive",
+        "code": 13,
+        "meaning": "cutting discharge lost"
+      },
+      {
+        "if": "ContourComplete and State == 30 and not CoreCaptured",
+        "code": 14,
+        "meaning": "detached core not captured"
+      },
+      {
+        "if": "State in (35,40,45,50,55,60,65) and not CoreCaptured",
+        "code": 15,
+        "meaning": "cut core retention lost"
+      },
+      {
+        "if": "UnitBusy and State not in (25,28,30,35,40,45) or UnitDone and State not in (45,50)",
+        "code": 16,
+        "meaning": "stale or unrequested CNC transaction"
+      },
+      {
+        "if": "State in (28,30,35,40,45) and not UnitBusy and not UnitDone",
+        "code": 17,
+        "meaning": "CNC transaction disappeared"
+      },
+      {
+        "if": "UnitDone and (not RecordComplete or not PathCoverageComplete or not DischargeCoverageComplete or ResultRecipe != 90)",
+        "code": 18,
+        "meaning": "missing path/discharge evidence or wrong recipe"
+      },
+      {
+        "if": "State not in (25,28,30,35,40,45,50,999) and not (UnitReady and not UnitBusy and not UnitDone)",
+        "code": 19,
+        "meaning": "uncleared CNC transaction"
+      },
+      {
+        "if": "State not in (65,70,75,80,999) and not (CoreRobotReady and not CoreRobotBusy and not CoreRobotDone and CoreRobotHome and CoreVacuumOff)",
+        "code": 20,
+        "meaning": "robot obstructs machining or release"
+      },
+      {
+        "if": "CoreRobotBusy and State not in (65,70) or CoreRobotDone and State not in (70,75)",
+        "code": 21,
+        "meaning": "unrequested core transaction"
+      },
+      {
+        "if": "State == 70 and not CoreRobotBusy and not CoreRobotDone",
+        "code": 22,
+        "meaning": "core transaction disappeared"
+      },
+      {
+        "if": "CoreRobotDone and (not CoreRecordComplete or CoreRecipe != 91 or not CoreInTray or not CoreAbsent)",
+        "code": 23,
+        "meaning": "wrong or incomplete core handover"
+      },
+      {
+        "if": "State in (65,70,75,80,85) and (not (PulseOffVerified and not PulseActive and WireStopped and not WireMoving and WireSpeedMMin <= 0.1 and WireCleared and TensionReleased and AxisStopped and AxisParked and NozzleHome and UnitReady and not UnitBusy and not UnitDone) or not (TankEmpty and not TankLevelOK and not FlushingOK and FlushLpm <= 0.1))",
+        "code": 24,
+        "meaning": "energy or obstruction during core handover"
+      },
+      {
+        "if": "State == 70 and not CoreInTray and not CoreGripped",
+        "code": 25,
+        "meaning": "core lost during transfer"
+      },
+      {
+        "if": "ConductivityUS < 0.0 or ConductivityUS > 100.0 or WaterTempC < 0.0 or WaterTempC > 60.0 or WireTensionN < 0.0 or WireTensionN > 30.0 or WireSpeedMMin < 0.0 or WireSpeedMMin > 20.0 or FlushLpm < 0.0 or FlushLpm > 10.0 or PathLengthMm < 0.0 or PathLengthMm > 50.0 or RecordMaxConductivityUS < 0.0 or RecordMaxConductivityUS > 100.0 or RecordMinTensionN < 0.0 or RecordMinTensionN > 30.0",
+        "code": 26,
+        "meaning": "invalid engineering range"
+      }
+    ],
+    "reset_guard": "(SafetyOK and GeneratorReady and not GeneratorAlarm and not UnitAlarm and not CoreRobotAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and PulseOffVerified and not PulseActive and WireStopped and not WireMoving and WireSpeedMMin <= 0.1 and WireCleared and TensionReleased and AxisStopped and AxisParked and NozzleHome and UnitReady and not UnitBusy and not UnitDone and TankEmpty and not TankLevelOK and not FlushingOK and FlushLpm <= 0.1 and CoreRobotReady and not CoreRobotBusy and not CoreRobotDone and CoreRobotHome and CoreVacuumOff) and (ConductivityUS == ConductivityUS and ConductivityUS <= 3.4028234663852886e38 and ConductivityUS >= -3.4028234663852886e38) and (WaterTempC == WaterTempC and WaterTempC <= 3.4028234663852886e38 and WaterTempC >= -3.4028234663852886e38) and (WireTensionN == WireTensionN and WireTensionN <= 3.4028234663852886e38 and WireTensionN >= -3.4028234663852886e38) and (WireSpeedMMin == WireSpeedMMin and WireSpeedMMin <= 3.4028234663852886e38 and WireSpeedMMin >= -3.4028234663852886e38) and (FlushLpm == FlushLpm and FlushLpm <= 3.4028234663852886e38 and FlushLpm >= -3.4028234663852886e38) and (PathLengthMm == PathLengthMm and PathLengthMm <= 3.4028234663852886e38 and PathLengthMm >= -3.4028234663852886e38) and (RecordMaxConductivityUS == RecordMaxConductivityUS and RecordMaxConductivityUS <= 3.4028234663852886e38 and RecordMaxConductivityUS >= -3.4028234663852886e38) and (RecordMinTensionN == RecordMinTensionN and RecordMinTensionN <= 3.4028234663852886e38 and RecordMinTensionN >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (PulsePermit and PowerOffRequest)",
+      "not PulsePermit or (CycleStarted and Filled and WireEstablished and WorkpiecePresent and ClampClosed and not ClampOpen and TankLevelOK and not TankEmpty and ConductivityUS >= 5.0 and ConductivityUS <= 15.0 and WaterTempValid and WaterTempC >= 18.0 and WaterTempC <= 24.0 and FlushingOK and FlushLpm >= 2.0 and FlushLpm <= 4.0 and WireThreaded and not WireBroken and WireMoving and not WireStopped and WireSpeedMMin >= 4.0 and WireSpeedMMin <= 6.0 and WireTensionN >= 8.0 and WireTensionN <= 12.0)",
+      "not ContourFeedPermit or (SparkSeen and PulseActive and not PulseOffVerified)",
+      "not WireClearParkRequest or (CutSeen and OffSeen and WireStoppedSeen and RecordCleared and PulseOffVerified and not PulseActive and WireStopped and not WireMoving and WireSpeedMMin <= 0.1)",
+      "not CoreExecute or (Drained and ClearanceSeen and RecordSeen and PulseOffVerified and not PulseActive and WireStopped and not WireMoving and WireSpeedMMin <= 0.1 and WireCleared and TensionReleased and AxisStopped and AxisParked and NozzleHome and UnitReady and not UnitBusy and not UnitDone and TankEmpty and not TankLevelOK and not FlushingOK and FlushLpm <= 0.1 and WorkpiecePresent and ClampClosed and not ClampOpen)",
+      "not ClampOpenCmd or (CoreSeen and CoreCleared and RobotReturned and PulseOffVerified and not PulseActive and WireStopped and not WireMoving and WireSpeedMMin <= 0.1 and WireCleared and TensionReleased and AxisStopped and AxisParked and NozzleHome and UnitReady and not UnitBusy and not UnitDone and TankEmpty and not TankLevelOK and not FlushingOK and FlushLpm <= 0.1 and CoreRobotReady and not CoreRobotBusy and not CoreRobotDone and CoreRobotHome and CoreVacuumOff)",
+      "not QualityOK or (ProcessGood and Filled and WireEstablished and CycleStarted and SparkSeen and CutSeen and OffSeen and WireStoppedSeen and RecordSeen and RecordCleared and ClearanceSeen and Drained and CoreStarted and CoreSeen and CoreCleared and RobotReturned)",
+      "not Fault or (UnitAbort and CoreAbort and PowerOffRequest and not PulsePermit and not ContourFeedPermit and not CoreExecute and not ClampOpenCmd)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd"
+    ],
+    "sources": [
+      "https://sodick.eu/about-sodick/sodicks-technology/wire-edm-technology",
+      "https://www.makino.com/resources/content-library/article/archive/shopping-for-reliability/281",
+      "https://www.mitsubishielectric.com/dl/fa/document/catalog/edm/k-kl2-2-c0083/K-KL2-2-C0083-B.pdf"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 60000,
+      "path_length_mm": [
+        19.9,
+        20.1
+      ],
+      "wire_tension_n": [
+        8.0,
+        12.0
+      ],
+      "wire_speed_m_min": [
+        4.0,
+        6.0
+      ],
+      "conductivity_us_cm": [
+        5.0,
+        15.0
+      ],
+      "water_temp_c": [
+        18.0,
+        24.0
+      ],
+      "flush_lpm": [
+        2.0,
+        4.0
+      ]
+    },
+    "mechanism": "导电薄板浸液线切割：核对穿丝/起丝孔/刀路/防落芯支承→夹持→液位与水质→运丝张力和冲液→新CNC事务→实际放电→轮廓切断及捕芯→实际断能停丝→完整记录→断丝/轴及喷嘴实际净空→排液→新鲜移芯事务与实际机器人返回→外框释放。断丝不自动重穿，NOK不自动重切。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://sodick.eu/about-sodick/sodicks-technology/wire-edm-technology",
+      "https://www.makino.com/resources/content-library/article/archive/shopping-for-reliability/281",
+      "https://www.mitsubishielectric.com/dl/fa/document/catalog/edm/k-kl2-2-c0083/K-KL2-2-C0083-B.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Sodick describes continuously fed wire erosion in a dielectric tank; Makino describes deionized-water dielectric systems",
+      "Mitsubishi documents retained cut-out slugs for unattended rough cutting; this case uses a separately qualified support/extraction arrangement, not an implementation of proprietary COREHOLD"
+    ],
+    "engineering_additions": [
+      "Illustrative2mm conductive steel blank and20mm closed contour, upstream drilled start hole/threading and validated CNC path. The CNC owns discharge waveform, gap servo, motion and wire-cut/park trajectory; PLC supervision does not synthesize pulse timing",
+      "Water5–15uS/cm at18–24C, wire tension8–12N, transport4–6m/min and flushing2–4L/min are explicitly qualified engineering examples, not vendor universal settings.30s simulated cutting and60s phase deadline represent this illustrative thin coupon, not a measured production cycle time",
+      "Qualified support captures the detached core without relying on workpiece-frame clamps. A separate gripper controller owns collision-free pickup and tray placement. Complete fresh pickup evidence, actual core absence and actual robot return precede external-frame release",
+      "Record NOK still follows actual energy-off, wire stop, wire clearance, drainage and controlled core removal before quarantine. Wire break or lost process conditions stop the automatic sequence; no automatic rethread, resume, repeat cut or unattended fault release",
+      "Process record acceptance does not certify contour dimensional tolerance, recast layer, roughness, corrosion resistance or material integrity. Independent metrology/material testing and physical commissioning are separate requirements",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

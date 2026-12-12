@@ -1,0 +1,40 @@
+{
+  "id": "pierced_sheet_hole_geometry_exit_burr-ba119a82b956",
+  "title": "冲裁后同件孔径孔位与出口三维毛刺检测及实物回位",
+  "family": "pierced_sheet_hole_geometry_exit_burr",
+  "root_family": "servo_sheet_piercing_slug_accounting",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 529,
+    "function_blocks": 2,
+    "declared_states": 19,
+    "declared_transitions": 39,
+    "sustained_states": 0,
+    "retained_process_latches": 18,
+    "input_scalars": 75,
+    "real_inputs": 12,
+    "output_scalars": 27,
+    "global_fault_guards": 40
+  },
+  "verification_counts": {
+    "functional_scenarios": 147,
+    "functional_scans": 10298,
+    "lean_trace_theorems": 60,
+    "lean_safety_theorems": 35,
+    "lean_projection_theorems": 51,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 32
+  },
+  "sha256": {
+    "contract.json": "0e008768c44b1ea73a453ed3d4af593514af8bfa7bc6d736c650c991094f11eb",
+    "reference.st": "da74d1a438b53608aa6887084332ee3bcf0d522308bd982d6964c43f86f50d84",
+    "vectors.txt.gz": "3bc60b0d678051fceba83af04d05921dc095e585a84ad042e1cc5a274bece4c3",
+    "model.smv": "92774842bcbe5b404de21c349e83353224202cdb4a5aab26a139da2cc75fb3b5"
+  }
+}

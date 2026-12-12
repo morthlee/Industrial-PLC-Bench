@@ -1,0 +1,40 @@
+{
+  "id": "collared_friction_drilling-f11be6e5a4ca",
+  "title": "薄壁钢管带凸缘热熔钻孔套成形",
+  "family": "collared_friction_drilling",
+  "root_family": "collared_friction_drilling",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 464,
+    "function_blocks": 2,
+    "declared_states": 16,
+    "declared_transitions": 32,
+    "sustained_states": 0,
+    "retained_process_latches": 11,
+    "input_scalars": 54,
+    "real_inputs": 9,
+    "output_scalars": 23,
+    "global_fault_guards": 36
+  },
+  "verification_counts": {
+    "functional_scenarios": 97,
+    "functional_scans": 7891,
+    "lean_trace_theorems": 49,
+    "lean_safety_theorems": 25,
+    "lean_projection_theorems": 40,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 22
+  },
+  "sha256": {
+    "contract.json": "448e908cde3756a7f07683164c8b8b9e693099797392390c96f719c295187662",
+    "reference.st": "7c37b951da636eea077c85d348a84c88b89c804868e5189b940dddf08bf3a42e",
+    "vectors.txt.gz": "34ecaeccb5cb795cea2553719d51270c46c04bf4375aa4af46abfeaafb821f88",
+    "model.smv": "26890427d121ded768025fc3b7474faa06c58c77ee4f975385faaf1fe3df25df"
+  }
+}

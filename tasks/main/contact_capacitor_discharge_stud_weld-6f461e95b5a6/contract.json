@@ -1,0 +1,766 @@
+{
+  "id": "contact_capacitor_discharge_stud_weld-6f461e95b5a6",
+  "title": "薄板接触式电容放电螺柱焊及储能清除交接",
+  "family": "contact_capacitor_discharge_stud_weld",
+  "root_family": "contact_capacitor_discharge_stud_weld",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "薄板接触式电容放电螺柱焊及储能清除交接（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：薄板定位夹紧 → 新准备事务充电并建立尖端接触/弹簧预压 → 核对实际条件后新焊接事务及单次放电 → 完整高速脉冲记录判定 → 保压凝固且实际隔离放空 → 新退头事务与实际回零卸载 → 松夹分流；NOK不得自动再次放电，过程合格不等于接头强度证明。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "SheetLocated": "BOOL",
+    "StudLoaded": "BOOL",
+    "TipVerified": "BOOL",
+    "FixtureQualified": "BOOL",
+    "MaterialQualified": "BOOL",
+    "RecipeQualified": "BOOL",
+    "CalibrationValid": "BOOL",
+    "EarthPathVerified": "BOOL",
+    "GuardLocked": "BOOL",
+    "ExtractionOK": "BOOL",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "RecordAccepted": "BOOL",
+    "HeadHome": "BOOL",
+    "HeadStopped": "BOOL",
+    "TipContact": "BOOL",
+    "ChargedVerified": "BOOL",
+    "ArcActive": "BOOL",
+    "CurrentOffVerified": "BOOL",
+    "BankIsolated": "BOOL",
+    "DischargeVerified": "BOOL",
+    "SolidifiedVerified": "BOOL",
+    "HandlingPermission": "BOOL",
+    "ResultStep": "DINT",
+    "ResultRecipe": "DINT",
+    "DischargeCount": "DINT",
+    "CapVoltageV": "REAL",
+    "PreloadN": "REAL",
+    "PrePulseVoltageV": "REAL",
+    "PeakCurrentKA": "REAL",
+    "PulseDurationMs": "REAL",
+    "PlungeMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "WeldPermit": "BOOL",
+    "DumpRequest": "BOOL",
+    "ProcessOK": "BOOL",
+    "ProcessNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedStep": "DINT",
+    "RequestedRecipe": "DINT"
+  },
+  "industrial_contract": {
+    "family": "contact_capacitor_discharge_stud_weld",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "SheetLocated": "BOOL",
+      "StudLoaded": "BOOL",
+      "TipVerified": "BOOL",
+      "FixtureQualified": "BOOL",
+      "MaterialQualified": "BOOL",
+      "RecipeQualified": "BOOL",
+      "CalibrationValid": "BOOL",
+      "EarthPathVerified": "BOOL",
+      "GuardLocked": "BOOL",
+      "ExtractionOK": "BOOL",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "RecordAccepted": "BOOL",
+      "HeadHome": "BOOL",
+      "HeadStopped": "BOOL",
+      "TipContact": "BOOL",
+      "ChargedVerified": "BOOL",
+      "ArcActive": "BOOL",
+      "CurrentOffVerified": "BOOL",
+      "BankIsolated": "BOOL",
+      "DischargeVerified": "BOOL",
+      "SolidifiedVerified": "BOOL",
+      "HandlingPermission": "BOOL",
+      "ResultStep": "DINT",
+      "ResultRecipe": "DINT",
+      "DischargeCount": "DINT",
+      "CapVoltageV": "REAL",
+      "PreloadN": "REAL",
+      "PrePulseVoltageV": "REAL",
+      "PeakCurrentKA": "REAL",
+      "PulseDurationMs": "REAL",
+      "PlungeMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "WeldPermit": "BOOL",
+      "DumpRequest": "BOOL",
+      "ProcessOK": "BOOL",
+      "ProcessNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedStep": "DINT",
+      "RequestedRecipe": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "薄板及尖端螺柱已检验，焊头回零且储能实际隔离放空",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and StudLoaded and TipVerified and SheetLocated and FixtureQualified and MaterialQualified and RecipeQualified and CalibrationValid and EarthPathVerified and GuardLocked and ExtractionOK and ClampOpen and not ClampClosed and UnitReady and not UnitBusy and not UnitDone and CurrentOffVerified and not ArcActive and BankIsolated and DischargeVerified and CapVoltageV <= 5.0 and SolidifiedVerified and HeadHome and HeadStopped and not TipContact and PreloadN <= 2.0",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "PrepStarted": "False",
+              "PrepSeen": "False",
+              "PrepGood": "False",
+              "PrepCleared": "False",
+              "WeldStarted": "False",
+              "WeldSeen": "False",
+              "WeldGood": "False",
+              "WeldCleared": "False",
+              "ReturnStarted": "False",
+              "ReturnSeen": "False",
+              "ReturnCleared": "False",
+              "ReleaseVerified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "定位夹紧薄板，专用夹具支承焊接区",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 20,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "新准备事务由专用单元建立充电、尖端接触及弹簧预压",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 25,
+            "set": {
+              "PrepStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "核对本次准备记录，NOK仅放空退回不触发焊接",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted",
+            "goto": 30,
+            "set": {
+              "PrepSeen": "True",
+              "PrepGood": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 30,
+            "set": {
+              "PrepSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "清除准备记录，仍须独立核对真实电压和尖端接触",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 35,
+            "set": {
+              "PrepCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "合格实测充电和预压才允许新焊接事务；NOK先安全放空",
+        "transitions": [
+          {
+            "if": "RejectLatched and CurrentOffVerified and not ArcActive and BankIsolated and DischargeVerified and CapVoltageV <= 5.0 and SolidifiedVerified",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "PrepGood and not RejectLatched and TipContact and HeadStopped and PreloadN >= 200.0 and PreloadN <= 250.0 and ChargedVerified and not BankIsolated and CapVoltageV >= 100.0 and CapVoltageV <= 110.0 and CurrentOffVerified and not ArcActive",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "请求单次焊接，观察到新Busy后才发放电许可",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 45,
+            "set": {
+              "WeldStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "专用控制器完成毫秒级脉冲并锁存一次放电的完整测量记录",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted and DischargeCount == 1 and PrePulseVoltageV >= 100.0 and PrePulseVoltageV <= 110.0 and PeakCurrentKA >= 3.0 and PeakCurrentKA <= 5.0 and PulseDurationMs >= 1.0 and PulseDurationMs <= 3.0 and PlungeMm >= 0.8 and PlungeMm <= 1.2",
+            "goto": 50,
+            "set": {
+              "WeldSeen": "True",
+              "WeldGood": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 50,
+            "set": {
+              "WeldSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "撤销焊接许可，实际断流后才应答记录并请求放空",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone and CurrentOffVerified and not ArcActive",
+            "goto": 55,
+            "set": {
+              "WeldCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "保压凝固，检查实际隔离、残压及凝固反馈，不以Done替代",
+        "transitions": [
+          {
+            "if": "CurrentOffVerified and not ArcActive and BankIsolated and DischargeVerified and CapVoltageV <= 5.0 and SolidifiedVerified",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "储能安全且焊点凝固后，新事务竖直退头",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 65,
+            "set": {
+              "ReturnStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "核对本次退回记录",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted",
+            "goto": 70,
+            "set": {
+              "ReturnSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "清除退头记录，等待真实回位及弹簧卸载",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 72,
+            "set": {
+              "ReturnCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "72": {
+        "name": "焊头实际回零停止、无预压、储能清除后允许交接",
+        "transitions": [
+          {
+            "if": "CurrentOffVerified and not ArcActive and BankIsolated and DischargeVerified and CapVoltageV <= 5.0 and SolidifiedVerified and HeadHome and HeadStopped and not TipContact and PreloadN <= 2.0",
+            "goto": 75,
+            "set": {
+              "ReleaseVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "172"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "安全松夹，过程NOK隔离且禁止再次放电修焊",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and WeldGood and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "焊接过程记录合格，接头强度仍须独立检验",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "准备或焊接过程NOK，隔离而非原位重复焊接",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72) or (State == 999 and Retained and not ClampOpen)",
+      "ClampOpenCmd": "State == 75 and UnitReady and not UnitBusy and not UnitDone and CurrentOffVerified and not ArcActive and BankIsolated and DischargeVerified and CapVoltageV <= 5.0 and SolidifiedVerified and HeadHome and HeadStopped and not TipContact and PreloadN <= 2.0 and HandlingPermission",
+      "UnitExecute": "State in (20,40,60) and WorkpiecePresent and ClampClosed and not ClampOpen and SheetLocated and FixtureQualified and MaterialQualified and RecipeQualified and CalibrationValid and EarthPathVerified and GuardLocked and ExtractionOK and UnitReady and not UnitBusy and not UnitDone and CurrentOffVerified and not ArcActive and (State != 20 or (StudLoaded and TipVerified and CurrentOffVerified and not ArcActive and BankIsolated and DischargeVerified and CapVoltageV <= 5.0 and SolidifiedVerified and HeadHome and HeadStopped and not TipContact and PreloadN <= 2.0)) and (State != 40 or (TipContact and HeadStopped and PreloadN >= 200.0 and PreloadN <= 250.0 and ChargedVerified and not BankIsolated and CapVoltageV >= 100.0 and CapVoltageV <= 110.0)) and (State != 60 or (CurrentOffVerified and not ArcActive and BankIsolated and DischargeVerified and CapVoltageV <= 5.0 and SolidifiedVerified))",
+      "UnitAck": "State in (30,70) or (State == 50 and CurrentOffVerified and not ArcActive)",
+      "UnitAbort": "State == 999",
+      "WeldPermit": "State == 45 and UnitBusy and not UnitDone and WorkpiecePresent and ClampClosed and not ClampOpen and SheetLocated and FixtureQualified and MaterialQualified and RecipeQualified and CalibrationValid and EarthPathVerified and GuardLocked and ExtractionOK and TipContact and HeadStopped and PreloadN >= 200.0 and PreloadN <= 250.0",
+      "DumpRequest": "State in (50,55,60,65,70,72,75,90,91,999) or (State == 35 and RejectLatched)",
+      "ProcessOK": "State == 90",
+      "ProcessNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and WeldStarted)",
+      "UnloadPermit": "State in (90,91) and UnitReady and not UnitBusy and not UnitDone and CurrentOffVerified and not ArcActive and BankIsolated and DischargeVerified and CapVoltageV <= 5.0 and SolidifiedVerified and HeadHome and HeadStopped and not TipContact and PreloadN <= 2.0 and ClampOpen and not ClampClosed and HandlingPermission",
+      "RequestedStep": "1 if State in (20,25,30,35) else 2 if State in (40,45,50,55) else 3 if State in (60,65,70,72,75) else 0",
+      "RequestedRecipe": "67"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "PrepStarted": false,
+      "PrepSeen": false,
+      "PrepGood": false,
+      "PrepCleared": false,
+      "WeldStarted": false,
+      "WeldSeen": false,
+      "WeldGood": false,
+      "WeldCleared": false,
+      "ReturnStarted": false,
+      "ReturnSeen": false,
+      "ReturnCleared": false,
+      "ReleaseVerified": false,
+      "RejectLatched": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent protection permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (CapVoltageV == CapVoltageV and CapVoltageV <= 3.4028234663852886e38 and CapVoltageV >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "CapVoltageV is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PreloadN == PreloadN and PreloadN <= 3.4028234663852886e38 and PreloadN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "PreloadN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PrePulseVoltageV == PrePulseVoltageV and PrePulseVoltageV <= 3.4028234663852886e38 and PrePulseVoltageV >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "PrePulseVoltageV is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakCurrentKA == PeakCurrentKA and PeakCurrentKA <= 3.4028234663852886e38 and PeakCurrentKA >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "PeakCurrentKA is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PulseDurationMs == PulseDurationMs and PulseDurationMs <= 3.4028234663852886e38 and PulseDurationMs >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "PulseDurationMs is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PlungeMm == PlungeMm and PlungeMm <= 3.4028234663852886e38 and PlungeMm >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "PlungeMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "UnitAlarm",
+        "code": 5,
+        "meaning": "dedicated weld controller alarm"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or UnitBusy and UnitDone or ArcActive and CurrentOffVerified",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75) and (not WorkpiecePresent or not (SheetLocated and FixtureQualified and MaterialQualified and RecipeQualified and CalibrationValid and EarthPathVerified and GuardLocked and ExtractionOK))",
+        "code": 7,
+        "meaning": "part or qualified setup lost"
+      },
+      {
+        "if": "State in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "retention lost"
+      },
+      {
+        "if": "UnitBusy and State not in (20,25,30,40,45,50,60,65,70)",
+        "code": 9,
+        "meaning": "unrequested controller activity"
+      },
+      {
+        "if": "UnitDone and State not in (25,30,45,50,65,70)",
+        "code": 10,
+        "meaning": "stale transaction result"
+      },
+      {
+        "if": "State in (25,45,65) and not UnitBusy and not UnitDone",
+        "code": 11,
+        "meaning": "transaction disappeared"
+      },
+      {
+        "if": "UnitDone and (not RecordComplete or ResultRecipe != 67)",
+        "code": 12,
+        "meaning": "incomplete record or wrong recipe"
+      },
+      {
+        "if": "UnitDone and ((State in (25,30) and ResultStep != 1) or (State in (45,50) and ResultStep != 2) or (State in (65,70) and ResultStep != 3))",
+        "code": 13,
+        "meaning": "wrong step record"
+      },
+      {
+        "if": "State in (65,70) and UnitDone and not RecordAccepted",
+        "code": 14,
+        "meaning": "retreat rejected"
+      },
+      {
+        "if": "State not in (20,25,30,40,45,50,60,65,70,999) and not (UnitReady and not UnitBusy and not UnitDone)",
+        "code": 15,
+        "meaning": "old controller transaction blocks phase"
+      },
+      {
+        "if": "State in (0,10,75,90,91) and not (CurrentOffVerified and not ArcActive and BankIsolated and DischargeVerified and CapVoltageV <= 5.0 and SolidifiedVerified and HeadHome and HeadStopped and not TipContact and PreloadN <= 2.0)",
+        "code": 16,
+        "meaning": "unsafe access phase"
+      },
+      {
+        "if": "State in (40,45,50,55) and not (TipContact and HeadStopped and PreloadN >= 200.0 and PreloadN <= 250.0)",
+        "code": 17,
+        "meaning": "contact or hold preload lost"
+      },
+      {
+        "if": "ArcActive and State not in (45,50,55,999)",
+        "code": 18,
+        "meaning": "unexpected current"
+      },
+      {
+        "if": "State in (60,65,70,72) and (not (CurrentOffVerified and not ArcActive and BankIsolated and DischargeVerified and CapVoltageV <= 5.0) or not SolidifiedVerified)",
+        "code": 19,
+        "meaning": "retreat before energy clearance/solidification"
+      },
+      {
+        "if": "State in (10,20,25,30,35,40) and not RejectLatched and (not StudLoaded or not TipVerified)",
+        "code": 20,
+        "meaning": "missing or unqualified ignition tip before weld"
+      },
+      {
+        "if": "CapVoltageV < 0.0 or CapVoltageV > 120.0 or PreloadN < 0.0 or PreloadN > 300.0 or PrePulseVoltageV < 0.0 or PrePulseVoltageV > 120.0 or PeakCurrentKA < 0.0 or PeakCurrentKA > 10.0 or PulseDurationMs < 0.0 or PulseDurationMs > 10.0 or PlungeMm < 0.0 or PlungeMm > 3.0 or DischargeCount < 0 or DischargeCount > 2",
+        "code": 21,
+        "meaning": "invalid measured range"
+      }
+    ],
+    "proof_invariants": [
+      "State not in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75) or Retained",
+      "State not in (25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 90, 91) or PrepStarted",
+      "State not in (30, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 90, 91) or PrepSeen",
+      "State not in (35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 90, 91) or PrepCleared",
+      "State not in (40, 45, 50, 55) or PrepGood",
+      "State not in (45, 50, 55) or WeldStarted",
+      "State not in (50, 55) or WeldSeen",
+      "State not in (55,) or WeldCleared",
+      "State not in (65, 70, 72, 75, 90, 91) or ReturnStarted",
+      "State not in (70, 72, 75, 90, 91) or ReturnSeen",
+      "State not in (72, 75, 90, 91) or ReturnCleared",
+      "State not in (75, 90, 91) or ReleaseVerified",
+      "State not in (30,35) or PrepGood or RejectLatched",
+      "State not in (40,45) or not RejectLatched",
+      "State not in (50,55) or WeldGood or RejectLatched",
+      "State not in (60,65,70,72,75,90,91) or RejectLatched or (PrepGood and WeldStarted and WeldSeen and WeldGood and WeldCleared)",
+      "State != 90 or (WeldGood and not RejectLatched and not Retained)",
+      "State != 91 or (RejectLatched and not Retained)"
+    ],
+    "reset_guard": "(SafetyOK and not UnitAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and UnitReady and not UnitBusy and not UnitDone and CurrentOffVerified and not ArcActive and BankIsolated and DischargeVerified and CapVoltageV <= 5.0 and SolidifiedVerified and HeadHome and HeadStopped and not TipContact and PreloadN <= 2.0) and (CapVoltageV == CapVoltageV and CapVoltageV <= 3.4028234663852886e38 and CapVoltageV >= -3.4028234663852886e38) and (PreloadN == PreloadN and PreloadN <= 3.4028234663852886e38 and PreloadN >= -3.4028234663852886e38) and (PrePulseVoltageV == PrePulseVoltageV and PrePulseVoltageV <= 3.4028234663852886e38 and PrePulseVoltageV >= -3.4028234663852886e38) and (PeakCurrentKA == PeakCurrentKA and PeakCurrentKA <= 3.4028234663852886e38 and PeakCurrentKA >= -3.4028234663852886e38) and (PulseDurationMs == PulseDurationMs and PulseDurationMs <= 3.4028234663852886e38 and PulseDurationMs >= -3.4028234663852886e38) and (PlungeMm == PlungeMm and PlungeMm <= 3.4028234663852886e38 and PlungeMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "sources": [
+      "https://hbswelding.systems/en/wiki/stud-welding-process/capacitor-discharge-stud-welding-cd?consent=false",
+      "https://soyer.de/wp-content/uploads/2022/05/Bedienungsanleitung-Hesomatic-9-Englisch-25.01.2021.pdf"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not WeldPermit or (PrepGood and PrepCleared and WeldStarted and WorkpiecePresent and ClampClosed and not ClampOpen and SheetLocated and FixtureQualified and MaterialQualified and RecipeQualified and CalibrationValid and EarthPathVerified and GuardLocked and ExtractionOK and TipContact and HeadStopped and PreloadN >= 200.0 and PreloadN <= 250.0)",
+      "not (UnitExecute and RequestedStep == 2) or (PrepGood and PrepCleared and not RejectLatched and ChargedVerified and not BankIsolated and CapVoltageV >= 100.0 and CapVoltageV <= 110.0 and TipContact and HeadStopped and PreloadN >= 200.0 and PreloadN <= 250.0)",
+      "not (UnitExecute and RequestedStep == 3) or (CurrentOffVerified and not ArcActive and BankIsolated and DischargeVerified and CapVoltageV <= 5.0 and SolidifiedVerified)",
+      "not ProcessOK or (WeldStarted and WeldSeen and WeldGood and WeldCleared and ReturnStarted and ReturnSeen and ReturnCleared and ReleaseVerified)",
+      "not ClampOpenCmd or (ReleaseVerified and CurrentOffVerified and not ArcActive and BankIsolated and DischargeVerified and CapVoltageV <= 5.0 and SolidifiedVerified and HeadHome and HeadStopped and not TipContact and PreloadN <= 2.0)",
+      "not UnloadPermit or (ReleaseVerified and not Retained and CurrentOffVerified and not ArcActive and BankIsolated and DischargeVerified and CapVoltageV <= 5.0 and SolidifiedVerified and HeadHome and HeadStopped and not TipContact and PreloadN <= 2.0)",
+      "not (WeldPermit and DumpRequest)",
+      "not Fault or (UnitAbort and DumpRequest and not WeldPermit and not UnitExecute and not ClampOpenCmd and not UnloadPermit)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "precharge_v": [
+        100.0,
+        110.0
+      ],
+      "preload_n": [
+        200.0,
+        250.0
+      ],
+      "pulse_ms": [
+        1.0,
+        3.0
+      ],
+      "peak_ka": [
+        3.0,
+        5.0
+      ],
+      "plunge_mm": [
+        0.8,
+        1.2
+      ],
+      "access_residual_v": 5.0,
+      "maximum_discharge_attempts": 1
+    },
+    "mechanism": "薄板定位夹紧 → 新准备事务充电并建立尖端接触/弹簧预压 → 核对实际条件后新焊接事务及单次放电 → 完整高速脉冲记录判定 → 保压凝固且实际隔离放空 → 新退头事务与实际回零卸载 → 松夹分流；NOK不得自动再次放电，过程合格不等于接头强度证明。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://hbswelding.systems/en/wiki/stud-welding-process/capacitor-discharge-stud-welding-cd?consent=false",
+      "https://soyer.de/wp-content/uploads/2022/05/Bedienungsanleitung-Hesomatic-9-Englisch-25.01.2021.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Contact CD welding charges a capacitor bank, presses the ignition tip against the sheet by a spring, triggers an arc, plunges the stud and lets the molten zone solidify. The millisecond pulse belongs to dedicated weld equipment; automatic stud feeding and external interfaces are available"
+    ],
+    "engineering_additions": [
+      "Recipe67, 100–110V, 200–250N, 3–5kA, 1–3ms and 0.8–1.2mm are illustrative qualified process windows, not supplier settings. Materials, sheet support, tip, spring mechanics, earth return and measurements require process qualification",
+      "Dedicated fast hardware owns charging, single-shot interlock, pulse formation, measured waveform capture and spring plunge. The 50ms PLC scan does not observe or synthesize a 2ms current pulse; a fresh latched complete record reports it",
+      "One permitted weld per fresh preparation, no automatic recharging/restrike after weld NOK. Current-off, bank isolation, discharge verification, residual voltage and solidification are separate actual feedback; acknowledge or Done is not physical clearance",
+      "Independent protection owns electrical isolation, discharge and emergency arc shutdown; this is ordinary process logic, not a safety-rated protection implementation. The 5V access threshold and solidification feedback are qualified cell-interface assumptions",
+      "The actuator-driven plant checks sequencing and independent clearance delays, not arc physics or joint strength. ProcessOK is not a destructive pull, bend, fatigue or metallurgical test; required joint inspection remains downstream",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

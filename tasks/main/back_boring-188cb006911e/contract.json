@@ -1,0 +1,553 @@
+{
+  "id": "back_boring-188cb006911e",
+  "title": "让刀穿孔与反向进给背镗",
+  "family": "back_boring",
+  "root_family": "back_boring",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "让刀穿孔与反向进给背镗（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：上方定向让刀 → 非旋转穿孔下探 → 工件下方回中 → 向上背镗 → 向下脱离背面 → 停转定向让刀 → 穿孔退出 → 孔外回中松夹。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "HeadTop": "BOOL",
+    "SpindleAtSpeed": "BOOL",
+    "SpindleStopped": "BOOL",
+    "SpindleOriented": "BOOL",
+    "ShiftClear": "BOOL",
+    "ShiftCentered": "BOOL",
+    "DriveAlarm": "BOOL",
+    "DepthMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "SpindleRun": "BOOL",
+    "SpindleOrientCmd": "BOOL",
+    "InsertDown": "BOOL",
+    "CutUp": "BOOL",
+    "BackOffDown": "BOOL",
+    "WithdrawUp": "BOOL",
+    "ShiftOutCmd": "BOOL",
+    "CenterBelowCmd": "BOOL",
+    "CenterTopCmd": "BOOL",
+    "InsertionDepthMm": "REAL",
+    "CutDepthMm": "REAL"
+  },
+  "industrial_contract": {
+    "family": "back_boring",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "below_part_mm": 16.0,
+      "underside_cut_mm": 12.0
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "HeadTop": "BOOL",
+      "SpindleAtSpeed": "BOOL",
+      "SpindleStopped": "BOOL",
+      "SpindleOriented": "BOOL",
+      "ShiftClear": "BOOL",
+      "ShiftCentered": "BOOL",
+      "DriveAlarm": "BOOL",
+      "DepthMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "SpindleRun": "BOOL",
+      "SpindleOrientCmd": "BOOL",
+      "InsertDown": "BOOL",
+      "CutUp": "BOOL",
+      "BackOffDown": "BOOL",
+      "WithdrawUp": "BOOL",
+      "ShiftOutCmd": "BOOL",
+      "CenterBelowCmd": "BOOL",
+      "CenterTopCmd": "BOOL",
+      "InsertionDepthMm": "REAL",
+      "CutDepthMm": "REAL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,30,40,50,60,70,80,100,110,120,130,140)",
+      "ClampOpenCmd": "State == 150 and HeadTop and ShiftCentered and SpindleStopped",
+      "SpindleRun": "State in (60,70,80)",
+      "SpindleOrientCmd": "State in (20,30,40,110,120,130) and SpindleStopped",
+      "InsertDown": "State == 40 and ShiftClear and SpindleOriented and SpindleStopped",
+      "CutUp": "State == 70",
+      "BackOffDown": "State == 80",
+      "WithdrawUp": "State == 130 and ShiftClear and SpindleOriented and SpindleStopped",
+      "ShiftOutCmd": "State in (30,40,120,130) and SpindleStopped and SpindleOriented",
+      "CenterBelowCmd": "State == 50 and DepthMm >= 16.0 and SpindleStopped",
+      "CenterTopCmd": "State == 140 and HeadTop and SpindleStopped",
+      "InsertionDepthMm": "16.0",
+      "CutDepthMm": "12.0"
+    },
+    "initial_latches": {
+      "Machined": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort with supervised recovery"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid task period"
+      },
+      {
+        "if": "not (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "DepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "fixture supply lost"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "conflicting clamp switches"
+      },
+      {
+        "if": "DriveAlarm",
+        "code": 10,
+        "meaning": "motion subsystem alarm"
+      },
+      {
+        "if": "SpindleAtSpeed and SpindleStopped",
+        "code": 11,
+        "meaning": "conflicting spindle switches"
+      },
+      {
+        "if": "ShiftClear and ShiftCentered",
+        "code": 12,
+        "meaning": "conflicting lateral-axis switches"
+      },
+      {
+        "if": "DepthMm < -0.1 or DepthMm > 17.0 or (HeadTop and DepthMm > 0.1)",
+        "code": 13,
+        "meaning": "axial position out of range or home disagreement"
+      },
+      {
+        "if": "State in (20,30,40,50,60,70,80,100,110,120,130,140) and not ClampClosed",
+        "code": 14,
+        "meaning": "fixture retention lost"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60,70,80,100,110,120,130,140) and not WorkpiecePresent",
+        "code": 15,
+        "meaning": "part missing"
+      },
+      {
+        "if": "State in (20,30,40,50,110,120,130,140) and not SpindleStopped",
+        "code": 16,
+        "meaning": "rotation during clearance positioning"
+      },
+      {
+        "if": "State in (30,40,120,130) and not SpindleOriented",
+        "code": 17,
+        "meaning": "tool orientation lost"
+      },
+      {
+        "if": "State in (40,130) and not ShiftClear",
+        "code": 18,
+        "meaning": "clearance offset lost during insertion/extraction"
+      },
+      {
+        "if": "State in (60,70,80,100,110) and not ShiftCentered",
+        "code": 19,
+        "meaning": "tool is not centered for machining"
+      },
+      {
+        "if": "State in (70,80) and not SpindleAtSpeed",
+        "code": 20,
+        "meaning": "cutting speed lost"
+      },
+      {
+        "if": "State in (50,60,100,110,120) and DepthMm < 15.5",
+        "code": 21,
+        "meaning": "tool not clear below underside"
+      },
+      {
+        "if": "State in (70,80) and DepthMm < 11.5",
+        "code": 22,
+        "meaning": "underside cut exceeded allowed axial range"
+      },
+      {
+        "if": "State in (140,150) and not HeadTop",
+        "code": 23,
+        "meaning": "safe top position lost"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "背镗装件与原位确认",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and HeadTop and ShiftCentered and SpindleStopped",
+            "goto": 10,
+            "set": {
+              "Machined": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧工件",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "入口主轴定向",
+        "transitions": [
+          {
+            "if": "SpindleOriented",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "入口横向让刀",
+        "transitions": [
+          {
+            "if": "ShiftClear",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "不旋转下探到背面下方",
+        "transitions": [
+          {
+            "if": "DepthMm >= 16.0",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "工件下方回到镗孔中心",
+        "transitions": [
+          {
+            "if": "ShiftCentered",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "主轴到速",
+        "transitions": [
+          {
+            "if": "SpindleAtSpeed",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "向上进给加工背面",
+        "transitions": [
+          {
+            "if": "DepthMm <= 12.0",
+            "goto": 80,
+            "set": {
+              "Machined": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "向下脱离已加工背面",
+        "transitions": [
+          {
+            "if": "DepthMm >= 16.0",
+            "goto": 100,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "100": {
+        "name": "停主轴",
+        "transitions": [
+          {
+            "if": "SpindleStopped",
+            "goto": 110,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "200"
+            }
+          }
+        ]
+      },
+      "110": {
+        "name": "出口重新定向",
+        "transitions": [
+          {
+            "if": "SpindleOriented",
+            "goto": 120,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "210"
+            }
+          }
+        ]
+      },
+      "120": {
+        "name": "背面下方再次让刀",
+        "transitions": [
+          {
+            "if": "ShiftClear",
+            "goto": 130,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "220"
+            }
+          }
+        ]
+      },
+      "130": {
+        "name": "保持让刀和定向退出通孔",
+        "transitions": [
+          {
+            "if": "HeadTop",
+            "goto": 140,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "230"
+            }
+          }
+        ]
+      },
+      "140": {
+        "name": "孔外回中",
+        "transitions": [
+          {
+            "if": "ShiftCentered",
+            "goto": 150,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "240"
+            }
+          }
+        ]
+      },
+      "150": {
+        "name": "松夹完成",
+        "transitions": [
+          {
+            "if": "ClampOpen and Machined",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "250"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "背面加工完成",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and not DriveAlarm and HeadTop and ShiftCentered and not ShiftClear and SpindleStopped and not SpindleAtSpeed and ClampOpen and not ClampClosed) and (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State != 90 or Machined"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (InsertDown and WithdrawUp)",
+      "not CutUp or not (InsertDown or BackOffDown or WithdrawUp)",
+      "not (CenterBelowCmd or CenterTopCmd) or not ShiftOutCmd",
+      "not (InsertDown or WithdrawUp) or (SpindleStopped and SpindleOriented and ShiftClear and ClampClosed)",
+      "not (CutUp or BackOffDown) or (SpindleAtSpeed and ShiftCentered and ClampClosed and WorkpiecePresent)",
+      "not CenterBelowCmd or (DepthMm >= 16.0 and SpindleStopped)",
+      "not CenterTopCmd or (HeadTop and SpindleStopped)",
+      "not ClampOpenCmd or (HeadTop and ShiftCentered and SpindleStopped)",
+      "State != 90 or Machined",
+      "not Fault or not (SpindleRun or InsertDown or CutUp or BackOffDown or WithdrawUp or ShiftOutCmd)"
+    ],
+    "mechanism": "上方定向让刀 → 非旋转穿孔下探 → 工件下方回中 → 向上背镗 → 向下脱离背面 → 停转定向让刀 → 穿孔退出 → 孔外回中松夹。",
+    "sources": [
+      "https://legacy-aem.haascnc.com/content/haascnc/en/service/codes-settings.type%3Dgcode.machine%3Dmill.value%3DG77.html"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://legacy-aem.haascnc.com/content/haascnc/en/service/codes-settings.type%3Dgcode.machine%3Dmill.value%3DG77.html"
+    ],
+    "source_supported_mechanism": "G77 back boring with lateral clearance before insertion and after the cut",
+    "engineering_additions": [
+      "supervisory PLC interface, not a CNC interpolator or Haas I/O map",
+      "underside geometry, axial depths and rates are engineering simulation assumptions",
+      "explicit downward disengagement and second orientation before extraction",
+      "fixture mechanical retention and external motion safety assumed",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

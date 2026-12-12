@@ -1,0 +1,40 @@
+{
+  "id": "indexed_blind_rivet_head-5ed457cad01d",
+  "title": "同夹装双点盲铆：blind_rivet_head_check",
+  "family": "indexed_blind_rivet_head",
+  "root_family": "automatic_blind_riveting",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 681,
+    "function_blocks": 2,
+    "declared_states": 28,
+    "declared_transitions": 62,
+    "sustained_states": 0,
+    "retained_process_latches": 8,
+    "input_scalars": 56,
+    "real_inputs": 6,
+    "output_scalars": 29,
+    "global_fault_guards": 57
+  },
+  "verification_counts": {
+    "functional_scenarios": 47,
+    "functional_scans": 2241,
+    "lean_trace_theorems": 52,
+    "lean_safety_theorems": 31,
+    "lean_projection_theorems": 43,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 28
+  },
+  "sha256": {
+    "contract.json": "17544823bca6d5e5a8f946d21d63bc8670d39f03af5cd9b7a91be75cd955c0c6",
+    "reference.st": "aa06923932f4dfe503d82ed6ddfc65f81f3846c9ebebee2ebda8f09194412df1",
+    "vectors.txt.gz": "02786d62e7951e5d19972d0e42d57a7f410782b8631191ef98973ba8caf30c60",
+    "model.smv": "efb3a63b19a96bc8647cb93ad8acfd24d9bf4591e11209c867f18ddd95bf6ac1"
+  }
+}

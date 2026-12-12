@@ -1,0 +1,43 @@
+{
+  "id": "through_hole_reaming-bc6eb4893056",
+  "title": "内冷通孔铰削及保持旋转的进给退刀",
+  "family": "through_hole_reaming",
+  "root_family": "through_hole_reaming",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "upgrade_15_parent"
+  ],
+  "metrics": {
+    "loc_noncomment": 309,
+    "function_blocks": 2,
+    "declared_states": 12,
+    "declared_transitions": 24,
+    "sustained_states": 0,
+    "retained_process_latches": 5,
+    "input_scalars": 26,
+    "real_inputs": 5,
+    "output_scalars": 18,
+    "global_fault_guards": 28
+  },
+  "verification_counts": {
+    "functional_scenarios": 45,
+    "functional_scans": 2396,
+    "lean_trace_theorems": 38,
+    "lean_safety_theorems": 20,
+    "lean_projection_theorems": 29,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 17
+  },
+  "sha256": {
+    "contract.json": "2ecffe01f90d3a12cbe2a731a5ac022cd149dcb4a7725e3f1b409533804ad494",
+    "reference.st": "5f425dedb1e5f59c6895238e087eb87f81b202ec1e32167cc383515c27a6591a",
+    "vectors.txt.gz": "4e11e21e7a52f9dc3f2d8775a4c1954344de43b6aee22bbcd018a1349347d769",
+    "model.smv": "6221cef523a23719372f514b22182a81f1e66528ac549b25bd9983ccd7adc873",
+    "public_spec.md": "7c7c91a341c2db2e5619b40d5b683a77b5e635066e4f5d904ba6b8b82322da61"
+  }
+}

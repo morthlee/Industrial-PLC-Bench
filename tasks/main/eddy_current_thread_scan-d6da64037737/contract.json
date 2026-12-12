@@ -1,0 +1,567 @@
+{
+  "id": "eddy_current_thread_scan-d6da64037737",
+  "title": "攻丝后孔内全深度涡流螺纹检测",
+  "family": "eddy_current_thread_scan",
+  "root_family": "eddy_current_thread_scan",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "攻丝后孔内全深度涡流螺纹检测（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：夹紧攻丝件 → 探头孔口停稳 → 采集Busy握手 → 全孔深轮廓扫描 → 终点停稳并结束采集 → 完整轮廓与缺牙判定 → 清结果后退探头 → 松夹分流。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "ProbeHome": "BOOL",
+    "AtEntry": "BOOL",
+    "AtScanEnd": "BOOL",
+    "AxisStopped": "BOOL",
+    "AxisAlarm": "BOOL",
+    "ProbeHealthy": "BOOL",
+    "EncoderOK": "BOOL",
+    "ReferenceValid": "BOOL",
+    "AcqReady": "BOOL",
+    "AcqBusy": "BOOL",
+    "AcqDone": "BOOL",
+    "AcqAlarm": "BOOL",
+    "FullProfile": "BOOL",
+    "ThreadOK": "BOOL",
+    "ActiveProfile": "DINT",
+    "PositionMm": "REAL",
+    "ProfileSpanMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "MoveEntryCmd": "BOOL",
+    "ScanAdvanceCmd": "BOOL",
+    "ProbeReturnCmd": "BOOL",
+    "AxisAbort": "BOOL",
+    "AcqStart": "BOOL",
+    "AcqFinish": "BOOL",
+    "AcqAck": "BOOL",
+    "AcqAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "ProfileRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "eddy_current_thread_scan",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "ProbeHome": "BOOL",
+      "AtEntry": "BOOL",
+      "AtScanEnd": "BOOL",
+      "AxisStopped": "BOOL",
+      "AxisAlarm": "BOOL",
+      "ProbeHealthy": "BOOL",
+      "EncoderOK": "BOOL",
+      "ReferenceValid": "BOOL",
+      "AcqReady": "BOOL",
+      "AcqBusy": "BOOL",
+      "AcqDone": "BOOL",
+      "AcqAlarm": "BOOL",
+      "FullProfile": "BOOL",
+      "ThreadOK": "BOOL",
+      "ActiveProfile": "DINT",
+      "PositionMm": "REAL",
+      "ProfileSpanMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "MoveEntryCmd": "BOOL",
+      "ScanAdvanceCmd": "BOOL",
+      "ProbeReturnCmd": "BOOL",
+      "AxisAbort": "BOOL",
+      "AcqStart": "BOOL",
+      "AcqFinish": "BOOL",
+      "AcqAck": "BOOL",
+      "AcqAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "ProfileRequest": "DINT"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,25,30,40,45,50,55,60)",
+      "ClampOpenCmd": "State == 70 and ProbeHome and AxisStopped and not AcqBusy and not AcqDone",
+      "MoveEntryCmd": "State == 20 and AcqReady and not AcqBusy and not AcqDone",
+      "ScanAdvanceCmd": "State == 30 and AcqBusy and not AcqDone",
+      "ProbeReturnCmd": "State == 55 and AcqReady and not AcqBusy and not AcqDone",
+      "AxisAbort": "State == 999",
+      "AcqStart": "State == 25 and AcqReady",
+      "AcqFinish": "State == 45 and AxisStopped and AtScanEnd",
+      "AcqAck": "State == 50 and AxisStopped",
+      "AcqAbort": "State == 999",
+      "ProfileRequest": "1 if State in (25,30,40,45,50) else 0",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator stop"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (PositionMm == PositionMm and PositionMm <= 3.4028234663852886e38 and PositionMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PositionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ProfileSpanMm == ProfileSpanMm and ProfileSpanMm <= 3.4028234663852886e38 and ProfileSpanMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ProfileSpanMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "fixture air lost; external mechanical retention required"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory fixture feedback"
+      },
+      {
+        "if": "(ProbeHome and (AtEntry or AtScanEnd)) or (AtEntry and AtScanEnd)",
+        "code": 7,
+        "meaning": "contradictory probe positions"
+      },
+      {
+        "if": "AxisAlarm or AcqAlarm or not ProbeHealthy",
+        "code": 8,
+        "meaning": "probe/axis/acquisition alarm"
+      },
+      {
+        "if": "State in (20,25,30,40,45,50,55,60) and not ClampClosed",
+        "code": 9,
+        "meaning": "fixture clamp lost"
+      },
+      {
+        "if": "State in (10,20,25,30,40,45,50,55,60) and not WorkpiecePresent",
+        "code": 10,
+        "meaning": "tapped part missing"
+      },
+      {
+        "if": "State in (10,20,25,30,40,45,50) and (not EncoderOK or not ReferenceValid)",
+        "code": 11,
+        "meaning": "position registration or validated reference unavailable"
+      },
+      {
+        "if": "AcqBusy and AcqDone",
+        "code": 12,
+        "meaning": "contradictory acquisition handshake"
+      },
+      {
+        "if": "State not in (25,30,40,45,50,999) and (AcqBusy or AcqDone)",
+        "code": 13,
+        "meaning": "unsolicited/stale acquisition"
+      },
+      {
+        "if": "State in (25,30,40) and AcqDone",
+        "code": 14,
+        "meaning": "completion before the requested end of the scan"
+      },
+      {
+        "if": "State in (30,40) and not AcqBusy",
+        "code": 15,
+        "meaning": "acquisition lost during profile motion or settling"
+      },
+      {
+        "if": "State == 45 and not AcqBusy and not AcqDone",
+        "code": 16,
+        "meaning": "acquisition disappeared before result"
+      },
+      {
+        "if": "State in (25,30,40,45) and (AcqBusy or AcqDone) and ActiveProfile != 1",
+        "code": 17,
+        "meaning": "profile belongs to a different article/job"
+      },
+      {
+        "if": "State == 25 and (not (AtEntry and PositionMm >= 1.9 and PositionMm <= 2.1) or not AxisStopped)",
+        "code": 18,
+        "meaning": "entry datum lost before scan acquisition"
+      },
+      {
+        "if": "State in (40,45,50) and not (AtScanEnd and PositionMm >= 11.9 and PositionMm <= 12.1)",
+        "code": 19,
+        "meaning": "probe left the end datum before result-clear"
+      },
+      {
+        "if": "State in (45,50,70) and not AxisStopped",
+        "code": 20,
+        "meaning": "unexpected axis motion while processing/releasing"
+      },
+      {
+        "if": "State == 60 and not ProbeHome",
+        "code": 21,
+        "meaning": "probe left clearance before release"
+      },
+      {
+        "if": "PositionMm < 0.0 or PositionMm > 13.0 or ProfileSpanMm < 0.0",
+        "code": 22,
+        "meaning": "invalid measurement or physical overtravel"
+      },
+      {
+        "if": "ProbeHome and PositionMm > 0.2",
+        "code": 23,
+        "meaning": "home switch disagrees with encoder"
+      },
+      {
+        "if": "State == 20 and AtEntry and not (AtEntry and PositionMm >= 1.9 and PositionMm <= 2.1)",
+        "code": 24,
+        "meaning": "entry switch disagrees with encoder"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "装入攻丝件，确认探头原位及本型号参考有效",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and ProbeHome and AxisStopped and EncoderOK and ReferenceValid and AcqReady and not AcqBusy and not AcqDone",
+            "goto": 10,
+            "set": {
+              "Measured": "False",
+              "Qualified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧并保持孔轴定位",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "探头移至孔口采集起点并停稳",
+        "transitions": [
+          {
+            "if": "AtEntry and PositionMm >= 1.9 and PositionMm <= 2.1 and AxisStopped and AcqReady and not AcqBusy and not AcqDone",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "启动本件采集，Busy确认前禁止扫描推进",
+        "transitions": [
+          {
+            "if": "AcqBusy",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "连续采集下推进探头至孔深终点",
+        "transitions": [
+          {
+            "if": "AtScanEnd and PositionMm >= 11.9 and PositionMm <= 12.1",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "终点保持采集，等待轴停稳",
+        "transitions": [
+          {
+            "if": "AxisStopped",
+            "goto": 45,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "请求结束采集并判断完整螺纹轮廓",
+        "transitions": [
+          {
+            "if": "AcqDone and not AcqBusy and FullProfile and ThreadOK and ProfileSpanMm >= 9.9 and ProfileSpanMm <= 10.1",
+            "goto": 50,
+            "set": {
+              "Measured": "True",
+              "Qualified": "True"
+            }
+          },
+          {
+            "if": "AcqDone and not AcqBusy",
+            "goto": 50,
+            "set": {
+              "Measured": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "清除本次采集结果后才允许退探头",
+        "transitions": [
+          {
+            "if": "AcqReady and not AcqBusy and not AcqDone",
+            "goto": 55,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "探头受控直线退出孔",
+        "transitions": [
+          {
+            "if": "ProbeHome",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "原位停稳后才松夹",
+        "transitions": [
+          {
+            "if": "AxisStopped and AcqReady and not AcqBusy and not AcqDone",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "松夹并按轮廓结果分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and Measured and Qualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen",
+            "goto": 91,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "孔内螺纹轮廓通过，等待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "缺牙或轮廓不完整隔离，不自动重复检测",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "initial_latches": {
+      "Measured": false,
+      "Qualified": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and ProbeHome and not AtEntry and not AtScanEnd and AxisStopped and not AxisAlarm and ProbeHealthy and EncoderOK and ReferenceValid and not AcqAlarm and ClampOpen and not ClampClosed and AcqReady and not AcqBusy and not AcqDone) and (PositionMm == PositionMm and PositionMm <= 3.4028234663852886e38 and PositionMm >= -3.4028234663852886e38) and (ProfileSpanMm == ProfileSpanMm and ProfileSpanMm <= 3.4028234663852886e38 and ProfileSpanMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (50,55,60,70,90,91) or Measured",
+      "State != 90 or (Measured and Qualified and not RejectLatched)"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (MoveEntryCmd and ScanAdvanceCmd)",
+      "not ((MoveEntryCmd or ScanAdvanceCmd) and ProbeReturnCmd)",
+      "not ScanAdvanceCmd or (ClampClosed and WorkpiecePresent and AcqBusy and not AcqDone and EncoderOK)",
+      "not AcqStart or (ClampClosed and AtEntry and PositionMm >= 1.9 and PositionMm <= 2.1 and AxisStopped and ReferenceValid)",
+      "not AcqFinish or (AxisStopped and AtScanEnd and PositionMm >= 11.9 and PositionMm <= 12.1 and ClampClosed)",
+      "not ProbeReturnCmd or (Measured and AcqReady and not AcqBusy and not AcqDone and ClampClosed)",
+      "not ClampOpenCmd or (Measured and ProbeHome and AxisStopped and not AcqBusy and not AcqDone)",
+      "not QualityOK or (Measured and Qualified and not RejectLatched)",
+      "not Fault or (AxisAbort and AcqAbort and not AcqStart and not ScanAdvanceCmd and not MoveEntryCmd and not ProbeReturnCmd and not Busy)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 3000,
+      "entry_position_mm": 2.0,
+      "end_position_mm": 12.0,
+      "profile_length_mm": [
+        9.9,
+        10.1
+      ]
+    },
+    "sources": [
+      "https://www.marposs.com/eng/news/thread-inspection-eddy-current"
+    ],
+    "mechanism": "夹紧攻丝件 → 探头孔口停稳 → 采集Busy握手 → 全孔深轮廓扫描 → 终点停稳并结束采集 → 完整轮廓与缺牙判定 → 清结果后退探头 → 松夹分流。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.marposs.com/eng/news/thread-inspection-eddy-current"
+    ],
+    "source_supported_mechanism": "Dedicated eddy-current sensors inspect tapped holes by profiling the full depth and report missing-thread conditions",
+    "engineering_additions": [
+      "Non-contact axial profiling is not screwing a functional thread gauge into the part; this test does not certify pitch-diameter GO/NO-GO compliance or thread strength",
+      "The dedicated measuring unit owns angle-independent, encoder-position-correlated acquisition and signal interpretation; PLC scan samples are not the eddy-current algorithm",
+      "FullProfile attests uninterrupted configured coverage; a matching length alone cannot replace that attestation or a fresh result",
+      "Fixture, concentric linear probe axis, entry/end feedback, profile ID and Ready/Busy/Done/Finish/Ack are designed integration interfaces, not E59n register mappings",
+      "ReferenceValid represents an externally validated article/probe/reference combination, not an automatically performed calibration in this program",
+      "The 2 mm entry coordinate, 12 mm end coordinate, 10 mm profile and tolerances are illustrative engineering recipes requiring article and probe qualification",
+      "Missing threads or incomplete coverage trigger quarantine after one scan; acquisition, position or collision faults stop for external safe recovery instead of blind retry",
+      "Dedicated axis controls stopping and travel limits; external guards and retained clamping provide machine safety independent of this supervisory PLC",
+      "The actuator plant exercises order, sensor handshakes and fault responses; it is not a calibrated electromagnetic or collision model",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,826 @@
+{
+  "id": "shaft_measured_bounded_straightening-af8462896eb7",
+  "title": "轴件整圈测量、定向校直及最多三次闭环复测",
+  "family": "shaft_measured_bounded_straightening",
+  "root_family": "shaft_measured_bounded_straightening",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "轴件整圈测量、定向校直及最多三次闭环复测（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：轴件合格支承与测量基准保持 → 全新整圈/规定截面测量 → 合格直接释放，超限则按本轮测量计划独立定向 → 实际角度保持后受控校压 → 实际卸载退回后重新测量；最多三次校压，三次后仍不合格则隔离，不以校压Done替代复测。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ShaftLocated": "BOOL",
+    "SupportQualified": "BOOL",
+    "MaterialQualified": "BOOL",
+    "RecipeQualified": "BOOL",
+    "MetrologyQualified": "BOOL",
+    "CalibrationValid": "BOOL",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "CoverageComplete": "BOOL",
+    "PlanValid": "BOOL",
+    "RecordAccepted": "BOOL",
+    "AtCorrectionAngle": "BOOL",
+    "SpindleStopped": "BOOL",
+    "SpindleHeld": "BOOL",
+    "ProbeHome": "BOOL",
+    "RamHome": "BOOL",
+    "LoadRemoved": "BOOL",
+    "CrackDetected": "BOOL",
+    "HandlingPermission": "BOOL",
+    "ResultStep": "DINT",
+    "ResultCycle": "DINT",
+    "ResultRecipe": "DINT",
+    "PlanCycle": "DINT",
+    "AppliedPlanCycle": "DINT",
+    "RunoutMm": "REAL",
+    "LiveForceN": "REAL",
+    "LiveStrokeMm": "REAL",
+    "LiveSpeedRpm": "REAL",
+    "RecordPeakForceN": "REAL",
+    "RecordStrokeMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "CorrectionInhibit": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedStep": "DINT",
+    "RequestedCycle": "DINT",
+    "RequestedRecipe": "DINT",
+    "CorrectionsUsed": "DINT"
+  },
+  "industrial_contract": {
+    "family": "shaft_measured_bounded_straightening",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ShaftLocated": "BOOL",
+      "SupportQualified": "BOOL",
+      "MaterialQualified": "BOOL",
+      "RecipeQualified": "BOOL",
+      "MetrologyQualified": "BOOL",
+      "CalibrationValid": "BOOL",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "CoverageComplete": "BOOL",
+      "PlanValid": "BOOL",
+      "RecordAccepted": "BOOL",
+      "AtCorrectionAngle": "BOOL",
+      "SpindleStopped": "BOOL",
+      "SpindleHeld": "BOOL",
+      "ProbeHome": "BOOL",
+      "RamHome": "BOOL",
+      "LoadRemoved": "BOOL",
+      "CrackDetected": "BOOL",
+      "HandlingPermission": "BOOL",
+      "ResultStep": "DINT",
+      "ResultCycle": "DINT",
+      "ResultRecipe": "DINT",
+      "PlanCycle": "DINT",
+      "AppliedPlanCycle": "DINT",
+      "RunoutMm": "REAL",
+      "LiveForceN": "REAL",
+      "LiveStrokeMm": "REAL",
+      "LiveSpeedRpm": "REAL",
+      "RecordPeakForceN": "REAL",
+      "RecordStrokeMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "CorrectionInhibit": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedStep": "DINT",
+      "RequestedCycle": "DINT",
+      "RequestedRecipe": "DINT",
+      "CorrectionsUsed": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "合格支承与材料工艺，压头已卸载，测头及旋转机构净空",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ShaftLocated and SupportQualified and MaterialQualified and RecipeQualified and MetrologyQualified and CalibrationValid and ClampOpen and not ClampClosed and UnitReady and not UnitBusy and not UnitDone and SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and RamHome and LoadRemoved and LiveForceN <= 2.0 and LiveStrokeMm <= 0.1",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "ScanStarted": "False",
+              "ScanSeen": "False",
+              "ScanCleared": "False",
+              "Qualified": "False",
+              "NeedsCorrection": "False",
+              "OrientStarted": "False",
+              "OrientSeen": "False",
+              "OrientGood": "False",
+              "OrientCleared": "False",
+              "CorrectionStarted": "False",
+              "CorrectionSeen": "False",
+              "CorrectionGood": "False",
+              "CorrectionCleared": "False",
+              "RejectLatched": "False",
+              "ReleaseVerified": "False",
+              "CorrectionCount": "0",
+              "MeasuredCycle": "-1"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧轴向定位与防掉落支承，保留受控转动自由度",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 20,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "发起覆盖所有规定截面与整圈的全新跳动测量",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 25,
+            "set": {
+              "ScanStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "取得本轮新测量；合格直接放行，超可矫范围或次数耗尽则隔离",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RunoutMm <= 0.05",
+            "goto": 30,
+            "set": {
+              "ScanSeen": "True",
+              "Qualified": "True",
+              "MeasuredCycle": "CorrectionCount"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy and RunoutMm <= 0.3 and CorrectionCount < 3 and PlanValid",
+            "goto": 30,
+            "set": {
+              "ScanSeen": "True",
+              "NeedsCorrection": "True",
+              "MeasuredCycle": "CorrectionCount"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 30,
+            "set": {
+              "ScanSeen": "True",
+              "RejectLatched": "True",
+              "MeasuredCycle": "CorrectionCount"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "应答测量记录，后续仍需实际停转和测头退回",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 35,
+            "set": {
+              "ScanCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "实际净空后选择放行或本轮独立高点定向",
+        "transitions": [
+          {
+            "if": "SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and RamHome and LoadRemoved and LiveForceN <= 2.0 and LiveStrokeMm <= 0.1 and (Qualified or RejectLatched)",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and RamHome and LoadRemoved and LiveForceN <= 2.0 and LiveStrokeMm <= 0.1 and NeedsCorrection and not Qualified and not RejectLatched",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "按本轮测量保留计划定向，不能沿用前轮角度",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 45,
+            "set": {
+              "OrientStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "等待本轮新定向记录",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted",
+            "goto": 50,
+            "set": {
+              "OrientSeen": "True",
+              "OrientGood": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 50,
+            "set": {
+              "OrientSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "应答定向记录",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 55,
+            "set": {
+              "OrientCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "确认真实定向保持；定向NOK不得校压",
+        "transitions": [
+          {
+            "if": "SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and RamHome and LoadRemoved and LiveForceN <= 2.0 and LiveStrokeMm <= 0.1 and RejectLatched",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and AtCorrectionAngle and AppliedPlanCycle == CorrectionCount and RamHome and LoadRemoved and LiveForceN <= 2.0 and LiveStrokeMm <= 0.1 and OrientGood and not RejectLatched",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "最多三次校压，专用控制器按已资格确认的本轮计划控制力和位移",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 65,
+            "set": {
+              "CorrectionStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "新校压记录核对执行状态和载荷/行程包络，不直接判工件合格",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted and RecordPeakForceN <= 1200.0 and RecordStrokeMm <= 2.0",
+            "goto": 70,
+            "set": {
+              "CorrectionSeen": "True",
+              "CorrectionGood": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 70,
+            "set": {
+              "CorrectionSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "应答校压记录，完成信号不能代替压头卸载退回",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 75,
+            "set": {
+              "CorrectionCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "实际压头退回后更新次数；每次校压后必须全新复测",
+        "transitions": [
+          {
+            "if": "SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and RamHome and LoadRemoved and LiveForceN <= 2.0 and LiveStrokeMm <= 0.1 and RejectLatched",
+            "goto": 80,
+            "set": {
+              "CorrectionCount": "CorrectionCount + 1"
+            }
+          },
+          {
+            "if": "SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and RamHome and LoadRemoved and LiveForceN <= 2.0 and LiveStrokeMm <= 0.1 and CorrectionGood and not RejectLatched",
+            "goto": 20,
+            "set": {
+              "CorrectionCount": "CorrectionCount + 1",
+              "ScanStarted": "False",
+              "ScanSeen": "False",
+              "ScanCleared": "False",
+              "Qualified": "False",
+              "NeedsCorrection": "False",
+              "OrientStarted": "False",
+              "OrientSeen": "False",
+              "OrientGood": "False",
+              "OrientCleared": "False",
+              "CorrectionStarted": "False",
+              "CorrectionSeen": "False",
+              "CorrectionGood": "False",
+              "CorrectionCleared": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "无运动和载荷、所有工具净空后锁定释放许可",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone and SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and RamHome and LoadRemoved and LiveForceN <= 2.0 and LiveStrokeMm <= 0.1",
+            "goto": 85,
+            "set": {
+              "ReleaseVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "物理净空后松开轴向定位，合格与隔离明确分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and Qualified and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "最后一次新测量合格，允许交接",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "超限、计划不可用或三次校正后仍NOK，隔离且不追加第四次",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80) or (State == 999 and Retained and not ClampOpen)",
+      "ClampOpenCmd": "State == 85 and SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and RamHome and LoadRemoved and LiveForceN <= 2.0 and LiveStrokeMm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and HandlingPermission",
+      "UnitExecute": "State in (20,40,60) and WorkpiecePresent and ClampClosed and not ClampOpen and ShaftLocated and SupportQualified and MaterialQualified and RecipeQualified and MetrologyQualified and CalibrationValid and UnitReady and not UnitBusy and not UnitDone and SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and RamHome and LoadRemoved and LiveForceN <= 2.0 and LiveStrokeMm <= 0.1 and (State != 40 or (NeedsCorrection and PlanValid and PlanCycle == CorrectionCount)) and (State != 60 or (CorrectionCount < 3 and NeedsCorrection and SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and AtCorrectionAngle and AppliedPlanCycle == CorrectionCount))",
+      "UnitAck": "State in (30,50,70)",
+      "UnitAbort": "State == 999",
+      "CorrectionInhibit": "State not in (60,65)",
+      "RequestedStep": "1 if State in (20,25,30,35) else 2 if State in (40,45,50,55) else 3 if State in (60,65,70,75) else 0",
+      "RequestedCycle": "CorrectionCount",
+      "RequestedRecipe": "64",
+      "CorrectionsUsed": "CorrectionCount",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and ScanStarted)",
+      "UnloadPermit": "State in (90,91) and SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and RamHome and LoadRemoved and LiveForceN <= 2.0 and LiveStrokeMm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and ClampOpen and not ClampClosed and HandlingPermission"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent protective permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled stop"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan interval"
+      },
+      {
+        "if": "not (RunoutMm == RunoutMm and RunoutMm <= 3.4028234663852886e38 and RunoutMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "RunoutMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LiveForceN == LiveForceN and LiveForceN <= 3.4028234663852886e38 and LiveForceN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "LiveForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LiveStrokeMm == LiveStrokeMm and LiveStrokeMm <= 3.4028234663852886e38 and LiveStrokeMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "LiveStrokeMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LiveSpeedRpm == LiveSpeedRpm and LiveSpeedRpm <= 3.4028234663852886e38 and LiveSpeedRpm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "LiveSpeedRpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordPeakForceN == RecordPeakForceN and RecordPeakForceN <= 3.4028234663852886e38 and RecordPeakForceN >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "RecordPeakForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordStrokeMm == RecordStrokeMm and RecordStrokeMm <= 3.4028234663852886e38 and RecordStrokeMm >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "RecordStrokeMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "UnitAlarm or CrackDetected",
+        "code": 5,
+        "meaning": "controller alarm or detected material damage"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or UnitBusy and UnitDone",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85) and (not WorkpiecePresent or not (ShaftLocated and SupportQualified and MaterialQualified and RecipeQualified and MetrologyQualified and CalibrationValid))",
+        "code": 7,
+        "meaning": "part or qualification lost"
+      },
+      {
+        "if": "State in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "retention lost"
+      },
+      {
+        "if": "UnitBusy and State not in (20,25,30,40,45,50,60,65,70)",
+        "code": 9,
+        "meaning": "unrequested controller movement"
+      },
+      {
+        "if": "UnitDone and State not in (25,30,45,50,65,70)",
+        "code": 10,
+        "meaning": "stale result"
+      },
+      {
+        "if": "State in (25,45,65) and not UnitBusy and not UnitDone",
+        "code": 11,
+        "meaning": "transaction disappeared"
+      },
+      {
+        "if": "UnitDone and (not RecordComplete or ResultRecipe != 64 or ResultCycle != CorrectionCount)",
+        "code": 12,
+        "meaning": "incomplete wrong-recipe or wrong-round record"
+      },
+      {
+        "if": "UnitDone and ((State in (25,30) and ResultStep != 1) or (State in (45,50) and ResultStep != 2) or (State in (65,70) and ResultStep != 3))",
+        "code": 13,
+        "meaning": "wrong process step"
+      },
+      {
+        "if": "State in (25,30) and UnitDone and not CoverageComplete",
+        "code": 14,
+        "meaning": "incomplete prescribed measurement coverage"
+      },
+      {
+        "if": "State not in (20,25,30,40,45,50,60,65,70,999) and not (UnitReady and not UnitBusy and not UnitDone)",
+        "code": 15,
+        "meaning": "controller not cleared"
+      },
+      {
+        "if": "State in (0,10,85,90,91) and not (SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and RamHome and LoadRemoved and LiveForceN <= 2.0 and LiveStrokeMm <= 0.1)",
+        "code": 16,
+        "meaning": "unsafe access position"
+      },
+      {
+        "if": "State in (20,25,30,35,40,45,50,55) and not (RamHome and LoadRemoved and LiveForceN <= 2.0 and LiveStrokeMm <= 0.1)",
+        "code": 17,
+        "meaning": "ram load or clearance prevents rotation/metrology"
+      },
+      {
+        "if": "State in (40,45,50,55,60,65,70,75) and (not PlanValid or PlanCycle != CorrectionCount)",
+        "code": 18,
+        "meaning": "current measurement plan lost or stale"
+      },
+      {
+        "if": "State in (60,65,70,75) and not (SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and AtCorrectionAngle and AppliedPlanCycle == CorrectionCount)",
+        "code": 19,
+        "meaning": "actual correction plane/rotary hold lost"
+      },
+      {
+        "if": "LiveForceN < 0.0 or LiveForceN > 1300.0 or LiveStrokeMm < 0.0 or LiveStrokeMm > 2.5 or LiveSpeedRpm < -10.0 or LiveSpeedRpm > 10.0",
+        "code": 20,
+        "meaning": "live force/stroke/speed limit"
+      },
+      {
+        "if": "RunoutMm < 0.0 or RunoutMm > 5.0 or RecordPeakForceN < 0.0 or RecordPeakForceN > 1300.0 or RecordStrokeMm < 0.0 or RecordStrokeMm > 2.5",
+        "code": 21,
+        "meaning": "invalid record range"
+      }
+    ],
+    "initial_latches": {
+      "Retained": false,
+      "ScanStarted": false,
+      "ScanSeen": false,
+      "ScanCleared": false,
+      "Qualified": false,
+      "NeedsCorrection": false,
+      "OrientStarted": false,
+      "OrientSeen": false,
+      "OrientGood": false,
+      "OrientCleared": false,
+      "CorrectionStarted": false,
+      "CorrectionSeen": false,
+      "CorrectionGood": false,
+      "CorrectionCleared": false,
+      "RejectLatched": false,
+      "ReleaseVerified": false,
+      "CorrectionCount": 0,
+      "MeasuredCycle": -1
+    },
+    "proof_invariants": [
+      "CorrectionCount >= 0 and CorrectionCount <= 3",
+      "MeasuredCycle >= -1 and MeasuredCycle <= 3",
+      "not Qualified or (not RejectLatched and MeasuredCycle == CorrectionCount)",
+      "State not in (10,20,25,40,45,50,55,60,65,70,75) or not Qualified",
+      "State not in (10,20,25,40,45,60,65) or not RejectLatched",
+      "State not in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85) or Retained",
+      "State not in (25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 91) or ScanStarted",
+      "State not in (30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 91) or ScanSeen",
+      "State not in (35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 91) or ScanCleared",
+      "State not in (30, 35, 40, 45, 50, 55, 60, 65, 70, 75) or MeasuredCycle == CorrectionCount",
+      "State not in (40, 45, 50, 55, 60, 65, 70, 75) or NeedsCorrection",
+      "State not in (40, 45, 50, 55, 60, 65, 70, 75) or CorrectionCount < 3",
+      "State not in (45, 50, 55, 60, 65, 70, 75) or OrientStarted",
+      "State not in (50, 55, 60, 65, 70, 75) or OrientSeen",
+      "State not in (55, 60, 65, 70, 75) or OrientCleared",
+      "State not in (60, 65, 70, 75) or OrientGood",
+      "State not in (65, 70, 75) or CorrectionStarted",
+      "State not in (70, 75) or CorrectionSeen",
+      "State not in (75,) or CorrectionCleared",
+      "State not in (85, 90, 91) or ReleaseVerified",
+      "State not in (30,35) or Qualified or NeedsCorrection or RejectLatched",
+      "State not in (30,35) or Qualified or RejectLatched or CorrectionCount < 3",
+      "State not in (50,55) or OrientGood or RejectLatched",
+      "State not in (70,75) or CorrectionGood or RejectLatched",
+      "State not in (80,85,90,91) or Qualified or RejectLatched",
+      "State != 90 or (Qualified and not Retained)",
+      "State != 91 or (RejectLatched and not Retained)"
+    ],
+    "reset_guard": "(SafetyOK and not UnitAlarm and not CrackDetected and not WorkpiecePresent and ClampOpen and not ClampClosed and UnitReady and not UnitBusy and not UnitDone and SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and RamHome and LoadRemoved and LiveForceN <= 2.0 and LiveStrokeMm <= 0.1) and (RunoutMm == RunoutMm and RunoutMm <= 3.4028234663852886e38 and RunoutMm >= -3.4028234663852886e38) and (LiveForceN == LiveForceN and LiveForceN <= 3.4028234663852886e38 and LiveForceN >= -3.4028234663852886e38) and (LiveStrokeMm == LiveStrokeMm and LiveStrokeMm <= 3.4028234663852886e38 and LiveStrokeMm >= -3.4028234663852886e38) and (LiveSpeedRpm == LiveSpeedRpm and LiveSpeedRpm <= 3.4028234663852886e38 and LiveSpeedRpm >= -3.4028234663852886e38) and (RecordPeakForceN == RecordPeakForceN and RecordPeakForceN <= 3.4028234663852886e38 and RecordPeakForceN >= -3.4028234663852886e38) and (RecordStrokeMm == RecordStrokeMm and RecordStrokeMm <= 3.4028234663852886e38 and RecordStrokeMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not UnitExecute or (WorkpiecePresent and ClampClosed and not ClampOpen and ShaftLocated and SupportQualified and MaterialQualified and RecipeQualified and MetrologyQualified and CalibrationValid)",
+      "not (UnitExecute and RequestedStep == 3) or (CorrectionCount < 3 and ScanStarted and ScanSeen and ScanCleared and MeasuredCycle == CorrectionCount and OrientStarted and OrientSeen and OrientGood and OrientCleared and SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and AtCorrectionAngle and AppliedPlanCycle == CorrectionCount)",
+      "not QualityOK or (Qualified and not RejectLatched and ScanStarted and ScanSeen and ScanCleared and MeasuredCycle == CorrectionCount and ReleaseVerified)",
+      "not ClampOpenCmd or (ReleaseVerified and SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and RamHome and LoadRemoved and LiveForceN <= 2.0 and LiveStrokeMm <= 0.1)",
+      "not UnloadPermit or (ReleaseVerified and not Retained and SpindleStopped and SpindleHeld and LiveSpeedRpm == 0.0 and ProbeHome and RamHome and LoadRemoved and LiveForceN <= 2.0 and LiveStrokeMm <= 0.1)",
+      "CorrectionsUsed >= 0 and CorrectionsUsed <= 3",
+      "not Fault or (UnitAbort and CorrectionInhibit and not UnitExecute and not ClampOpenCmd)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd"
+    ],
+    "sources": [
+      "https://mae-group.com/en/process-straightening-joining-pressing-measuring/",
+      "https://www.promessinc.com/straightening-work-station/"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "maximum_corrections": 3,
+      "runout_acceptance_mm": 0.05,
+      "maximum_correctable_runout_mm": 0.3
+    },
+    "mechanism": "轴件合格支承与测量基准保持 → 全新整圈/规定截面测量 → 合格直接释放，超限则按本轮测量计划独立定向 → 实际角度保持后受控校压 → 实际卸载退回后重新测量；最多三次校压，三次后仍不合格则隔离，不以校压Done替代复测。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://mae-group.com/en/process-straightening-joining-pressing-measuring/",
+      "https://www.promessinc.com/straightening-work-station/"
+    ],
+    "source_supported_mechanism": [
+      "Automatic machines straighten shafts and can retain a common measurement datum; measure-correct-measure strategies assess each correction and permit further processing when needed"
+    ],
+    "engineering_additions": [
+      "Qualified metrology covers all prescribed shaft sections and complete rotation and separates relevant runout from form effects. A qualified controller derives and retains the correction plan; the PLC does not calculate plastic deformation or establish material safety",
+      "Recipe64, runout limit0.05mm, correctable range at most0.3mm, at most3 strokes and per-stroke peak1200N/travel2mm are explicitly engineered example limits. Drawings, support, material/heat-treatment and metrology qualification must establish suitability; these are not supplier settings",
+      "Independent transaction steps scan1/orient2/correct3 echo the completed correction count. The controller retains an immutable measured plan independently of clearing measurement records, and actual angular hold echoes the same round. Each corrected shaft is remeasured without ram load before acceptance",
+      "Axial retention/centres permit controlled rotation while captive supports prevent drop. A correction controller owns loading, controlled unloading and withdrawal. Its Done/Ack does not establish ram home, unloaded force, rotary hold or probe clearance",
+      "Three corrections may still fail: no process-improvement assumption, no fairness assumption that measurement becomes good, and no fourth stroke. Unavailable plans, excessive initial error or recorded correction NOK quarantine; invalid/incomplete data or detected material damage fault",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

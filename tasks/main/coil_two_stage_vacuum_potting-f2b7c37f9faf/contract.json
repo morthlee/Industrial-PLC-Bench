@@ -1,0 +1,722 @@
+{
+  "id": "coil_two_stage_vacuum_potting-f2b7c37f9faf",
+  "title": "线圈组件两阶段真空灌封及中间回压",
+  "family": "coil_two_stage_vacuum_potting",
+  "root_family": "coil_two_stage_vacuum_potting",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "线圈组件两阶段真空灌封及中间回压（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：夹紧线圈组件 → 关门锁定 → 抽真空稳压 → 新事务初填并验体积/配比 → 清结果和停流退头 → 受控回压保持 → 再抽真空稳压 → 新事务覆层并验体积/配比 → 清结果和停流退头 → 最终回压等压 → 开门松夹；初填NOK不覆层，任何NOK不自动补灌。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "FixtureClosed": "BOOL",
+    "FixtureOpen": "BOOL",
+    "DoorClosed": "BOOL",
+    "DoorLocked": "BOOL",
+    "DoorOpen": "BOOL",
+    "PressureEqualized": "BOOL",
+    "VacuumReady": "BOOL",
+    "MaterialReady": "BOOL",
+    "MaterialInLife": "BOOL",
+    "MaterialVaporSafe": "BOOL",
+    "MixHeadPrimed": "BOOL",
+    "CoilPrepared": "BOOL",
+    "ContactsMasked": "BOOL",
+    "RecipeQualified": "BOOL",
+    "MeterReady": "BOOL",
+    "MeterBusy": "BOOL",
+    "MeterDone": "BOOL",
+    "MeterAlarm": "BOOL",
+    "ValveClosed": "BOOL",
+    "FlowStopped": "BOOL",
+    "HeadClear": "BOOL",
+    "PressureKPa": "REAL",
+    "DeliveredMl": "REAL",
+    "MixRatio": "REAL",
+    "MeterRecipe": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "FixtureCloseCmd": "BOOL",
+    "FixtureOpenCmd": "BOOL",
+    "DoorCloseCmd": "BOOL",
+    "DoorOpenCmd": "BOOL",
+    "VacuumEnable": "BOOL",
+    "VentEnable": "BOOL",
+    "InitialFillExecute": "BOOL",
+    "CoverFillExecute": "BOOL",
+    "MeterAck": "BOOL",
+    "MeterAbort": "BOOL",
+    "Quarantine": "BOOL",
+    "PottingComplete": "BOOL",
+    "QualityNOK": "BOOL",
+    "MeterRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "coil_two_stage_vacuum_potting",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "FixtureClosed": "BOOL",
+      "FixtureOpen": "BOOL",
+      "DoorClosed": "BOOL",
+      "DoorLocked": "BOOL",
+      "DoorOpen": "BOOL",
+      "PressureEqualized": "BOOL",
+      "VacuumReady": "BOOL",
+      "MaterialReady": "BOOL",
+      "MaterialInLife": "BOOL",
+      "MaterialVaporSafe": "BOOL",
+      "MixHeadPrimed": "BOOL",
+      "CoilPrepared": "BOOL",
+      "ContactsMasked": "BOOL",
+      "RecipeQualified": "BOOL",
+      "MeterReady": "BOOL",
+      "MeterBusy": "BOOL",
+      "MeterDone": "BOOL",
+      "MeterAlarm": "BOOL",
+      "ValveClosed": "BOOL",
+      "FlowStopped": "BOOL",
+      "HeadClear": "BOOL",
+      "PressureKPa": "REAL",
+      "DeliveredMl": "REAL",
+      "MixRatio": "REAL",
+      "MeterRecipe": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "FixtureCloseCmd": "BOOL",
+      "FixtureOpenCmd": "BOOL",
+      "DoorCloseCmd": "BOOL",
+      "DoorOpenCmd": "BOOL",
+      "VacuumEnable": "BOOL",
+      "VentEnable": "BOOL",
+      "InitialFillExecute": "BOOL",
+      "CoverFillExecute": "BOOL",
+      "MeterAck": "BOOL",
+      "MeterAbort": "BOOL",
+      "Quarantine": "BOOL",
+      "PottingComplete": "BOOL",
+      "QualityNOK": "BOOL",
+      "MeterRequest": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "装入已准备线圈，接点遮蔽、混合头预充和材料脱泡由合格子系统保证",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and FixtureOpen and DoorOpen and not DoorClosed and not DoorLocked and PressureEqualized and PressureKPa >= 95.0 and PressureKPa <= 105.0 and MeterReady and not MeterBusy and not MeterDone and ValveClosed and FlowStopped and HeadClear and MaterialReady and MaterialInLife and MaterialVaporSafe and MixHeadPrimed and CoilPrepared and ContactsMasked and RecipeQualified",
+            "goto": 10,
+            "set": {
+              "Evacuated": "False",
+              "FirstStarted": "False",
+              "FirstAccepted": "False",
+              "Repressurized": "False",
+              "SecondStarted": "False",
+              "SecondAccepted": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧待灌封组件",
+        "transitions": [
+          {
+            "if": "FixtureClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "关门并等待独立门锁反馈",
+        "transitions": [
+          {
+            "if": "DoorClosed and DoorLocked",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "抽真空到经材料兼容性验证的灌封压力",
+        "transitions": [
+          {
+            "if": "PressureKPa >= 4.5 and PressureKPa <= 5.5",
+            "goto": 31,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "31": {
+        "name": "维持合格真空窗300ms再授权初填",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 300",
+            "goto": 40,
+            "set": {
+              "Evacuated": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "131"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "发起本件第一阶段定量填充并等待新Busy",
+        "transitions": [
+          {
+            "if": "MeterBusy",
+            "goto": 41,
+            "set": {
+              "FirstStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "41": {
+        "name": "核对第一阶段新结果体积与实际配比",
+        "transitions": [
+          {
+            "if": "MeterDone and not MeterBusy and DeliveredMl >= 29.5 and DeliveredMl <= 30.5 and MixRatio >= 1.95 and MixRatio <= 2.05",
+            "goto": 42,
+            "set": {
+              "FirstAccepted": "True"
+            }
+          },
+          {
+            "if": "MeterDone and not MeterBusy",
+            "goto": 42,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "141"
+            }
+          }
+        ]
+      },
+      "42": {
+        "name": "关阀、停流、检测头退出且清初填结果后才回压",
+        "transitions": [
+          {
+            "if": "MeterReady and not MeterBusy and not MeterDone and ValveClosed and FlowStopped and HeadClear",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "142"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "受控通气回压推动胶液进入线圈间隙，门保持锁定",
+        "transitions": [
+          {
+            "if": "PressureEqualized and PressureKPa >= 95.0 and PressureKPa <= 105.0",
+            "goto": 51,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "51": {
+        "name": "回压保持200ms；初填NOK不再覆层",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 200 and RejectLatched",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 200 and FirstAccepted and not RejectLatched",
+            "goto": 60,
+            "set": {
+              "Repressurized": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "151"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "初填合格后重新抽真空",
+        "transitions": [
+          {
+            "if": "PressureKPa >= 4.5 and PressureKPa <= 5.5",
+            "goto": 61,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "61": {
+        "name": "第二次真空窗保持300ms，不借用第一次稳态记录",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 300",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "161"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "发起新事务覆盖填充",
+        "transitions": [
+          {
+            "if": "MeterBusy",
+            "goto": 71,
+            "set": {
+              "SecondStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "71": {
+        "name": "独立核对覆层体积和配比",
+        "transitions": [
+          {
+            "if": "MeterDone and not MeterBusy and DeliveredMl >= 9.5 and DeliveredMl <= 10.5 and MixRatio >= 1.95 and MixRatio <= 2.05",
+            "goto": 72,
+            "set": {
+              "SecondAccepted": "True"
+            }
+          },
+          {
+            "if": "MeterDone and not MeterBusy",
+            "goto": 72,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "171"
+            }
+          }
+        ]
+      },
+      "72": {
+        "name": "清覆层结果，关阀停流并退出灌封头",
+        "transitions": [
+          {
+            "if": "MeterReady and not MeterBusy and not MeterDone and ValveClosed and FlowStopped and HeadClear",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "172"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "最终受控通气到等压，禁止真空下开门",
+        "transitions": [
+          {
+            "if": "PressureEqualized and PressureKPa >= 95.0 and PressureKPa <= 105.0",
+            "goto": 85,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "开门后再松夹，将未固化件交给后续工序",
+        "transitions": [
+          {
+            "if": "DoorOpen and not DoorLocked and FixtureOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "DoorOpen and not DoorLocked and FixtureOpen and SecondAccepted and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "两阶段灌封过程完成，仍需独立固化及成品检验",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "灌封NOK隔离，不自动补灌或覆层掩盖缺陷",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "FixtureCloseCmd": "State in (10, 20, 30, 31, 40, 41, 42, 50, 51, 60, 61, 70, 71, 72, 80)",
+      "FixtureOpenCmd": "State == 85 and DoorOpen and not DoorLocked and PressureEqualized and PressureKPa >= 95.0 and PressureKPa <= 105.0 and ValveClosed and FlowStopped and HeadClear and MeterReady and not MeterBusy and not MeterDone",
+      "DoorCloseCmd": "State in (20, 30, 31, 40, 41, 42, 50, 51, 60, 61, 70, 71, 72, 80)",
+      "DoorOpenCmd": "State == 85 and PressureEqualized and PressureKPa >= 95.0 and PressureKPa <= 105.0 and ValveClosed and FlowStopped and HeadClear and MeterReady and not MeterBusy and not MeterDone",
+      "VacuumEnable": "State in (30, 31, 40, 41, 42, 60, 61, 70, 71, 72) and FixtureClosed and WorkpiecePresent and DoorClosed and DoorLocked",
+      "VentEnable": "State in (50,51,80) and FixtureClosed and WorkpiecePresent and DoorClosed and DoorLocked and ValveClosed and FlowStopped and HeadClear and MeterReady and not MeterBusy and not MeterDone",
+      "InitialFillExecute": "State == 40 and FixtureClosed and WorkpiecePresent and DoorClosed and DoorLocked and PressureKPa >= 4.5 and PressureKPa <= 5.5 and MaterialReady and MaterialInLife and MaterialVaporSafe and MixHeadPrimed and CoilPrepared and ContactsMasked and RecipeQualified",
+      "CoverFillExecute": "State == 70 and FirstAccepted and Repressurized and FixtureClosed and WorkpiecePresent and DoorClosed and DoorLocked and PressureKPa >= 4.5 and PressureKPa <= 5.5 and MaterialReady and MaterialInLife and MaterialVaporSafe and MixHeadPrimed and CoilPrepared and ContactsMasked and RecipeQualified",
+      "MeterAck": "State in (42,72)",
+      "MeterAbort": "State == 999",
+      "MeterRequest": "2 if State in (70,71,72) else 1",
+      "Quarantine": "RejectLatched or (State == 999 and FirstStarted)",
+      "PottingComplete": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost; independent chamber safety controller retains lock"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort without uncontrolled door opening or automatic filling"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (PressureKPa == PressureKPa and PressureKPa <= 3.4028234663852886e38 and PressureKPa >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PressureKPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (DeliveredMl == DeliveredMl and DeliveredMl <= 3.4028234663852886e38 and DeliveredMl >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "DeliveredMl is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MixRatio == MixRatio and MixRatio <= 3.4028234663852886e38 and MixRatio >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "MixRatio is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not VacuumReady or MeterAlarm",
+        "code": 5,
+        "meaning": "vacuum or metering subsystem unavailable"
+      },
+      {
+        "if": "(FixtureClosed and FixtureOpen) or (DoorClosed and DoorOpen) or (DoorLocked and DoorOpen)",
+        "code": 6,
+        "meaning": "contradictory fixture/door feedback"
+      },
+      {
+        "if": "State in (10, 20, 30, 31, 40, 41, 42, 50, 51, 60, 61, 70, 71, 72, 80, 85) and not WorkpiecePresent",
+        "code": 7,
+        "meaning": "coil assembly lost"
+      },
+      {
+        "if": "State in (20, 30, 31, 40, 41, 42, 50, 51, 60, 61, 70, 71, 72, 80) and not FixtureClosed",
+        "code": 8,
+        "meaning": "fixture lost"
+      },
+      {
+        "if": "State in (30, 31, 40, 41, 42, 50, 51, 60, 61, 70, 71, 72, 80) and (not DoorClosed or not DoorLocked)",
+        "code": 9,
+        "meaning": "chamber closure lost"
+      },
+      {
+        "if": "State in (10, 20, 30, 31, 40, 41, 42, 50, 51, 60, 61, 70, 71, 72, 80, 85) and not (MaterialReady and MaterialInLife and MaterialVaporSafe and MixHeadPrimed and CoilPrepared and ContactsMasked and RecipeQualified)",
+        "code": 10,
+        "meaning": "material, masking or preparation authorization lost"
+      },
+      {
+        "if": "State in (31,40,41,42,61,70,71,72) and not (PressureKPa >= 4.5 and PressureKPa <= 5.5)",
+        "code": 11,
+        "meaning": "vacuum left the qualified processing window"
+      },
+      {
+        "if": "State in (0,10,20,51,85,90,91) and not (PressureEqualized and PressureKPa >= 95.0 and PressureKPa <= 105.0)",
+        "code": 12,
+        "meaning": "handling or intermediate hold requires pressure equalization"
+      },
+      {
+        "if": "State not in (40,41,42,70,71,72,999) and not (ValveClosed and FlowStopped and HeadClear)",
+        "code": 13,
+        "meaning": "dispenser not isolated and clear for pressure change"
+      },
+      {
+        "if": "PressureKPa < 3.0 or PressureKPa > 105.0 or DeliveredMl < 0.0 or DeliveredMl > 40.0 or MixRatio <= 0.0 or MixRatio > 5.0",
+        "code": 14,
+        "meaning": "invalid physical measurement or vacuum beyond qualified material range"
+      },
+      {
+        "if": "MeterBusy and MeterDone",
+        "code": 15,
+        "meaning": "contradictory metering transaction"
+      },
+      {
+        "if": "MeterBusy and State not in (40,41,42,70,71,72)",
+        "code": 16,
+        "meaning": "unrequested material delivery"
+      },
+      {
+        "if": "MeterDone and State not in (41,42,71,72)",
+        "code": 17,
+        "meaning": "stale result"
+      },
+      {
+        "if": "State in (41,71) and not MeterBusy and not MeterDone",
+        "code": 18,
+        "meaning": "metering transaction disappeared"
+      },
+      {
+        "if": "State in (41,42) and MeterDone and MeterRecipe != 1",
+        "code": 19,
+        "meaning": "wrong initial-fill recipe"
+      },
+      {
+        "if": "State in (71,72) and MeterDone and MeterRecipe != 2",
+        "code": 20,
+        "meaning": "wrong covering recipe"
+      },
+      {
+        "if": "State not in (40,41,42,70,71,72,999) and not (MeterReady and not MeterBusy and not MeterDone)",
+        "code": 21,
+        "meaning": "uncleared transaction blocks pressure changes"
+      }
+    ],
+    "initial_latches": {
+      "Evacuated": false,
+      "FirstStarted": false,
+      "FirstAccepted": false,
+      "Repressurized": false,
+      "SecondStarted": false,
+      "SecondAccepted": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and VacuumReady and not MeterAlarm and FixtureOpen and not FixtureClosed and DoorOpen and not DoorClosed and not DoorLocked and not WorkpiecePresent and PressureEqualized and PressureKPa >= 95.0 and PressureKPa <= 105.0 and ValveClosed and FlowStopped and HeadClear and MeterReady and not MeterBusy and not MeterDone) and (PressureKPa == PressureKPa and PressureKPa <= 3.4028234663852886e38 and PressureKPa >= -3.4028234663852886e38) and (DeliveredMl == DeliveredMl and DeliveredMl <= 3.4028234663852886e38 and DeliveredMl >= -3.4028234663852886e38) and (MixRatio == MixRatio and MixRatio <= 3.4028234663852886e38 and MixRatio >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (40,41,42,50,51,60,61,70,71,72,80,85,90,91) or Evacuated",
+      "State not in (41,42,50,51,60,61,70,71,72,80,85,90,91) or FirstStarted",
+      "State not in (42,50,51,60,61,70,71,72,80,85,90,91) or FirstAccepted or RejectLatched",
+      "State not in (60,61,70,71,72) or (FirstAccepted and Repressurized)",
+      "State not in (71,72) or SecondStarted",
+      "State not in (72,80,85) or SecondAccepted or RejectLatched",
+      "State not in (72,80,85,90) or RejectLatched or (FirstAccepted and Repressurized and SecondStarted and SecondAccepted)",
+      "State != 90 or (Evacuated and FirstStarted and FirstAccepted and Repressurized and SecondStarted and SecondAccepted and not RejectLatched)",
+      "State != 91 or RejectLatched"
+    ],
+    "invariants": [
+      "not (FixtureCloseCmd and FixtureOpenCmd)",
+      "not (DoorCloseCmd and DoorOpenCmd)",
+      "not (VacuumEnable and VentEnable)",
+      "not (InitialFillExecute and CoverFillExecute)",
+      "not (InitialFillExecute or CoverFillExecute) or (FixtureClosed and WorkpiecePresent and DoorClosed and DoorLocked and PressureKPa >= 4.5 and PressureKPa <= 5.5 and MaterialReady and MaterialInLife and MaterialVaporSafe and MixHeadPrimed and CoilPrepared and ContactsMasked and RecipeQualified)",
+      "not CoverFillExecute or (FirstAccepted and Repressurized)",
+      "not VentEnable or (ValveClosed and FlowStopped and HeadClear and MeterReady and not MeterBusy and not MeterDone)",
+      "not (DoorOpenCmd or FixtureOpenCmd) or (PressureEqualized and PressureKPa >= 95.0 and PressureKPa <= 105.0 and ValveClosed and FlowStopped and HeadClear and MeterReady and not MeterBusy and not MeterDone)",
+      "not PottingComplete or (FirstAccepted and Repressurized and SecondAccepted and not RejectLatched)",
+      "not Fault or (MeterAbort and not InitialFillExecute and not CoverFillExecute and not VacuumEnable and not VentEnable and not DoorOpenCmd and not FixtureOpenCmd)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "vacuum_window_kpa_abs": [
+        4.5,
+        5.5
+      ],
+      "stabilize_ms": 300,
+      "intermediate_hold_ms": 200,
+      "initial_ml": [
+        29.5,
+        30.5
+      ],
+      "cover_ml": [
+        9.5,
+        10.5
+      ],
+      "mix_ratio": [
+        1.95,
+        2.05
+      ],
+      "scope": "Illustrative qualified process; external safety, material preparation, metering, controlled vent rate and subsequent curing are separate responsibilities"
+    },
+    "mechanism": "夹紧线圈组件 → 关门锁定 → 抽真空稳压 → 新事务初填并验体积/配比 → 清结果和停流退头 → 受控回压保持 → 再抽真空稳压 → 新事务覆层并验体积/配比 → 清结果和停流退头 → 最终回压等压 → 开门松夹；初填NOK不覆层，任何NOK不自动补灌。",
+    "sources": [
+      "https://www.atlascopco.com/content/dam/atlas-copco/industrial-technique/ias-division/leaflets-onepager-/ac-expert-guide-vacuum-potting.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.atlascopco.com/content/dam/atlas-copco/industrial-technique/ias-division/leaflets-onepager-/ac-expert-guide-vacuum-potting.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Coiled products can use initial filling under vacuum, intermediate venting to drive material into gaps, then a finishing layer under vacuum",
+      "Material preparation/feeding, compatible vacuum pressure and accurate two-component metering are distinct process requirements"
+    ],
+    "engineering_additions": [
+      "Coil geometry, filling paths and contact masks are qualified for the specific component; fixed nozzle/controlled head motion belong to an independent metering module",
+      "Degassed air-free feed, calibrated volume/ratio measurements, mixer priming, material pot life and vapor-pressure compatibility are external prerequisites, supervised through explicit permissions",
+      "4.5-5.5kPa absolute, 30ml plus 10ml, 2:1 ratio and dwell limits are illustrative engineered recipes, not supplier recipes",
+      "Independent pressure-equalization feedback plus 95-105kPa absolute checks assume qualified local atmospheric pressure within that range",
+      "VentEnable delegates bounded pressure-rise rate to a qualified vent module; ordinary PLC timing does not prove vent-flow dynamics",
+      "Independent safety controller retains door lock and safe vacuum containment on faults; no automatic vent or unlocking is commanded after abort",
+      "Only the second-stage measured result can complete the process; initial NOK bypasses covering and no automatic top-up is permitted",
+      "Cycle completion hands over an uncured component; curing, void content, insulation and contact cleanliness require separate verification",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

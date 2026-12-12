@@ -1,0 +1,40 @@
+{
+  "id": "expanded_tube_projection_rim_surface-bd7207d22aeb",
+  "title": "管板胀接后突出量与独立端缘表面检测",
+  "family": "expanded_tube_projection_rim_surface",
+  "root_family": "tube_sheet_roller_expansion",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 708,
+    "function_blocks": 2,
+    "declared_states": 31,
+    "declared_transitions": 67,
+    "sustained_states": 0,
+    "retained_process_latches": 31,
+    "input_scalars": 72,
+    "real_inputs": 9,
+    "output_scalars": 29,
+    "global_fault_guards": 45
+  },
+  "verification_counts": {
+    "functional_scenarios": 149,
+    "functional_scans": 12081,
+    "lean_trace_theorems": 75,
+    "lean_safety_theorems": 32,
+    "lean_projection_theorems": 66,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 29
+  },
+  "sha256": {
+    "contract.json": "e9f98d6677c2a7ee1f526561dbd985be0a879aeb86f2e28db2e08ac9d232ffd1",
+    "reference.st": "211fbe3da18eca825edfba9a6cec5e869951aee563c65db0beaa2706acd79356",
+    "vectors.txt.gz": "fc4e5fe97841862e03a0ecb5e4acc999abb979cf3a373af8dc40c3ec1491d50b",
+    "model.smv": "7230f5b8b281e34d62cda2ba4ada7cb44c380842cad86c1b5f8ca181fb43eef6"
+  }
+}

@@ -1,0 +1,723 @@
+{
+  "id": "compression_spring_two_height_force-77bfe613b2c5",
+  "title": "装配前压缩弹簧双实际高度力值检验",
+  "family": "compression_spring_two_height_force",
+  "root_family": "compression_spring_two_height_force",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "装配前压缩弹簧双实际高度力值检验（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：装配前弹簧定位与合格防屈曲导向 → 专用伺服控制器压到实际35mm工作高度并取得新稳定力值 → 合格才压到30mm取得第二新记录 → 独立受控卸载事务 → 实际回零/停止/卸载/低载荷确认 → 松定位夹具分流；第一点NOK直接卸载，禁止自动复测覆盖。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "SpringLocated": "BOOL",
+    "NestQualified": "BOOL",
+    "GuideQualified": "BOOL",
+    "MethodQualified": "BOOL",
+    "DrawingQualified": "BOOL",
+    "CalibrationValid": "BOOL",
+    "HeightCompensationValid": "BOOL",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "TestReady": "BOOL",
+    "TestBusy": "BOOL",
+    "TestDone": "BOOL",
+    "TestAlarm": "BOOL",
+    "AxisHome": "BOOL",
+    "AxisStopped": "BOOL",
+    "AxisHeld": "BOOL",
+    "LoadRemoved": "BOOL",
+    "RecordComplete": "BOOL",
+    "ForceStable": "BOOL",
+    "HeightStable": "BOOL",
+    "HandlingPermission": "BOOL",
+    "ResultStep": "DINT",
+    "ResultRecipe": "DINT",
+    "LiveHeightMm": "REAL",
+    "LiveForceN": "REAL",
+    "RecordHeightMm": "REAL",
+    "RecordForceN": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "TestExecute": "BOOL",
+    "TestAck": "BOOL",
+    "TestAbort": "BOOL",
+    "CompressionInhibit": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedStep": "DINT",
+    "RequestedRecipe": "DINT"
+  },
+  "industrial_contract": {
+    "family": "compression_spring_two_height_force",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "SpringLocated": "BOOL",
+      "NestQualified": "BOOL",
+      "GuideQualified": "BOOL",
+      "MethodQualified": "BOOL",
+      "DrawingQualified": "BOOL",
+      "CalibrationValid": "BOOL",
+      "HeightCompensationValid": "BOOL",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "TestReady": "BOOL",
+      "TestBusy": "BOOL",
+      "TestDone": "BOOL",
+      "TestAlarm": "BOOL",
+      "AxisHome": "BOOL",
+      "AxisStopped": "BOOL",
+      "AxisHeld": "BOOL",
+      "LoadRemoved": "BOOL",
+      "RecordComplete": "BOOL",
+      "ForceStable": "BOOL",
+      "HeightStable": "BOOL",
+      "HandlingPermission": "BOOL",
+      "ResultStep": "DINT",
+      "ResultRecipe": "DINT",
+      "LiveHeightMm": "REAL",
+      "LiveForceN": "REAL",
+      "RecordHeightMm": "REAL",
+      "RecordForceN": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "TestExecute": "BOOL",
+      "TestAck": "BOOL",
+      "TestAbort": "BOOL",
+      "CompressionInhibit": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedStep": "DINT",
+      "RequestedRecipe": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "装配前弹簧置于合格防屈曲导向，压盘实际回零卸载",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and SpringLocated and NestQualified and GuideQualified and MethodQualified and DrawingQualified and CalibrationValid and HeightCompensationValid and ClampOpen and not ClampClosed and TestReady and not TestBusy and not TestDone and AxisHome and AxisStopped and AxisHeld and LoadRemoved and LiveForceN <= 2.0 and LiveHeightMm >= 44.0",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "FirstStarted": "False",
+              "FirstSeen": "False",
+              "FirstQualified": "False",
+              "FirstCleared": "False",
+              "SecondStarted": "False",
+              "SecondSeen": "False",
+              "SecondQualified": "False",
+              "SecondCleared": "False",
+              "ReturnStarted": "False",
+              "ReturnSeen": "False",
+              "ReturnCleared": "False",
+              "ReleaseVerified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "侧向定位夹具保持弹簧座，不替代轴向加载压盘",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and SpringLocated and ClampClosed and not ClampOpen",
+            "goto": 20,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "请求专用控制器压至第一个实际高度35mm",
+        "transitions": [
+          {
+            "if": "TestBusy",
+            "goto": 25,
+            "set": {
+              "FirstStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "等待35mm稳定力记录，缺失测量是故障而非质量NOK",
+        "transitions": [
+          {
+            "if": "TestDone and not TestBusy and RecordForceN >= 90.0 and RecordForceN <= 110.0",
+            "goto": 30,
+            "set": {
+              "FirstSeen": "True",
+              "FirstQualified": "True"
+            }
+          },
+          {
+            "if": "TestDone and not TestBusy",
+            "goto": 30,
+            "set": {
+              "FirstSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "应答第一点数据，压盘仍承受弹簧载荷",
+        "transitions": [
+          {
+            "if": "TestReady and not TestBusy and not TestDone",
+            "goto": 35,
+            "set": {
+              "FirstCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "第一点NOK直接卸载；合格才进入第二工作高度",
+        "transitions": [
+          {
+            "if": "LiveHeightMm >= 34.95 and LiveHeightMm <= 35.05 and AxisStopped and AxisHeld and RejectLatched",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "LiveHeightMm >= 34.95 and LiveHeightMm <= 35.05 and AxisStopped and AxisHeld and FirstQualified and not RejectLatched",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "新请求压至第二实际高度30mm，禁止接近并圈高度",
+        "transitions": [
+          {
+            "if": "TestBusy",
+            "goto": 45,
+            "set": {
+              "SecondStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "等待30mm稳定力记录",
+        "transitions": [
+          {
+            "if": "TestDone and not TestBusy and RecordForceN >= 190.0 and RecordForceN <= 210.0",
+            "goto": 50,
+            "set": {
+              "SecondSeen": "True",
+              "SecondQualified": "True"
+            }
+          },
+          {
+            "if": "TestDone and not TestBusy",
+            "goto": 50,
+            "set": {
+              "SecondSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "应答第二点数据，不把清记录当成已卸载",
+        "transitions": [
+          {
+            "if": "TestReady and not TestBusy and not TestDone",
+            "goto": 55,
+            "set": {
+              "SecondCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "确认实际第二高度受控保持，进入独立卸载事务",
+        "transitions": [
+          {
+            "if": "LiveHeightMm >= 29.95 and LiveHeightMm <= 30.05 and AxisStopped and AxisHeld",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "保持侧夹，要求控制器受控卸载并退回，不直接断电释放储能",
+        "transitions": [
+          {
+            "if": "TestBusy",
+            "goto": 65,
+            "set": {
+              "ReturnStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "等待本件卸载事务完成，仍需单独验证物理净空",
+        "transitions": [
+          {
+            "if": "TestDone and not TestBusy",
+            "goto": 70,
+            "set": {
+              "ReturnSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "应答卸载记录",
+        "transitions": [
+          {
+            "if": "TestReady and not TestBusy and not TestDone",
+            "goto": 72,
+            "set": {
+              "ReturnCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "72": {
+        "name": "确认真实压盘高度、停止、保持、卸载反馈及低力值",
+        "transitions": [
+          {
+            "if": "AxisHome and AxisStopped and AxisHeld and LoadRemoved and LiveForceN <= 2.0 and LiveHeightMm >= 44.0",
+            "goto": 75,
+            "set": {
+              "ReleaseVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "172"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "物理卸载后才松开定位夹具",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and FirstQualified and SecondQualified and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "两个规定工作高度的力值合格，允许装配供料",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "工作点力值不合格隔离，不自动再次压缩或按第二点覆盖第一点失败",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72) or (State == 999 and Retained and not ClampOpen)",
+      "ClampOpenCmd": "State == 75 and TestReady and not TestBusy and not TestDone and AxisHome and AxisStopped and AxisHeld and LoadRemoved and LiveForceN <= 2.0 and LiveHeightMm >= 44.0 and HandlingPermission",
+      "TestExecute": "State in (20,40,60) and WorkpiecePresent and SpringLocated and ClampClosed and not ClampOpen and SpringLocated and NestQualified and GuideQualified and MethodQualified and DrawingQualified and CalibrationValid and HeightCompensationValid and TestReady and not TestBusy and not TestDone and AxisStopped and AxisHeld and (State != 20 or (AxisHome and AxisStopped and AxisHeld and LoadRemoved and LiveForceN <= 2.0 and LiveHeightMm >= 44.0)) and (State != 40 or (LiveHeightMm >= 34.95 and LiveHeightMm <= 35.05 and AxisStopped and AxisHeld))",
+      "TestAck": "State in (30,50,70)",
+      "TestAbort": "State == 999",
+      "CompressionInhibit": "State not in (20,25,30,35,40,45,50,55)",
+      "RequestedStep": "1 if State in (20,25,30,35) else 2 if State in (40,45,50,55) else 3 if State in (60,65,70,72,75) else 0",
+      "RequestedRecipe": "55",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and FirstStarted)",
+      "UnloadPermit": "State in (90,91) and AxisHome and AxisStopped and AxisHeld and LoadRemoved and LiveForceN <= 2.0 and LiveHeightMm >= 44.0 and TestReady and not TestBusy and not TestDone and ClampOpen and not ClampClosed and HandlingPermission"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent protective system permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled stop request"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (LiveHeightMm == LiveHeightMm and LiveHeightMm <= 3.4028234663852886e38 and LiveHeightMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "LiveHeightMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LiveForceN == LiveForceN and LiveForceN <= 3.4028234663852886e38 and LiveForceN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "LiveForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordHeightMm == RecordHeightMm and RecordHeightMm <= 3.4028234663852886e38 and RecordHeightMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "RecordHeightMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordForceN == RecordForceN and RecordForceN <= 3.4028234663852886e38 and RecordForceN >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "RecordForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "TestAlarm",
+        "code": 5,
+        "meaning": "test controller alarm"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or TestBusy and TestDone",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75) and (not WorkpiecePresent or not (SpringLocated and NestQualified and GuideQualified and MethodQualified and DrawingQualified and CalibrationValid and HeightCompensationValid))",
+        "code": 7,
+        "meaning": "part or metrology qualification lost"
+      },
+      {
+        "if": "State in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72) and not (WorkpiecePresent and SpringLocated and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "lateral retention lost"
+      },
+      {
+        "if": "TestBusy and State not in (20,25,30,40,45,50,60,65,70)",
+        "code": 9,
+        "meaning": "unrequested motion"
+      },
+      {
+        "if": "TestDone and State not in (25,30,45,50,65,70)",
+        "code": 10,
+        "meaning": "stale transaction result"
+      },
+      {
+        "if": "State in (25,45,65) and not TestBusy and not TestDone",
+        "code": 11,
+        "meaning": "transaction disappeared"
+      },
+      {
+        "if": "State in (25,30,45,50,65,70) and TestDone and (ResultRecipe != 55 or not RecordComplete)",
+        "code": 12,
+        "meaning": "wrong/incomplete fresh record"
+      },
+      {
+        "if": "State in (25,30) and TestDone and (ResultStep != 1 or not ForceStable or not HeightStable or RecordHeightMm < 34.95 or RecordHeightMm > 35.05 or not (LiveHeightMm >= 34.95 and LiveHeightMm <= 35.05 and AxisStopped and AxisHeld))",
+        "code": 13,
+        "meaning": "invalid first point height/stability"
+      },
+      {
+        "if": "State in (45,50) and TestDone and (ResultStep != 2 or not ForceStable or not HeightStable or RecordHeightMm < 29.95 or RecordHeightMm > 30.05 or not (LiveHeightMm >= 29.95 and LiveHeightMm <= 30.05 and AxisStopped and AxisHeld))",
+        "code": 14,
+        "meaning": "invalid second point height/stability"
+      },
+      {
+        "if": "State in (65,70) and TestDone and ResultStep != 3",
+        "code": 15,
+        "meaning": "wrong unloading transaction"
+      },
+      {
+        "if": "State not in (20,25,30,40,45,50,60,65,70,999) and not (TestReady and not TestBusy and not TestDone)",
+        "code": 16,
+        "meaning": "controller not clear"
+      },
+      {
+        "if": "State in (0,10,75,90,91) and not (AxisHome and AxisStopped and AxisHeld and LoadRemoved and LiveForceN <= 2.0 and LiveHeightMm >= 44.0)",
+        "code": 17,
+        "meaning": "loaded or uncleared access position"
+      },
+      {
+        "if": "State == 20 and not TestBusy and not (AxisHome and AxisStopped and AxisHeld and LoadRemoved and LiveForceN <= 2.0 and LiveHeightMm >= 44.0)",
+        "code": 18,
+        "meaning": "first loading did not begin from unloaded position"
+      },
+      {
+        "if": "State in (35,40) and not TestBusy and not (LiveHeightMm >= 34.95 and LiveHeightMm <= 35.05 and AxisStopped and AxisHeld)",
+        "code": 19,
+        "meaning": "first height not retained before next command"
+      },
+      {
+        "if": "State == 55 and not (LiveHeightMm >= 29.95 and LiveHeightMm <= 30.05 and AxisStopped and AxisHeld)",
+        "code": 20,
+        "meaning": "second height not retained before unloading"
+      },
+      {
+        "if": "LiveHeightMm < 28.0 or LiveHeightMm > 60.0 or LiveForceN < 0.0 or LiveForceN > 260.0 or RecordHeightMm < 0.0 or RecordHeightMm > 60.0 or RecordForceN < 0.0 or RecordForceN > 260.0",
+        "code": 21,
+        "meaning": "sensor range, overload or minimum height limit"
+      }
+    ],
+    "initial_latches": {
+      "Retained": false,
+      "FirstStarted": false,
+      "FirstSeen": false,
+      "FirstQualified": false,
+      "FirstCleared": false,
+      "SecondStarted": false,
+      "SecondSeen": false,
+      "SecondQualified": false,
+      "SecondCleared": false,
+      "ReturnStarted": false,
+      "ReturnSeen": false,
+      "ReturnCleared": false,
+      "ReleaseVerified": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and not TestAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and TestReady and not TestBusy and not TestDone and AxisHome and AxisStopped and AxisHeld and LoadRemoved and LiveForceN <= 2.0 and LiveHeightMm >= 44.0) and (LiveHeightMm == LiveHeightMm and LiveHeightMm <= 3.4028234663852886e38 and LiveHeightMm >= -3.4028234663852886e38) and (LiveForceN == LiveForceN and LiveForceN <= 3.4028234663852886e38 and LiveForceN >= -3.4028234663852886e38) and (RecordHeightMm == RecordHeightMm and RecordHeightMm <= 3.4028234663852886e38 and RecordHeightMm >= -3.4028234663852886e38) and (RecordForceN == RecordForceN and RecordForceN <= 3.4028234663852886e38 and RecordForceN >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "proof_invariants": [
+      "State not in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75) or Retained",
+      "State not in (25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 90, 91) or FirstStarted",
+      "State not in (30, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 90, 91) or FirstSeen",
+      "State not in (35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 90, 91) or FirstCleared",
+      "State not in (65, 70, 72, 75, 90, 91) or ReturnStarted",
+      "State not in (70, 72, 75, 90, 91) or ReturnSeen",
+      "State not in (72, 75, 90, 91) or ReturnCleared",
+      "State not in (75, 90, 91) or ReleaseVerified",
+      "State not in (30,35) or FirstQualified or RejectLatched",
+      "State not in (50,55) or SecondQualified or RejectLatched",
+      "State not in (40,45) or (FirstQualified and not RejectLatched)",
+      "State not in (50,55) or FirstQualified",
+      "State not in (45,50,55) or SecondStarted",
+      "State not in (50,55) or SecondSeen",
+      "State != 55 or SecondCleared",
+      "State not in (60,65,70,72,75,90,91) or RejectLatched or (FirstQualified and SecondQualified and SecondStarted and SecondSeen and SecondCleared)",
+      "State != 90 or (FirstQualified and SecondQualified and not RejectLatched and not Retained)",
+      "State != 91 or (RejectLatched and not Retained)"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not TestExecute or (WorkpiecePresent and SpringLocated and ClampClosed and not ClampOpen and SpringLocated and NestQualified and GuideQualified and MethodQualified and DrawingQualified and CalibrationValid and HeightCompensationValid)",
+      "State != 40 or (FirstStarted and FirstSeen and FirstQualified and FirstCleared)",
+      "not ClampOpenCmd or (ReturnStarted and ReturnSeen and ReturnCleared and ReleaseVerified and AxisHome and AxisStopped and AxisHeld and LoadRemoved and LiveForceN <= 2.0 and LiveHeightMm >= 44.0)",
+      "not UnloadPermit or (ReleaseVerified and not Retained and AxisHome and AxisStopped and AxisHeld and LoadRemoved and LiveForceN <= 2.0 and LiveHeightMm >= 44.0 and ClampOpen)",
+      "not QualityOK or (FirstStarted and FirstSeen and FirstQualified and SecondStarted and SecondSeen and SecondQualified and ReleaseVerified)",
+      "not Fault or (TestAbort and CompressionInhibit and not TestExecute and not ClampOpenCmd and not UnloadPermit)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "first_height_mm": 35.0,
+      "second_height_mm": 30.0,
+      "first_force_n": [
+        90.0,
+        110.0
+      ],
+      "second_force_n": [
+        190.0,
+        210.0
+      ],
+      "maximum_force_n": 260.0,
+      "minimum_height_mm": 28.0,
+      "unloaded_height_mm": 44.0
+    },
+    "mechanism": "装配前弹簧定位与合格防屈曲导向 → 专用伺服控制器压到实际35mm工作高度并取得新稳定力值 → 合格才压到30mm取得第二新记录 → 独立受控卸载事务 → 实际回零/停止/卸载/低载荷确认 → 松定位夹具分流；第一点NOK直接卸载，禁止自动复测覆盖。",
+    "sources": [
+      "https://www.zwickroell.com/industries/automotive/coil-spring-testing/",
+      "https://www.zwickroell.com/industries/springs/"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.zwickroell.com/industries/automotive/coil-spring-testing/",
+      "https://www.zwickroell.com/industries/springs/"
+    ],
+    "source_supported_mechanism": [
+      "Compression spring characteristics include force at working spring lengths; qualified platens/guides and calibrated force/height measurement support spring inspection"
+    ],
+    "engineering_additions": [
+      "A qualified servo test controller owns motion, force acquisition, stop and controlled energy removal; the ST program supervises transactions, not a force servo loop or a safety-rated guard",
+      "Illustrative component: free length approximately40mm, test heights35mm and30mm, force windows90-110N and190-210N, minimum permitted height28mm, overload260N, unloaded platen gap45mm. Drawing/guide/method qualification confirms permissible stress and distance to solid height. Values are engineering assumptions, not vendor settings",
+      "Actual compensated spring height is used, not uncorrected crosshead displacement. Force/height calibration, alignment, stiffness compensation and acceptance guard bands are explicit prerequisites; the PLC does not establish metrological validity",
+      "Ready/Busy/Done/Ack, recipe55 and the lateral nest clamp are integration assumptions. Each point requires a new request, correct step, actual height, stable complete record. Clearing a record does not remove stored spring energy",
+      "A completed first force NOK bypasses the second load point and requires controlled return. Missing/incomplete/wrong-height data hard faults. No automatic repeated compression, destructive proof test, fatigue-life or full-curve qualification is implied",
+      "Unloading transaction completion and acknowledgment are insufficient for release. Independent actual home, stopped/held, load-removed and low force feedback are required; fault recovery cannot re-clamp an already opened nest",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

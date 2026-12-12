@@ -1,0 +1,43 @@
+{
+  "id": "steel_billet_secondary_cooling-7f1b146b63a0",
+  "title": "钢坯连铸二冷三区随拉速供水及热尾坯持续冷却",
+  "family": "steel_billet_secondary_cooling",
+  "root_family": "steel_billet_secondary_cooling",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "process_manufacturing",
+  "regime": "continuous_operation",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 276,
+    "function_blocks": 2,
+    "declared_states": 7,
+    "declared_transitions": 11,
+    "sustained_states": 2,
+    "retained_process_latches": 7,
+    "input_scalars": 29,
+    "real_inputs": 5,
+    "output_scalars": 16,
+    "global_fault_guards": 14
+  },
+  "verification_counts": {
+    "functional_scenarios": 43,
+    "functional_scans": 3728,
+    "lean_trace_theorems": 38,
+    "lean_safety_theorems": 19,
+    "lean_projection_theorems": 29,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 20
+  },
+  "sha256": {
+    "contract.json": "682695605933ca47907a3793d3665519716dcd5954c3a1e89cb5296e18597423",
+    "reference.st": "bfdab5ccd05e9bf33d4f2024d41f70146b825d3173e49fb99585bef582084fa4",
+    "vectors.txt.gz": "9185a45b3da05b29f35ae0eb5bc6fffab9a58bd43523df87965cce8cfddc6274",
+    "model.smv": "b013d7c7a22feef085c7c6e0674d75d5e3e6738d74a518c404e76b73ac2fade5",
+    "public_spec.md": "47cc53e0afcd272416a66b0195620cfcc24d6254bcb16bc9a449a7f7aee1ed9d"
+  }
+}

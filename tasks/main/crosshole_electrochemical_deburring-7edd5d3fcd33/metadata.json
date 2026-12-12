@@ -1,0 +1,40 @@
+{
+  "id": "crosshole_electrochemical_deburring-7edd5d3fcd33",
+  "title": "交叉孔静态电化学去毛刺、断电冲洗及独立漂洗干燥",
+  "family": "crosshole_electrochemical_deburring",
+  "root_family": "crosshole_electrochemical_deburring",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 538,
+    "function_blocks": 2,
+    "declared_states": 20,
+    "declared_transitions": 41,
+    "sustained_states": 0,
+    "retained_process_latches": 21,
+    "input_scalars": 67,
+    "real_inputs": 12,
+    "output_scalars": 29,
+    "global_fault_guards": 36
+  },
+  "verification_counts": {
+    "functional_scenarios": 119,
+    "functional_scans": 9679,
+    "lean_trace_theorems": 65,
+    "lean_safety_theorems": 30,
+    "lean_projection_theorems": 56,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 27
+  },
+  "sha256": {
+    "contract.json": "2b04dba996129cdc549ec62fabc03ff1ade5521d09b8e29a335b69039441bcc6",
+    "reference.st": "bc26b05934b2d917ab49af4fc5ae10c1549cbea5c579cfdd9d3937af09bf03b8",
+    "vectors.txt.gz": "5aab11eaaebe63fdfdcb85153c65d6eaa39fb8692fcddf02bd87ae8d099bad27",
+    "model.smv": "035735c2d62121e3032c16d8a9caf577d29605fad6146a185c271383fd8222b9"
+  }
+}

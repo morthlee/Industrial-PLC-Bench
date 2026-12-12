@@ -1,0 +1,40 @@
+{
+  "id": "indexed_two_friction_bushings-dbff06d24bee",
+  "title": "钢管支架双孔套独立热熔钻成形",
+  "family": "indexed_two_friction_bushings",
+  "root_family": "collared_friction_drilling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 533,
+    "function_blocks": 2,
+    "declared_states": 20,
+    "declared_transitions": 44,
+    "sustained_states": 0,
+    "retained_process_latches": 14,
+    "input_scalars": 62,
+    "real_inputs": 9,
+    "output_scalars": 28,
+    "global_fault_guards": 46
+  },
+  "verification_counts": {
+    "functional_scenarios": 121,
+    "functional_scans": 12328,
+    "lean_trace_theorems": 57,
+    "lean_safety_theorems": 31,
+    "lean_projection_theorems": 48,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 28
+  },
+  "sha256": {
+    "contract.json": "01cc4f01d2f879e50b9150e04cb034c228b846f0c78547d73b0a306affc728a8",
+    "reference.st": "6aca9bab1dbf04b29189284038a4d9ce403e612e8e596a1b27d5fa45674d8ef0",
+    "vectors.txt.gz": "231ba9d9158a033fe5dd7000d82697953a2e891622a950585e2d9c21fa6bf647",
+    "model.smv": "42f8356b6f21182ea08634bd45481673facb78162cda96108faac0c2e419d6c8"
+  }
+}

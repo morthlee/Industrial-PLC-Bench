@@ -1,0 +1,40 @@
+{
+  "id": "tapping_check_before-3ef6374ba24b",
+  "title": "专用刚性攻丝单元：开工前验刀",
+  "family": "tapping_check_before",
+  "root_family": "tapping",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 310,
+    "function_blocks": 2,
+    "declared_states": 14,
+    "declared_transitions": 28,
+    "sustained_states": 0,
+    "retained_process_latches": 3,
+    "input_scalars": 24,
+    "real_inputs": 2,
+    "output_scalars": 20,
+    "global_fault_guards": 27
+  },
+  "verification_counts": {
+    "functional_scenarios": 34,
+    "functional_scans": 1207,
+    "lean_trace_theorems": 38,
+    "lean_safety_theorems": 23,
+    "lean_projection_theorems": 29,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 20
+  },
+  "sha256": {
+    "contract.json": "a6482be17766992652fe4c4445e05b648d454135472f72bcc5d1e565b89bacef",
+    "reference.st": "258b681b283d94652610ef87a79079dbc97df3f20a68e0d2b10d721ee0364f34",
+    "vectors.txt.gz": "3e7e6df7863b87201e52ffb329d8a4f4b44b74fe1d0da291dbb25b6a32731466",
+    "model.smv": "36633661b22375a3115a632c01cdc3ed8d746491f37506326fe8c9b34a14f7b8"
+  }
+}

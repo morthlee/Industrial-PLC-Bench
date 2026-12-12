@@ -1,0 +1,41 @@
+{
+  "id": "backed_aluminium_friction_stir_seam-46f22ee4b5e0",
+  "title": "背衬承载铝板对接搅拌摩擦焊、停留预热及牺牲引出片退刀",
+  "family": "backed_aluminium_friction_stir_seam",
+  "root_family": "backed_aluminium_friction_stir_seam",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 426,
+    "function_blocks": 2,
+    "declared_states": 16,
+    "declared_transitions": 31,
+    "sustained_states": 0,
+    "retained_process_latches": 14,
+    "input_scalars": 54,
+    "real_inputs": 10,
+    "output_scalars": 26,
+    "global_fault_guards": 32
+  },
+  "verification_counts": {
+    "functional_scenarios": 96,
+    "functional_scans": 10418,
+    "lean_trace_theorems": 55,
+    "lean_safety_theorems": 26,
+    "lean_projection_theorems": 46,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 23
+  },
+  "sha256": {
+    "contract.json": "da19d44d89026db06ae926196c5abf11da612669490b4d6c54e33e9e3c2e6d30",
+    "reference.st": "825aa0ba4696031b779578697848ae0c78f8ef244205b18839f0266355abe3cf",
+    "vectors.txt.gz": "85f8d70751509f72cbee0c47e322462e8cfeed24d01a79f79aa0ed4f67525a02",
+    "model.smv": "d65d2e55ac58bbb97d2be4c9200e77dd5ff248c039f65f7adad9795a0c767136"
+  }
+}

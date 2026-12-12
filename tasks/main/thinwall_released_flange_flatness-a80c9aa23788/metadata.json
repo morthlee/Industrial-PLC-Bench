@@ -1,0 +1,40 @@
+{
+  "id": "thinwall_released_flange_flatness-a80c9aa23788",
+  "title": "薄壁壳体卸夹后密封面平面度检测",
+  "family": "thinwall_released_flange_flatness",
+  "root_family": "thinwall_supported_housing_milling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 503,
+    "function_blocks": 2,
+    "declared_states": 22,
+    "declared_transitions": 45,
+    "sustained_states": 0,
+    "retained_process_latches": 15,
+    "input_scalars": 54,
+    "real_inputs": 7,
+    "output_scalars": 28,
+    "global_fault_guards": 41
+  },
+  "verification_counts": {
+    "functional_scenarios": 101,
+    "functional_scans": 7580,
+    "lean_trace_theorems": 58,
+    "lean_safety_theorems": 32,
+    "lean_projection_theorems": 49,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 29
+  },
+  "sha256": {
+    "contract.json": "f16317c6f55c9922aa71a52b8dc9b50d52664118e2b28949856591ad2af93125",
+    "reference.st": "b6e2b434260c8581a23d23f5b96ca2d74808ac641c9b59c642841a211b3830f0",
+    "vectors.txt.gz": "e9f6b37391b8f3f0cd37705c477d135448588a9a88daca27a1a8f5cbe1cff494",
+    "model.smv": "e23d9d62cd834998aa8b96f03573ebdf441884a8c816e64101eb25960b409be9"
+  }
+}

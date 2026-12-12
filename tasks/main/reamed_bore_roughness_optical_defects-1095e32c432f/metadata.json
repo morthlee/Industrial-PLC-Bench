@@ -1,0 +1,40 @@
+{
+  "id": "reamed_bore_roughness_optical_defects-1095e32c432f",
+  "title": "精铰后内孔粗糙度与独立360度表面缺陷检测判定",
+  "family": "reamed_bore_roughness_optical_defects",
+  "root_family": "continuous_through_hole_finish_reaming",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 763,
+    "function_blocks": 2,
+    "declared_states": 26,
+    "declared_transitions": 57,
+    "sustained_states": 0,
+    "retained_process_latches": 27,
+    "input_scalars": 95,
+    "real_inputs": 19,
+    "output_scalars": 34,
+    "global_fault_guards": 53
+  },
+  "verification_counts": {
+    "functional_scenarios": 195,
+    "functional_scans": 39394,
+    "lean_trace_theorems": 76,
+    "lean_safety_theorems": 42,
+    "lean_projection_theorems": 67,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 39
+  },
+  "sha256": {
+    "contract.json": "39e1475708a3b3a731cd52b7fbb34e8aa88f375462d352a533d45ceeb175c82d",
+    "reference.st": "682afea24bb270f41507b365ece7d7dae54105f114b370480a8ad32495fdccbd",
+    "vectors.txt.gz": "34ea7b78a94fa956108fcf0e35a9e388c0e41b8d67b1a922e824d7c568fb7dae",
+    "model.smv": "029be4f9c97e1dc8828c751e4401b10747933031e319b197651ccb5229847da6"
+  }
+}

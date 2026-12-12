@@ -1,0 +1,41 @@
+{
+  "id": "sheet_stack_self_pierce_riveting-5f7e0f72f4ce",
+  "title": "搭接板层半空心铆钉单颗送料、自冲成形与过程曲线核对",
+  "family": "sheet_stack_self_pierce_riveting",
+  "root_family": "sheet_stack_self_pierce_riveting",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 396,
+    "function_blocks": 2,
+    "declared_states": 16,
+    "declared_transitions": 32,
+    "sustained_states": 0,
+    "retained_process_latches": 9,
+    "input_scalars": 43,
+    "real_inputs": 4,
+    "output_scalars": 26,
+    "global_fault_guards": 31
+  },
+  "verification_counts": {
+    "functional_scenarios": 60,
+    "functional_scans": 3066,
+    "lean_trace_theorems": 50,
+    "lean_safety_theorems": 21,
+    "lean_projection_theorems": 41,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 18
+  },
+  "sha256": {
+    "contract.json": "30e8fbb20b8976cf66b523c4c0b80e84d70f39721df713d66632cf6f1be189b9",
+    "reference.st": "b359bbf60f7d9a57cb76dd226998e2248a2a6179ac6f3e8aca12f302bc18b878",
+    "vectors.txt.gz": "091a339c12d58dd5273f53384948c1277d4ad4b2fb7d44baddc785eb8057c390",
+    "model.smv": "98931e72e15f21bc8cac2a3928e05e10724761965ee5db9fef64a51d10ea355d"
+  }
+}

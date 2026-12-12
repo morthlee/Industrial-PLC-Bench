@@ -1,0 +1,422 @@
+{
+  "id": "adhesive_base_purge_prime-a170598c4d3f",
+  "title": "双组分胶混合嘴底料置换与重新预充",
+  "family": "adhesive_base_purge_prime",
+  "root_family": "adhesive_base_purge_prime",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "双组分胶混合嘴底料置换与重新预充（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：闭阀移至废料杯 → 单组分底料置换 → 核对体积并清除完成握手 → 双组分混合料重新预充 → 核对比例/适用期 → 闭阀返回后放行生产。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "HeadHome": "BOOL",
+    "AtWaste": "BOOL",
+    "WasteCupPresent": "BOOL",
+    "WasteCupFull": "BOOL",
+    "ValveClosed": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RatioOK": "BOOL",
+    "MaterialInLife": "BOOL",
+    "DeliveredMl": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "MoveToWasteCmd": "BOOL",
+    "MoveHomeCmd": "BOOL",
+    "BasePurgeExecute": "BOOL",
+    "PrimeExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "ProductionReady": "BOOL",
+    "BasePurgeMl": "REAL",
+    "PrimeMl": "REAL"
+  },
+  "industrial_contract": {
+    "family": "adhesive_base_purge_prime",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "base_purge_ml": 10.0,
+      "prime_ml": 5.0
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "HeadHome": "BOOL",
+      "AtWaste": "BOOL",
+      "WasteCupPresent": "BOOL",
+      "WasteCupFull": "BOOL",
+      "ValveClosed": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RatioOK": "BOOL",
+      "MaterialInLife": "BOOL",
+      "DeliveredMl": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "MoveToWasteCmd": "BOOL",
+      "MoveHomeCmd": "BOOL",
+      "BasePurgeExecute": "BOOL",
+      "PrimeExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "ProductionReady": "BOOL",
+      "BasePurgeMl": "REAL",
+      "PrimeMl": "REAL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "MoveToWasteCmd": "State == 10 and ValveClosed and not UnitBusy",
+      "MoveHomeCmd": "State == 80 and ValveClosed and not UnitBusy",
+      "BasePurgeExecute": "State == 20 and AtWaste and WasteCupPresent and not WasteCupFull",
+      "PrimeExecute": "State == 50 and Purged and AtWaste and WasteCupPresent and not WasteCupFull",
+      "UnitAck": "State in (40,70) or (CycleAck and State in (0,90))",
+      "UnitAbort": "State == 999",
+      "ProductionReady": "State == 90 and Primed and RatioOK and MaterialInLife and HeadHome and ValveClosed and not UnitBusy",
+      "BasePurgeMl": "10.0",
+      "PrimeMl": "5.0"
+    },
+    "initial_latches": {
+      "Purged": false,
+      "Primed": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort; production remains inhibited"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid task period"
+      },
+      {
+        "if": "not (DeliveredMl == DeliveredMl and DeliveredMl <= 3.4028234663852886e38 and DeliveredMl >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "DeliveredMl is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "UnitAlarm",
+        "code": 5,
+        "meaning": "meter/mixer subsystem alarm"
+      },
+      {
+        "if": "HeadHome and AtWaste",
+        "code": 10,
+        "meaning": "contradictory nozzle positions"
+      },
+      {
+        "if": "DeliveredMl < 0.0 or DeliveredMl > 15.0",
+        "code": 11,
+        "meaning": "invalid or excessive metered volume"
+      },
+      {
+        "if": "State in (20,30,40,50,60,70) and (not AtWaste or not WasteCupPresent or WasteCupFull)",
+        "code": 12,
+        "meaning": "waste collection not available during purge or prime"
+      },
+      {
+        "if": "State in (10,80,90) and not ValveClosed",
+        "code": 13,
+        "meaning": "nozzle valve open during transfer or production handover"
+      },
+      {
+        "if": "State not in (20,30,50,60,999) and UnitBusy",
+        "code": 14,
+        "meaning": "unexpected material delivery"
+      },
+      {
+        "if": "State in (10,20,50) and UnitDone and not UnitBusy",
+        "code": 15,
+        "meaning": "stale completion before fresh Busy acknowledgement"
+      },
+      {
+        "if": "State in (30,60) and not UnitBusy and not UnitDone",
+        "code": 16,
+        "meaning": "delivery cycle ended without result"
+      },
+      {
+        "if": "State in (70,80,90) and (not RatioOK or not MaterialInLife)",
+        "code": 17,
+        "meaning": "primed material no longer suitable for production"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "喷嘴原位且计量单元空闲",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and HeadHome and ValveClosed and UnitReady and not UnitBusy and not UnitDone",
+            "goto": 10,
+            "set": {
+              "Purged": "False",
+              "Primed": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "关闭喷嘴移至废料杯",
+        "transitions": [
+          {
+            "if": "AtWaste and WasteCupPresent and not WasteCupFull",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "请求单组分底料置换并等Busy",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "核对底料置换完成及体积",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and DeliveredMl >= 10.0",
+            "goto": 40,
+            "set": {
+              "Purged": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 999,
+            "set": {
+              "Error": "20"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "关闭阀并清除上一完成握手",
+        "transitions": [
+          {
+            "if": "ValveClosed and not UnitBusy and not UnitDone",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "重新灌注双组分混合料",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "核对预充体积及混合料有效性",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and DeliveredMl >= 5.0 and RatioOK and MaterialInLife",
+            "goto": 70,
+            "set": {
+              "Primed": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 999,
+            "set": {
+              "Error": "21"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "关闭阀并确认计量单元空闲",
+        "transitions": [
+          {
+            "if": "ValveClosed and not UnitBusy and not UnitDone",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "喷嘴返回生产准备位",
+        "transitions": [
+          {
+            "if": "HeadHome and Purged and Primed",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "完成置换及混合料预充后放行",
+        "transitions": [
+          {
+            "if": "CycleAck",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and not UnitAlarm and HeadHome and not AtWaste and ValveClosed and not UnitBusy and not UnitDone) and (DeliveredMl == DeliveredMl and DeliveredMl <= 3.4028234663852886e38 and DeliveredMl >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (40,50,60,70,80,90) or Purged",
+      "State not in (70,80,90) or Primed"
+    ],
+    "invariants": [
+      "not (MoveToWasteCmd and MoveHomeCmd)",
+      "not (BasePurgeExecute and PrimeExecute)",
+      "not (BasePurgeExecute or PrimeExecute) or (AtWaste and WasteCupPresent and not WasteCupFull)",
+      "not (MoveToWasteCmd or MoveHomeCmd) or (ValveClosed and not UnitBusy)",
+      "not PrimeExecute or Purged",
+      "not ProductionReady or (Purged and Primed and RatioOK and MaterialInLife)",
+      "not Fault or (UnitAbort and not ProductionReady and not BasePurgeExecute and not PrimeExecute and not MoveToWasteCmd and not MoveHomeCmd)"
+    ],
+    "mechanism": "闭阀移至废料杯 → 单组分底料置换 → 核对体积并清除完成握手 → 双组分混合料重新预充 → 核对比例/适用期 → 闭阀返回后放行生产。",
+    "sources": [
+      "https://www.graco.com/content/dam/graco/tech_documents/manuals/3B0/3B0212/3B0212EN.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.graco.com/content/dam/graco/tech_documents/manuals/3B0/3B0212/3B0212EN.pdf"
+    ],
+    "source_supported_mechanism": "single-component base purge into a waste container and subsequent mixed-material priming before production restart (manual p51)",
+    "engineering_additions": [
+      "automated combined maintenance sequence with nozzle-axis, Busy/Done, volume and material-validity interfaces is engineering integration",
+      "10 ml purge, 5 ml prime and 3-second phase deadlines are example commissioning values, not manufacturer settings",
+      "metering ratios, pressure control and pot-life timer are owned by the dispensing subsystem; PLC consumes RatioOK and MaterialInLife",
+      "normally closed valve, supported waste container and material containment are physical assumptions; no production dispense command is emitted by this maintenance task",
+      "WorkpiecePresent is unused because maintenance purges into a waste cup rather than onto an assembly",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

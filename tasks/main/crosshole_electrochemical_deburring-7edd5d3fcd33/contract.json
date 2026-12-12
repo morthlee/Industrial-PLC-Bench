@@ -1,0 +1,978 @@
+{
+  "id": "crosshole_electrochemical_deburring-7edd5d3fcd33",
+  "title": "交叉孔静态电化学去毛刺、断电冲洗及独立漂洗干燥",
+  "family": "crosshole_electrochemical_deburring",
+  "root_family": "crosshole_electrochemical_deburring",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "交叉孔静态电化学去毛刺、断电冲洗及独立漂洗干燥（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：交叉孔静态阴极电化学去毛刺：绝缘阴极断电无压定位 → 合格间隙及过滤电解液条件 → 新直流事务单次通电 → 完整电荷/电流/电压/时长记录 → 实际断流隔离 → 冲洗产物 → 停泵泄压 → 实际退极 → 独立漂洗和干燥新事务 → 实际干燥及能量清除后交接；NOK不补通电。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "PartLocated": "BOOL",
+    "MaterialQualified": "BOOL",
+    "CathodeQualified": "BOOL",
+    "InsulationVerified": "BOOL",
+    "FixtureQualified": "BOOL",
+    "RecipeQualified": "BOOL",
+    "CorrosionCompatible": "BOOL",
+    "AnodeConnected": "BOOL",
+    "GuardLocked": "BOOL",
+    "ExtractionOK": "BOOL",
+    "FilterReady": "BOOL",
+    "ElectrolyteQualified": "BOOL",
+    "CalibrationValid": "BOOL",
+    "ToolHome": "BOOL",
+    "ToolInPosition": "BOOL",
+    "AxisStopped": "BOOL",
+    "GapVerified": "BOOL",
+    "PowerReady": "BOOL",
+    "PowerAlarm": "BOOL",
+    "ShortCircuitTrip": "BOOL",
+    "CurrentOffVerified": "BOOL",
+    "PowerIsolated": "BOOL",
+    "DrainVerified": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "RecordAccepted": "BOOL",
+    "WashReady": "BOOL",
+    "WashBusy": "BOOL",
+    "WashDone": "BOOL",
+    "WashAlarm": "BOOL",
+    "WashRecordComplete": "BOOL",
+    "WashAccepted": "BOOL",
+    "RinseCoverageComplete": "BOOL",
+    "WashFluidOn": "BOOL",
+    "DryVerified": "BOOL",
+    "HandlingPermission": "BOOL",
+    "GapMm": "REAL",
+    "FlowLpm": "REAL",
+    "PressureBar": "REAL",
+    "ConductivityMsCm": "REAL",
+    "TemperatureC": "REAL",
+    "CurrentA": "REAL",
+    "VoltageV": "REAL",
+    "ChargeC": "REAL",
+    "PeakCurrentA": "REAL",
+    "RecordVoltageV": "REAL",
+    "WashPressureBar": "REAL",
+    "EndConductivityUS": "REAL",
+    "ResultRecipe": "DINT",
+    "PulseCount": "DINT",
+    "EnergizedMs": "DINT",
+    "WashRecipe": "DINT",
+    "WashStep": "DINT",
+    "WashDurationMs": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "InsertCathodeCmd": "BOOL",
+    "RetractCathodeCmd": "BOOL",
+    "MotionAbort": "BOOL",
+    "ElectrolytePumpCmd": "BOOL",
+    "DrainCmd": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "CurrentPermit": "BOOL",
+    "IsolateRequest": "BOOL",
+    "WashExecute": "BOOL",
+    "WashAck": "BOOL",
+    "WashAbort": "BOOL",
+    "ProcessOK": "BOOL",
+    "ProcessNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedRecipe": "DINT",
+    "WashRequestedRecipe": "DINT",
+    "WashRequestedStep": "DINT"
+  },
+  "industrial_contract": {
+    "family": "crosshole_electrochemical_deburring",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "PartLocated": "BOOL",
+      "MaterialQualified": "BOOL",
+      "CathodeQualified": "BOOL",
+      "InsulationVerified": "BOOL",
+      "FixtureQualified": "BOOL",
+      "RecipeQualified": "BOOL",
+      "CorrosionCompatible": "BOOL",
+      "AnodeConnected": "BOOL",
+      "GuardLocked": "BOOL",
+      "ExtractionOK": "BOOL",
+      "FilterReady": "BOOL",
+      "ElectrolyteQualified": "BOOL",
+      "CalibrationValid": "BOOL",
+      "ToolHome": "BOOL",
+      "ToolInPosition": "BOOL",
+      "AxisStopped": "BOOL",
+      "GapVerified": "BOOL",
+      "PowerReady": "BOOL",
+      "PowerAlarm": "BOOL",
+      "ShortCircuitTrip": "BOOL",
+      "CurrentOffVerified": "BOOL",
+      "PowerIsolated": "BOOL",
+      "DrainVerified": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "RecordAccepted": "BOOL",
+      "WashReady": "BOOL",
+      "WashBusy": "BOOL",
+      "WashDone": "BOOL",
+      "WashAlarm": "BOOL",
+      "WashRecordComplete": "BOOL",
+      "WashAccepted": "BOOL",
+      "RinseCoverageComplete": "BOOL",
+      "WashFluidOn": "BOOL",
+      "DryVerified": "BOOL",
+      "HandlingPermission": "BOOL",
+      "GapMm": "REAL",
+      "FlowLpm": "REAL",
+      "PressureBar": "REAL",
+      "ConductivityMsCm": "REAL",
+      "TemperatureC": "REAL",
+      "CurrentA": "REAL",
+      "VoltageV": "REAL",
+      "ChargeC": "REAL",
+      "PeakCurrentA": "REAL",
+      "RecordVoltageV": "REAL",
+      "WashPressureBar": "REAL",
+      "EndConductivityUS": "REAL",
+      "ResultRecipe": "DINT",
+      "PulseCount": "DINT",
+      "EnergizedMs": "DINT",
+      "WashRecipe": "DINT",
+      "WashStep": "DINT",
+      "WashDurationMs": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "InsertCathodeCmd": "BOOL",
+      "RetractCathodeCmd": "BOOL",
+      "MotionAbort": "BOOL",
+      "ElectrolytePumpCmd": "BOOL",
+      "DrainCmd": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "CurrentPermit": "BOOL",
+      "IsolateRequest": "BOOL",
+      "WashExecute": "BOOL",
+      "WashAck": "BOOL",
+      "WashAbort": "BOOL",
+      "ProcessOK": "BOOL",
+      "ProcessNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedRecipe": "DINT",
+      "WashRequestedRecipe": "DINT",
+      "WashRequestedStep": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "交叉孔工件已定位，静止阴极在外，电源隔离且液路泄压",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and PartLocated and MaterialQualified and CathodeQualified and InsulationVerified and FixtureQualified and RecipeQualified and CorrosionCompatible and AnodeConnected and GuardLocked and ExtractionOK and FilterReady and ElectrolyteQualified and CalibrationValid and ClampOpen and not ClampClosed and CurrentOffVerified and PowerIsolated and CurrentA <= 0.1 and VoltageV <= 1.0 and ToolHome and not ToolInPosition and AxisStopped and DrainVerified and FlowLpm <= 0.1 and PressureBar <= 0.2 and not WashFluidOn and WashPressureBar <= 0.2 and UnitReady and not UnitBusy and not UnitDone and WashReady and not WashBusy and not WashDone",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "PositionVerified": "False",
+              "FlowEstablished": "False",
+              "ProcessStarted": "False",
+              "ProcessSeen": "False",
+              "ProcessGood": "False",
+              "ProcessCleared": "False",
+              "CurrentCleared": "False",
+              "Flushed": "False",
+              "Depressurized": "False",
+              "CathodeReturned": "False",
+              "RinseStarted": "False",
+              "RinseSeen": "False",
+              "RinseGood": "False",
+              "RinseCleared": "False",
+              "DryStarted": "False",
+              "DrySeen": "False",
+              "DryGood": "False",
+              "DryCleared": "False",
+              "ReleaseVerified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "固定导电工件并保持阳极连接",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 20,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "断电无压插入绝缘阴极，确认实际加工间隙",
+        "transitions": [
+          {
+            "if": "ToolInPosition and not ToolHome and AxisStopped and GapVerified and GapMm >= 0.2 and GapMm <= 0.4",
+            "goto": 25,
+            "set": {
+              "PositionVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "建立过滤电解液流量、压力、温度和电导窗口",
+        "transitions": [
+          {
+            "if": "FlowLpm >= 7.0 and FlowLpm <= 9.0 and PressureBar >= 1.5 and PressureBar <= 2.5 and ConductivityMsCm >= 80.0 and ConductivityMsCm <= 150.0 and TemperatureC >= 20.0 and TemperatureC <= 30.0",
+            "goto": 30,
+            "set": {
+              "FlowEstablished": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "新事务启动专用直流单元，先等待Busy再授权通电",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 35,
+            "set": {
+              "ProcessStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "专用电源执行一次限定电荷/时间加工并锁存完整记录",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted and PulseCount == 1 and ChargeC >= 90.0 and ChargeC <= 110.0 and PeakCurrentA >= 45.0 and PeakCurrentA <= 55.0 and RecordVoltageV >= 10.0 and RecordVoltageV <= 14.0 and EnergizedMs >= 1900 and EnergizedMs <= 2100",
+            "goto": 40,
+            "set": {
+              "ProcessSeen": "True",
+              "ProcessGood": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 40,
+            "set": {
+              "ProcessSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "撤销通电，实际断流隔离后应答记录",
+        "transitions": [
+          {
+            "if": "CurrentOffVerified and PowerIsolated and CurrentA <= 0.1 and VoltageV <= 1.0 and UnitReady and not UnitBusy and not UnitDone",
+            "goto": 45,
+            "set": {
+              "ProcessCleared": "True",
+              "CurrentCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "断电后持续冲走加工产物1000ms，不重新通电",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 1000",
+            "goto": 50,
+            "set": {
+              "Flushed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "停泵排液并等待实际流量、压力及排空反馈",
+        "transitions": [
+          {
+            "if": "DrainVerified and FlowLpm <= 0.1 and PressureBar <= 0.2",
+            "goto": 55,
+            "set": {
+              "Depressurized": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "确认断电无压后阴极实际退回",
+        "transitions": [
+          {
+            "if": "ToolHome and not ToolInPosition and AxisStopped",
+            "goto": 60,
+            "set": {
+              "CathodeReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "独立新清洗事务去除电解液残留",
+        "transitions": [
+          {
+            "if": "WashBusy",
+            "goto": 65,
+            "set": {
+              "RinseStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "读取全通道漂洗覆盖与末端电导结果",
+        "transitions": [
+          {
+            "if": "WashDone and not WashBusy and WashAccepted and EndConductivityUS <= 30.0",
+            "goto": 70,
+            "set": {
+              "RinseSeen": "True",
+              "RinseGood": "True"
+            }
+          },
+          {
+            "if": "WashDone and not WashBusy",
+            "goto": 70,
+            "set": {
+              "RinseSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "清记录并等实际清洗流体关闭泄压",
+        "transitions": [
+          {
+            "if": "WashReady and not WashBusy and not WashDone and not WashFluidOn and WashPressureBar <= 0.2",
+            "goto": 75,
+            "set": {
+              "RinseCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "另启本件干燥事务，不复用漂洗Done",
+        "transitions": [
+          {
+            "if": "WashBusy",
+            "goto": 80,
+            "set": {
+              "DryStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "接收本次干燥记录",
+        "transitions": [
+          {
+            "if": "WashDone and not WashBusy and WashAccepted",
+            "goto": 85,
+            "set": {
+              "DrySeen": "True",
+              "DryGood": "True"
+            }
+          },
+          {
+            "if": "WashDone and not WashBusy",
+            "goto": 85,
+            "set": {
+              "DrySeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "应答干燥结果",
+        "transitions": [
+          {
+            "if": "WashReady and not WashBusy and not WashDone",
+            "goto": 88,
+            "set": {
+              "DryCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "88": {
+        "name": "独立确认实际干燥、液气泄压、阴极回位及电源隔离",
+        "transitions": [
+          {
+            "if": "CurrentOffVerified and PowerIsolated and CurrentA <= 0.1 and VoltageV <= 1.0 and ToolHome and not ToolInPosition and AxisStopped and DrainVerified and FlowLpm <= 0.1 and PressureBar <= 0.2 and not WashFluidOn and WashPressureBar <= 0.2 and DryVerified",
+            "goto": 95,
+            "set": {
+              "ReleaseVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "188"
+            }
+          }
+        ]
+      },
+      "95": {
+        "name": "安全松夹，所有NOK隔离，禁止补通电",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and ProcessGood and RinseGood and DryGood and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "195"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "过程与清洗记录合格；去毛刺几何质量仍须独立检验",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "加工或清洗过程NOK隔离，不自动重加工",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88) or (State == 999 and Retained and not ClampOpen)",
+      "ClampOpenCmd": "State == 95 and CurrentOffVerified and PowerIsolated and CurrentA <= 0.1 and VoltageV <= 1.0 and ToolHome and not ToolInPosition and AxisStopped and DrainVerified and FlowLpm <= 0.1 and PressureBar <= 0.2 and not WashFluidOn and WashPressureBar <= 0.2 and DryVerified and UnitReady and not UnitBusy and not UnitDone and WashReady and not WashBusy and not WashDone and HandlingPermission",
+      "InsertCathodeCmd": "State == 20 and WorkpiecePresent and ClampClosed and not ClampOpen and PartLocated and MaterialQualified and CathodeQualified and InsulationVerified and FixtureQualified and RecipeQualified and CorrosionCompatible and AnodeConnected and GuardLocked and ExtractionOK and FilterReady and ElectrolyteQualified and CalibrationValid and CurrentOffVerified and PowerIsolated and CurrentA <= 0.1 and VoltageV <= 1.0 and DrainVerified and FlowLpm <= 0.1 and PressureBar <= 0.2 and WashReady and not WashBusy and not WashDone and not WashFluidOn and WashPressureBar <= 0.2",
+      "RetractCathodeCmd": "State == 55 and WorkpiecePresent and ClampClosed and not ClampOpen and CurrentOffVerified and PowerIsolated and CurrentA <= 0.1 and VoltageV <= 1.0 and DrainVerified and FlowLpm <= 0.1 and PressureBar <= 0.2",
+      "MotionAbort": "State == 999",
+      "ElectrolytePumpCmd": "State in (25, 30, 35, 40, 45) and WorkpiecePresent and ClampClosed and not ClampOpen and PartLocated and MaterialQualified and CathodeQualified and InsulationVerified and FixtureQualified and RecipeQualified and CorrosionCompatible and AnodeConnected and GuardLocked and ExtractionOK and FilterReady and ElectrolyteQualified and CalibrationValid and ToolInPosition and not ToolHome and AxisStopped and GapVerified and GapMm >= 0.2 and GapMm <= 0.4",
+      "DrainCmd": "State in (50,55,60,65,70,75,80,85,88,95,90,91,999)",
+      "UnitExecute": "State == 30 and WorkpiecePresent and ClampClosed and not ClampOpen and PartLocated and MaterialQualified and CathodeQualified and InsulationVerified and FixtureQualified and RecipeQualified and CorrosionCompatible and AnodeConnected and GuardLocked and ExtractionOK and FilterReady and ElectrolyteQualified and CalibrationValid and ToolInPosition and not ToolHome and AxisStopped and GapVerified and GapMm >= 0.2 and GapMm <= 0.4 and FlowLpm >= 7.0 and FlowLpm <= 9.0 and PressureBar >= 1.5 and PressureBar <= 2.5 and ConductivityMsCm >= 80.0 and ConductivityMsCm <= 150.0 and TemperatureC >= 20.0 and TemperatureC <= 30.0 and CurrentOffVerified and PowerIsolated and CurrentA <= 0.1 and VoltageV <= 1.0 and UnitReady and not UnitBusy and not UnitDone",
+      "CurrentPermit": "State == 35 and UnitBusy and not UnitDone and WorkpiecePresent and ClampClosed and not ClampOpen and PartLocated and MaterialQualified and CathodeQualified and InsulationVerified and FixtureQualified and RecipeQualified and CorrosionCompatible and AnodeConnected and GuardLocked and ExtractionOK and FilterReady and ElectrolyteQualified and CalibrationValid and ToolInPosition and not ToolHome and AxisStopped and GapVerified and GapMm >= 0.2 and GapMm <= 0.4 and FlowLpm >= 7.0 and FlowLpm <= 9.0 and PressureBar >= 1.5 and PressureBar <= 2.5 and ConductivityMsCm >= 80.0 and ConductivityMsCm <= 150.0 and TemperatureC >= 20.0 and TemperatureC <= 30.0 and PowerReady and not PowerAlarm and not ShortCircuitTrip",
+      "IsolateRequest": "State != 35 or not UnitBusy or UnitDone",
+      "UnitAck": "State == 40 and CurrentOffVerified and PowerIsolated and CurrentA <= 0.1 and VoltageV <= 1.0",
+      "UnitAbort": "State == 999",
+      "WashExecute": "State in (60,75) and WorkpiecePresent and ClampClosed and not ClampOpen and CurrentOffVerified and PowerIsolated and CurrentA <= 0.1 and VoltageV <= 1.0 and ToolHome and not ToolInPosition and AxisStopped and DrainVerified and FlowLpm <= 0.1 and PressureBar <= 0.2 and not WashFluidOn and WashPressureBar <= 0.2 and UnitReady and not UnitBusy and not UnitDone and WashReady and not WashBusy and not WashDone",
+      "WashAck": "State in (70,85)",
+      "WashAbort": "State == 999",
+      "RequestedRecipe": "75",
+      "WashRequestedRecipe": "75",
+      "WashRequestedStep": "1 if State in (60,65,70) else 2 if State in (75,80,85,88) else 0",
+      "ProcessOK": "State == 90",
+      "ProcessNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and ProcessStarted)",
+      "UnloadPermit": "State in (90,91) and CurrentOffVerified and PowerIsolated and CurrentA <= 0.1 and VoltageV <= 1.0 and ToolHome and not ToolInPosition and AxisStopped and DrainVerified and FlowLpm <= 0.1 and PressureBar <= 0.2 and not WashFluidOn and WashPressureBar <= 0.2 and DryVerified and UnitReady and not UnitBusy and not UnitDone and WashReady and not WashBusy and not WashDone and ClampOpen and not ClampClosed and HandlingPermission"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "PositionVerified": false,
+      "FlowEstablished": false,
+      "ProcessStarted": false,
+      "ProcessSeen": false,
+      "ProcessGood": false,
+      "ProcessCleared": false,
+      "CurrentCleared": false,
+      "Flushed": false,
+      "Depressurized": false,
+      "CathodeReturned": false,
+      "RinseStarted": false,
+      "RinseSeen": false,
+      "RinseGood": false,
+      "RinseCleared": false,
+      "DryStarted": false,
+      "DrySeen": false,
+      "DryGood": false,
+      "DryCleared": false,
+      "ReleaseVerified": false,
+      "RejectLatched": false
+    },
+    "proof_invariants": [
+      "State not in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 95) or Retained",
+      "State not in (25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 95, 90, 91) or PositionVerified",
+      "State not in (30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 95, 90, 91) or FlowEstablished",
+      "State not in (35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 95, 90, 91) or ProcessStarted",
+      "State not in (40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 95, 90, 91) or ProcessSeen",
+      "State not in (45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 95, 90, 91) or ProcessCleared",
+      "State not in (45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 95, 90, 91) or CurrentCleared",
+      "State not in (50, 55, 60, 65, 70, 75, 80, 85, 88, 95, 90, 91) or Flushed",
+      "State not in (55, 60, 65, 70, 75, 80, 85, 88, 95, 90, 91) or Depressurized",
+      "State not in (60, 65, 70, 75, 80, 85, 88, 95, 90, 91) or CathodeReturned",
+      "State not in (65, 70, 75, 80, 85, 88, 95, 90, 91) or RinseStarted",
+      "State not in (70, 75, 80, 85, 88, 95, 90, 91) or RinseSeen",
+      "State not in (75, 80, 85, 88, 95, 90, 91) or RinseCleared",
+      "State not in (80, 85, 88, 95, 90, 91) or DryStarted",
+      "State not in (85, 88, 95, 90, 91) or DrySeen",
+      "State not in (88, 95, 90, 91) or DryCleared",
+      "State not in (95, 90, 91) or ReleaseVerified",
+      "State not in (40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 95, 90, 91) or RejectLatched or ProcessGood",
+      "State not in (70, 75, 80, 85, 88, 95, 90, 91) or RejectLatched or RinseGood",
+      "State not in (85, 88, 95, 90, 91) or RejectLatched or DryGood",
+      "State not in (10,20,25,30,35) or not RejectLatched",
+      "State != 90 or (not Retained and not RejectLatched)",
+      "State != 91 or (not Retained and RejectLatched)"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent protective permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "auto permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan time"
+      },
+      {
+        "if": "not (GapMm == GapMm and GapMm <= 3.4028234663852886e38 and GapMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "GapMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (FlowLpm == FlowLpm and FlowLpm <= 3.4028234663852886e38 and FlowLpm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "FlowLpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PressureBar == PressureBar and PressureBar <= 3.4028234663852886e38 and PressureBar >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "PressureBar is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ConductivityMsCm == ConductivityMsCm and ConductivityMsCm <= 3.4028234663852886e38 and ConductivityMsCm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "ConductivityMsCm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (TemperatureC == TemperatureC and TemperatureC <= 3.4028234663852886e38 and TemperatureC >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "TemperatureC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CurrentA == CurrentA and CurrentA <= 3.4028234663852886e38 and CurrentA >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "CurrentA is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (VoltageV == VoltageV and VoltageV <= 3.4028234663852886e38 and VoltageV >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "VoltageV is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ChargeC == ChargeC and ChargeC <= 3.4028234663852886e38 and ChargeC >= -3.4028234663852886e38)",
+        "code": 907,
+        "meaning": "ChargeC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakCurrentA == PeakCurrentA and PeakCurrentA <= 3.4028234663852886e38 and PeakCurrentA >= -3.4028234663852886e38)",
+        "code": 908,
+        "meaning": "PeakCurrentA is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordVoltageV == RecordVoltageV and RecordVoltageV <= 3.4028234663852886e38 and RecordVoltageV >= -3.4028234663852886e38)",
+        "code": 909,
+        "meaning": "RecordVoltageV is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (WashPressureBar == WashPressureBar and WashPressureBar <= 3.4028234663852886e38 and WashPressureBar >= -3.4028234663852886e38)",
+        "code": 910,
+        "meaning": "WashPressureBar is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (EndConductivityUS == EndConductivityUS and EndConductivityUS <= 3.4028234663852886e38 and EndConductivityUS >= -3.4028234663852886e38)",
+        "code": 911,
+        "meaning": "EndConductivityUS is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not PowerReady or PowerAlarm or ShortCircuitTrip or UnitAlarm or WashAlarm",
+        "code": 5,
+        "meaning": "source short-circuit protection or equipment alarm"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or ToolHome and ToolInPosition or UnitBusy and UnitDone or WashBusy and WashDone",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 95) and (not WorkpiecePresent or not (PartLocated and MaterialQualified and CathodeQualified and InsulationVerified and FixtureQualified and RecipeQualified and CorrosionCompatible and AnodeConnected and GuardLocked and ExtractionOK and FilterReady and ElectrolyteQualified and CalibrationValid))",
+        "code": 7,
+        "meaning": "workpiece, insulation, electrolyte or setup lost"
+      },
+      {
+        "if": "State in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "retention lost"
+      },
+      {
+        "if": "State in (25,30,35,40,45,50) and not (ToolInPosition and not ToolHome and AxisStopped and GapVerified and GapMm >= 0.2 and GapMm <= 0.4)",
+        "code": 9,
+        "meaning": "qualified noncontact cathode gap lost"
+      },
+      {
+        "if": "State in (30,35,40,45) and not (FlowLpm >= 7.0 and FlowLpm <= 9.0 and PressureBar >= 1.5 and PressureBar <= 2.5 and ConductivityMsCm >= 80.0 and ConductivityMsCm <= 150.0 and TemperatureC >= 20.0 and TemperatureC <= 30.0)",
+        "code": 10,
+        "meaning": "qualified electrolyte condition lost"
+      },
+      {
+        "if": "State not in (35,40,999) and not (CurrentOffVerified and PowerIsolated and CurrentA <= 0.1 and VoltageV <= 1.0)",
+        "code": 11,
+        "meaning": "electrical energy not isolated"
+      },
+      {
+        "if": "State in (0,10,60,65,70,75,80,85,88,95,90,91) and not (ToolHome and not ToolInPosition and AxisStopped)",
+        "code": 12,
+        "meaning": "cathode not physically clear"
+      },
+      {
+        "if": "State in (0,10,20,55,60,65,70,75,80,85,88,95,90,91) and not (DrainVerified and FlowLpm <= 0.1 and PressureBar <= 0.2)",
+        "code": 13,
+        "meaning": "electrolyte not drained/pressure not cleared"
+      },
+      {
+        "if": "UnitBusy and State not in (30,35,40) or UnitDone and State not in (35,40)",
+        "code": 14,
+        "meaning": "stale/unrequested electrochemical cycle"
+      },
+      {
+        "if": "State == 35 and not UnitBusy and not UnitDone",
+        "code": 15,
+        "meaning": "electrochemical transaction disappeared"
+      },
+      {
+        "if": "UnitDone and (not RecordComplete or ResultRecipe != 75)",
+        "code": 16,
+        "meaning": "incomplete or wrong process record"
+      },
+      {
+        "if": "State not in (30,35,40,999) and not (UnitReady and not UnitBusy and not UnitDone)",
+        "code": 17,
+        "meaning": "old process record not cleared"
+      },
+      {
+        "if": "WashBusy and State not in (60,65,70,75,80,85) or WashDone and State not in (65,70,80,85)",
+        "code": 18,
+        "meaning": "stale/unrequested wash record"
+      },
+      {
+        "if": "State in (65,80) and not WashBusy and not WashDone",
+        "code": 19,
+        "meaning": "wash transaction disappeared"
+      },
+      {
+        "if": "WashDone and (not WashRecordComplete or WashRecipe != 75 or (State in (65,70) and (WashStep != 1 or not RinseCoverageComplete or WashDurationMs < 1000)) or (State in (80,85) and (WashStep != 2 or WashDurationMs < 700)))",
+        "code": 20,
+        "meaning": "incomplete, wrong step or wrong recipe wash record"
+      },
+      {
+        "if": "State not in (60,65,70,75,80,85,999) and not (WashReady and not WashBusy and not WashDone)",
+        "code": 21,
+        "meaning": "old wash record not cleared"
+      },
+      {
+        "if": "State not in (60,65,70,75,80,85,88,999) and not (not WashFluidOn and WashPressureBar <= 0.2)",
+        "code": 22,
+        "meaning": "wash liquid/air not cleared"
+      },
+      {
+        "if": "State in (95,90,91) and not DryVerified",
+        "code": 23,
+        "meaning": "handling before verified dryness"
+      },
+      {
+        "if": "GapMm < 0.0 or GapMm > 2.0 or FlowLpm < 0.0 or FlowLpm > 12.0 or PressureBar < 0.0 or PressureBar > 4.0 or ConductivityMsCm < 0.0 or ConductivityMsCm > 200.0 or TemperatureC < 5.0 or TemperatureC > 45.0 or CurrentA < 0.0 or CurrentA > 60.0 or VoltageV < 0.0 or VoltageV > 16.0 or ChargeC < 0.0 or ChargeC > 200.0 or PeakCurrentA < 0.0 or PeakCurrentA > 60.0 or RecordVoltageV < 0.0 or RecordVoltageV > 16.0 or WashPressureBar < 0.0 or WashPressureBar > 6.0 or EndConductivityUS < 0.0 or EndConductivityUS > 500.0 or PulseCount < 0 or PulseCount > 3 or EnergizedMs < 0 or EnergizedMs > 5000 or WashDurationMs < 0 or WashDurationMs > 5000",
+        "code": 24,
+        "meaning": "invalid calibrated measurement range"
+      }
+    ],
+    "reset_guard": "(SafetyOK and PowerReady and not PowerAlarm and not ShortCircuitTrip and not UnitAlarm and not WashAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and CurrentOffVerified and PowerIsolated and CurrentA <= 0.1 and VoltageV <= 1.0 and ToolHome and not ToolInPosition and AxisStopped and DrainVerified and FlowLpm <= 0.1 and PressureBar <= 0.2 and not WashFluidOn and WashPressureBar <= 0.2 and UnitReady and not UnitBusy and not UnitDone and WashReady and not WashBusy and not WashDone) and (GapMm == GapMm and GapMm <= 3.4028234663852886e38 and GapMm >= -3.4028234663852886e38) and (FlowLpm == FlowLpm and FlowLpm <= 3.4028234663852886e38 and FlowLpm >= -3.4028234663852886e38) and (PressureBar == PressureBar and PressureBar <= 3.4028234663852886e38 and PressureBar >= -3.4028234663852886e38) and (ConductivityMsCm == ConductivityMsCm and ConductivityMsCm <= 3.4028234663852886e38 and ConductivityMsCm >= -3.4028234663852886e38) and (TemperatureC == TemperatureC and TemperatureC <= 3.4028234663852886e38 and TemperatureC >= -3.4028234663852886e38) and (CurrentA == CurrentA and CurrentA <= 3.4028234663852886e38 and CurrentA >= -3.4028234663852886e38) and (VoltageV == VoltageV and VoltageV <= 3.4028234663852886e38 and VoltageV >= -3.4028234663852886e38) and (ChargeC == ChargeC and ChargeC <= 3.4028234663852886e38 and ChargeC >= -3.4028234663852886e38) and (PeakCurrentA == PeakCurrentA and PeakCurrentA <= 3.4028234663852886e38 and PeakCurrentA >= -3.4028234663852886e38) and (RecordVoltageV == RecordVoltageV and RecordVoltageV <= 3.4028234663852886e38 and RecordVoltageV >= -3.4028234663852886e38) and (WashPressureBar == WashPressureBar and WashPressureBar <= 3.4028234663852886e38 and WashPressureBar >= -3.4028234663852886e38) and (EndConductivityUS == EndConductivityUS and EndConductivityUS <= 3.4028234663852886e38 and EndConductivityUS >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "sources": [
+      "https://www.extrudehone.com/electrochemical-deburring-ecm/",
+      "https://www.extrudehone.com/cathode/"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (InsertCathodeCmd and RetractCathodeCmd)",
+      "not (CurrentPermit and IsolateRequest)",
+      "not CurrentPermit or (ProcessStarted and PositionVerified and FlowEstablished and not RejectLatched and WorkpiecePresent and ClampClosed and not ClampOpen and PartLocated and MaterialQualified and CathodeQualified and InsulationVerified and FixtureQualified and RecipeQualified and CorrosionCompatible and AnodeConnected and GuardLocked and ExtractionOK and FilterReady and ElectrolyteQualified and CalibrationValid and ToolInPosition and not ToolHome and AxisStopped and GapVerified and GapMm >= 0.2 and GapMm <= 0.4 and FlowLpm >= 7.0 and FlowLpm <= 9.0 and PressureBar >= 1.5 and PressureBar <= 2.5 and ConductivityMsCm >= 80.0 and ConductivityMsCm <= 150.0 and TemperatureC >= 20.0 and TemperatureC <= 30.0)",
+      "not (InsertCathodeCmd or RetractCathodeCmd) or (CurrentOffVerified and PowerIsolated and CurrentA <= 0.1 and VoltageV <= 1.0 and DrainVerified and FlowLpm <= 0.1 and PressureBar <= 0.2 and WorkpiecePresent and ClampClosed and not ClampOpen)",
+      "not RetractCathodeCmd or (ProcessSeen and ProcessCleared and CurrentCleared and Flushed and Depressurized)",
+      "not WashExecute or (CathodeReturned and CurrentOffVerified and PowerIsolated and CurrentA <= 0.1 and VoltageV <= 1.0 and ToolHome and not ToolInPosition and AxisStopped and DrainVerified and FlowLpm <= 0.1 and PressureBar <= 0.2 and not WashFluidOn and WashPressureBar <= 0.2)",
+      "not (ClampOpenCmd or UnloadPermit) or (ReleaseVerified and CurrentOffVerified and PowerIsolated and CurrentA <= 0.1 and VoltageV <= 1.0 and ToolHome and not ToolInPosition and AxisStopped and DrainVerified and FlowLpm <= 0.1 and PressureBar <= 0.2 and not WashFluidOn and WashPressureBar <= 0.2 and DryVerified)",
+      "not ProcessOK or (ProcessStarted and ProcessSeen and ProcessGood and ProcessCleared and Flushed and Depressurized and CathodeReturned and RinseStarted and RinseSeen and RinseGood and RinseCleared and DryStarted and DrySeen and DryGood and DryCleared and not RejectLatched)",
+      "not Fault or (MotionAbort and UnitAbort and WashAbort and IsolateRequest and DrainCmd and not CurrentPermit and not ElectrolytePumpCmd and not InsertCathodeCmd and not RetractCathodeCmd and not ClampOpenCmd)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "gap_mm": [
+        0.2,
+        0.4
+      ],
+      "flow_lpm": [
+        7.0,
+        9.0
+      ],
+      "conductivity_ms_cm": [
+        80.0,
+        150.0
+      ],
+      "temperature_c": [
+        20.0,
+        30.0
+      ],
+      "charge_c": [
+        90.0,
+        110.0
+      ],
+      "current_a": [
+        45.0,
+        55.0
+      ],
+      "process_ms": [
+        1900,
+        2100
+      ],
+      "postflush_ms": 1000,
+      "rinse_end_conductivity_us_max": 30.0
+    },
+    "mechanism": "交叉孔静态阴极电化学去毛刺：绝缘阴极断电无压定位 → 合格间隙及过滤电解液条件 → 新直流事务单次通电 → 完整电荷/电流/电压/时长记录 → 实际断流隔离 → 冲洗产物 → 停泵泄压 → 实际退极 → 独立漂洗和干燥新事务 → 实际干燥及能量清除后交接；NOK不补通电。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.extrudehone.com/electrochemical-deburring-ecm/",
+      "https://www.extrudehone.com/cathode/"
+    ],
+    "source_supported_mechanism": [
+      "A noncontact cathode and anodic workpiece use DC and electrolyte flow for localized burr dissolution at intersecting holes",
+      "Qualified cathode shape, insulation and fixture gap localize removal; filtered electrolyte and DC-source short-circuit detection are required process considerations"
+    ],
+    "engineering_additions": [
+      "A corrosion-compatible conductive cross-drilled part and qualified insulated static cathode are assumed. Dedicated DC controller owns current regulation, fast short-circuit interruption and one time/charge-limited energization; ordinary PLC never provides fast electrical protection",
+      "The engineering profile uses gap0.2–0.4mm, flow7–9L/min, pressure1.5–2.5bar, conductivity80–150mS/cm,20–30C,45–55A,10–14V,1900–2100ms and90–110C. These are illustrative qualified-recipe windows, not OEM recommendations or proof of a deburred edge",
+      "After actual current-off and isolation,1000ms continued electrolyte flushing clears reaction products, then verified drainage and depressurization precede physical cathode withdrawal. Faults remove current and pump requests, retain the part and request isolation/drain; independent source/valves own fail-safe action",
+      "Separate rinse and dry transactions are an engineered downstream integration, not claimed OEM register interfaces. Rinse coverage and>=1000ms result with end conductivity<=30uS/cm and dry>=700ms record are illustrative; actual dryness and liquid/air pressure clearance remain separate release conditions",
+      "ProcessOK denotes the declared process/cleanup records, not burr-free geometry or exact edge radius. Qualified chemistry/material compatibility, masked-area integrity, post-clean corrosion protection and independent geometry/cleanliness inspection remain outside this process profile",
+      "Current records are generated by the dedicated unit, not integrated by PLC scan timing. The plant demonstrates feedback and fault order, not electrochemical dissolution physics; no second energization is allowed to repair a processNOK",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

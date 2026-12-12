@@ -1,0 +1,40 @@
+{
+  "id": "blind_rotary_broaching-b57bcdb53840",
+  "title": "预制盲孔内六角旋转拉削",
+  "family": "blind_rotary_broaching",
+  "root_family": "blind_rotary_broaching",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 281,
+    "function_blocks": 2,
+    "declared_states": 13,
+    "declared_transitions": 26,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 25,
+    "real_inputs": 2,
+    "output_scalars": 19,
+    "global_fault_guards": 21
+  },
+  "verification_counts": {
+    "functional_scenarios": 31,
+    "functional_scans": 2922,
+    "lean_trace_theorems": 36,
+    "lean_safety_theorems": 19,
+    "lean_projection_theorems": 27,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 16
+  },
+  "sha256": {
+    "contract.json": "c0db844772bfdf3c0a80151d7b5cf29b8c2a79d5b00e0b6fe851b0e51ddd4211",
+    "reference.st": "ccd5a57ea77975c45bac15a97dcc0c835bf3d47c6289d6163e7fc9a8cfe3b003",
+    "vectors.txt.gz": "ac2bcde50374908917f6bcccf30e079ed0ccb6c3b3eb132f30f61278654c53e8",
+    "model.smv": "91e22c2bfcbe1484c12ee25b3255390601dd33eb94f490442dff02d927f3ab53"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "thermoplastic_hot_plate_weld-c6b6336792e0",
+  "title": "热塑料壳体热板接触焊接与统一换板时限监督",
+  "family": "thermoplastic_hot_plate_weld",
+  "root_family": "thermoplastic_hot_plate_weld",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "heldout_10"
+  ],
+  "metrics": {
+    "loc_noncomment": 400,
+    "function_blocks": 2,
+    "declared_states": 12,
+    "declared_transitions": 26,
+    "sustained_states": 0,
+    "retained_process_latches": 8,
+    "input_scalars": 27,
+    "real_inputs": 3,
+    "output_scalars": 23,
+    "global_fault_guards": 27
+  },
+  "verification_counts": {
+    "functional_scenarios": 43,
+    "functional_scans": 3603,
+    "lean_trace_theorems": 46,
+    "lean_safety_theorems": 23,
+    "lean_projection_theorems": 37,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 20
+  },
+  "sha256": {
+    "contract.json": "61b34b62b9d9992c56f9852fdbdf820d08fd81dd63a0b6b2f0ffb3d9487d8b14",
+    "reference.st": "322e552db2c31934eb77588cc1da652d454ac8f834c09a6b4482ce4914f54091",
+    "vectors.txt.gz": "f252865cb5607a59cf405dab1dba36786710b44335086023b2a43a0b3dec62d8",
+    "model.smv": "2d6589d4de56d885efc7809d63bfbc79e607fae1a516880360c5d4d2db8ca6bf",
+    "public_spec.md": "5391faa059587d60a173aed7c7f352ffd85ee3bbcb77165f2f5e4820d88b202d"
+  }
+}

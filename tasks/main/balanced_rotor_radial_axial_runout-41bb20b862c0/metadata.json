@@ -1,0 +1,40 @@
+{
+  "id": "balanced_rotor_radial_axial_runout-41bb20b862c0",
+  "title": "平衡转子径向跳动与独立端面跳动检查",
+  "family": "balanced_rotor_radial_axial_runout",
+  "root_family": "disc_rotor_drill_balance",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 714,
+    "function_blocks": 2,
+    "declared_states": 30,
+    "declared_transitions": 67,
+    "sustained_states": 0,
+    "retained_process_latches": 27,
+    "input_scalars": 54,
+    "real_inputs": 5,
+    "output_scalars": 26,
+    "global_fault_guards": 39
+  },
+  "verification_counts": {
+    "functional_scenarios": 122,
+    "functional_scans": 9898,
+    "lean_trace_theorems": 68,
+    "lean_safety_theorems": 30,
+    "lean_projection_theorems": 59,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 27
+  },
+  "sha256": {
+    "contract.json": "d25b16fcdf6f1f2ac000ced4568802e7803c75e1761d94a57b1827279bf25b4f",
+    "reference.st": "6f3ff94d5710a8dfefd59e34a7ff7003dba8ca69b41026ee783659104a01c415",
+    "vectors.txt.gz": "0cddb6ad41524c090e20e4bb11546f4428434a0de64c681b99f5a0393e46ac6c",
+    "model.smv": "b82603f687d0bb840e467ec76120eb798829d3e7a2c08d3407fe3b9781ec5978"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "tapping_lubed_thread_gauge_before-38dba564f61d",
+  "title": "同夹装定量润滑、攻丝及螺纹通止规：前验刀",
+  "family": "tapping_lubed_thread_gauge_before",
+  "root_family": "tapping",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 922,
+    "function_blocks": 2,
+    "declared_states": 37,
+    "declared_transitions": 80,
+    "sustained_states": 0,
+    "retained_process_latches": 6,
+    "input_scalars": 53,
+    "real_inputs": 6,
+    "output_scalars": 33,
+    "global_fault_guards": 64
+  },
+  "verification_counts": {
+    "functional_scenarios": 76,
+    "functional_scans": 3723,
+    "lean_trace_theorems": 54,
+    "lean_safety_theorems": 50,
+    "lean_projection_theorems": 45,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 47
+  },
+  "sha256": {
+    "contract.json": "94bc49b659fd4751bf97cfde2416046e375530757cfdd50f093b6c5f1e99b838",
+    "reference.st": "0997aedf0c1d637df7955c3f23bd8f01293293a1a63d1647a14a8380c3b43941",
+    "vectors.txt.gz": "b73d18b0fbc8e70bd985798e62c0db4b734d94f0ecd2fcba4ed08aa5405e727d",
+    "model.smv": "b4357581f2d176324643157f2b610d2dbaefd54923c86bceaa7df1c7ce0fcb38"
+  }
+}

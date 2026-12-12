@@ -1,0 +1,41 @@
+{
+  "id": "pressfit_unloaded_depth-a307780c8e0e",
+  "title": "伺服压装后独立测深与卸载回弹判定",
+  "family": "pressfit_unloaded_depth",
+  "root_family": "pressfit",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "upgrade_15_child"
+  ],
+  "metrics": {
+    "loc_noncomment": 333,
+    "function_blocks": 2,
+    "declared_states": 13,
+    "declared_transitions": 28,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 20,
+    "real_inputs": 3,
+    "output_scalars": 18,
+    "global_fault_guards": 20
+  },
+  "verification_counts": {
+    "functional_scenarios": 31,
+    "functional_scans": 1020,
+    "lean_trace_theorems": 35,
+    "lean_safety_theorems": 22,
+    "lean_projection_theorems": 26,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 19
+  },
+  "sha256": {
+    "contract.json": "bb37c4d727a7f033fd7dbe4f204d3b4b206839c46f9754896719b7e55f11afa6",
+    "reference.st": "e00ec499d2364f66036656e8efab7b5e2db4219e40bb6be9d1673558a9b00688",
+    "vectors.txt.gz": "9535eb379af5b9e0ff0e7a466592c9b44a9d42aa5eb92b47a8f12e37bed55525",
+    "model.smv": "ac0d968e4a2dcd2d2b2dec1aca1fdfe5510c0e20abe576efc9c080862a76a6df"
+  }
+}

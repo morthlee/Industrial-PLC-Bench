@@ -1,0 +1,42 @@
+{
+  "id": "lathe_bar_feed-dbb13cd81e1f",
+  "title": "车床棒料定长送料与卡盘夹持余料检查",
+  "family": "lathe_bar_feed",
+  "root_family": "lathe_bar_feed",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool",
+    "core_21"
+  ],
+  "metrics": {
+    "loc_noncomment": 272,
+    "function_blocks": 2,
+    "declared_states": 9,
+    "declared_transitions": 17,
+    "sustained_states": 0,
+    "retained_process_latches": 1,
+    "input_scalars": 22,
+    "real_inputs": 2,
+    "output_scalars": 18,
+    "global_fault_guards": 21
+  },
+  "verification_counts": {
+    "functional_scenarios": 26,
+    "functional_scans": 955,
+    "lean_trace_theorems": 34,
+    "lean_safety_theorems": 17,
+    "lean_projection_theorems": 25,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 14
+  },
+  "sha256": {
+    "contract.json": "adfa86fc841d7b688fecb9727cc311efa144cea7c9892be65245eb2f65c149f9",
+    "reference.st": "d5cd96fbe92321ef66996fc0c344a473140297b8a120b36fbb994d77a13a7efd",
+    "vectors.txt.gz": "5ab255c46439df1ee1df6dcc7f20d17a73f0f7e1f1262edf933a8f2480f4150d",
+    "model.smv": "f198f897a9304cc814d71ba03317a2bb03cc4d6f8abf0aa954f54a63e75253f6"
+  }
+}

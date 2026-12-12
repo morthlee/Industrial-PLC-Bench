@@ -1,0 +1,40 @@
+{
+  "id": "blind_rivet_nut_assembly-efe01132d113",
+  "title": "盲铆螺母旋入、拉铆卸载及旋出装配",
+  "family": "blind_rivet_nut_assembly",
+  "root_family": "blind_rivet_nut_assembly",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 350,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 33,
+    "sustained_states": 0,
+    "retained_process_latches": 4,
+    "input_scalars": 30,
+    "real_inputs": 3,
+    "output_scalars": 17,
+    "global_fault_guards": 31
+  },
+  "verification_counts": {
+    "functional_scenarios": 42,
+    "functional_scans": 2236,
+    "lean_trace_theorems": 36,
+    "lean_safety_theorems": 21,
+    "lean_projection_theorems": 27,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 18
+  },
+  "sha256": {
+    "contract.json": "15b4e9e3025e4a53c0aa2cc7163ec234f2f355dc379cd12d9a08b497dff711aa",
+    "reference.st": "8740ef7ff5481a4b5af7d25834524dcab63bdc8bc9308291d903580cdb91aaec",
+    "vectors.txt.gz": "a4eea14b369c4168745ee6000b233542f190af348d26cbc59b055b4fa2a16769",
+    "model.smv": "786e7abcbb5dd2365a9cd5ba93cad817dd3dd2908b5dee71aef7f237622d1e09"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "disc_stack_separator_total_discharge_requalification-00ad652c379b",
+  "title": "碟片式分离机全排渣与恢复生产移交",
+  "family": "disc_stack_separator_total_discharge_requalification",
+  "root_family": "disc_stack_separator_total_discharge_requalification",
+  "cohort": "extended",
+  "is_variant": false,
+  "domain": "process_manufacturing",
+  "regime": "cyclic",
+  "splits": [
+    "ext_10"
+  ],
+  "metrics": {
+    "loc_noncomment": 349,
+    "function_blocks": 2,
+    "declared_states": 15,
+    "declared_transitions": 28,
+    "sustained_states": 0,
+    "retained_process_latches": 3,
+    "input_scalars": 24,
+    "real_inputs": 2,
+    "output_scalars": 13,
+    "global_fault_guards": 13
+  },
+  "verification_counts": {
+    "functional_scenarios": 29,
+    "functional_scans": 3678,
+    "lean_trace_theorems": 31,
+    "lean_safety_theorems": 15,
+    "lean_projection_theorems": 22,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 8
+  },
+  "sha256": {
+    "contract.json": "dcb7975213f72cd9d2832a12cbf61f6fe120a1bbd6e99c52de2f4d6ad32762ef",
+    "reference.st": "a0ae84460023580ff675b4dcc2896f199c7d27a8c4e40985c868b2d3ec5b63f2",
+    "vectors.txt.gz": "f7a930aa6a068abaefe78196932df9ad9be676bad0097764bd38516ae407de44",
+    "model.smv": "347ed32237d0e31401d3076d4472f0327b53dc9178ff78dcbcfe961d83419383"
+  }
+}

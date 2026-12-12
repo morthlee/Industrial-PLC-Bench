@@ -1,0 +1,719 @@
+{
+  "id": "adhesive_heatshrink_splice_sealing-f0f5036ea162",
+  "title": "线束接续点带胶热缩套管封护、冷却及两端覆盖检查",
+  "family": "adhesive_heatshrink_splice_sealing",
+  "root_family": "adhesive_heatshrink_splice_sealing",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "线束接续点带胶热缩套管封护、冷却及两端覆盖检查（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：已验收接续点预套匹配带胶热缩管 → 两侧夹持 → 建立热风和抽排 → 独立单元均匀加热并记录温度/有效保持 → 断热并停回防护停车位 → 保持冷却 → 新全周外观及两端搭接量检测 → 测头退出后松夹；热过程NOK也冷却隔离，不自动复热。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "SplicePrepared": "BOOL",
+    "SleevePositioned": "BOOL",
+    "ThermalRecipeQualified": "BOOL",
+    "HeatReady": "BOOL",
+    "HeatBusy": "BOOL",
+    "HeatDone": "BOOL",
+    "HeatAlarm": "BOOL",
+    "HeatHeadParked": "BOOL",
+    "HeaterEnergized": "BOOL",
+    "HeatRecordComplete": "BOOL",
+    "HeatProfileAccepted": "BOOL",
+    "AirflowOK": "BOOL",
+    "ExtractionOK": "BOOL",
+    "CoolingFlowOK": "BOOL",
+    "InspectReady": "BOOL",
+    "InspectBusy": "BOOL",
+    "InspectDone": "BOOL",
+    "InspectAlarm": "BOOL",
+    "InspectHeadHome": "BOOL",
+    "InspectionQualified": "BOOL",
+    "CoverageComplete": "BOOL",
+    "FullyRecovered": "BOOL",
+    "AdhesiveLeftSeen": "BOOL",
+    "AdhesiveRightSeen": "BOOL",
+    "NoVisibleDamage": "BOOL",
+    "PartTempC": "REAL",
+    "MinSoakTempC": "REAL",
+    "PeakPartTempC": "REAL",
+    "LeftOverlapMm": "REAL",
+    "RightOverlapMm": "REAL",
+    "HeatRecipe": "DINT",
+    "SoakMs": "DINT",
+    "InspectRecipe": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "BlowerCmd": "BOOL",
+    "ExtractionCmd": "BOOL",
+    "HeatExecute": "BOOL",
+    "HeatPermit": "BOOL",
+    "HeatAck": "BOOL",
+    "HeatAbort": "BOOL",
+    "CoolingCmd": "BOOL",
+    "InspectExecute": "BOOL",
+    "InspectAck": "BOOL",
+    "InspectAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "HeatRequest": "DINT",
+    "InspectRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "adhesive_heatshrink_splice_sealing",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "SplicePrepared": "BOOL",
+      "SleevePositioned": "BOOL",
+      "ThermalRecipeQualified": "BOOL",
+      "HeatReady": "BOOL",
+      "HeatBusy": "BOOL",
+      "HeatDone": "BOOL",
+      "HeatAlarm": "BOOL",
+      "HeatHeadParked": "BOOL",
+      "HeaterEnergized": "BOOL",
+      "HeatRecordComplete": "BOOL",
+      "HeatProfileAccepted": "BOOL",
+      "AirflowOK": "BOOL",
+      "ExtractionOK": "BOOL",
+      "CoolingFlowOK": "BOOL",
+      "InspectReady": "BOOL",
+      "InspectBusy": "BOOL",
+      "InspectDone": "BOOL",
+      "InspectAlarm": "BOOL",
+      "InspectHeadHome": "BOOL",
+      "InspectionQualified": "BOOL",
+      "CoverageComplete": "BOOL",
+      "FullyRecovered": "BOOL",
+      "AdhesiveLeftSeen": "BOOL",
+      "AdhesiveRightSeen": "BOOL",
+      "NoVisibleDamage": "BOOL",
+      "PartTempC": "REAL",
+      "MinSoakTempC": "REAL",
+      "PeakPartTempC": "REAL",
+      "LeftOverlapMm": "REAL",
+      "RightOverlapMm": "REAL",
+      "HeatRecipe": "DINT",
+      "SoakMs": "DINT",
+      "InspectRecipe": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "BlowerCmd": "BOOL",
+      "ExtractionCmd": "BOOL",
+      "HeatExecute": "BOOL",
+      "HeatPermit": "BOOL",
+      "HeatAck": "BOOL",
+      "HeatAbort": "BOOL",
+      "CoolingCmd": "BOOL",
+      "InspectExecute": "BOOL",
+      "InspectAck": "BOOL",
+      "InspectAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "HeatRequest": "DINT",
+      "InspectRequest": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "已验收接续点去锐边清洁，选用尺寸及长度匹配的带胶热缩管并居中定位",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and SplicePrepared and SleevePositioned and ThermalRecipeQualified and InspectionQualified and ClampOpen and HeatReady and not HeatBusy and not HeatDone and HeatHeadParked and not HeaterEnergized and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and PartTempC <= 45.0",
+            "goto": 10,
+            "set": {
+              "Clamped": "False",
+              "HeatStarted": "False",
+              "ThermalQualified": "False",
+              "HeadReturned": "False",
+              "Cooled": "False",
+              "InspectStarted": "False",
+              "AppearanceQualified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹持接续点两侧导线，保持套管热缩和胶流区域不受遮挡",
+        "transitions": [
+          {
+            "if": "ClampClosed and not ClampOpen",
+            "goto": 20,
+            "set": {
+              "Clamped": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "先建立热风流量和有效抽排，再允许加热",
+        "transitions": [
+          {
+            "if": "AirflowOK and ExtractionOK",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "请求本件已验证热风轨迹，热量均匀分配并避免封住空气",
+        "transitions": [
+          {
+            "if": "HeatBusy",
+            "goto": 40,
+            "set": {
+              "HeatStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "监督独立热风/运动单元，等待本件完整温度及有效保持记录",
+        "transitions": [
+          {
+            "if": "HeatDone and not HeatBusy and HeatProfileAccepted and MinSoakTempC >= 120.0 and PeakPartTempC <= 160.0 and SoakMs >= 2000",
+            "goto": 45,
+            "set": {
+              "ThermalQualified": "True"
+            }
+          },
+          {
+            "if": "HeatDone and not HeatBusy",
+            "goto": 45,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "撤销加热许可，清除记录并请求热风头停回防护停车区",
+        "transitions": [
+          {
+            "if": "HeatReady and not HeatBusy and not HeatDone",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "独立确认加热已断能且热风头停放到防护位置",
+        "transitions": [
+          {
+            "if": "HeatHeadParked and not HeaterEnergized",
+            "goto": 60,
+            "set": {
+              "HeadReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "保持工件至少冷却500ms，且实测达到可处理温度后才转检查",
+        "transitions": [
+          {
+            "if": "PartTempC <= 45.0 and ElapsedMs >= 500 and RejectLatched",
+            "goto": 70,
+            "set": {
+              "Cooled": "True"
+            }
+          },
+          {
+            "if": "PartTempC <= 45.0 and ElapsedMs >= 500 and ThermalQualified and not RejectLatched",
+            "goto": 65,
+            "set": {
+              "Cooled": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "请求冷却后本件全周外观及两端搭接量检查",
+        "transitions": [
+          {
+            "if": "InspectBusy",
+            "goto": 66,
+            "set": {
+              "InspectStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "66": {
+        "name": "判定恢复贴合、无可见热损伤、两端胶流及覆盖量",
+        "transitions": [
+          {
+            "if": "InspectDone and not InspectBusy and FullyRecovered and AdhesiveLeftSeen and AdhesiveRightSeen and NoVisibleDamage and LeftOverlapMm >= 8.0 and RightOverlapMm >= 8.0",
+            "goto": 67,
+            "set": {
+              "AppearanceQualified": "True"
+            }
+          },
+          {
+            "if": "InspectDone and not InspectBusy",
+            "goto": 67,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "166"
+            }
+          }
+        ]
+      },
+      "67": {
+        "name": "清除本件外观结果并请求测头退出",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone",
+            "goto": 68,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "167"
+            }
+          }
+        ]
+      },
+      "68": {
+        "name": "确认测头物理回零后允许分流",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "168"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "工件温度合格、两类工具均净空后松夹",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and ThermalQualified and AppearanceQualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "热缩过程和指定外观合格，电气/密封强度仍按产品规范另检",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "加热或外观NOK，冷却后隔离，禁止自动再次加热",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,30,40,45,50,60,65,66,67,68)",
+      "ClampOpenCmd": "State == 70 and HeatHeadParked and not HeaterEnergized and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and HeatReady and not HeatBusy and not HeatDone and PartTempC <= 45.0",
+      "BlowerCmd": "State in (20,30,40,45,50,60,65,66,67,68,70,999)",
+      "ExtractionCmd": "State in (20,30,40,45,50,60,65,66,67,68,70,999)",
+      "HeatExecute": "State == 30 and ClampClosed and not ClampOpen and WorkpiecePresent and SplicePrepared and SleevePositioned and ThermalRecipeQualified and HeatHeadParked and not HeaterEnergized and AirflowOK and ExtractionOK and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+      "HeatPermit": "State in (30,40) and ClampClosed and not ClampOpen and WorkpiecePresent and SplicePrepared and SleevePositioned and ThermalRecipeQualified and AirflowOK and ExtractionOK and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+      "HeatAck": "State == 45",
+      "HeatAbort": "State == 999",
+      "HeatRequest": "24",
+      "CoolingCmd": "State in (60,65,66,67,68,70) and HeatHeadParked and not HeaterEnergized",
+      "InspectExecute": "State == 65 and ClampClosed and not ClampOpen and WorkpiecePresent and SplicePrepared and SleevePositioned and ThermalRecipeQualified and HeatHeadParked and not HeaterEnergized and HeatReady and not HeatBusy and not HeatDone and PartTempC <= 45.0 and InspectionQualified and InspectHeadHome",
+      "InspectAck": "State == 67",
+      "InspectAbort": "State == 999",
+      "InspectRequest": "25",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and HeatStarted)"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort heat, retain assembly and request ventilation"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (PartTempC == PartTempC and PartTempC <= 3.4028234663852886e38 and PartTempC >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PartTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MinSoakTempC == MinSoakTempC and MinSoakTempC <= 3.4028234663852886e38 and MinSoakTempC >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "MinSoakTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakPartTempC == PeakPartTempC and PeakPartTempC <= 3.4028234663852886e38 and PeakPartTempC >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "PeakPartTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LeftOverlapMm == LeftOverlapMm and LeftOverlapMm <= 3.4028234663852886e38 and LeftOverlapMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "LeftOverlapMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RightOverlapMm == RightOverlapMm and RightOverlapMm <= 3.4028234663852886e38 and RightOverlapMm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "RightOverlapMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or HeatAlarm or InspectAlarm",
+        "code": 5,
+        "meaning": "air or process controller alarm"
+      },
+      {
+        "if": "ClampOpen and ClampClosed",
+        "code": 6,
+        "meaning": "contradictory clamp feedback"
+      },
+      {
+        "if": "State in (10, 20, 30, 40, 45, 50, 60, 65, 66, 67, 68, 70) and (not WorkpiecePresent or not SplicePrepared or not SleevePositioned or not ThermalRecipeQualified or not InspectionQualified)",
+        "code": 7,
+        "meaning": "splice retention, sleeve placement or qualification lost"
+      },
+      {
+        "if": "State in (20,30,40,45,50,60,65,66,67,68) and not ClampClosed",
+        "code": 8,
+        "meaning": "heated assembly retention lost"
+      },
+      {
+        "if": "State in (30,40,45,50) and (not AirflowOK or not ExtractionOK)",
+        "code": 9,
+        "meaning": "hot-air transport or extraction lost"
+      },
+      {
+        "if": "HeaterEnergized and State not in (30,40,45,50,999)",
+        "code": 10,
+        "meaning": "heater energized outside the controlled heating/shutdown phase"
+      },
+      {
+        "if": "not HeatHeadParked and State not in (30,40,45,50,999)",
+        "code": 11,
+        "meaning": "heat head not parked clear"
+      },
+      {
+        "if": "HeatBusy and HeatDone",
+        "code": 12,
+        "meaning": "contradictory heat transaction"
+      },
+      {
+        "if": "HeatBusy and State not in (30,40,45)",
+        "code": 13,
+        "meaning": "unrequested heating cycle"
+      },
+      {
+        "if": "HeatDone and State not in (40,45)",
+        "code": 14,
+        "meaning": "stale thermal result"
+      },
+      {
+        "if": "State == 40 and not HeatBusy and not HeatDone",
+        "code": 15,
+        "meaning": "thermal cycle vanished"
+      },
+      {
+        "if": "State in (40,45) and HeatDone and (HeatRecipe != 24 or not HeatRecordComplete)",
+        "code": 16,
+        "meaning": "wrong recipe or incomplete temperature/time coverage"
+      },
+      {
+        "if": "State not in (30,40,45,999) and not (HeatReady and not HeatBusy and not HeatDone)",
+        "code": 17,
+        "meaning": "uncleared thermal controller"
+      },
+      {
+        "if": "InspectBusy and InspectDone",
+        "code": 18,
+        "meaning": "contradictory inspection transaction"
+      },
+      {
+        "if": "InspectBusy and State not in (65,66,67)",
+        "code": 19,
+        "meaning": "unrequested inspection"
+      },
+      {
+        "if": "InspectDone and State not in (66,67)",
+        "code": 20,
+        "meaning": "stale inspection result"
+      },
+      {
+        "if": "State == 66 and not InspectBusy and not InspectDone",
+        "code": 21,
+        "meaning": "inspection cycle vanished"
+      },
+      {
+        "if": "State in (66,67) and InspectDone and (InspectRecipe != 25 or not CoverageComplete)",
+        "code": 22,
+        "meaning": "wrong inspection recipe or incomplete views"
+      },
+      {
+        "if": "State not in (65,66,67,68,999) and not (InspectReady and not InspectBusy and not InspectDone and InspectHeadHome)",
+        "code": 23,
+        "meaning": "inspection head not clear for heating or release"
+      },
+      {
+        "if": "State in (65,66,67,68,70,90,91) and not (PartTempC <= 45.0)",
+        "code": 24,
+        "meaning": "part not at qualified handling temperature"
+      },
+      {
+        "if": "State in (65,66,67,68) and not CoolingFlowOK",
+        "code": 25,
+        "meaning": "cooling support lost during inspection"
+      },
+      {
+        "if": "PartTempC < -20.0 or PartTempC > 180.0 or MinSoakTempC < -20.0 or PeakPartTempC > 180.0 or MinSoakTempC > PeakPartTempC or SoakMs < 0 or SoakMs > 10000",
+        "code": 26,
+        "meaning": "invalid thermal record or hard part-temperature limit"
+      },
+      {
+        "if": "LeftOverlapMm < 0.0 or RightOverlapMm < 0.0 or LeftOverlapMm > 100.0 or RightOverlapMm > 100.0",
+        "code": 27,
+        "meaning": "invalid coverage measurements"
+      }
+    ],
+    "initial_latches": {
+      "Clamped": false,
+      "HeatStarted": false,
+      "ThermalQualified": false,
+      "HeadReturned": false,
+      "Cooled": false,
+      "InspectStarted": false,
+      "AppearanceQualified": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and not HeatAlarm and not InspectAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and HeatReady and not HeatBusy and not HeatDone and HeatHeadParked and not HeaterEnergized and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and PartTempC <= 45.0) and (PartTempC == PartTempC and PartTempC <= 3.4028234663852886e38 and PartTempC >= -3.4028234663852886e38) and (MinSoakTempC == MinSoakTempC and MinSoakTempC <= 3.4028234663852886e38 and MinSoakTempC >= -3.4028234663852886e38) and (PeakPartTempC == PeakPartTempC and PeakPartTempC <= 3.4028234663852886e38 and PeakPartTempC >= -3.4028234663852886e38) and (LeftOverlapMm == LeftOverlapMm and LeftOverlapMm <= 3.4028234663852886e38 and LeftOverlapMm >= -3.4028234663852886e38) and (RightOverlapMm == RightOverlapMm and RightOverlapMm <= 3.4028234663852886e38 and RightOverlapMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (20,30,40,45,50,60,65,66,67,68,70,90,91) or Clamped",
+      "State not in (40,45,50,60,65,66,67,68,70,90,91) or HeatStarted",
+      "State not in (45,50,60,65,66,67,68,70,90,91) or ThermalQualified or RejectLatched",
+      "State not in (60,65,66,67,68,70,90,91) or HeadReturned",
+      "State not in (65,66,67,68) or (ThermalQualified and Cooled)",
+      "State not in (66,67,68) or InspectStarted",
+      "State not in (67,68) or AppearanceQualified or RejectLatched",
+      "State not in (70,90,91) or Cooled",
+      "State != 70 or RejectLatched or (InspectStarted and AppearanceQualified)",
+      "State != 90 or (ThermalQualified and InspectStarted and AppearanceQualified and not RejectLatched)",
+      "State != 91 or RejectLatched"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (HeatExecute and InspectExecute)",
+      "not (HeatPermit and CoolingCmd)",
+      "not HeatPermit or (Clamped and ClampClosed and not ClampOpen and WorkpiecePresent and SplicePrepared and SleevePositioned and ThermalRecipeQualified and AirflowOK and ExtractionOK)",
+      "not InspectExecute or (HeatStarted and ThermalQualified and HeadReturned and Cooled and HeatHeadParked and not HeaterEnergized and PartTempC <= 45.0)",
+      "not ClampOpenCmd or (HeadReturned and Cooled and HeatHeadParked and not HeaterEnergized and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and PartTempC <= 45.0)",
+      "not QualityOK or (HeatStarted and ThermalQualified and HeadReturned and Cooled and InspectStarted and AppearanceQualified and not RejectLatched)",
+      "not Fault or (HeatAbort and InspectAbort and BlowerCmd and ExtractionCmd and not HeatPermit and not HeatExecute and not InspectExecute and not ClampOpenCmd)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "minimum_soak_temp_c": 120.0,
+      "maximum_accepted_peak_c": 160.0,
+      "minimum_soak_ms": 2000,
+      "maximum_handling_temp_c": 45.0,
+      "minimum_cooling_settle_ms": 500,
+      "minimum_end_overlap_mm": 8.0
+    },
+    "mechanism": "已验收接续点预套匹配带胶热缩管 → 两侧夹持 → 建立热风和抽排 → 独立单元均匀加热并记录温度/有效保持 → 断热并停回防护停车位 → 保持冷却 → 新全周外观及两端搭接量检测 → 测头退出后松夹；热过程NOK也冷却隔离，不自动复热。",
+    "sources": [
+      "https://www.te.com/en/products/heat-shrink-tubing/dual-wall-tubing/resources/atum-heat-shrink-tubing.html",
+      "https://www.te.com/en/products/heat-shrink-tubing/intersection/how-to-select-correct-size-tubing.html",
+      "https://media.distrelec.com/Web/Downloads/_t/ds/TE_487271_2_eng_tds.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.te.com/en/products/heat-shrink-tubing/dual-wall-tubing/resources/atum-heat-shrink-tubing.html",
+      "https://www.te.com/en/products/heat-shrink-tubing/intersection/how-to-select-correct-size-tubing.html",
+      "https://media.distrelec.com/Web/Downloads/_t/ds/TE_487271_2_eng_tds.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Adhesive-lined heat-shrink tubing can recover around a prepared substrate using hot air; sizing must account for radial and longitudinal recovery",
+      "Even heat application must avoid trapped air and overheating; recovery, damage and adhesive emergence at the ends are relevant installation observations"
+    ],
+    "engineering_additions": [
+      "An accepted wire splice is cleaned and free of sharp edges; the application-qualified sleeve and initial position provide the required final coverage after shrinkage",
+      "A dedicated heater/motion unit owns calibrated heat distribution and complete temperature/time sampling. PLC requests one full recipe and supervises retention, airflow, extraction and fresh records; it does not interpolate a heat-gun path",
+      "120C minimum effective soak for 2s, 160C accepted peak, 45C handling limit, at least 500ms cooling and 8mm overlap at each end are illustrative application-validated requirements, not universal TE settings",
+      "HeatHeadParked identifies a guarded exhaust parking zone for a still-hot nozzle. Heater power removal, independent thermal cutout, airflow interlock and fault-safe retention belong to the engineered machine safety system",
+      "Separate ambient cooling preserves workpiece retention until temperature is acceptable; elapsed time alone cannot authorize release. A qualified temperature measurement accounts for emissivity and hidden hot spots",
+      "The inspection controller covers the entire required sleeve region, actual end overlaps and visible liner emergence; apparent glue at the ends does not certify internal adhesive wetting, electrical insulation, pull strength or leak tightness",
+      "Thermal NOK still parks and cools before segregation, bypassing appearance inspection; appearance NOK also releases only after tool clearance. No automatic reheating or reuse of a previous part record",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

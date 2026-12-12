@@ -1,0 +1,509 @@
+{
+  "id": "aluminium_ceramic_foam_filter_campaign-824b065d8398",
+  "title": "铝液陶瓷泡沫在线过滤、压头监测及隔离热态排空",
+  "family": "aluminium_ceramic_foam_filter_campaign",
+  "root_family": "aluminium_ceramic_foam_filter_campaign",
+  "cohort": "main",
+  "domain": "process_manufacturing",
+  "regime": "continuous_operation",
+  "requirements": "铝液陶瓷泡沫在线过滤、压头监测及隔离热态排空（流程工业，连续运行控制）PLC 监督控制功能块 DUT。\n工艺机制：铝液陶瓷泡沫过滤：干燥密封与均匀预热资格→限流建立压头润湿→实测流量/液位稳定→连续过滤→停料并核对实际隔离→热态等待干燥接收容器与独立许可→两腔排空→空箱关口确认。压头增大、堵塞、旁路开启或测量失效均撤料和撤下游许可；热管理仅向独立系统请求，不以过滤替代质量检验。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "FilterInstalled": "BOOL",
+    "FilterSeated": "BOOL",
+    "BoxDryQualified": "BOOL",
+    "PreheatQualified": "BOOL",
+    "AlloyMatched": "BOOL",
+    "RecipeQualified": "BOOL",
+    "MeasurementsValid": "BOOL",
+    "ContainmentReady": "BOOL",
+    "BypassOpen": "BOOL",
+    "EquipmentAlarm": "BOOL",
+    "FeedClosed": "BOOL",
+    "OutletClosed": "BOOL",
+    "DrainsClosed": "BOOL",
+    "MetalPresent": "BOOL",
+    "NoMetalVerified": "BOOL",
+    "EndCampaign": "BOOL",
+    "CasterHold": "BOOL",
+    "DrainPermit": "BOOL",
+    "ReceiverDryQualified": "BOOL",
+    "ReceiverCapacityOK": "BOOL",
+    "ReceiverRouteVerified": "BOOL",
+    "ThermalHoldPermitted": "BOOL",
+    "UpstreamMm": "REAL",
+    "DownstreamMm": "REAL",
+    "ThroughLMin": "REAL",
+    "InletLMin": "REAL",
+    "OutletLMin": "REAL",
+    "MeltTempC": "REAL",
+    "BatchId": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "FeedEnable": "BOOL",
+    "OutletEnable": "BOOL",
+    "FeedCloseRequest": "BOOL",
+    "OutletCloseRequest": "BOOL",
+    "DrainOpenRequest": "BOOL",
+    "ThermalHoldRequest": "BOOL",
+    "DownstreamRunPermit": "BOOL",
+    "CasterHoldRequest": "BOOL",
+    "CampaignComplete": "BOOL",
+    "Quarantine": "BOOL",
+    "FeedSetLMin": "REAL",
+    "OutletSetLMin": "REAL",
+    "RequestedBatchId": "DINT"
+  },
+  "industrial_contract": {
+    "family": "aluminium_ceramic_foam_filter_campaign",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "FilterInstalled": "BOOL",
+      "FilterSeated": "BOOL",
+      "BoxDryQualified": "BOOL",
+      "PreheatQualified": "BOOL",
+      "AlloyMatched": "BOOL",
+      "RecipeQualified": "BOOL",
+      "MeasurementsValid": "BOOL",
+      "ContainmentReady": "BOOL",
+      "BypassOpen": "BOOL",
+      "EquipmentAlarm": "BOOL",
+      "FeedClosed": "BOOL",
+      "OutletClosed": "BOOL",
+      "DrainsClosed": "BOOL",
+      "MetalPresent": "BOOL",
+      "NoMetalVerified": "BOOL",
+      "EndCampaign": "BOOL",
+      "CasterHold": "BOOL",
+      "DrainPermit": "BOOL",
+      "ReceiverDryQualified": "BOOL",
+      "ReceiverCapacityOK": "BOOL",
+      "ReceiverRouteVerified": "BOOL",
+      "ThermalHoldPermitted": "BOOL",
+      "UpstreamMm": "REAL",
+      "DownstreamMm": "REAL",
+      "ThroughLMin": "REAL",
+      "InletLMin": "REAL",
+      "OutletLMin": "REAL",
+      "MeltTempC": "REAL",
+      "BatchId": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "FeedEnable": "BOOL",
+      "OutletEnable": "BOOL",
+      "FeedCloseRequest": "BOOL",
+      "OutletCloseRequest": "BOOL",
+      "DrainOpenRequest": "BOOL",
+      "ThermalHoldRequest": "BOOL",
+      "DownstreamRunPermit": "BOOL",
+      "CasterHoldRequest": "BOOL",
+      "CampaignComplete": "BOOL",
+      "Quarantine": "BOOL",
+      "FeedSetLMin": "REAL",
+      "OutletSetLMin": "REAL",
+      "RequestedBatchId": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "核对炉次、干燥密封滤箱、合格均匀预热记录及实际隔离空箱",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and FilterInstalled and FilterSeated and BoxDryQualified and PreheatQualified and AlloyMatched and RecipeQualified and MeasurementsValid and ContainmentReady and not BypassOpen and not EquipmentAlarm and BatchId > 0 and UpstreamMm <= 2.0 and DownstreamMm <= 2.0 and not MetalPresent and NoMetalVerified and FeedClosed and OutletClosed and InletLMin <= 0.1 and OutletLMin <= 0.1 and DrainsClosed and not EndCampaign and not CasterHold",
+            "goto": 10,
+            "set": {
+              "Started": "True",
+              "Primed": "False",
+              "FlowEstablished": "False",
+              "EndSeen": "False",
+              "IsolatedSeen": "False",
+              "DrainStarted": "False",
+              "Emptied": "False",
+              "ClosedSeen": "False",
+              "SelectedBatch": "BatchId"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "限流进铝建立压头；以实际穿过滤板的流量确认润湿，不以时间推定润湿",
+        "transitions": [
+          {
+            "if": "ThroughLMin >= 5.0 and MetalPresent",
+            "goto": 20,
+            "set": {
+              "Primed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "建立实际出口液位与过滤流量，未稳定前不发下游生产许可",
+        "transitions": [
+          {
+            "if": "ThroughLMin >= 20.0 and ThroughLMin <= 40.0 and InletLMin >= 20.0 and InletLMin <= 40.0 and OutletLMin >= 20.0 and OutletLMin <= 40.0 and not FeedClosed and not OutletClosed and DownstreamMm >= 40.0 and DownstreamMm <= 110.0 and UpstreamMm - DownstreamMm >= 20.0 and UpstreamMm - DownstreamMm <= 100.0",
+            "goto": 30,
+            "set": {
+              "FlowEstablished": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "连续过滤；液位、流量及压头必须持续合格",
+        "transitions": [
+          {
+            "if": "EndCampaign or CasterHold",
+            "goto": 40,
+            "set": {
+              "EndSeen": "True"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "关闭入口与出口并核对实际断流隔离",
+        "transitions": [
+          {
+            "if": "FeedClosed and OutletClosed and InletLMin <= 0.1 and OutletLMin <= 0.1",
+            "goto": 45,
+            "set": {
+              "IsolatedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "保持隔离热态，等待独立排空许可和足量干燥接收容器，不自动旁路或重新送铝",
+        "transitions": [
+          {
+            "if": "DrainPermit and ReceiverDryQualified and ReceiverCapacityOK and ReceiverRouteVerified",
+            "goto": 50,
+            "set": {
+              "DrainStarted": "True"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "经批准的上下游两腔独立排空，等待实际液位和独立无金属确认",
+        "transitions": [
+          {
+            "if": "UpstreamMm <= 2.0 and DownstreamMm <= 2.0 and not MetalPresent and NoMetalVerified",
+            "goto": 60,
+            "set": {
+              "Emptied": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "空箱后关闭排空口并核对实际关闭",
+        "transitions": [
+          {
+            "if": "DrainsClosed and UpstreamMm <= 2.0 and DownstreamMm <= 2.0 and not MetalPresent and NoMetalVerified",
+            "goto": 90,
+            "set": {
+              "ClosedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "过滤作业结束；夹杂物与含氢量质量仍由独立检测决定",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "FeedEnable": "State in (10,20,30) and FilterInstalled and FilterSeated and BoxDryQualified and PreheatQualified and AlloyMatched and RecipeQualified and MeasurementsValid and ContainmentReady and not BypassOpen and not EquipmentAlarm and BatchId > 0 and DrainsClosed and not EndCampaign and not CasterHold",
+      "OutletEnable": "State in (20,30) and FilterInstalled and FilterSeated and BoxDryQualified and PreheatQualified and AlloyMatched and RecipeQualified and MeasurementsValid and ContainmentReady and not BypassOpen and not EquipmentAlarm and BatchId > 0 and DrainsClosed and not EndCampaign and not CasterHold",
+      "FeedCloseRequest": "not (State in (10,20,30) and FilterInstalled and FilterSeated and BoxDryQualified and PreheatQualified and AlloyMatched and RecipeQualified and MeasurementsValid and ContainmentReady and not BypassOpen and not EquipmentAlarm and BatchId > 0 and DrainsClosed and not EndCampaign and not CasterHold)",
+      "OutletCloseRequest": "not (State in (20,30) and FilterInstalled and FilterSeated and BoxDryQualified and PreheatQualified and AlloyMatched and RecipeQualified and MeasurementsValid and ContainmentReady and not BypassOpen and not EquipmentAlarm and BatchId > 0 and DrainsClosed and not EndCampaign and not CasterHold)",
+      "DrainOpenRequest": "State == 50 and FeedClosed and OutletClosed and InletLMin <= 0.1 and OutletLMin <= 0.1 and DrainPermit and ReceiverDryQualified and ReceiverCapacityOK and ReceiverRouteVerified",
+      "FeedSetLMin": "30.0 if State in (10,20,30) and FilterInstalled and FilterSeated and BoxDryQualified and PreheatQualified and AlloyMatched and RecipeQualified and MeasurementsValid and ContainmentReady and not BypassOpen and not EquipmentAlarm and BatchId > 0 and DrainsClosed and not EndCampaign and not CasterHold else 0.0",
+      "OutletSetLMin": "30.0 if State in (20,30) and FilterInstalled and FilterSeated and BoxDryQualified and PreheatQualified and AlloyMatched and RecipeQualified and MeasurementsValid and ContainmentReady and not BypassOpen and not EquipmentAlarm and BatchId > 0 and DrainsClosed and not EndCampaign and not CasterHold else 0.0",
+      "RequestedBatchId": "SelectedBatch",
+      "DownstreamRunPermit": "State == 30 and FilterInstalled and FilterSeated and BoxDryQualified and PreheatQualified and AlloyMatched and RecipeQualified and MeasurementsValid and ContainmentReady and not BypassOpen and not EquipmentAlarm and BatchId > 0 and ThroughLMin >= 20.0 and ThroughLMin <= 40.0 and InletLMin >= 20.0 and InletLMin <= 40.0 and OutletLMin >= 20.0 and OutletLMin <= 40.0 and not FeedClosed and not OutletClosed and DownstreamMm >= 40.0 and DownstreamMm <= 110.0 and UpstreamMm - DownstreamMm >= 20.0 and UpstreamMm - DownstreamMm <= 100.0 and MeltTempC >= 700.0 and MeltTempC <= 740.0 and not EndCampaign and not CasterHold",
+      "CasterHoldRequest": "State != 30 or not (FilterInstalled and FilterSeated and BoxDryQualified and PreheatQualified and AlloyMatched and RecipeQualified and MeasurementsValid and ContainmentReady and not BypassOpen and not EquipmentAlarm and BatchId > 0) or not (ThroughLMin >= 20.0 and ThroughLMin <= 40.0 and InletLMin >= 20.0 and InletLMin <= 40.0 and OutletLMin >= 20.0 and OutletLMin <= 40.0 and not FeedClosed and not OutletClosed and DownstreamMm >= 40.0 and DownstreamMm <= 110.0 and UpstreamMm - DownstreamMm >= 20.0 and UpstreamMm - DownstreamMm <= 100.0) or not (MeltTempC >= 700.0 and MeltTempC <= 740.0) or EndCampaign or CasterHold",
+      "ThermalHoldRequest": "MetalPresent and ThermalHoldPermitted and ContainmentReady",
+      "CampaignComplete": "State == 90",
+      "Quarantine": "State == 999 and Started"
+    },
+    "initial_latches": {
+      "Started": false,
+      "Primed": false,
+      "FlowEstablished": false,
+      "EndSeen": false,
+      "IsolatedSeen": false,
+      "DrainStarted": false,
+      "Emptied": false,
+      "ClosedSeen": false,
+      "SelectedBatch": 0
+    },
+    "proof_invariants": [
+      "State not in (10, 20, 30, 40, 45, 50, 60, 90) or (Started and SelectedBatch > 0)",
+      "State not in (20,30,40,45,50,60,90) or Primed",
+      "State not in (30,40,45,50,60,90) or FlowEstablished",
+      "State not in (40,45,50,60,90) or EndSeen",
+      "State not in (45,50,60,90) or IsolatedSeen",
+      "State not in (50,60,90) or DrainStarted",
+      "State not in (60,90) or Emptied",
+      "State != 90 or ClosedSeen"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent plant protection lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90)",
+        "code": 2,
+        "meaning": "abnormal campaign stop"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90)",
+        "code": 3,
+        "meaning": "automatic supervision lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan interval"
+      },
+      {
+        "if": "not (UpstreamMm == UpstreamMm and UpstreamMm <= 3.4028234663852886e38 and UpstreamMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "UpstreamMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (DownstreamMm == DownstreamMm and DownstreamMm <= 3.4028234663852886e38 and DownstreamMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "DownstreamMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ThroughLMin == ThroughLMin and ThroughLMin <= 3.4028234663852886e38 and ThroughLMin >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "ThroughLMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (InletLMin == InletLMin and InletLMin <= 3.4028234663852886e38 and InletLMin >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "InletLMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (OutletLMin == OutletLMin and OutletLMin <= 3.4028234663852886e38 and OutletLMin >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "OutletLMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MeltTempC == MeltTempC and MeltTempC <= 3.4028234663852886e38 and MeltTempC >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "MeltTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "EquipmentAlarm or BypassOpen",
+        "code": 5,
+        "meaning": "equipment fault or forbidden bypass"
+      },
+      {
+        "if": "State in (10, 20, 30, 40, 45, 50, 60) and (not (FilterInstalled and FilterSeated and BoxDryQualified and PreheatQualified and AlloyMatched and RecipeQualified and MeasurementsValid and ContainmentReady and not BypassOpen and not EquipmentAlarm and BatchId > 0) or BatchId != SelectedBatch)",
+        "code": 6,
+        "meaning": "process qualification or campaign identity lost"
+      },
+      {
+        "if": "State in (10,20) and (EndCampaign or CasterHold)",
+        "code": 7,
+        "meaning": "startup interrupted before establishing filtration"
+      },
+      {
+        "if": "State in (10,20,30,40,45) and not DrainsClosed",
+        "code": 8,
+        "meaning": "unexpected open drain during production or hold"
+      },
+      {
+        "if": "State in (45,50,60) and not (FeedClosed and OutletClosed and InletLMin <= 0.1 and OutletLMin <= 0.1)",
+        "code": 9,
+        "meaning": "actual feed or outlet isolation lost"
+      },
+      {
+        "if": "State == 50 and not (DrainPermit and ReceiverDryQualified and ReceiverCapacityOK and ReceiverRouteVerified)",
+        "code": 10,
+        "meaning": "draining authorization or receiver condition lost"
+      },
+      {
+        "if": "MetalPresent and not (MeltTempC >= 700.0 and MeltTempC <= 740.0)",
+        "code": 11,
+        "meaning": "molten metal outside qualified thermal window"
+      },
+      {
+        "if": "State == 30 and not EndCampaign and not CasterHold and not (ThroughLMin >= 20.0 and ThroughLMin <= 40.0 and InletLMin >= 20.0 and InletLMin <= 40.0 and OutletLMin >= 20.0 and OutletLMin <= 40.0 and not FeedClosed and not OutletClosed and DownstreamMm >= 40.0 and DownstreamMm <= 110.0 and UpstreamMm - DownstreamMm >= 20.0 and UpstreamMm - DownstreamMm <= 100.0)",
+        "code": 12,
+        "meaning": "filter head or actual flow no longer in operating window"
+      },
+      {
+        "if": "UpstreamMm > 220.0 or DownstreamMm > 180.0 or UpstreamMm - DownstreamMm > 150.0",
+        "code": 13,
+        "meaning": "high level or excessive filter head; no automatic bypass"
+      },
+      {
+        "if": "NoMetalVerified and (MetalPresent or UpstreamMm > 2.0 or DownstreamMm > 2.0)",
+        "code": 14,
+        "meaning": "inconsistent empty verification"
+      },
+      {
+        "if": "UpstreamMm < 0.0 or DownstreamMm < 0.0 or ThroughLMin < 0.0 or InletLMin < 0.0 or OutletLMin < 0.0 or ThroughLMin > 120.0 or InletLMin > 120.0 or OutletLMin > 120.0 or MeltTempC < 0.0 or MeltTempC > 900.0 or BatchId < 0",
+        "code": 15,
+        "meaning": "invalid engineering measurement"
+      }
+    ],
+    "reset_guard": "(SafetyOK and FilterInstalled and FilterSeated and BoxDryQualified and PreheatQualified and AlloyMatched and RecipeQualified and MeasurementsValid and ContainmentReady and not BypassOpen and not EquipmentAlarm and BatchId > 0 and UpstreamMm <= 2.0 and DownstreamMm <= 2.0 and not MetalPresent and NoMetalVerified and FeedClosed and OutletClosed and InletLMin <= 0.1 and OutletLMin <= 0.1 and DrainsClosed and not WorkpiecePresent) and (UpstreamMm == UpstreamMm and UpstreamMm <= 3.4028234663852886e38 and UpstreamMm >= -3.4028234663852886e38) and (DownstreamMm == DownstreamMm and DownstreamMm <= 3.4028234663852886e38 and DownstreamMm >= -3.4028234663852886e38) and (ThroughLMin == ThroughLMin and ThroughLMin <= 3.4028234663852886e38 and ThroughLMin >= -3.4028234663852886e38) and (InletLMin == InletLMin and InletLMin <= 3.4028234663852886e38 and InletLMin >= -3.4028234663852886e38) and (OutletLMin == OutletLMin and OutletLMin <= 3.4028234663852886e38 and OutletLMin >= -3.4028234663852886e38) and (MeltTempC == MeltTempC and MeltTempC <= 3.4028234663852886e38 and MeltTempC >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "invariants": [
+      "not DrainOpenRequest or (DrainStarted and IsolatedSeen and EndSeen and FeedClosed and OutletClosed and InletLMin <= 0.1 and OutletLMin <= 0.1 and DrainPermit and ReceiverDryQualified and ReceiverCapacityOK and ReceiverRouteVerified)",
+      "not (FeedEnable and DrainOpenRequest)",
+      "not (FeedEnable and FeedCloseRequest)",
+      "not (OutletEnable and OutletCloseRequest)",
+      "not DownstreamRunPermit or (Primed and FlowEstablished and Started and ThroughLMin >= 20.0 and ThroughLMin <= 40.0 and InletLMin >= 20.0 and InletLMin <= 40.0 and OutletLMin >= 20.0 and OutletLMin <= 40.0 and not FeedClosed and not OutletClosed and DownstreamMm >= 40.0 and DownstreamMm <= 110.0 and UpstreamMm - DownstreamMm >= 20.0 and UpstreamMm - DownstreamMm <= 100.0 and MeltTempC >= 700.0 and MeltTempC <= 740.0)",
+      "not DownstreamRunPermit or not CasterHoldRequest",
+      "not Fault or (FeedCloseRequest and OutletCloseRequest and not FeedEnable and not OutletEnable and not DrainOpenRequest and not DownstreamRunPermit)",
+      "not ThermalHoldRequest or (MetalPresent and ThermalHoldPermitted and ContainmentReady)",
+      "not CampaignComplete or (Primed and FlowEstablished and EndSeen and IsolatedSeen and DrainStarted and Emptied and ClosedSeen)",
+      "FeedSetLMin >= 0.0 and FeedSetLMin <= 30.0 and OutletSetLMin >= 0.0 and OutletSetLMin <= 30.0"
+    ],
+    "temporal_profile": {
+      "kind": "continuous-process-v1",
+      "sustained_states": {
+        "30": "Continuous filtration without a forced end of campaign",
+        "45": "Isolated hot hold awaiting independent drainage authorization"
+      },
+      "termination_scope": "Priming, stabilization, isolation and authorized drainage have deadlines. Production and isolated hot hold may persist indefinitely; operator end and drainage authorization are not assumed eventual."
+    },
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 60000,
+      "feed_l_min": 30.0,
+      "melt_temp_c": [
+        700.0,
+        740.0
+      ],
+      "priming_head_mm": 100.0,
+      "max_filter_head_mm": 150.0
+    },
+    "sources": [
+      "https://www.pyrotek.com/assets/Marketing-Documents/565-SIVEX-Applications-Guidelines-E4.pdf",
+      "https://www.pyrotek.com/products/casthouse/show/ProductLine/filter-box-systems"
+    ],
+    "mechanism": "铝液陶瓷泡沫过滤：干燥密封与均匀预热资格→限流建立压头润湿→实测流量/液位稳定→连续过滤→停料并核对实际隔离→热态等待干燥接收容器与独立许可→两腔排空→空箱关口确认。压头增大、堵塞、旁路开启或测量失效均撤料和撤下游许可；热管理仅向独立系统请求，不以过滤替代质量检验。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.pyrotek.com/assets/Marketing-Documents/565-SIVEX-Applications-Guidelines-E4.pdf",
+      "https://www.pyrotek.com/products/casthouse/show/ProductLine/filter-box-systems"
+    ],
+    "source_supported_mechanism": [
+      "Pyrotek specifies uniform preheating of filter and bowl and complete wetting by metallostatic priming head. Required head depends on alloy, temperature, preheating and filter grade. Filter boxes include inlet/outlet sections and may use PLC-operated dams."
+    ],
+    "engineering_additions": [
+      "Supervisory PLC example, not an inclusion capture or thermal stability proof. Actual product quality requires independent measurements. PreheatQualified represents a separately validated dry-out and uniform-temperature record, not a fixed assumed universal preheat temperature.",
+      "Illustrative engineering assumptions:0.1m2 per chamber,100mm priming head,0.5L/min/mm clean-filter conductance,30L/min inlet and maximum outlet draw,700–740C melt window. These are not Pyrotek operating recommendations or production recipes.",
+      "The plant conserves both chamber volumes using actual feed, filter transfer, outlet draw and separate authorized drains. The outlet level loop and thermal controller are independent equipment interfaces, not implemented PID loops in this ST supervisor. Simulated thermal control holds720C except explicit failures; the physical heat balance is outside this case.",
+      "Fault closes feed/outlet requests, prohibits automatic bypass and automatic drainage, and withdraws downstream production permission. Actual valves may fail; quarantine and independent containment remain required. ThermalHoldRequest is only sent with external permission and containment, not proof of heater availability or physical temperature maintenance.",
+      "Authorized drainage requires isolated feed/outlet plus dry receiver, capacity and verified route; both chambers have separate engineered drains. Draining equipment and hot-metal hazards require plant-specific qualification. No water cooling or manual clearing is commanded.",
+      "Tests end normal campaigns after5s of stable filtration only to exercise shutdown; steady operation has no forced finite duration. Isolated hot hold has no assumed eventual drain authorization. GoodCount reports supervisory campaign completion, not filter efficiency or product quality.",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

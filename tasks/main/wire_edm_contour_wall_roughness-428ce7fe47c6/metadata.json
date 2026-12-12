@@ -1,0 +1,40 @@
+{
+  "id": "wire_edm_contour_wall_roughness-428ce7fe47c6",
+  "title": "线切割开口轮廓及独立侧壁粗糙度检测与隔离",
+  "family": "wire_edm_contour_wall_roughness",
+  "root_family": "submerged_wire_edm_retained_core",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 777,
+    "function_blocks": 2,
+    "declared_states": 28,
+    "declared_transitions": 59,
+    "sustained_states": 0,
+    "retained_process_latches": 28,
+    "input_scalars": 96,
+    "real_inputs": 15,
+    "output_scalars": 35,
+    "global_fault_guards": 51
+  },
+  "verification_counts": {
+    "functional_scenarios": 189,
+    "functional_scans": 70756,
+    "lean_trace_theorems": 78,
+    "lean_safety_theorems": 38,
+    "lean_projection_theorems": 69,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 35
+  },
+  "sha256": {
+    "contract.json": "01dfc3e754c8bbba43855dac655603938741daeab3653881ec329d25078574b8",
+    "reference.st": "0620997252865d47467fcd0131c3edbddeee2fcf107401d1f1564b1c0f9a4ed8",
+    "vectors.txt.gz": "ea54700b24f3a4491db4fda767cf3829d86b0a9fe19042725ea93ea1a6aea327",
+    "model.smv": "9a520186f6e263c65bb357806af4cf33eceada55e305f1d78ec9dcd6867ff3e8"
+  }
+}

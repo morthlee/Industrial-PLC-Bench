@@ -1,0 +1,40 @@
+{
+  "id": "through_hole_reaming_gauge_sections_purge-bd292cff5aa8",
+  "title": "通孔铰削后受控清屑及双截面量规检测",
+  "family": "through_hole_reaming_gauge_sections_purge",
+  "root_family": "through_hole_reaming",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 440,
+    "function_blocks": 2,
+    "declared_states": 19,
+    "declared_transitions": 39,
+    "sustained_states": 0,
+    "retained_process_latches": 7,
+    "input_scalars": 43,
+    "real_inputs": 8,
+    "output_scalars": 23,
+    "global_fault_guards": 45
+  },
+  "verification_counts": {
+    "functional_scenarios": 81,
+    "functional_scans": 5175,
+    "lean_trace_theorems": 45,
+    "lean_safety_theorems": 35,
+    "lean_projection_theorems": 36,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 32
+  },
+  "sha256": {
+    "contract.json": "983b07a8535ec336a0e8b50a0aa477807d6e669514e5093dcebe2e81532f2861",
+    "reference.st": "b6b32ea15b2dca642bcb23f93155f00434b30cee4c31fb698d6dc597058306c5",
+    "vectors.txt.gz": "1415c04feccd39b57386c9d51b48188c86c0ff050b520a60f9f0df3c8e6d459f",
+    "model.smv": "1c103f8c92aabaf1605ed433e8499ccfb94afc38307d5ecb2d813e1197d7501f"
+  }
+}

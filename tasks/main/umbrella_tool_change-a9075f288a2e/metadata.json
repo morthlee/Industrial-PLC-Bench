@@ -1,0 +1,44 @@
+{
+  "id": "umbrella_tool_change-a9075f288a2e",
+  "title": "伞形刀库支承交接与自动换刀",
+  "family": "umbrella_tool_change",
+  "root_family": "umbrella_tool_change",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "contract40_pool",
+    "core_21"
+  ],
+  "metrics": {
+    "loc_noncomment": 244,
+    "function_blocks": 2,
+    "declared_states": 11,
+    "declared_transitions": 20,
+    "sustained_states": 0,
+    "retained_process_latches": 1,
+    "input_scalars": 23,
+    "real_inputs": 0,
+    "output_scalars": 18,
+    "global_fault_guards": 19
+  },
+  "verification_counts": {
+    "functional_scenarios": 17,
+    "functional_scans": 1153,
+    "lean_trace_theorems": 34,
+    "lean_safety_theorems": 16,
+    "lean_projection_theorems": 25,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 13
+  },
+  "sha256": {
+    "contract.json": "eca269cc2b8e49a1b56cf1c5424f0619f3fdb31b22aee12eb9e7d703fa4c3a16",
+    "reference.st": "04f93d48940b8f848ce65c2fb71db78440682e45987425a3931f1556730e76e8",
+    "vectors.txt.gz": "b1632bed9a12225d7d39c216f49ce464d7e606e0842b3ea14f20556b37807556",
+    "model.smv": "26b05072932cadd3093189b90a2eb27e71a0ffb55fb18d7ed09238d96b86c34b",
+    "public_spec.md": "487ed938df0f3ae547a178f1a575e9280a550bc4e4e54477eafd909cf9b4a92e"
+  }
+}

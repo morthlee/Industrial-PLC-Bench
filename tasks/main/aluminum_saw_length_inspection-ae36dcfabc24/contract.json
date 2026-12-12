@@ -1,0 +1,847 @@
+{
+  "id": "aluminum_saw_length_inspection-ae36dcfabc24",
+  "title": "铝材圆锯切断后移位检测长度并返回分流",
+  "family": "aluminum_saw_length_inspection",
+  "root_family": "aluminum_circular_saw_cutoff",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "铝材圆锯切断后移位检测长度并返回分流（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：预定位铝型材双侧夹持、启动排屑润滑与圆锯、观测切削负载后切透、停锯、两侧夹持滑台分别退让扩大锯缝、保持间隙退锯、锯片净空后复位滑台、停排屑再松夹分流；禁止自动重复切割。 切透且过程合格后继续双侧夹持，锯片退回、滑台复位且排屑停止，再用独立保持式滑台把切断件送至有完整测量净空的检测位；新检测核对长度，清结果且检测头退出后返回卸件位再松夹。切削过程NOK跳过测量，尺寸NOK不自动复切。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "EnclosureClosed": "BOOL",
+    "ToolingQualified": "BOOL",
+    "LengthPositioned": "BOOL",
+    "StockSupported": "BOOL",
+    "PartSupported": "BOOL",
+    "StockClampClosed": "BOOL",
+    "StockClampOpen": "BOOL",
+    "PartClampClosed": "BOOL",
+    "PartClampOpen": "BOOL",
+    "SawHome": "BOOL",
+    "SawAtEnd": "BOOL",
+    "AxisStopped": "BOOL",
+    "BladeAtSpeed": "BOOL",
+    "BladeStopped": "BOOL",
+    "BladeAlarm": "BOOL",
+    "ExtractionReady": "BOOL",
+    "ExtractionFlowOK": "BOOL",
+    "ExtractionStopped": "BOOL",
+    "LubricationOK": "BOOL",
+    "CutThrough": "BOOL",
+    "SawTravelMm": "REAL",
+    "BladeSpeedRpm": "REAL",
+    "CutPowerKW": "REAL",
+    "StockReliefMm": "REAL",
+    "PartReliefMm": "REAL",
+    "GaugeAtCut": "BOOL",
+    "GaugeAtInspect": "BOOL",
+    "GaugeStopped": "BOOL",
+    "InspectReady": "BOOL",
+    "InspectBusy": "BOOL",
+    "InspectDone": "BOOL",
+    "InspectAlarm": "BOOL",
+    "InspectClear": "BOOL",
+    "ReferenceValid": "BOOL",
+    "MeasurementStable": "BOOL",
+    "EndCoverageComplete": "BOOL",
+    "GaugePositionMm": "REAL",
+    "FinishedLengthMm": "REAL",
+    "InspectRecipe": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "StockClampCloseCmd": "BOOL",
+    "PartClampCloseCmd": "BOOL",
+    "StockClampOpenCmd": "BOOL",
+    "PartClampOpenCmd": "BOOL",
+    "BladeRun": "BOOL",
+    "ExtractionCmd": "BOOL",
+    "LubricationCmd": "BOOL",
+    "SawCutCmd": "BOOL",
+    "SawReturnCmd": "BOOL",
+    "StockRelieveCmd": "BOOL",
+    "PartRelieveCmd": "BOOL",
+    "RestoreKerfCmd": "BOOL",
+    "AbortCmd": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "GaugeAdvanceCmd": "BOOL",
+    "GaugeReturnCmd": "BOOL",
+    "InspectExecute": "BOOL",
+    "InspectAck": "BOOL",
+    "InspectAbort": "BOOL",
+    "InspectRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "aluminum_saw_length_inspection",
+    "recipe": {
+      "transition_timeout_ms": 15000,
+      "scan_ms": 50,
+      "cut_end_mm": 40.0,
+      "load_window_mm": [
+        10.0,
+        20.0
+      ],
+      "cut_power_kw": [
+        0.3,
+        1.2
+      ],
+      "minimum_each_side_relief_mm": 0.5,
+      "speed_rpm": [
+        1800.0,
+        2200.0
+      ],
+      "inspection_travel_mm": 25.0,
+      "finished_length_mm": [
+        99.8,
+        100.2
+      ],
+      "inspection_recipe": 21
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "EnclosureClosed": "BOOL",
+      "ToolingQualified": "BOOL",
+      "LengthPositioned": "BOOL",
+      "StockSupported": "BOOL",
+      "PartSupported": "BOOL",
+      "StockClampClosed": "BOOL",
+      "StockClampOpen": "BOOL",
+      "PartClampClosed": "BOOL",
+      "PartClampOpen": "BOOL",
+      "SawHome": "BOOL",
+      "SawAtEnd": "BOOL",
+      "AxisStopped": "BOOL",
+      "BladeAtSpeed": "BOOL",
+      "BladeStopped": "BOOL",
+      "BladeAlarm": "BOOL",
+      "ExtractionReady": "BOOL",
+      "ExtractionFlowOK": "BOOL",
+      "ExtractionStopped": "BOOL",
+      "LubricationOK": "BOOL",
+      "CutThrough": "BOOL",
+      "SawTravelMm": "REAL",
+      "BladeSpeedRpm": "REAL",
+      "CutPowerKW": "REAL",
+      "StockReliefMm": "REAL",
+      "PartReliefMm": "REAL",
+      "GaugeAtCut": "BOOL",
+      "GaugeAtInspect": "BOOL",
+      "GaugeStopped": "BOOL",
+      "InspectReady": "BOOL",
+      "InspectBusy": "BOOL",
+      "InspectDone": "BOOL",
+      "InspectAlarm": "BOOL",
+      "InspectClear": "BOOL",
+      "ReferenceValid": "BOOL",
+      "MeasurementStable": "BOOL",
+      "EndCoverageComplete": "BOOL",
+      "GaugePositionMm": "REAL",
+      "FinishedLengthMm": "REAL",
+      "InspectRecipe": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "StockClampCloseCmd": "BOOL",
+      "PartClampCloseCmd": "BOOL",
+      "StockClampOpenCmd": "BOOL",
+      "PartClampOpenCmd": "BOOL",
+      "BladeRun": "BOOL",
+      "ExtractionCmd": "BOOL",
+      "LubricationCmd": "BOOL",
+      "SawCutCmd": "BOOL",
+      "SawReturnCmd": "BOOL",
+      "StockRelieveCmd": "BOOL",
+      "PartRelieveCmd": "BOOL",
+      "RestoreKerfCmd": "BOOL",
+      "AbortCmd": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "GaugeAdvanceCmd": "BOOL",
+      "GaugeReturnCmd": "BOOL",
+      "InspectExecute": "BOOL",
+      "InspectAck": "BOOL",
+      "InspectAbort": "BOOL",
+      "InspectRequest": "DINT"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "StockClampCloseCmd": "(State in (10,20,30,40,50,60,70,80)) or State in (200,201,202,203,204)",
+      "PartClampCloseCmd": "(State in (10,20,30,40,50,60,70,80)) or State in (200,201,202,203,204)",
+      "StockClampOpenCmd": "State == 85 and SawHome and not SawAtEnd and SawTravelMm <= 0.05 and AxisStopped and StockReliefMm <= 0.05 and PartReliefMm <= 0.05 and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0 and ExtractionStopped and StockSupported and PartSupported and InspectReady and not InspectBusy and not InspectDone and InspectClear and GaugeAtCut and not GaugeAtInspect and GaugeStopped and GaugePositionMm <= 0.05",
+      "PartClampOpenCmd": "State == 85 and SawHome and not SawAtEnd and SawTravelMm <= 0.05 and AxisStopped and StockReliefMm <= 0.05 and PartReliefMm <= 0.05 and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0 and ExtractionStopped and StockSupported and PartSupported and InspectReady and not InspectBusy and not InspectDone and InspectClear and GaugeAtCut and not GaugeAtInspect and GaugeStopped and GaugePositionMm <= 0.05",
+      "BladeRun": "State in (20,30) and StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and WorkpiecePresent and StockSupported and PartSupported and EnclosureClosed and StockReliefMm <= 0.05 and PartReliefMm <= 0.05",
+      "ExtractionCmd": "State in (20,30,40,50,60,70)",
+      "LubricationCmd": "State in (20,30)",
+      "SawCutCmd": "State == 30 and StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and WorkpiecePresent and StockSupported and PartSupported and BladeAtSpeed and not BladeStopped and BladeSpeedRpm >= 1800.0 and BladeSpeedRpm <= 2200.0 and ExtractionFlowOK and LubricationOK and StockReliefMm <= 0.05 and PartReliefMm <= 0.05 and SawTravelMm < 40.0",
+      "StockRelieveCmd": "State == 50 and StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and WorkpiecePresent and StockSupported and PartSupported and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0 and SawAtEnd and AxisStopped and Separated",
+      "PartRelieveCmd": "State == 50 and StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and WorkpiecePresent and StockSupported and PartSupported and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0 and SawAtEnd and AxisStopped and Separated",
+      "SawReturnCmd": "State == 60 and StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and WorkpiecePresent and StockSupported and PartSupported and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0 and StockReliefMm >= 0.5 and PartReliefMm >= 0.5 and Separated",
+      "RestoreKerfCmd": "State == 70 and StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and WorkpiecePresent and StockSupported and PartSupported and SawHome and not SawAtEnd and SawTravelMm <= 0.05 and AxisStopped and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0",
+      "AbortCmd": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and (CuttingObserved or Separated))",
+      "GaugeAdvanceCmd": "State == 200 and StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and StockSupported and PartSupported and WorkpiecePresent and SawHome and not SawAtEnd and AxisStopped and SawTravelMm <= 0.05 and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0 and ExtractionStopped and StockReliefMm <= 0.05 and PartReliefMm <= 0.05 and InspectReady and not InspectBusy and not InspectDone and InspectClear and GaugePositionMm < 25.0",
+      "GaugeReturnCmd": "State == 204 and StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and StockSupported and PartSupported and WorkpiecePresent and SawHome and not SawAtEnd and AxisStopped and SawTravelMm <= 0.05 and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0 and ExtractionStopped and StockReliefMm <= 0.05 and PartReliefMm <= 0.05 and InspectReady and not InspectBusy and not InspectDone and InspectClear and GaugePositionMm > 0.05",
+      "InspectExecute": "State == 201 and StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and StockSupported and PartSupported and WorkpiecePresent and SawHome and not SawAtEnd and AxisStopped and SawTravelMm <= 0.05 and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0 and ExtractionStopped and StockReliefMm <= 0.05 and PartReliefMm <= 0.05 and GaugeAtInspect and not GaugeAtCut and GaugeStopped and GaugePositionMm >= 24.9 and GaugePositionMm <= 25.1 and MeasurementStable and ReferenceValid and not InspectAlarm",
+      "InspectAck": "State == 203",
+      "InspectAbort": "State == 999",
+      "InspectRequest": "21"
+    },
+    "initial_latches": {
+      "CuttingObserved": false,
+      "Separated": false,
+      "CutQualified": false,
+      "RejectLatched": false,
+      "KerfOpened": false,
+      "Retracted": false,
+      "Inspected": false,
+      "DimensionsQualified": false
+    },
+    "states": {
+      "0": {
+        "name": "原料按本件长度预定位、两侧支承及锯片工装确认",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and LengthPositioned and ToolingQualified and StockSupported and PartSupported and StockClampOpen and PartClampOpen and SawHome and not SawAtEnd and SawTravelMm <= 0.05 and AxisStopped and StockReliefMm <= 0.05 and PartReliefMm <= 0.05 and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0 and ExtractionStopped and not CutThrough and InspectReady and not InspectBusy and not InspectDone and InspectClear and GaugeAtCut and not GaugeAtInspect and GaugeStopped and GaugePositionMm <= 0.05",
+            "goto": 10,
+            "set": {
+              "CuttingObserved": "False",
+              "Separated": "False",
+              "CutQualified": "False",
+              "RejectLatched": "False",
+              "KerfOpened": "False",
+              "Retracted": "False",
+              "Inspected": "False",
+              "DimensionsQualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧原料及切断件两侧",
+        "transitions": [
+          {
+            "if": "StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and WorkpiecePresent and StockSupported and PartSupported",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "启动排屑、润滑及锯片，等待稳定切削条件",
+        "transitions": [
+          {
+            "if": "BladeAtSpeed and not BladeStopped and BladeSpeedRpm >= 1800.0 and BladeSpeedRpm <= 2200.0 and ExtractionFlowOK and LubricationOK",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "切断进给并记录真实切削负载窗口",
+        "transitions": [
+          {
+            "if": "SawAtEnd and SawTravelMm >= 40.0 and AxisStopped and CutThrough and CuttingObserved",
+            "goto": 40,
+            "set": {
+              "Separated": "True",
+              "CutQualified": "True"
+            }
+          },
+          {
+            "if": "SawAtEnd and SawTravelMm >= 40.0 and AxisStopped and CutThrough",
+            "goto": 40,
+            "set": {
+              "Separated": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "SawTravelMm >= 10.0 and SawTravelMm <= 20.0 and CutPowerKW >= 0.3 and CutPowerKW <= 1.2 and not CuttingObserved",
+            "goto": 30,
+            "set": {
+              "CuttingObserved": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 15000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "切透后停锯片，保留两侧夹紧",
+        "transitions": [
+          {
+            "if": "BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "原料和切断件向两侧独立退让，扩大锯缝",
+        "transitions": [
+          {
+            "if": "StockReliefMm >= 0.5 and PartReliefMm >= 0.5",
+            "goto": 60,
+            "set": {
+              "KerfOpened": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "保持两侧让刀间隙退出锯片",
+        "transitions": [
+          {
+            "if": "SawHome and not SawAtEnd and SawTravelMm <= 0.05 and AxisStopped",
+            "goto": 70,
+            "set": {
+              "Retracted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "锯片完全退出后恢复两侧夹持滑台",
+        "transitions": [
+          {
+            "if": "StockReliefMm <= 0.05 and PartReliefMm <= 0.05",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "等待排屑系统停止后转入卸件",
+        "transitions": [
+          {
+            "if": "ExtractionStopped and BladeStopped and BladeSpeedRpm <= 1.0 and RejectLatched",
+            "goto": 85,
+            "set": {}
+          },
+          {
+            "if": "ExtractionStopped and BladeStopped and BladeSpeedRpm <= 1.0 and CutQualified and not RejectLatched",
+            "goto": 200,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "支承有效且全部运动净空后松夹分流",
+        "transitions": [
+          {
+            "if": "StockClampOpen and PartClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "StockClampOpen and PartClampOpen and CutQualified and Retracted and not RejectLatched and DimensionsQualified",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "本件切断过程合格，等待取件与下一件预定位",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "切透但切削负载记录不合格，隔离而不重复切割",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "200": {
+        "name": "保持两侧夹紧，将切断件移到净空检测位并等待测量条件稳定",
+        "transitions": [
+          {
+            "if": "GaugeAtInspect and not GaugeAtCut and GaugeStopped and GaugePositionMm >= 24.9 and GaugePositionMm <= 25.1 and MeasurementStable",
+            "goto": 201,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "201": {
+        "name": "请求本件新长度检测",
+        "transitions": [
+          {
+            "if": "InspectBusy",
+            "goto": 202,
+            "set": {
+              "Inspected": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "301"
+            }
+          }
+        ]
+      },
+      "202": {
+        "name": "核对完整有效视区与新测量结果",
+        "transitions": [
+          {
+            "if": "InspectDone and not InspectBusy and FinishedLengthMm >= 99.8 and FinishedLengthMm <= 100.2",
+            "goto": 203,
+            "set": {
+              "DimensionsQualified": "True"
+            }
+          },
+          {
+            "if": "InspectDone and not InspectBusy",
+            "goto": 203,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "302"
+            }
+          }
+        ]
+      },
+      "203": {
+        "name": "清检测结果并等待测量头实际退出",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectClear",
+            "goto": 204,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "303"
+            }
+          }
+        ]
+      },
+      "204": {
+        "name": "检测头净空后保持夹紧返回卸件位，NOK不自动复切",
+        "transitions": [
+          {
+            "if": "GaugeAtCut and not GaugeAtInspect and GaugeStopped and GaugePositionMm <= 0.05",
+            "goto": 85,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "304"
+            }
+          }
+        ]
+      }
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort; no automatic recut"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (SawTravelMm == SawTravelMm and SawTravelMm <= 3.4028234663852886e38 and SawTravelMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "SawTravelMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (BladeSpeedRpm == BladeSpeedRpm and BladeSpeedRpm <= 3.4028234663852886e38 and BladeSpeedRpm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "BladeSpeedRpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CutPowerKW == CutPowerKW and CutPowerKW <= 3.4028234663852886e38 and CutPowerKW >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "CutPowerKW is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (StockReliefMm == StockReliefMm and StockReliefMm <= 3.4028234663852886e38 and StockReliefMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "StockReliefMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PartReliefMm == PartReliefMm and PartReliefMm <= 3.4028234663852886e38 and PartReliefMm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "PartReliefMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (GaugePositionMm == GaugePositionMm and GaugePositionMm <= 3.4028234663852886e38 and GaugePositionMm >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "GaugePositionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (FinishedLengthMm == FinishedLengthMm and FinishedLengthMm <= 3.4028234663852886e38 and FinishedLengthMm >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "FinishedLengthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not EnclosureClosed or BladeAlarm or not ExtractionReady",
+        "code": 5,
+        "meaning": "fixture, enclosure, blade or extraction unavailable"
+      },
+      {
+        "if": "not ToolingQualified",
+        "code": 6,
+        "meaning": "matched blade, material and form jaws not qualified"
+      },
+      {
+        "if": "(StockClampClosed and StockClampOpen) or (PartClampClosed and PartClampOpen) or (SawHome and SawAtEnd) or (BladeAtSpeed and BladeStopped)",
+        "code": 10,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "BladeStopped and BladeSpeedRpm > 1.0",
+        "code": 11,
+        "meaning": "false zero-speed feedback"
+      },
+      {
+        "if": "SawTravelMm < 0.0 or SawTravelMm > 40.5 or BladeSpeedRpm < 0.0 or BladeSpeedRpm > 2500.0 or CutPowerKW < 0.0 or CutPowerKW > 1.5 or StockReliefMm < 0.0 or StockReliefMm > 1.0 or PartReliefMm < 0.0 or PartReliefMm > 1.0",
+        "code": 12,
+        "meaning": "motion/speed/load envelope exceeded"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60,70,80,85) and (not WorkpiecePresent or not StockSupported or not PartSupported)",
+        "code": 13,
+        "meaning": "material or support lost"
+      },
+      {
+        "if": "State in (20,30,40,50,60,70,80) and not (StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and WorkpiecePresent and StockSupported and PartSupported)",
+        "code": 14,
+        "meaning": "one side of the material is no longer retained"
+      },
+      {
+        "if": "State == 30 and not (BladeAtSpeed and not BladeStopped and BladeSpeedRpm >= 1800.0 and BladeSpeedRpm <= 2200.0 and ExtractionFlowOK and LubricationOK)",
+        "code": 15,
+        "meaning": "cutting speed, extraction or lubrication lost"
+      },
+      {
+        "if": "State in (0,10,20,30,40,80,85,90,91) and not (StockReliefMm <= 0.05 and PartReliefMm <= 0.05)",
+        "code": 16,
+        "meaning": "unrequested kerf relief or incomplete restoration"
+      },
+      {
+        "if": "State in (50,60,70,80,85,90,91) and not (BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0)",
+        "code": 17,
+        "meaning": "blade restarted during clearance/handling"
+      },
+      {
+        "if": "State in (40,50) and (not SawAtEnd or not AxisStopped or not CutThrough)",
+        "code": 18,
+        "meaning": "cut completion position or separation confirmation lost"
+      },
+      {
+        "if": "State == 60 and not (StockReliefMm >= 0.5 and PartReliefMm >= 0.5)",
+        "code": 19,
+        "meaning": "one side of the kerf closes during retraction"
+      },
+      {
+        "if": "State in (70,80,85,90,91) and not (SawHome and not SawAtEnd and SawTravelMm <= 0.05 and AxisStopped)",
+        "code": 20,
+        "meaning": "saw obstructs restoration or release"
+      },
+      {
+        "if": "State in (0,10,20) and (not SawHome or CutThrough)",
+        "code": 21,
+        "meaning": "start position or fresh cut-completion evidence invalid"
+      },
+      {
+        "if": "State == 30 and CutThrough and SawTravelMm < 40.0",
+        "code": 22,
+        "meaning": "premature cut-through feedback"
+      },
+      {
+        "if": "State in (20,30) and not LengthPositioned",
+        "code": 23,
+        "meaning": "length datum lost before cut completion"
+      },
+      {
+        "if": "InspectAlarm or not ReferenceValid",
+        "code": 700,
+        "meaning": "calibrated metrology unavailable"
+      },
+      {
+        "if": "GaugeAtCut and GaugeAtInspect",
+        "code": 701,
+        "meaning": "contradictory measuring-carriage positions"
+      },
+      {
+        "if": "InspectBusy and InspectDone",
+        "code": 702,
+        "meaning": "contradictory measurement transaction"
+      },
+      {
+        "if": "InspectBusy and State not in (201,202,203)",
+        "code": 703,
+        "meaning": "unrequested inspection"
+      },
+      {
+        "if": "InspectDone and State not in (202,203)",
+        "code": 704,
+        "meaning": "stale result cannot qualify this cut piece"
+      },
+      {
+        "if": "State == 202 and not InspectBusy and not InspectDone",
+        "code": 705,
+        "meaning": "measurement transaction disappeared"
+      },
+      {
+        "if": "State in (202,203) and InspectDone and (InspectRecipe != 21 or not EndCoverageComplete)",
+        "code": 706,
+        "meaning": "wrong recipe or incomplete specified coverage"
+      },
+      {
+        "if": "State in (200,201,202,203,204) and (not (StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and StockSupported and PartSupported and WorkpiecePresent) or not (SawHome and not SawAtEnd and AxisStopped and SawTravelMm <= 0.05 and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0 and ExtractionStopped and StockReliefMm <= 0.05 and PartReliefMm <= 0.05))",
+        "code": 707,
+        "meaning": "retention or saw/kerf clearance lost"
+      },
+      {
+        "if": "State in (201,202,203) and (not (GaugeAtInspect and not GaugeAtCut and GaugeStopped and GaugePositionMm >= 24.9 and GaugePositionMm <= 25.1) or not MeasurementStable)",
+        "code": 708,
+        "meaning": "measuring datum or stable conditions lost"
+      },
+      {
+        "if": "State not in (201,202,203,999) and not (InspectReady and not InspectBusy and not InspectDone and InspectClear)",
+        "code": 709,
+        "meaning": "uncleared measurement blocks motion and release"
+      },
+      {
+        "if": "State not in (200,201,202,203,204,999) and not (GaugeAtCut and not GaugeAtInspect and GaugeStopped and GaugePositionMm <= 0.05)",
+        "code": 710,
+        "meaning": "inspection carriage obstructs sawing or release"
+      },
+      {
+        "if": "GaugePositionMm < 0.0 or GaugePositionMm > 25.5 or FinishedLengthMm < 0.0 or FinishedLengthMm > 1000.0",
+        "code": 711,
+        "meaning": "invalid measured geometry"
+      }
+    ],
+    "reset_guard": "(SafetyOK and AirOK and EnclosureClosed and ToolingQualified and not BladeAlarm and ExtractionReady and ExtractionStopped and StockClampOpen and PartClampOpen and not StockClampClosed and not PartClampClosed and not WorkpiecePresent and not CutThrough and SawHome and not SawAtEnd and SawTravelMm <= 0.05 and AxisStopped and StockReliefMm <= 0.05 and PartReliefMm <= 0.05 and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0 and InspectReady and not InspectBusy and not InspectDone and InspectClear and GaugeAtCut and not GaugeAtInspect and GaugeStopped and GaugePositionMm <= 0.05 and ReferenceValid and not InspectAlarm) and (SawTravelMm == SawTravelMm and SawTravelMm <= 3.4028234663852886e38 and SawTravelMm >= -3.4028234663852886e38) and (BladeSpeedRpm == BladeSpeedRpm and BladeSpeedRpm <= 3.4028234663852886e38 and BladeSpeedRpm >= -3.4028234663852886e38) and (CutPowerKW == CutPowerKW and CutPowerKW <= 3.4028234663852886e38 and CutPowerKW >= -3.4028234663852886e38) and (StockReliefMm == StockReliefMm and StockReliefMm <= 3.4028234663852886e38 and StockReliefMm >= -3.4028234663852886e38) and (PartReliefMm == PartReliefMm and PartReliefMm <= 3.4028234663852886e38 and PartReliefMm >= -3.4028234663852886e38) and (GaugePositionMm == GaugePositionMm and GaugePositionMm <= 3.4028234663852886e38 and GaugePositionMm >= -3.4028234663852886e38) and (FinishedLengthMm == FinishedLengthMm and FinishedLengthMm <= 3.4028234663852886e38 and FinishedLengthMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "not CutQualified or (CuttingObserved and Separated)",
+      "not KerfOpened or Separated",
+      "not Retracted or KerfOpened",
+      "State not in (40,50,60,70,80,85,90,91) or Separated",
+      "State not in (60,70,80,85,90,91) or KerfOpened",
+      "State not in (70,80,85,90,91) or Retracted",
+      "State != 90 or (CutQualified and Retracted and not RejectLatched)",
+      "State != 91 or (RejectLatched and Retracted)",
+      "State not in (200,201,202,203,204) or (CuttingObserved and Separated and CutQualified and KerfOpened and Retracted)",
+      "State not in (202,203,204) or Inspected",
+      "State not in (203,204) or DimensionsQualified or RejectLatched",
+      "State != 85 or RejectLatched or (DimensionsQualified and Inspected)",
+      "State != 90 or (DimensionsQualified and Inspected)"
+    ],
+    "invariants": [
+      "not (StockClampCloseCmd and StockClampOpenCmd)",
+      "not (PartClampCloseCmd and PartClampOpenCmd)",
+      "not (SawCutCmd and SawReturnCmd)",
+      "not (StockRelieveCmd and RestoreKerfCmd)",
+      "not (PartRelieveCmd and RestoreKerfCmd)",
+      "not SawCutCmd or (StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and WorkpiecePresent and StockSupported and PartSupported and BladeAtSpeed and not BladeStopped and BladeSpeedRpm >= 1800.0 and BladeSpeedRpm <= 2200.0 and ExtractionFlowOK and LubricationOK and StockReliefMm <= 0.05 and PartReliefMm <= 0.05)",
+      "not SawReturnCmd or (StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and WorkpiecePresent and StockSupported and PartSupported and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0 and StockReliefMm >= 0.5 and PartReliefMm >= 0.5 and Separated)",
+      "not (StockRelieveCmd or PartRelieveCmd) or (StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and WorkpiecePresent and StockSupported and PartSupported and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0 and SawAtEnd and AxisStopped and Separated)",
+      "not RestoreKerfCmd or (SawHome and not SawAtEnd and SawTravelMm <= 0.05 and AxisStopped and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0 and StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and WorkpiecePresent and StockSupported and PartSupported)",
+      "not (StockClampOpenCmd or PartClampOpenCmd) or (SawHome and not SawAtEnd and SawTravelMm <= 0.05 and AxisStopped and StockReliefMm <= 0.05 and PartReliefMm <= 0.05 and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0 and StockSupported and PartSupported)",
+      "not QualityOK or (CutQualified and Retracted)",
+      "not Fault or (AbortCmd and not BladeRun and not SawCutCmd and not SawReturnCmd and not StockRelieveCmd and not PartRelieveCmd and not RestoreKerfCmd)",
+      "not (GaugeAdvanceCmd and GaugeReturnCmd)",
+      "not (GaugeAdvanceCmd or GaugeReturnCmd) or (StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and StockSupported and PartSupported and WorkpiecePresent and SawHome and not SawAtEnd and AxisStopped and SawTravelMm <= 0.05 and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0 and ExtractionStopped and StockReliefMm <= 0.05 and PartReliefMm <= 0.05 and InspectReady and not InspectBusy and not InspectDone and InspectClear)",
+      "not InspectExecute or (StockClampClosed and not StockClampOpen and PartClampClosed and not PartClampOpen and StockSupported and PartSupported and WorkpiecePresent and SawHome and not SawAtEnd and AxisStopped and SawTravelMm <= 0.05 and BladeStopped and not BladeAtSpeed and BladeSpeedRpm <= 1.0 and ExtractionStopped and StockReliefMm <= 0.05 and PartReliefMm <= 0.05 and GaugeAtInspect and not GaugeAtCut and GaugeStopped and GaugePositionMm >= 24.9 and GaugePositionMm <= 25.1 and CutQualified)",
+      "not (InspectExecute and InspectAck)",
+      "not QualityOK or (DimensionsQualified and Inspected)",
+      "not (BladeRun or SawCutCmd or StockClampOpenCmd or PartClampOpenCmd) or (InspectReady and not InspectBusy and not InspectDone and InspectClear and GaugeAtCut and not GaugeAtInspect and GaugeStopped and GaugePositionMm <= 0.05)",
+      "not Fault or (InspectAbort and not GaugeAdvanceCmd and not GaugeReturnCmd)"
+    ],
+    "mechanism": "预定位铝型材双侧夹持、启动排屑润滑与圆锯、观测切削负载后切透、停锯、两侧夹持滑台分别退让扩大锯缝、保持间隙退锯、锯片净空后复位滑台、停排屑再松夹分流；禁止自动重复切割。 切透且过程合格后继续双侧夹持，锯片退回、滑台复位且排屑停止，再用独立保持式滑台把切断件送至有完整测量净空的检测位；新检测核对长度，清结果且检测头退出后返回卸件位再松夹。切削过程NOK跳过测量，尺寸NOK不自动复切。",
+    "sources": [
+      "https://www.behringersaws.com/products/eisele-circular-saws/aluminum-circular-saws/va-l-series/va-l-500-e.html",
+      "https://www.exactcut-saws.com/materials-handling/quality-control/"
+    ],
+    "process_family": "aluminum_circular_saw_cutoff",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.behringersaws.com/products/eisele-circular-saws/aluminum-circular-saws/va-l-series/va-l-500-e.html",
+      "https://www.exactcut-saws.com/materials-handling/quality-control/"
+    ],
+    "source_supported_mechanism": [
+      "Aluminium circular sawing uses clamping, driven saw feed and chip extraction",
+      "Both material and offcut are displaced to widen the kerf before clear blade return",
+      "Sawing lines can integrate independent finished-length and cut-squareness measurement with rejection of nonconforming pieces"
+    ],
+    "engineering_additions": [
+      "Matched blade/material/form jaws, supported halves, enclosed extraction and fail-retained clamps require external integration qualification",
+      "The implementation deliberately confirms zero blade speed before kerf relief and return; that timing is an engineering choice, not a vendor PLC sequence",
+      "40mm travel, 1800-2200rpm, 0.3-1.2kW load window and >=0.5mm relief on each side are illustrative qualified-recipe values",
+      "The simulated position encoder has 1um resolution; end switches and binary32 position feedback are derived from the same encoder position",
+      "CutThrough is independently confirmed physical separation; position alone and the load witness do not establish separation",
+      "The plant advances actuators from commands and models cut-through, coast-down and clamp/clearance faults; it does not predict actual chip loads, tool life, cut squareness or finished length",
+      "Load-record NOK still follows the separated-material clearance sequence; missing separation or motion faults require supervised recovery without automatic recutting",
+      "Upstream stock feeding and initial length positioning remain external; this cycle adds finished-part metrology after the cutoff process",
+      "A separate supported part-carriage axis shifts the clamped cut piece to a qualified metrology aperture while the stock remains retained; this is independent of the original small kerf-relief slides",
+      "The 25mm carriage position is illustrative; complete end/face visibility, motion clearance, supports, non-distorting jaws and datum transfer require fixture-specific validation",
+      "A calibrated metrology unit owns geometry acquisition and probe motion; MeasurementStable includes thermal and vibration suitability, EndCoverageComplete includes both length datums",
+      "100+/-0.2mm length and optional 90+/-0.2 degree face-to-axis angle are illustrative drawing limits; no claim of actual measurement accuracy or whole-product certification",
+      "Process NOK bypasses metrology; geometric NOK returns safely without re-cutting or automatic offset compensation",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "guided_single_lip_oil_gallery-36191fa2978f",
+  "title": "预孔导向单刃深孔钻铝制歧管油道、内冷窗口及卸压退刀",
+  "family": "guided_single_lip_oil_gallery",
+  "root_family": "guided_single_lip_oil_gallery",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 365,
+    "function_blocks": 2,
+    "declared_states": 14,
+    "declared_transitions": 27,
+    "sustained_states": 0,
+    "retained_process_latches": 12,
+    "input_scalars": 44,
+    "real_inputs": 5,
+    "output_scalars": 24,
+    "global_fault_guards": 25
+  },
+  "verification_counts": {
+    "functional_scenarios": 71,
+    "functional_scans": 11863,
+    "lean_trace_theorems": 51,
+    "lean_safety_theorems": 22,
+    "lean_projection_theorems": 42,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 19
+  },
+  "sha256": {
+    "contract.json": "9c4948177b8c908f25cd4555969158dc1aeba124ce60ad6f8875716f5bda5bff",
+    "reference.st": "1513822bf21f5a58177a0ea0b9fed0cd3472e317fa8d6e71399e8ae287f9faac",
+    "vectors.txt.gz": "c21b43419b76ad50e10ec08886317e34d09527386ab9439291bdea5f64306734",
+    "model.smv": "b3e1e0c460841db357cd02517bcde9337e9b81b7479121996b5214ed02bd690c"
+  }
+}

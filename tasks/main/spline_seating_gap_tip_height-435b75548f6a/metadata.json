@@ -1,0 +1,40 @@
+{
+  "id": "spline_seating_gap_tip_height-435b75548f6a",
+  "title": "花键压装后独立贴合间隙及轴端突出高度检测",
+  "family": "spline_seating_gap_tip_height",
+  "root_family": "rotational_spline_alignment_press",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 780,
+    "function_blocks": 2,
+    "declared_states": 25,
+    "declared_transitions": 56,
+    "sustained_states": 0,
+    "retained_process_latches": 23,
+    "input_scalars": 61,
+    "real_inputs": 11,
+    "output_scalars": 24,
+    "global_fault_guards": 44
+  },
+  "verification_counts": {
+    "functional_scenarios": 147,
+    "functional_scans": 9677,
+    "lean_trace_theorems": 62,
+    "lean_safety_theorems": 33,
+    "lean_projection_theorems": 53,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 30
+  },
+  "sha256": {
+    "contract.json": "6b63f622425d12d25b82f0abd20353a25b13dc65032e3132d9f4235e03f9dfd1",
+    "reference.st": "ff6c2fab45ec8d8b17a7a43a313e2217948936fbfa948480a00a0084d8fd3b70",
+    "vectors.txt.gz": "6ca8a142a7c23e0327994d22b86a378b7627255dc588a8ddc68d9379b4b19a1a",
+    "model.smv": "47b2d7b7332c585b519494409d4b7166ea1c027819a83c991487ed8bf7b8a5d4"
+  }
+}

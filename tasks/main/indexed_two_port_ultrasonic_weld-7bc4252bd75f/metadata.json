@@ -1,0 +1,41 @@
+{
+  "id": "indexed_two_port_ultrasonic_weld-7bc4252bd75f",
+  "title": "双接口盖板壳体同夹装分度超声焊接",
+  "family": "indexed_two_port_ultrasonic_weld",
+  "root_family": "thermoplastic_enclosure_ultrasonic_weld",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "upgrade_15_child"
+  ],
+  "metrics": {
+    "loc_noncomment": 434,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 38,
+    "sustained_states": 0,
+    "retained_process_latches": 10,
+    "input_scalars": 39,
+    "real_inputs": 3,
+    "output_scalars": 26,
+    "global_fault_guards": 33
+  },
+  "verification_counts": {
+    "functional_scenarios": 71,
+    "functional_scans": 4906,
+    "lean_trace_theorems": 51,
+    "lean_safety_theorems": 24,
+    "lean_projection_theorems": 42,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 21
+  },
+  "sha256": {
+    "contract.json": "7c3671b0290dc09ed30996f28a7d896d8ca48c265dde7b213252b534809327cd",
+    "reference.st": "571610bfbcecb07c890cfa89c016085a094291aec55df8a61e97ac4b08a91c5e",
+    "vectors.txt.gz": "ce8262cb553f0d203546df96744993bed39d936022159bac50e4d8168569bb69",
+    "model.smv": "b3ff54f48bb4ab3f8f06245cc1559970473edd06c3ffacdc1f3fb43b26572ca0"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "split_sleeve_fastener_hole_expansion-0b79f324e763",
+  "title": "一次性分瓣衬套紧固件孔冷挤压与前后孔径检查",
+  "family": "split_sleeve_fastener_hole_expansion",
+  "root_family": "split_sleeve_fastener_hole_expansion",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 598,
+    "function_blocks": 2,
+    "declared_states": 23,
+    "declared_transitions": 49,
+    "sustained_states": 0,
+    "retained_process_latches": 21,
+    "input_scalars": 60,
+    "real_inputs": 6,
+    "output_scalars": 30,
+    "global_fault_guards": 32
+  },
+  "verification_counts": {
+    "functional_scenarios": 97,
+    "functional_scans": 7082,
+    "lean_trace_theorems": 66,
+    "lean_safety_theorems": 21,
+    "lean_projection_theorems": 57,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 18
+  },
+  "sha256": {
+    "contract.json": "7f7b691af00af877bc76a4fa4992800c3f995616ad3abdecce1b4be6d9724e6c",
+    "reference.st": "3951b25ae5f1d4ab5b08de9c061d4bc649f318585c3998818a6e34554747d02f",
+    "vectors.txt.gz": "9d9f7414a97691640f09063531cac13e3e605465f0e137779aa627a3945ba3f4",
+    "model.smv": "499de07dc13144ccb8cf7408cfdbd6f7da5c4d9342f70df475b959b5e55b79cb"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "plastic_boss_heat_staking-1f42453e9fd2",
+  "title": "塑料柱热铆固定金属支架与保压冷却监督",
+  "family": "plastic_boss_heat_staking",
+  "root_family": "plastic_boss_heat_staking",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "upgrade_15_parent"
+  ],
+  "metrics": {
+    "loc_noncomment": 319,
+    "function_blocks": 2,
+    "declared_states": 14,
+    "declared_transitions": 27,
+    "sustained_states": 0,
+    "retained_process_latches": 7,
+    "input_scalars": 26,
+    "real_inputs": 3,
+    "output_scalars": 19,
+    "global_fault_guards": 24
+  },
+  "verification_counts": {
+    "functional_scenarios": 45,
+    "functional_scans": 3738,
+    "lean_trace_theorems": 41,
+    "lean_safety_theorems": 19,
+    "lean_projection_theorems": 32,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 16
+  },
+  "sha256": {
+    "contract.json": "9b7a773d5be5e43bb42e96752b92d77303ef879c7336eebcf2fbcc3caf13087c",
+    "reference.st": "82b183ad9ca78486038aa780d9f781f41bd532838f4259786418fcc177498ead",
+    "vectors.txt.gz": "75b081d4cb92c33ed210c5a9dfa0c18ae1d5e8d073d2c8a99482eeef53cd7ead",
+    "model.smv": "c4024b9f3ed749f7beb8e39e18f7727b468dd540b0c5053436e0e1f1e71f0e1c"
+  }
+}

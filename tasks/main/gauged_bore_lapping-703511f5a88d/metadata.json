@@ -1,0 +1,40 @@
+{
+  "id": "gauged_bore_lapping-703511f5a88d",
+  "title": "液压阀套测径反馈内孔研磨",
+  "family": "gauged_bore_lapping",
+  "root_family": "gauged_bore_lapping",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 302,
+    "function_blocks": 2,
+    "declared_states": 16,
+    "declared_transitions": 32,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 24,
+    "real_inputs": 2,
+    "output_scalars": 22,
+    "global_fault_guards": 20
+  },
+  "verification_counts": {
+    "functional_scenarios": 29,
+    "functional_scans": 2208,
+    "lean_trace_theorems": 39,
+    "lean_safety_theorems": 18,
+    "lean_projection_theorems": 30,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 15
+  },
+  "sha256": {
+    "contract.json": "429d6c96dec1472797fb7406a4d43e8f206c882ce9dc377cf76edad6b3fa09fa",
+    "reference.st": "f20d66774181a46d2c85e718d8408836798b02d75f9e0299028cc1b2a7ce835e",
+    "vectors.txt.gz": "b722a033dad2ffc676a8cf24bbe16488b153f8e41d9198333e01c9a4c068150d",
+    "model.smv": "9bb5ac2c83cabe574d946a4ecd89d616f1ee795bb9d2f675d21a625952761108"
+  }
+}

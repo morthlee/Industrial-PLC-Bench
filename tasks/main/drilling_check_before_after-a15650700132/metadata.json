@@ -1,0 +1,40 @@
+{
+  "id": "drilling_check_before_after-a15650700132",
+  "title": "钻孔单元：加工前刀具长度完整性检查＋加工后断刀检查及工件隔离",
+  "family": "drilling_check_before_after",
+  "root_family": "drilling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 335,
+    "function_blocks": 2,
+    "declared_states": 19,
+    "declared_transitions": 42,
+    "sustained_states": 0,
+    "retained_process_latches": 5,
+    "input_scalars": 23,
+    "real_inputs": 1,
+    "output_scalars": 18,
+    "global_fault_guards": 22
+  },
+  "verification_counts": {
+    "functional_scenarios": 24,
+    "functional_scans": 1076,
+    "lean_trace_theorems": 38,
+    "lean_safety_theorems": 21,
+    "lean_projection_theorems": 29,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 18
+  },
+  "sha256": {
+    "contract.json": "2488e904f5cf1725727e27c7d7bdbc51166483aad6cd70f77ae0e4a32cae2865",
+    "reference.st": "a650e3f099afd06f710315165c8767f206953b081ed7aaa5f06e3fd0395e88fb",
+    "vectors.txt.gz": "5166b9e31001b5520932d4f4f73e67192ee0c577ed7903ca782a01f45ee98995",
+    "model.smv": "d2c7357dc87f947b21759055a2b2f06b03b38ff58db54285033f3a4f28aa5c4f"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "sheet_stack_self_pierce_head_height-8134fe78090e",
+  "title": "自冲铆接后保持定位的铆钉头高度检测与测头净空分流",
+  "family": "sheet_stack_self_pierce_head_height",
+  "root_family": "sheet_stack_self_pierce_riveting",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 482,
+    "function_blocks": 2,
+    "declared_states": 20,
+    "declared_transitions": 42,
+    "sustained_states": 0,
+    "retained_process_latches": 11,
+    "input_scalars": 54,
+    "real_inputs": 5,
+    "output_scalars": 30,
+    "global_fault_guards": 43
+  },
+  "verification_counts": {
+    "functional_scenarios": 82,
+    "functional_scans": 4343,
+    "lean_trace_theorems": 56,
+    "lean_safety_theorems": 27,
+    "lean_projection_theorems": 47,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 24
+  },
+  "sha256": {
+    "contract.json": "af6f9ddd4ebebbccc2b7272404a5cf9011a243f7187896771df5b06c31a14bdf",
+    "reference.st": "6bd353ec34f73ac7d3a20c34211767d1449ca9dfe382b9f0ad94105bb8977e2f",
+    "vectors.txt.gz": "eb95337b76056b1b4b70813f346907b0681e530ba73e4d71b41722e4653fef5b",
+    "model.smv": "96edca3504f1b45a53a720b10baf043cd1a5c8d70461d850d522333e4db8b29a"
+  }
+}

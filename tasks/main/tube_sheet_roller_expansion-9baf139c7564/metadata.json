@@ -1,0 +1,40 @@
+{
+  "id": "tube_sheet_roller_expansion-9baf139c7564",
+  "title": "换热器管板单接头力矩控制滚胀及退刀后内径检验",
+  "family": "tube_sheet_roller_expansion",
+  "root_family": "tube_sheet_roller_expansion",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 571,
+    "function_blocks": 2,
+    "declared_states": 23,
+    "declared_transitions": 47,
+    "sustained_states": 0,
+    "retained_process_latches": 21,
+    "input_scalars": 54,
+    "real_inputs": 7,
+    "output_scalars": 24,
+    "global_fault_guards": 33
+  },
+  "verification_counts": {
+    "functional_scenarios": 102,
+    "functional_scans": 7245,
+    "lean_trace_theorems": 60,
+    "lean_safety_theorems": 24,
+    "lean_projection_theorems": 51,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 21
+  },
+  "sha256": {
+    "contract.json": "fe8fa6e1e07b63c5d26026fec93ea4c5354bc68a13768cc74ffbb769c20ed01f",
+    "reference.st": "26c90cc9d7f26409ffb4bb29bb39b6846d811d32ff1b725704a42def1f2027f6",
+    "vectors.txt.gz": "a6c31677d942eee16e9621ce323cf87a23f82e7b1abdff2521f7f39b2e0a8051",
+    "model.smv": "0d79f565b4b6fb0f4b539bc5eb241c3e1d4589fc8d3e49e1f9fe6a584f222eca"
+  }
+}

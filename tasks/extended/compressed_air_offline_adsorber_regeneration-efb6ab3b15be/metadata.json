@@ -1,0 +1,40 @@
+{
+  "id": "compressed_air_offline_adsorber_regeneration-efb6ab3b15be",
+  "title": "压缩空气离线吸附塔再生与干燥备用资格",
+  "family": "compressed_air_offline_adsorber_regeneration",
+  "root_family": "compressed_air_offline_adsorber_regeneration",
+  "cohort": "extended",
+  "is_variant": false,
+  "domain": "process_manufacturing",
+  "regime": "cyclic",
+  "splits": [
+    "ext_10"
+  ],
+  "metrics": {
+    "loc_noncomment": 305,
+    "function_blocks": 2,
+    "declared_states": 11,
+    "declared_transitions": 20,
+    "sustained_states": 0,
+    "retained_process_latches": 8,
+    "input_scalars": 28,
+    "real_inputs": 6,
+    "output_scalars": 14,
+    "global_fault_guards": 19
+  },
+  "verification_counts": {
+    "functional_scenarios": 46,
+    "functional_scans": 27160,
+    "lean_trace_theorems": 37,
+    "lean_safety_theorems": 18,
+    "lean_projection_theorems": 28,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 8
+  },
+  "sha256": {
+    "contract.json": "932c4eb38edecf5b094c6efb20334bbe67e7b647969a170558f4d2a478cdd67b",
+    "reference.st": "8b4b77e495fe9de1aaefc622dc288b061d6c5f15cbec7999eaa31df0f3ca31a8",
+    "vectors.txt.gz": "29ff6aae714a3e26b4b1e4f8fd1c532ee645bd759de1caa9e84c143993782281",
+    "model.smv": "52f4418d10a7c9ba8ec26889e0baac81c36361c996d114ea45687275a1dd7b16"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "fine_boring_purge_gauge_sections-56052b6c1755",
+  "title": "精镗后吹屑及双截面气动量规检测",
+  "family": "fine_boring_purge_gauge_sections",
+  "root_family": "fine_boring",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 396,
+    "function_blocks": 2,
+    "declared_states": 20,
+    "declared_transitions": 39,
+    "sustained_states": 0,
+    "retained_process_latches": 3,
+    "input_scalars": 36,
+    "real_inputs": 4,
+    "output_scalars": 23,
+    "global_fault_guards": 36
+  },
+  "verification_counts": {
+    "functional_scenarios": 50,
+    "functional_scans": 2732,
+    "lean_trace_theorems": 41,
+    "lean_safety_theorems": 30,
+    "lean_projection_theorems": 32,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 27
+  },
+  "sha256": {
+    "contract.json": "fe15b03dd56bef12f9981cf62361e676809ea2eb6c344616818a0558162e4092",
+    "reference.st": "776c5dded9f5d603fd1e613e747ea2915897382796d7c1241d01a3d7426d7160",
+    "vectors.txt.gz": "f4bfbae6fb0ff3d2676f9dec1c87f71d70d170cf1b6182181b9f2c69682b5209",
+    "model.smv": "0c914d59ce29f25b57cef8739d28e2cbba519300e5f2b672d8cb05e274a93943"
+  }
+}

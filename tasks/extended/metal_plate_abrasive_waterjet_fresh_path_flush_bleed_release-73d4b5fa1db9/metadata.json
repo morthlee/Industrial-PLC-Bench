@@ -1,0 +1,40 @@
+{
+  "id": "metal_plate_abrasive_waterjet_fresh_path_flush_bleed_release-73d4b5fa1db9",
+  "title": "钢铝板磨料水射流新任务切割、断料冲洗与零压释放",
+  "family": "metal_plate_abrasive_waterjet_fresh_path_flush_bleed_release",
+  "root_family": "metal_plate_abrasive_waterjet_fresh_path_flush_bleed_release",
+  "cohort": "extended",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "ext_10"
+  ],
+  "metrics": {
+    "loc_noncomment": 346,
+    "function_blocks": 2,
+    "declared_states": 14,
+    "declared_transitions": 26,
+    "sustained_states": 0,
+    "retained_process_latches": 13,
+    "input_scalars": 38,
+    "real_inputs": 2,
+    "output_scalars": 20,
+    "global_fault_guards": 24
+  },
+  "verification_counts": {
+    "functional_scenarios": 35,
+    "functional_scans": 8704,
+    "lean_trace_theorems": 48,
+    "lean_safety_theorems": 17,
+    "lean_projection_theorems": 39,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 9
+  },
+  "sha256": {
+    "contract.json": "58be9311bebcd6b0a5d089a268a641111b7b7cf3ed47a591eeb7e81768856170",
+    "reference.st": "9a004f75f478054c43c691e8a9dfc35cc3c24114ab4d278749dd51c908d35592",
+    "vectors.txt.gz": "0bd4622cbde4c2ac4c38709692e7ae99e7e22a4ff15be330e7c4e665c3f9524f",
+    "model.smv": "73b1d33da29c5def695f4977b4186873ad1ae95b4dabefa6da3ecedfdb0f453e"
+  }
+}

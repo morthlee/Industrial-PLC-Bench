@@ -1,0 +1,636 @@
+{
+  "id": "powder_coating_fresh_external_clean_gun_transfer_reclaim_purge-1923cef56cc4",
+  "title": "粉末喷涂换色：本次清枪回执与三路顺序吹扫",
+  "family": "powder_coating_fresh_external_clean_gun_transfer_reclaim_purge",
+  "root_family": "powder_coating_fresh_external_clean_gun_transfer_reclaim_purge",
+  "cohort": "extended",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "粉末喷涂换色：本次清枪回执与三路顺序吹扫（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：粉末喷涂换色清洗：高压及旧粉源隔离、本次外部清枪回执、内部喷枪/输送泵/回收泵顺序实际吹扫与阀门关闭确认。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "RecipeQualified": "BOOL",
+    "GroundingOK": "BOOL",
+    "ExtractionOK": "BOOL",
+    "DoorLocked": "BOOL",
+    "WasteReceiverReady": "BOOL",
+    "HVOff": "BOOL",
+    "PowderPumpsStopped": "BOOL",
+    "LanceRaised": "BOOL",
+    "OldPowderRemoved": "BOOL",
+    "GunsAtPurge": "BOOL",
+    "ExternalReady": "BOOL",
+    "ExternalBusy": "BOOL",
+    "ExternalDone": "BOOL",
+    "ExternalValid": "BOOL",
+    "GunFlow": "BOOL",
+    "GunClosed": "BOOL",
+    "TransferFlow": "BOOL",
+    "TransferClosed": "BOOL",
+    "ReclaimFlow": "BOOL",
+    "ReclaimClosed": "BOOL",
+    "EquipmentAlarm": "BOOL",
+    "RecoveredSafe": "BOOL",
+    "CleaningJobId": "DINT",
+    "ExternalJobId": "DINT",
+    "AirBar": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "HVDisableRequest": "BOOL",
+    "PowderStopRequest": "BOOL",
+    "LanceRaiseRequest": "BOOL",
+    "ExternalCleanStart": "BOOL",
+    "ExternalCleanAck": "BOOL",
+    "GunPurgeOpen": "BOOL",
+    "TransferPurgeOpen": "BOOL",
+    "ReclaimPurgeOpen": "BOOL",
+    "ReadyForNewPowder": "BOOL",
+    "Abort": "BOOL",
+    "Quarantine": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "powder_coating_fresh_external_clean_gun_transfer_reclaim_purge",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "RecipeQualified": "BOOL",
+      "GroundingOK": "BOOL",
+      "ExtractionOK": "BOOL",
+      "DoorLocked": "BOOL",
+      "WasteReceiverReady": "BOOL",
+      "HVOff": "BOOL",
+      "PowderPumpsStopped": "BOOL",
+      "LanceRaised": "BOOL",
+      "OldPowderRemoved": "BOOL",
+      "GunsAtPurge": "BOOL",
+      "ExternalReady": "BOOL",
+      "ExternalBusy": "BOOL",
+      "ExternalDone": "BOOL",
+      "ExternalValid": "BOOL",
+      "GunFlow": "BOOL",
+      "GunClosed": "BOOL",
+      "TransferFlow": "BOOL",
+      "TransferClosed": "BOOL",
+      "ReclaimFlow": "BOOL",
+      "ReclaimClosed": "BOOL",
+      "EquipmentAlarm": "BOOL",
+      "RecoveredSafe": "BOOL",
+      "CleaningJobId": "DINT",
+      "ExternalJobId": "DINT",
+      "AirBar": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "HVDisableRequest": "BOOL",
+      "PowderStopRequest": "BOOL",
+      "LanceRaiseRequest": "BOOL",
+      "ExternalCleanStart": "BOOL",
+      "ExternalCleanAck": "BOOL",
+      "GunPurgeOpen": "BOOL",
+      "TransferPurgeOpen": "BOOL",
+      "ReclaimPurgeOpen": "BOOL",
+      "ReadyForNewPowder": "BOOL",
+      "Abort": "BOOL",
+      "Quarantine": "BOOL"
+    },
+    "states": {
+      "0": {
+        "name": "换色清洗任务已批准且回收废粉容器就绪",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and CleaningJobId > 0 and RecipeQualified and GroundingOK and ExtractionOK and DoorLocked and WasteReceiverReady and AirBar >= 5.0 and AirBar <= 7.0 and ExternalReady and not ExternalBusy and not ExternalDone and GunClosed and not GunFlow and TransferClosed and not TransferFlow and ReclaimClosed and not ReclaimFlow",
+            "goto": 10,
+            "set": {
+              "HeldJob": "CleaningJobId",
+              "Isolated": "False",
+              "ExternalSeen": "False",
+              "ExternalCleaned": "False",
+              "ExternalCleared": "False",
+              "GunFlowSeen": "False",
+              "GunPurged": "False",
+              "GunIsolated": "False",
+              "TransferFlowSeen": "False",
+              "TransferPurged": "False",
+              "TransferIsolated": "False",
+              "ReclaimFlowSeen": "False",
+              "ReclaimPurged": "False",
+              "AllClosed": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "禁高压停供粉、提吸粉管并移除旧粉源",
+        "transitions": [
+          {
+            "if": "HVOff and PowderPumpsStopped and LanceRaised and OldPowderRemoved",
+            "goto": 20,
+            "set": {
+              "Isolated": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "发起外部清枪任务并观察本次Busy边界",
+        "transitions": [
+          {
+            "if": "ExternalBusy and not ExternalDone",
+            "goto": 25,
+            "set": {
+              "ExternalSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "确认同任务清枪完成、枪架位于内部吹扫位置",
+        "transitions": [
+          {
+            "if": "ExternalDone and not ExternalBusy and ExternalValid and ExternalJobId == HeldJob and GunsAtPurge",
+            "goto": 30,
+            "set": {
+              "ExternalCleaned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "应答外部清枪并确认旧回执清除",
+        "transitions": [
+          {
+            "if": "ExternalReady and not ExternalBusy and not ExternalDone",
+            "goto": 40,
+            "set": {
+              "ExternalCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "开启内部喷枪吹扫并确认实际气流",
+        "transitions": [
+          {
+            "if": "GunFlow and not GunClosed",
+            "goto": 45,
+            "set": {
+              "GunFlowSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "实际喷枪气流维持10秒",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 50,
+            "set": {
+              "GunPurged": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 15000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "关闭喷枪吹扫并等无流实关",
+        "transitions": [
+          {
+            "if": "GunClosed and not GunFlow",
+            "goto": 60,
+            "set": {
+              "GunIsolated": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "开启输送泵吹扫并确认实际气流",
+        "transitions": [
+          {
+            "if": "TransferFlow and not TransferClosed",
+            "goto": 65,
+            "set": {
+              "TransferFlowSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "实际输送泵气流维持5秒",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 70,
+            "set": {
+              "TransferPurged": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "关闭输送泵吹扫并等无流实关",
+        "transitions": [
+          {
+            "if": "TransferClosed and not TransferFlow",
+            "goto": 80,
+            "set": {
+              "TransferIsolated": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "开启回收泵吹扫并确认实际气流",
+        "transitions": [
+          {
+            "if": "ReclaimFlow and not ReclaimClosed",
+            "goto": 85,
+            "set": {
+              "ReclaimFlowSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "实际回收泵气流维持5秒",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 87,
+            "set": {
+              "ReclaimPurged": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "87": {
+        "name": "关闭全部吹扫阀且确认无流后完成清洗阶段",
+        "transitions": [
+          {
+            "if": "GunClosed and not GunFlow and TransferClosed and not TransferFlow and ReclaimClosed and not ReclaimFlow",
+            "goto": 90,
+            "set": {
+              "AllClosed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "187"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "允许装入新粉源，喷涂恢复由后续线控接管",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "HVDisableRequest": "True",
+      "PowderStopRequest": "True",
+      "LanceRaiseRequest": "State != 0",
+      "ExternalCleanStart": "State == 20 and Isolated and HVOff and PowderPumpsStopped and LanceRaised and OldPowderRemoved and ExternalReady and not ExternalBusy and not ExternalDone and RecipeQualified and GroundingOK and ExtractionOK and DoorLocked and WasteReceiverReady and AirBar >= 5.0 and AirBar <= 7.0",
+      "ExternalCleanAck": "State == 30",
+      "GunPurgeOpen": "State in (40,45) and ExternalCleared and HVOff and PowderPumpsStopped and LanceRaised and OldPowderRemoved and GunsAtPurge and TransferClosed and not TransferFlow and ReclaimClosed and not ReclaimFlow and RecipeQualified and GroundingOK and ExtractionOK and DoorLocked and WasteReceiverReady and AirBar >= 5.0 and AirBar <= 7.0",
+      "TransferPurgeOpen": "State in (60,65) and GunIsolated and GunPurged and HVOff and PowderPumpsStopped and LanceRaised and OldPowderRemoved and GunsAtPurge and GunClosed and not GunFlow and ReclaimClosed and not ReclaimFlow and RecipeQualified and GroundingOK and ExtractionOK and DoorLocked and WasteReceiverReady and AirBar >= 5.0 and AirBar <= 7.0",
+      "ReclaimPurgeOpen": "State in (80,85) and TransferIsolated and TransferPurged and HVOff and PowderPumpsStopped and LanceRaised and OldPowderRemoved and GunsAtPurge and GunClosed and not GunFlow and TransferClosed and not TransferFlow and RecipeQualified and GroundingOK and ExtractionOK and DoorLocked and WasteReceiverReady and AirBar >= 5.0 and AirBar <= 7.0",
+      "ReadyForNewPowder": "State == 90 and AllClosed and ReclaimPurged and GunClosed and not GunFlow and TransferClosed and not TransferFlow and ReclaimClosed and not ReclaimFlow and HVOff and PowderPumpsStopped and LanceRaised and OldPowderRemoved and CleaningJobId == HeldJob and RecipeQualified and GroundingOK and ExtractionOK and DoorLocked and WasteReceiverReady and AirBar >= 5.0 and AirBar <= 7.0",
+      "Abort": "State == 999",
+      "Quarantine": "State == 999"
+    },
+    "initial_latches": {
+      "Isolated": false,
+      "ExternalSeen": false,
+      "ExternalCleaned": false,
+      "ExternalCleared": false,
+      "GunFlowSeen": false,
+      "GunPurged": false,
+      "GunIsolated": false,
+      "TransferFlowSeen": false,
+      "TransferPurged": false,
+      "TransferIsolated": false,
+      "ReclaimFlowSeen": false,
+      "ReclaimPurged": false,
+      "AllClosed": false,
+      "HeldJob": 0
+    },
+    "proof_invariants": [
+      "State not in (20, 25, 30, 40, 45, 50, 60, 65, 70, 80, 85, 87, 90) or Isolated",
+      "State not in (25, 30, 40, 45, 50, 60, 65, 70, 80, 85, 87, 90) or ExternalSeen",
+      "State not in (30, 40, 45, 50, 60, 65, 70, 80, 85, 87, 90) or ExternalCleaned",
+      "State not in (40, 45, 50, 60, 65, 70, 80, 85, 87, 90) or ExternalCleared",
+      "State not in (45, 50, 60, 65, 70, 80, 85, 87, 90) or GunFlowSeen",
+      "State not in (50, 60, 65, 70, 80, 85, 87, 90) or GunPurged",
+      "State not in (60, 65, 70, 80, 85, 87, 90) or GunIsolated",
+      "State not in (65, 70, 80, 85, 87, 90) or TransferFlowSeen",
+      "State not in (70, 80, 85, 87, 90) or TransferPurged",
+      "State not in (80, 85, 87, 90) or TransferIsolated",
+      "State not in (85, 87, 90) or ReclaimFlowSeen",
+      "State not in (87, 90) or ReclaimPurged",
+      "State not in (90,) or AllClosed"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "protective permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (AirBar == AirBar and AirBar <= 3.4028234663852886e38 and AirBar >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "AirBar is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "EquipmentAlarm",
+        "code": 5,
+        "meaning": "cleaning equipment alarm"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 40, 45, 50, 60, 65, 70, 80, 85, 87) and (not WorkpiecePresent or CleaningJobId != HeldJob or not (RecipeQualified and GroundingOK and ExtractionOK and DoorLocked and WasteReceiverReady and AirBar >= 5.0 and AirBar <= 7.0))",
+        "code": 6,
+        "meaning": "cleaning job or containment lost"
+      },
+      {
+        "if": "State in (20, 25, 30, 40, 45, 50, 60, 65, 70, 80, 85, 87, 90) and not (HVOff and PowderPumpsStopped and LanceRaised and OldPowderRemoved)",
+        "code": 7,
+        "meaning": "HV/powder isolation lost"
+      },
+      {
+        "if": "GunFlow and GunClosed or TransferFlow and TransferClosed or ReclaimFlow and ReclaimClosed",
+        "code": 8,
+        "meaning": "contradictory flow/valve feedback"
+      },
+      {
+        "if": "State in (0,10,20,25,30,60,65,70,80,85,87,90) and not (GunClosed and not GunFlow)",
+        "code": 9,
+        "meaning": "gun flow outside its cleaning interval"
+      },
+      {
+        "if": "State in (0,10,20,25,30,40,45,50,80,85,87,90) and not (TransferClosed and not TransferFlow)",
+        "code": 10,
+        "meaning": "transfer flow outside its cleaning interval"
+      },
+      {
+        "if": "State in (0,10,20,25,30,40,45,50,60,65,70,90) and not (ReclaimClosed and not ReclaimFlow)",
+        "code": 11,
+        "meaning": "reclaim flow outside its cleaning interval"
+      },
+      {
+        "if": "State == 45 and (not GunFlow or GunClosed)",
+        "code": 12,
+        "meaning": "gun purge flow lost"
+      },
+      {
+        "if": "State == 65 and (not TransferFlow or TransferClosed)",
+        "code": 13,
+        "meaning": "transfer purge flow lost"
+      },
+      {
+        "if": "State == 85 and (not ReclaimFlow or ReclaimClosed)",
+        "code": 14,
+        "meaning": "reclaim purge flow lost"
+      },
+      {
+        "if": "State in (30,40,45,50,60,65,70,80,85,87,90) and not GunsAtPurge",
+        "code": 15,
+        "meaning": "guns left safe purge location"
+      },
+      {
+        "if": "ExternalBusy and State not in (20,25,999) or ExternalDone and State not in (25,30,999)",
+        "code": 16,
+        "meaning": "stale external completion"
+      },
+      {
+        "if": "State == 25 and not ExternalBusy and not ExternalDone",
+        "code": 17,
+        "meaning": "external task disappeared"
+      },
+      {
+        "if": "State == 25 and ExternalDone and (ExternalBusy or not ExternalValid or ExternalJobId != HeldJob or not GunsAtPurge)",
+        "code": 18,
+        "meaning": "invalid/wrong-job external completion"
+      },
+      {
+        "if": "State in (40,45,50,60,65,70,80,85,87,90) and not (ExternalReady and not ExternalBusy and not ExternalDone)",
+        "code": 19,
+        "meaning": "external completion not cleared"
+      },
+      {
+        "if": "State == 90 and (CleaningJobId != HeldJob or not (RecipeQualified and GroundingOK and ExtractionOK and DoorLocked and WasteReceiverReady and AirBar >= 5.0 and AirBar <= 7.0))",
+        "code": 20,
+        "meaning": "completed-job permissions lost"
+      }
+    ],
+    "reset_guard": "(SafetyOK and RecoveredSafe and HVOff and PowderPumpsStopped and LanceRaised and OldPowderRemoved and GunClosed and not GunFlow and TransferClosed and not TransferFlow and ReclaimClosed and not ReclaimFlow and ExternalReady and not ExternalBusy and not ExternalDone and RecipeQualified and GroundingOK and ExtractionOK and DoorLocked and WasteReceiverReady and AirBar >= 5.0 and AirBar <= 7.0 and not EquipmentAlarm) and (AirBar == AirBar and AirBar <= 3.4028234663852886e38 and AirBar >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Isolated": "False",
+        "ExternalSeen": "False",
+        "ExternalCleaned": "False",
+        "ExternalCleared": "False",
+        "GunFlowSeen": "False",
+        "GunPurged": "False",
+        "GunIsolated": "False",
+        "TransferFlowSeen": "False",
+        "TransferPurged": "False",
+        "TransferIsolated": "False",
+        "ReclaimFlowSeen": "False",
+        "ReclaimPurged": "False",
+        "AllClosed": "False"
+      }
+    },
+    "invariants": [
+      "not GunPurgeOpen or (ExternalSeen and ExternalCleaned and ExternalCleared and HVOff and PowderPumpsStopped and LanceRaised and OldPowderRemoved)",
+      "not TransferPurgeOpen or (GunPurged and GunIsolated and GunClosed and not GunFlow)",
+      "not ReclaimPurgeOpen or (TransferPurged and TransferIsolated and TransferClosed and not TransferFlow)",
+      "not ReadyForNewPowder or (ExternalCleaned and GunPurged and TransferPurged and ReclaimPurged and AllClosed)",
+      "not Fault or (Abort and Quarantine and HVDisableRequest and PowderStopRequest and not GunPurgeOpen and not TransferPurgeOpen and not ReclaimPurgeOpen and not ReadyForNewPowder)"
+    ],
+    "recipe": {
+      "scan_ms": 100,
+      "transition_timeout_ms": 15000,
+      "gun_purge_ms": 10000,
+      "transfer_purge_ms": 5000,
+      "reclaim_purge_ms": 5000,
+      "air_bar": [
+        5.0,
+        7.0
+      ]
+    },
+    "mechanism": "粉末喷涂换色清洗：高压及旧粉源隔离、本次外部清枪回执、内部喷枪/输送泵/回收泵顺序实际吹扫与阀门关闭确认。",
+    "sources": [
+      "https://emanuals.nordson.com/finishing/files/Powder/1607027.pdf",
+      "https://www.nordson.com/en/products/industrial-coating-solutions-products/powder-coating-feed-centers"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public powder-coating changeover mechanism with authored IO/recipe",
+    "sources": [
+      "https://emanuals.nordson.com/finishing/files/Powder/1607027.pdf",
+      "https://www.nordson.com/en/products/industrial-coating-solutions-products/powder-coating-feed-centers"
+    ],
+    "source_supported_mechanism": [
+      "The Nordson changeover flow uses external gun cleaning and purge position, then internal gun, transfer pump and reclaim pump purging."
+    ],
+    "engineering_additions": [
+      "All IO, fresh job receipt protocol,5..7 bar,10/5/5 second flow dwell and10/15 second timeouts are authored qualified-recipe assumptions; not OEM PLC settings.",
+      "This sample ends at clean-cycle-ready for new powder. It does not certify residual color contamination, booth cleanliness, powder chemistry, grounding resistance or combustible-dust protection. Those are external qualified procedures and inspections.",
+      "Independent protective systems own emergency shutdown and extraction. Permanent HV/powder disable outputs apply only to this changeover module; a separate supervised handover resumes coating.",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

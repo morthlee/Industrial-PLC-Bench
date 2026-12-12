@@ -1,0 +1,686 @@
+{
+  "id": "drilling_check_before_after-a15650700132",
+  "title": "钻孔单元：加工前刀具长度完整性检查＋加工后断刀检查及工件隔离",
+  "family": "drilling_check_before_after",
+  "root_family": "drilling",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "钻孔单元：加工前刀具长度完整性检查＋加工后断刀检查及工件隔离（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：夹紧工件 → 加工前独立刀具检查并清除结果，异常禁止钻削 → 主轴到速/冷却/钻削/退刀/停主轴 → 加工后重新检查刀具，异常隔离当前工件 → 测量控制器归还运动权限后松夹分流；每次检查必须重新取得Busy和Done，不复用历史结果。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "HeadTop": "BOOL",
+    "HeadBottom": "BOOL",
+    "SpindleAtSpeed": "BOOL",
+    "SpindleStopped": "BOOL",
+    "CoolantFlowOK": "BOOL",
+    "CoolantSelected": "BOOL",
+    "CheckEnabled": "BOOL",
+    "CheckBusy": "BOOL",
+    "CheckDone": "BOOL",
+    "CheckClear": "BOOL",
+    "CheckAlarm": "BOOL",
+    "ToolLengthMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "SpindleRun": "BOOL",
+    "FeedDown": "BOOL",
+    "FeedUp": "BOOL",
+    "CoolantRun": "BOOL",
+    "CheckExecute": "BOOL",
+    "CheckAck": "BOOL",
+    "CheckAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "drilling_check_before_after",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "dwell_ms": 500,
+      "coolant_option": "latched from CoolantSelected at cycle start",
+      "tool_length_window_mm": [
+        49.8,
+        50.2
+      ],
+      "measurement_timeout_ms": 3000
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "HeadTop": "BOOL",
+      "HeadBottom": "BOOL",
+      "SpindleAtSpeed": "BOOL",
+      "SpindleStopped": "BOOL",
+      "CoolantFlowOK": "BOOL",
+      "CoolantSelected": "BOOL",
+      "CheckEnabled": "BOOL",
+      "CheckBusy": "BOOL",
+      "CheckDone": "BOOL",
+      "CheckClear": "BOOL",
+      "CheckAlarm": "BOOL",
+      "ToolLengthMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "SpindleRun": "BOOL",
+      "FeedDown": "BOOL",
+      "FeedUp": "BOOL",
+      "CoolantRun": "BOOL",
+      "CheckExecute": "BOOL",
+      "CheckAck": "BOOL",
+      "CheckAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,30,40,50,60,70,11,12,13,14,71,72,73,74)",
+      "ClampOpenCmd": "State == 80 and HeadTop and SpindleStopped and CheckClear and not CheckBusy and not CheckDone",
+      "SpindleRun": "State in (20,30,40,50,60)",
+      "FeedDown": "State == 40",
+      "FeedUp": "State == 60",
+      "CoolantRun": "UseCoolant and State in (30,40,50,60)",
+      "CheckExecute": "State in (11,71) and HeadTop and SpindleStopped and ClampClosed and WorkpiecePresent",
+      "CheckAck": "State in (13,73)",
+      "CheckAbort": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "initial_latches": {
+      "UseCoolant": false,
+      "Machined": false,
+      "RejectLatched": false,
+      "PreChecked": false,
+      "PostChecked": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety-chain permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator cycle abort; supervised recovery required"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost during cycle"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic task period"
+      },
+      {
+        "if": "not (ToolLengthMm == ToolLengthMm and ToolLengthMm <= 3.4028234663852886e38 and ToolLengthMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ToolLengthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "pneumatic supply lost; clamp mechanically retained"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory clamp sensors"
+      },
+      {
+        "if": "HeadTop and HeadBottom",
+        "code": 10,
+        "meaning": "contradictory drill travel switches"
+      },
+      {
+        "if": "SpindleAtSpeed and SpindleStopped",
+        "code": 11,
+        "meaning": "contradictory spindle feedback"
+      },
+      {
+        "if": "State in (20,30,40,50,60,70) and not ClampClosed",
+        "code": 12,
+        "meaning": "clamping lost"
+      },
+      {
+        "if": "State in (20,30,40,50,60) and not WorkpiecePresent",
+        "code": 13,
+        "meaning": "workpiece lost"
+      },
+      {
+        "if": "State in (30,40,50,60) and not SpindleAtSpeed",
+        "code": 14,
+        "meaning": "spindle speed lost"
+      },
+      {
+        "if": "State in (40,50,60) and UseCoolant and not CoolantFlowOK",
+        "code": 15,
+        "meaning": "coolant lost during cutting/retraction"
+      },
+      {
+        "if": "not CheckEnabled or CheckAlarm",
+        "code": 60,
+        "meaning": "measurement unit permission lost or alarm"
+      },
+      {
+        "if": "CheckBusy and CheckDone",
+        "code": 61,
+        "meaning": "contradictory measurement handshake"
+      },
+      {
+        "if": "State in (12,72) and not CheckBusy and not CheckDone",
+        "code": 62,
+        "meaning": "acknowledged inspection vanished without result"
+      },
+      {
+        "if": "CheckBusy and not (State in (11,71,12,72,13,73))",
+        "code": 63,
+        "meaning": "unexpected measurement motion outside requested phases"
+      },
+      {
+        "if": "CheckDone and not (State in (12,72,13,73))",
+        "code": 64,
+        "meaning": "stale result cannot qualify a different inspection"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60,70,80,14,74) and (not CheckClear or CheckBusy)",
+        "code": 65,
+        "meaning": "measurement controller has not returned motion clearance"
+      },
+      {
+        "if": "State in (11,12,13,14,71,72,73,74) and (not HeadTop or not SpindleStopped or not ClampClosed or not WorkpiecePresent)",
+        "code": 66,
+        "meaning": "part datum or stopped workpiece-clear head lost during inspection"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60,70,11,12,13,14,71,72,73,74) and not WorkpiecePresent",
+        "code": 67,
+        "meaning": "part lost before release"
+      },
+      {
+        "if": "ToolLengthMm < 0.0",
+        "code": 68,
+        "meaning": "invalid negative measured tool length"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "等待装件/启动",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and HeadTop and SpindleStopped and ClampOpen and CheckEnabled and not CheckAlarm and CheckClear and not CheckBusy and not CheckDone",
+            "goto": 10,
+            "set": {
+              "UseCoolant": "CoolantSelected",
+              "Machined": "False",
+              "RejectLatched": "False",
+              "PreChecked": "False",
+              "PostChecked": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧工件",
+        "transitions": [
+          {
+            "if": "ClampClosed and WorkpiecePresent",
+            "goto": 11,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "主轴加速",
+        "transitions": [
+          {
+            "if": "SpindleAtSpeed and UseCoolant",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "SpindleAtSpeed and not UseCoolant",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "建立冷却流量",
+        "transitions": [
+          {
+            "if": "CoolantFlowOK",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "钻削进给",
+        "transitions": [
+          {
+            "if": "HeadBottom",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "孔底停留",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 500",
+            "goto": 60,
+            "set": {
+              "Machined": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "保持夹紧并退刀",
+        "transitions": [
+          {
+            "if": "HeadTop",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "等待主轴确实停止",
+        "transitions": [
+          {
+            "if": "SpindleStopped",
+            "goto": 71,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "松夹",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and Machined and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and not Machined and not RejectLatched",
+            "goto": 0,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "加工完成/等待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "11": {
+        "name": "加工前刀具长度完整性检查：请求当前检查",
+        "transitions": [
+          {
+            "if": "CheckBusy",
+            "goto": 12,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "111"
+            }
+          }
+        ]
+      },
+      "12": {
+        "name": "等待本次工具测量结果",
+        "transitions": [
+          {
+            "if": "CheckDone and not CheckBusy and ToolLengthMm >= 49.8 and ToolLengthMm <= 50.2",
+            "goto": 13,
+            "set": {
+              "PreChecked": "True"
+            }
+          },
+          {
+            "if": "CheckDone and not CheckBusy",
+            "goto": 13,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "112"
+            }
+          }
+        ]
+      },
+      "13": {
+        "name": "应答结果并等待测量控制器归还运动权限",
+        "transitions": [
+          {
+            "if": "not CheckDone and not CheckBusy and CheckClear",
+            "goto": 14,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "113"
+            }
+          }
+        ]
+      },
+      "14": {
+        "name": "按本次检查结论放行或隔离",
+        "transitions": [
+          {
+            "if": "RejectLatched",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "PreChecked",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "114"
+            }
+          }
+        ]
+      },
+      "71": {
+        "name": "加工后断刀检查及工件隔离：请求当前检查",
+        "transitions": [
+          {
+            "if": "CheckBusy",
+            "goto": 72,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "171"
+            }
+          }
+        ]
+      },
+      "72": {
+        "name": "等待本次工具测量结果",
+        "transitions": [
+          {
+            "if": "CheckDone and not CheckBusy and ToolLengthMm >= 49.8 and ToolLengthMm <= 50.2",
+            "goto": 73,
+            "set": {
+              "PostChecked": "True"
+            }
+          },
+          {
+            "if": "CheckDone and not CheckBusy",
+            "goto": 73,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "172"
+            }
+          }
+        ]
+      },
+      "73": {
+        "name": "应答结果并等待测量控制器归还运动权限",
+        "transitions": [
+          {
+            "if": "not CheckDone and not CheckBusy and CheckClear",
+            "goto": 74,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "173"
+            }
+          }
+        ]
+      },
+      "74": {
+        "name": "按本次检查结论放行或隔离",
+        "transitions": [
+          {
+            "if": "RejectLatched",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "PostChecked",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "174"
+            }
+          }
+        ]
+      },
+      "91": {
+        "name": "刀具检查不合格，隔离当前工件后人工确认",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and HeadTop and not HeadBottom and SpindleStopped and not SpindleAtSpeed and not (ClampClosed and ClampOpen) and CheckEnabled and not CheckAlarm and CheckClear and not CheckBusy and not CheckDone) and (ToolLengthMm == ToolLengthMm and ToolLengthMm <= 3.4028234663852886e38 and ToolLengthMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 80,
+      "set": {
+        "Machined": "False",
+        "UseCoolant": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (FeedDown and FeedUp)",
+      "not FeedDown or (ClampClosed and SpindleAtSpeed and WorkpiecePresent and (not UseCoolant or CoolantFlowOK))",
+      "not ClampOpenCmd or (HeadTop and SpindleStopped)",
+      "not Fault or not Busy",
+      "not FeedDown or PreChecked",
+      "not QualityOK or PostChecked",
+      "not CheckExecute or (HeadTop and SpindleStopped and ClampClosed and WorkpiecePresent)",
+      "not (CheckExecute and CheckAck)",
+      "not (CheckExecute and (SpindleRun or FeedDown or FeedUp))",
+      "not (SpindleRun or FeedDown or FeedUp or ClampOpenCmd) or (CheckClear and not CheckBusy and not CheckDone)",
+      "not QualityOK or (Machined and not RejectLatched)",
+      "not QualityNOK or RejectLatched"
+    ],
+    "mechanism": "夹紧工件 → 加工前独立刀具检查并清除结果，异常禁止钻削 → 主轴到速/冷却/钻削/退刀/停主轴 → 加工后重新检查刀具，异常隔离当前工件 → 测量控制器归还运动权限后松夹分流；每次检查必须重新取得Busy和Done，不复用历史结果。",
+    "sources": [
+      "https://cache.industry.siemens.com/dl/files/630/1137630/att_28560/v1/Graph7_e.pdf",
+      "https://ip.festo-didactic.com/InfoPortal/TS/CompactTrainerI4.0/Hardware/EN/DrillingModule.html",
+      "https://www.renishaw.com/en/tool-setters-and-broken-tool-detectors--6079",
+      "https://www.renishaw.com/en/tool-setting-software--6251"
+    ],
+    "process_family": "drilling",
+    "inspection_options": [
+      "before",
+      "after"
+    ],
+    "proof_invariants": [
+      "State != 90 or (Machined and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State not in (20,30,40,50,60,70 ,71,72,73,74,90) or PreChecked",
+      "State != 80 or not Machined or PreChecked",
+      "State not in (10,11,12,13,14) or not Machined",
+      "State != 80 or not Machined or RejectLatched or PostChecked",
+      "State != 90 or PostChecked"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://cache.industry.siemens.com/dl/files/630/1137630/att_28560/v1/Graph7_e.pdf",
+      "https://ip.festo-didactic.com/InfoPortal/TS/CompactTrainerI4.0/Hardware/EN/DrillingModule.html",
+      "https://www.renishaw.com/en/tool-setters-and-broken-tool-detectors--6079",
+      "https://www.renishaw.com/en/tool-setting-software--6251"
+    ],
+    "source_supported_mechanism": [
+      "On-machine tool geometry and broken-tool condition measurement; programmed in-cycle checks"
+    ],
+    "engineering_additions": [
+      "Measurement controller owns tool/detector positioning, capture and overtravel; this PLC only controls a Busy/Done/Ack supervisory transaction",
+      "HeadTop means Z is clear of the workpiece; CheckClear separately confirms measurement controller returned all motion authority",
+      "CheckEnabled is a persistent operational permission, not an idle-only ready bit",
+      "Stopped-spindle measurement, 49.8–50.2 mm window, 250 ms simulated measurement and timeout are engineering assumptions, not supplier macro parameters",
+      "Tool condition is not hole metrology: accepted means only the configured drilling sequence and tool checks passed; no hole tolerance or tool-life guarantee",
+      "A precheck alone cannot detect breakage occurring during the subsequent cut; the before-only variant deliberately preserves that coverage limit",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

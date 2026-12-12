@@ -1,0 +1,40 @@
+{
+  "id": "honed_bore_roughness_optical_defects-116b1b234a39",
+  "title": "珩磨后内孔粗糙度与独立360度表面缺陷检测判定",
+  "family": "honed_bore_roughness_optical_defects",
+  "root_family": "power_stroked_bore_honing",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 791,
+    "function_blocks": 2,
+    "declared_states": 29,
+    "declared_transitions": 63,
+    "sustained_states": 0,
+    "retained_process_latches": 30,
+    "input_scalars": 88,
+    "real_inputs": 13,
+    "output_scalars": 35,
+    "global_fault_guards": 49
+  },
+  "verification_counts": {
+    "functional_scenarios": 175,
+    "functional_scans": 17131,
+    "lean_trace_theorems": 80,
+    "lean_safety_theorems": 38,
+    "lean_projection_theorems": 71,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 35
+  },
+  "sha256": {
+    "contract.json": "08d9f2ebdc0369bb00aeb421cc8a7e6c7990c35eeb60d80f2bb129cc9afdaf6a",
+    "reference.st": "d21437a1f283a0b24de58484df0fa6d74256aa889c8b7c593b715b249ab5e408",
+    "vectors.txt.gz": "765da8d7b83b66927ae771adf5808df38b0ea26174cf4a6fc7ea04c226de4c7d",
+    "model.smv": "96d82c7a9a7d60397da96cac0e87f93a73e4ba8a0310e9eccf6b921bab95c8be"
+  }
+}

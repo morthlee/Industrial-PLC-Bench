@@ -1,0 +1,40 @@
+{
+  "id": "disc_rotor_drill_balance-4736ece07902",
+  "title": "盘形转子单面测量、限定一次钻削去重与独立复测",
+  "family": "disc_rotor_drill_balance",
+  "root_family": "disc_rotor_drill_balance",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 470,
+    "function_blocks": 2,
+    "declared_states": 22,
+    "declared_transitions": 46,
+    "sustained_states": 0,
+    "retained_process_latches": 18,
+    "input_scalars": 40,
+    "real_inputs": 4,
+    "output_scalars": 21,
+    "global_fault_guards": 28
+  },
+  "verification_counts": {
+    "functional_scenarios": 83,
+    "functional_scans": 5413,
+    "lean_trace_theorems": 54,
+    "lean_safety_theorems": 22,
+    "lean_projection_theorems": 45,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 19
+  },
+  "sha256": {
+    "contract.json": "877695f6d04c284a62d7747cc3f85f82bd8885c7a93f7fb8ff738d7c55b0edcc",
+    "reference.st": "2330f90e3934ad1e1f2fcc0fc458598acad14587f38826751154e29e98465593",
+    "vectors.txt.gz": "74823b02acf15defbedc530aba0f5f89cf97a92169275cff423fb6ce1977b651",
+    "model.smv": "09668b4a458f8940f6a2b7666233546afb095d3730e940699b16869e917e17f3"
+  }
+}

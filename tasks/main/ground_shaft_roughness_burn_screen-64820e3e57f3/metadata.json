@@ -1,0 +1,40 @@
+{
+  "id": "ground_shaft_roughness_burn_screen-64820e3e57f3",
+  "title": "外圆磨削后粗糙度与材料校准Barkhausen烧伤筛查质量判定",
+  "family": "ground_shaft_roughness_burn_screen",
+  "root_family": "inprocess_cylindrical_plunge_grinding",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 762,
+    "function_blocks": 2,
+    "declared_states": 27,
+    "declared_transitions": 62,
+    "sustained_states": 0,
+    "retained_process_latches": 27,
+    "input_scalars": 75,
+    "real_inputs": 11,
+    "output_scalars": 34,
+    "global_fault_guards": 41
+  },
+  "verification_counts": {
+    "functional_scenarios": 157,
+    "functional_scans": 15663,
+    "lean_trace_theorems": 76,
+    "lean_safety_theorems": 40,
+    "lean_projection_theorems": 67,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 37
+  },
+  "sha256": {
+    "contract.json": "e5dfb4b70e39384dd00395030fea9c8f33633f0e704c9d24625fa4a029db0183",
+    "reference.st": "9a5bc948b7ecd57a94b3a9986e3378613bedbd12ac28062827c00cd2a99683d7",
+    "vectors.txt.gz": "458dfff340e00b22b341898b0683d006efa46e1a2949e8c829d6fbb1037aa9d2",
+    "model.smv": "b64863b2e0ff9bed54ed13cdd76a8569c0fbda19d30f6388a550d24957ba80ab"
+  }
+}

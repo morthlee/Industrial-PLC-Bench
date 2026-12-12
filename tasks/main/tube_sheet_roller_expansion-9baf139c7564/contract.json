@@ -1,0 +1,964 @@
+{
+  "id": "tube_sheet_roller_expansion-9baf139c7564",
+  "title": "换热器管板单接头力矩控制滚胀及退刀后内径检验",
+  "family": "tube_sheet_roller_expansion",
+  "root_family": "tube_sheet_roller_expansion",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "换热器管板单接头力矩控制滚胀及退刀后内径检验（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：换热器管—管板接头：夹具防转与润滑 → 收缩工具新插入并确认挡圈实际定位 → 单次力矩截止滚压 → 真正停转后新反转解除楔紧 → 实际芯轴释放、滚柱收缩、工具回位和停转 → 停润滑及独立完整内径量测 → 量头实际退出后松夹；NOK不自动重胀，内径合格不等于密封或耐压合格。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "TubePrepared": "BOOL",
+    "SheetPrepared": "BOOL",
+    "ExpanderQualified": "BOOL",
+    "DepthStopQualified": "BOOL",
+    "CouponQualified": "BOOL",
+    "CalibrationValid": "BOOL",
+    "AntiRotationVerified": "BOOL",
+    "LubricantFlow": "BOOL",
+    "ToolHome": "BOOL",
+    "CollarSeated": "BOOL",
+    "MandrelReleased": "BOOL",
+    "RollersCollapsed": "BOOL",
+    "SpindleStopped": "BOOL",
+    "ForwardRunning": "BOOL",
+    "ReverseRunning": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "RecordAccepted": "BOOL",
+    "TorqueCutoffReached": "BOOL",
+    "GaugeReady": "BOOL",
+    "GaugeBusy": "BOOL",
+    "GaugeDone": "BOOL",
+    "GaugeAlarm": "BOOL",
+    "GaugeHome": "BOOL",
+    "GaugeRecordComplete": "BOOL",
+    "GaugeCoverageComplete": "BOOL",
+    "GaugeCalibrationValid": "BOOL",
+    "BoreCleanVerified": "BOOL",
+    "HandlingPermission": "BOOL",
+    "ResultRecipe": "DINT",
+    "ResultStep": "DINT",
+    "GaugeRecipe": "DINT",
+    "InsertionDepthMm": "REAL",
+    "SpeedRPM": "REAL",
+    "LiveTorqueNm": "REAL",
+    "PeakTorqueNm": "REAL",
+    "MandrelTravelMm": "REAL",
+    "GaugeMinIDMm": "REAL",
+    "GaugeMaxIDMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "LubricantCmd": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "StopDriveCmd": "BOOL",
+    "GaugeExecute": "BOOL",
+    "GaugeAck": "BOOL",
+    "GaugeAbort": "BOOL",
+    "ProcessOK": "BOOL",
+    "ProcessNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedStep": "DINT",
+    "RequestedRecipe": "DINT",
+    "GaugeRequestedRecipe": "DINT"
+  },
+  "industrial_contract": {
+    "family": "tube_sheet_roller_expansion",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "TubePrepared": "BOOL",
+      "SheetPrepared": "BOOL",
+      "ExpanderQualified": "BOOL",
+      "DepthStopQualified": "BOOL",
+      "CouponQualified": "BOOL",
+      "CalibrationValid": "BOOL",
+      "AntiRotationVerified": "BOOL",
+      "LubricantFlow": "BOOL",
+      "ToolHome": "BOOL",
+      "CollarSeated": "BOOL",
+      "MandrelReleased": "BOOL",
+      "RollersCollapsed": "BOOL",
+      "SpindleStopped": "BOOL",
+      "ForwardRunning": "BOOL",
+      "ReverseRunning": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "RecordAccepted": "BOOL",
+      "TorqueCutoffReached": "BOOL",
+      "GaugeReady": "BOOL",
+      "GaugeBusy": "BOOL",
+      "GaugeDone": "BOOL",
+      "GaugeAlarm": "BOOL",
+      "GaugeHome": "BOOL",
+      "GaugeRecordComplete": "BOOL",
+      "GaugeCoverageComplete": "BOOL",
+      "GaugeCalibrationValid": "BOOL",
+      "BoreCleanVerified": "BOOL",
+      "HandlingPermission": "BOOL",
+      "ResultRecipe": "DINT",
+      "ResultStep": "DINT",
+      "GaugeRecipe": "DINT",
+      "InsertionDepthMm": "REAL",
+      "SpeedRPM": "REAL",
+      "LiveTorqueNm": "REAL",
+      "PeakTorqueNm": "REAL",
+      "MandrelTravelMm": "REAL",
+      "GaugeMinIDMm": "REAL",
+      "GaugeMaxIDMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "LubricantCmd": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "StopDriveCmd": "BOOL",
+      "GaugeExecute": "BOOL",
+      "GaugeAck": "BOOL",
+      "GaugeAbort": "BOOL",
+      "ProcessOK": "BOOL",
+      "ProcessNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedStep": "DINT",
+      "RequestedRecipe": "DINT",
+      "GaugeRequestedRecipe": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "清洁合格管端及管板孔，合格试片确定胀管配方和滚压深度",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and TubePrepared and SheetPrepared and ExpanderQualified and DepthStopQualified and CouponQualified and CalibrationValid and GaugeCalibrationValid and ClampOpen and not ClampClosed and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and ToolHome and not CollarSeated and MandrelReleased and RollersCollapsed and SpindleStopped and not ForwardRunning and not ReverseRunning and SpeedRPM <= 1.0 and not LubricantFlow",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "InsertStarted": "False",
+              "InsertSeen": "False",
+              "InsertCleared": "False",
+              "SeatedVerified": "False",
+              "RollStarted": "False",
+              "RollSeen": "False",
+              "RollGood": "False",
+              "RollCleared": "False",
+              "StoppedVerified": "False",
+              "ReverseStarted": "False",
+              "ReverseSeen": "False",
+              "ReverseCleared": "False",
+              "Returned": "False",
+              "GaugeStarted": "False",
+              "GaugeSeen": "False",
+              "GaugeGood": "False",
+              "GaugeCleared": "False",
+              "GaugeReturned": "False",
+              "ReleaseVerified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "固定管板并独立防止管子跟转",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen and AntiRotationVerified",
+            "goto": 20,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "确认滚柱、芯轴和止推部位的合格润滑",
+        "transitions": [
+          {
+            "if": "LubricantFlow",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "新插入事务将收缩胀管器送至深度挡圈",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 30,
+            "set": {
+              "InsertStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "核对新插入记录",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted",
+            "goto": 35,
+            "set": {
+              "InsertSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "清除插入记录",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 38,
+            "set": {
+              "InsertCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "38": {
+        "name": "实际挡圈贴合和深度正确且停稳才允许胀接",
+        "transitions": [
+          {
+            "if": "CollarSeated and not ToolHome and InsertionDepthMm >= 20.0 and InsertionDepthMm <= 20.2 and SpindleStopped and not ForwardRunning and not ReverseRunning and SpeedRPM <= 1.0",
+            "goto": 40,
+            "set": {
+              "SeatedVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "138"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "仅发起一次顺时针力矩控制胀管",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 45,
+            "set": {
+              "RollStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "专用驱动执行滚压并在设定力矩切断，完整记录评定",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted and TorqueCutoffReached and PeakTorqueNm >= 8.0 and PeakTorqueNm <= 10.0 and MandrelTravelMm >= 5.0 and MandrelTravelMm <= 7.0",
+            "goto": 50,
+            "set": {
+              "RollSeen": "True",
+              "RollGood": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 50,
+            "set": {
+              "RollSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "独立等实际停转后清除滚压记录",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone and SpindleStopped and not ForwardRunning and not ReverseRunning and SpeedRPM <= 1.0",
+            "goto": 55,
+            "set": {
+              "RollCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "确认实际零速，禁止带正转直接反向",
+        "transitions": [
+          {
+            "if": "SpindleStopped and not ForwardRunning and not ReverseRunning and SpeedRPM <= 1.0",
+            "goto": 60,
+            "set": {
+              "StoppedVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "无论胀管合格与否，新反转事务解除芯轴楔紧并撤回",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 65,
+            "set": {
+              "ReverseStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "核对本件反转退回记录",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted",
+            "goto": 70,
+            "set": {
+              "ReverseSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "清除反转记录，记录不等于工具实际退出",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 72,
+            "set": {
+              "ReverseCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "72": {
+        "name": "实际芯轴释放、滚柱收缩、工具退出且停稳",
+        "transitions": [
+          {
+            "if": "ToolHome and not CollarSeated and MandrelReleased and RollersCollapsed and SpindleStopped and not ForwardRunning and not ReverseRunning and SpeedRPM <= 1.0",
+            "goto": 73,
+            "set": {
+              "Returned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "172"
+            }
+          }
+        ]
+      },
+      "73": {
+        "name": "停止润滑，工艺NOK直接隔离，不再次滚压",
+        "transitions": [
+          {
+            "if": "not LubricantFlow and RejectLatched",
+            "goto": 95,
+            "set": {
+              "ReleaseVerified": "True"
+            }
+          },
+          {
+            "if": "not LubricantFlow and RollGood and not RejectLatched",
+            "goto": 75,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "173"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "独立新内径测量，胀管器完全退出且量测表面清洁",
+        "transitions": [
+          {
+            "if": "GaugeBusy",
+            "goto": 80,
+            "set": {
+              "GaugeStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "检查规定胀接区完整覆盖的最小/最大内径",
+        "transitions": [
+          {
+            "if": "GaugeDone and not GaugeBusy and GaugeMinIDMm >= 16.04 and GaugeMaxIDMm <= 16.08",
+            "goto": 85,
+            "set": {
+              "GaugeSeen": "True",
+              "GaugeGood": "True"
+            }
+          },
+          {
+            "if": "GaugeDone and not GaugeBusy",
+            "goto": 85,
+            "set": {
+              "GaugeSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "清除本次内径记录",
+        "transitions": [
+          {
+            "if": "GaugeReady and not GaugeBusy and not GaugeDone",
+            "goto": 88,
+            "set": {
+              "GaugeCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "88": {
+        "name": "量头实际回位后交接",
+        "transitions": [
+          {
+            "if": "GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome",
+            "goto": 95,
+            "set": {
+              "GaugeReturned": "True",
+              "ReleaseVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "188"
+            }
+          }
+        ]
+      },
+      "95": {
+        "name": "工具及量头退出、停转后松开防转夹具",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and RollGood and GaugeGood and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "195"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "单接头胀接过程与内径合格，密封和耐压仍需独立试验",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "不合格接头隔离，不自动重胀",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10, 20, 25, 30, 35, 38, 40, 45, 50, 55, 60, 65, 70, 72, 73, 75, 80, 85, 88) or (State == 999 and Retained and not ClampOpen)",
+      "ClampOpenCmd": "State == 95 and ToolHome and not CollarSeated and MandrelReleased and RollersCollapsed and SpindleStopped and not ForwardRunning and not ReverseRunning and SpeedRPM <= 1.0 and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and not LubricantFlow and HandlingPermission",
+      "LubricantCmd": "State in (20, 25, 30, 35, 38, 40, 45, 50, 55, 60, 65, 70, 72)",
+      "UnitExecute": "State in (25,40,60) and WorkpiecePresent and ClampClosed and not ClampOpen and AntiRotationVerified and TubePrepared and SheetPrepared and ExpanderQualified and DepthStopQualified and CouponQualified and CalibrationValid and GaugeCalibrationValid and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and LubricantFlow and SpindleStopped and not ForwardRunning and not ReverseRunning and SpeedRPM <= 1.0 and (State != 25 or (ToolHome and not CollarSeated and MandrelReleased and RollersCollapsed and SpindleStopped and not ForwardRunning and not ReverseRunning and SpeedRPM <= 1.0)) and (State != 40 or (CollarSeated and not ToolHome and InsertionDepthMm >= 20.0 and InsertionDepthMm <= 20.2))",
+      "UnitAck": "State in (35,70) or (State == 50 and SpindleStopped and not ForwardRunning and not ReverseRunning and SpeedRPM <= 1.0)",
+      "UnitAbort": "State == 999",
+      "StopDriveCmd": "State in (50,55,72,73,75,80,85,88,95,90,91,999)",
+      "GaugeExecute": "State == 75 and WorkpiecePresent and ClampClosed and not ClampOpen and AntiRotationVerified and ToolHome and not CollarSeated and MandrelReleased and RollersCollapsed and SpindleStopped and not ForwardRunning and not ReverseRunning and SpeedRPM <= 1.0 and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and BoreCleanVerified and not LubricantFlow",
+      "GaugeAck": "State == 85",
+      "GaugeAbort": "State == 999",
+      "RequestedStep": "1 if State in (25,30,35,38) else 2 if State in (40,45,50,55) else 3 if State in (60,65,70,72) else 0",
+      "RequestedRecipe": "70",
+      "GaugeRequestedRecipe": "71",
+      "ProcessOK": "State == 90",
+      "ProcessNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and RollStarted)",
+      "UnloadPermit": "State in (90,91) and ToolHome and not CollarSeated and MandrelReleased and RollersCollapsed and SpindleStopped and not ForwardRunning and not ReverseRunning and SpeedRPM <= 1.0 and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and ClampOpen and not ClampClosed and not LubricantFlow and HandlingPermission"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "InsertStarted": false,
+      "InsertSeen": false,
+      "InsertCleared": false,
+      "SeatedVerified": false,
+      "RollStarted": false,
+      "RollSeen": false,
+      "RollGood": false,
+      "RollCleared": false,
+      "StoppedVerified": false,
+      "ReverseStarted": false,
+      "ReverseSeen": false,
+      "ReverseCleared": false,
+      "Returned": false,
+      "GaugeStarted": false,
+      "GaugeSeen": false,
+      "GaugeGood": false,
+      "GaugeCleared": false,
+      "GaugeReturned": false,
+      "ReleaseVerified": false,
+      "RejectLatched": false
+    },
+    "proof_invariants": [
+      "State not in (20, 25, 30, 35, 38, 40, 45, 50, 55, 60, 65, 70, 72, 73, 75, 80, 85, 88, 95) or Retained",
+      "State not in (30, 35, 38, 40, 45, 50, 55, 60, 65, 70, 72, 73, 75, 80, 85, 88, 95, 90, 91) or InsertStarted",
+      "State not in (35, 38, 40, 45, 50, 55, 60, 65, 70, 72, 73, 75, 80, 85, 88, 95, 90, 91) or InsertSeen",
+      "State not in (38, 40, 45, 50, 55, 60, 65, 70, 72, 73, 75, 80, 85, 88, 95, 90, 91) or InsertCleared",
+      "State not in (40, 45, 50, 55, 60, 65, 70, 72, 73, 75, 80, 85, 88, 95, 90, 91) or SeatedVerified",
+      "State not in (45, 50, 55, 60, 65, 70, 72, 73, 75, 80, 85, 88, 95, 90, 91) or RollStarted",
+      "State not in (50, 55, 60, 65, 70, 72, 73, 75, 80, 85, 88, 95, 90, 91) or RollSeen",
+      "State not in (55, 60, 65, 70, 72, 73, 75, 80, 85, 88, 95, 90, 91) or RollCleared",
+      "State not in (60, 65, 70, 72, 73, 75, 80, 85, 88, 95, 90, 91) or StoppedVerified",
+      "State not in (65, 70, 72, 73, 75, 80, 85, 88, 95, 90, 91) or ReverseStarted",
+      "State not in (70, 72, 73, 75, 80, 85, 88, 95, 90, 91) or ReverseSeen",
+      "State not in (72, 73, 75, 80, 85, 88, 95, 90, 91) or ReverseCleared",
+      "State not in (73, 75, 80, 85, 88, 95, 90, 91) or Returned",
+      "State not in (80, 85, 88) or GaugeStarted",
+      "State not in (85, 88) or GaugeSeen",
+      "State not in (88,) or GaugeCleared",
+      "State not in (95, 90, 91) or ReleaseVerified",
+      "State not in (10,20,25,30,35,38,40,45) or not RejectLatched",
+      "State not in [50, 55, 60, 65, 70, 72, 73, 75, 80, 85, 88, 95, 90, 91] or RollGood or RejectLatched",
+      "State not in (75,80) or not RejectLatched",
+      "State not in (75,80,85,88) or RollGood",
+      "State not in (85,88) or GaugeGood or RejectLatched",
+      "State not in (95,90) or RejectLatched or (GaugeStarted and GaugeSeen and GaugeGood and GaugeCleared and GaugeReturned)",
+      "State != 90 or (RollGood and GaugeGood and not RejectLatched and not Retained)",
+      "State != 91 or (RejectLatched and not Retained)"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "protection permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (InsertionDepthMm == InsertionDepthMm and InsertionDepthMm <= 3.4028234663852886e38 and InsertionDepthMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "InsertionDepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SpeedRPM == SpeedRPM and SpeedRPM <= 3.4028234663852886e38 and SpeedRPM >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "SpeedRPM is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LiveTorqueNm == LiveTorqueNm and LiveTorqueNm <= 3.4028234663852886e38 and LiveTorqueNm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "LiveTorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakTorqueNm == PeakTorqueNm and PeakTorqueNm <= 3.4028234663852886e38 and PeakTorqueNm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "PeakTorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MandrelTravelMm == MandrelTravelMm and MandrelTravelMm <= 3.4028234663852886e38 and MandrelTravelMm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "MandrelTravelMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (GaugeMinIDMm == GaugeMinIDMm and GaugeMinIDMm <= 3.4028234663852886e38 and GaugeMinIDMm >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "GaugeMinIDMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (GaugeMaxIDMm == GaugeMaxIDMm and GaugeMaxIDMm <= 3.4028234663852886e38 and GaugeMaxIDMm >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "GaugeMaxIDMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm or UnitAlarm or GaugeAlarm",
+        "code": 5,
+        "meaning": "controller/drive unavailable"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or UnitBusy and UnitDone or GaugeBusy and GaugeDone or ToolHome and CollarSeated or ForwardRunning and ReverseRunning or SpindleStopped and (ForwardRunning or ReverseRunning or SpeedRPM > 1.0)",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 35, 38, 40, 45, 50, 55, 60, 65, 70, 72, 73, 75, 80, 85, 88, 95) and (not WorkpiecePresent or not (TubePrepared and SheetPrepared and ExpanderQualified and DepthStopQualified and CouponQualified and CalibrationValid and GaugeCalibrationValid))",
+        "code": 7,
+        "meaning": "part or qualified setup lost"
+      },
+      {
+        "if": "State in (20, 25, 30, 35, 38, 40, 45, 50, 55, 60, 65, 70, 72, 73, 75, 80, 85, 88) and not (WorkpiecePresent and ClampClosed and not ClampOpen and AntiRotationVerified)",
+        "code": 8,
+        "meaning": "retention or antirotation lost"
+      },
+      {
+        "if": "State in (25, 30, 35, 38, 40, 45, 50, 55, 60, 65, 70, 72) and not LubricantFlow",
+        "code": 9,
+        "meaning": "lubrication lost under insertion/rolling/reversal"
+      },
+      {
+        "if": "UnitBusy and State not in (25,30,35,40,45,50,60,65,70)",
+        "code": 10,
+        "meaning": "unrequested unit activity"
+      },
+      {
+        "if": "UnitDone and State not in (30,35,45,50,65,70)",
+        "code": 11,
+        "meaning": "stale unit record"
+      },
+      {
+        "if": "State in (30,45,65) and not UnitBusy and not UnitDone",
+        "code": 12,
+        "meaning": "transaction disappeared"
+      },
+      {
+        "if": "UnitDone and (not RecordComplete or ResultRecipe != 70)",
+        "code": 13,
+        "meaning": "incomplete or wrong recipe"
+      },
+      {
+        "if": "UnitDone and ((State in (30,35) and ResultStep != 1) or (State in (45,50) and ResultStep != 2) or (State in (65,70) and ResultStep != 3))",
+        "code": 14,
+        "meaning": "wrong operation record"
+      },
+      {
+        "if": "State in (30,35,65,70) and UnitDone and not RecordAccepted",
+        "code": 15,
+        "meaning": "insert or reverse failed"
+      },
+      {
+        "if": "State not in (25,30,35,40,45,50,60,65,70,999) and not (UnitReady and not UnitBusy and not UnitDone)",
+        "code": 16,
+        "meaning": "uncleared unit"
+      },
+      {
+        "if": "ForwardRunning and State not in (40,45,50,999) or ReverseRunning and State not in (60,65,70,72,999)",
+        "code": 17,
+        "meaning": "wrong direction or phase"
+      },
+      {
+        "if": "State in (0,10,20,25,30,35,38,55,73,75,80,85,88,95,90,91) and not (SpindleStopped and not ForwardRunning and not ReverseRunning and SpeedRPM <= 1.0)",
+        "code": 18,
+        "meaning": "unexpected rotation"
+      },
+      {
+        "if": "State in (40,45,50,55) and not (CollarSeated and not ToolHome and InsertionDepthMm >= 20.0 and InsertionDepthMm <= 20.2)",
+        "code": 19,
+        "meaning": "rolling depth or collar lost"
+      },
+      {
+        "if": "State in (0,10,20,73,75,80,85,88,95,90,91) and not (ToolHome and not CollarSeated and MandrelReleased and RollersCollapsed and SpindleStopped and not ForwardRunning and not ReverseRunning and SpeedRPM <= 1.0)",
+        "code": 20,
+        "meaning": "tool not clear"
+      },
+      {
+        "if": "GaugeBusy and State not in (75,80,85) or GaugeDone and State not in (80,85)",
+        "code": 21,
+        "meaning": "stale/unrequested gauge activity"
+      },
+      {
+        "if": "State == 80 and not GaugeBusy and not GaugeDone",
+        "code": 22,
+        "meaning": "gauge transaction disappeared"
+      },
+      {
+        "if": "GaugeDone and (not GaugeRecordComplete or not GaugeCoverageComplete or GaugeRecipe != 71)",
+        "code": 23,
+        "meaning": "incomplete bore coverage or wrong gauge recipe"
+      },
+      {
+        "if": "State not in (75,80,85,88,999) and not (GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome)",
+        "code": 24,
+        "meaning": "gauge obstructs rolling"
+      },
+      {
+        "if": "State in (75,80,85,88) and (not BoreCleanVerified or LubricantFlow)",
+        "code": 25,
+        "meaning": "bore measurement condition lost"
+      },
+      {
+        "if": "InsertionDepthMm < 0.0 or InsertionDepthMm > 21.0 or SpeedRPM < 0.0 or SpeedRPM > 1000.0 or LiveTorqueNm < 0.0 or LiveTorqueNm > 16.0 or PeakTorqueNm < 0.0 or PeakTorqueNm > 16.0 or MandrelTravelMm < 0.0 or MandrelTravelMm > 9.0 or GaugeMinIDMm < 15.0 or GaugeMaxIDMm > 17.0 or GaugeMinIDMm > GaugeMaxIDMm",
+        "code": 26,
+        "meaning": "overtravel, overload or invalid measurement"
+      }
+    ],
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and not UnitAlarm and not GaugeAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and ToolHome and not CollarSeated and MandrelReleased and RollersCollapsed and SpindleStopped and not ForwardRunning and not ReverseRunning and SpeedRPM <= 1.0 and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and not LubricantFlow) and (InsertionDepthMm == InsertionDepthMm and InsertionDepthMm <= 3.4028234663852886e38 and InsertionDepthMm >= -3.4028234663852886e38) and (SpeedRPM == SpeedRPM and SpeedRPM <= 3.4028234663852886e38 and SpeedRPM >= -3.4028234663852886e38) and (LiveTorqueNm == LiveTorqueNm and LiveTorqueNm <= 3.4028234663852886e38 and LiveTorqueNm >= -3.4028234663852886e38) and (PeakTorqueNm == PeakTorqueNm and PeakTorqueNm <= 3.4028234663852886e38 and PeakTorqueNm >= -3.4028234663852886e38) and (MandrelTravelMm == MandrelTravelMm and MandrelTravelMm <= 3.4028234663852886e38 and MandrelTravelMm >= -3.4028234663852886e38) and (GaugeMinIDMm == GaugeMinIDMm and GaugeMinIDMm <= 3.4028234663852886e38 and GaugeMinIDMm >= -3.4028234663852886e38) and (GaugeMaxIDMm == GaugeMaxIDMm and GaugeMaxIDMm <= 3.4028234663852886e38 and GaugeMaxIDMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not UnitExecute or (WorkpiecePresent and ClampClosed and not ClampOpen and AntiRotationVerified and TubePrepared and SheetPrepared and ExpanderQualified and DepthStopQualified and CouponQualified and CalibrationValid and GaugeCalibrationValid and SpindleStopped and not ForwardRunning and not ReverseRunning and SpeedRPM <= 1.0 and LubricantFlow and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome)",
+      "not (UnitExecute and RequestedStep == 2) or (InsertStarted and InsertSeen and InsertCleared and SeatedVerified and not RejectLatched and CollarSeated and not ToolHome and InsertionDepthMm >= 20.0 and InsertionDepthMm <= 20.2)",
+      "not (UnitExecute and RequestedStep == 3) or (RollStarted and RollSeen and RollCleared and StoppedVerified)",
+      "not GaugeExecute or (RollGood and Returned and ReverseCleared and not RejectLatched and ToolHome and not CollarSeated and MandrelReleased and RollersCollapsed and SpindleStopped and not ForwardRunning and not ReverseRunning and SpeedRPM <= 1.0 and WorkpiecePresent and ClampClosed and not ClampOpen and AntiRotationVerified and BoreCleanVerified and not LubricantFlow)",
+      "not ClampOpenCmd or (Returned and ReleaseVerified and ToolHome and not CollarSeated and MandrelReleased and RollersCollapsed and SpindleStopped and not ForwardRunning and not ReverseRunning and SpeedRPM <= 1.0 and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome)",
+      "not ProcessOK or (RollStarted and RollSeen and RollGood and ReverseStarted and ReverseSeen and ReverseCleared and GaugeStarted and GaugeSeen and GaugeGood and GaugeCleared and GaugeReturned)",
+      "not Fault or (UnitAbort and GaugeAbort and StopDriveCmd and not UnitExecute and not GaugeExecute and not ClampOpenCmd and not UnloadPermit)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd",
+      "not (UnitExecute and GaugeExecute)"
+    ],
+    "sources": [
+      "https://www.elliott-tool.com/tube-expander-design-usage/",
+      "https://www.elliott-tool.com/finished-id-calc/",
+      "https://www.elliott-tool.com/media/TM-95%20ELC110220%20Electric%20Torque%20Controller.pdf",
+      "https://www.elliott-tool.com/media/TM-98%209011C%20Midi-Torq%20Pneumatic%20Rolling%20Control.pdf"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "torque_nm": [
+        8.0,
+        10.0
+      ],
+      "mandrel_travel_mm": [
+        5.0,
+        7.0
+      ],
+      "finished_id_mm": [
+        16.04,
+        16.08
+      ],
+      "insertion_depth_mm": [
+        20.0,
+        20.2
+      ]
+    },
+    "mechanism": "换热器管—管板接头：夹具防转与润滑 → 收缩工具新插入并确认挡圈实际定位 → 单次力矩截止滚压 → 真正停转后新反转解除楔紧 → 实际芯轴释放、滚柱收缩、工具回位和停转 → 停润滑及独立完整内径量测 → 量头实际退出后松夹；NOK不自动重胀，内径合格不等于密封或耐压合格。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.elliott-tool.com/tube-expander-design-usage/",
+      "https://www.elliott-tool.com/finished-id-calc/",
+      "https://www.elliott-tool.com/media/TM-95%20ELC110220%20Electric%20Torque%20Controller.pdf",
+      "https://www.elliott-tool.com/media/TM-98%209011C%20Midi-Torq%20Pneumatic%20Rolling%20Control.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Roller expansion compresses tube material against the tubesheet hole. Clean tube/hole surfaces, a qualified expander and lubricated rolls/mandrel are required",
+      "The rolling motor stops at a preset torque and must reverse to remove the expander. Tubes are restrained against rotation. Torque setup is checked by measuring finished ID; torque alone does not establish the final tube dimensions"
+    ],
+    "engineering_additions": [
+      "This supervised automated cell exposes separate fresh insert, forward-roll and reverse/withdraw transactions from a qualified motion controller; it is not a claim that an unmodified manual motor exposes this interface",
+      "A prepared 19.05mm OD, nominal 1.65mm wall tube and 19.20mm hole motivate an illustrative ID near16.065mm at a qualified5% wall reduction. Material, wall, hole, expansion length, lubrication and coupon trials bind recipe70; numeric limits are engineering examples, not manufacturer settings or a design-code certification",
+      "8–10Nm recorded peak,5–7mm mandrel stroke and20–20.2mm seated insertion depth are qualified example windows. Depth stop/roll length prevent rolling beyond the supported sheet. A calibrated dedicated drive owns torque cutoff, rotary speed and reverse motion, while the PLC separately requires actual stop before issuing reverse",
+      "NOK rolling still demands one controlled reverse to unload the taper; failed/unsafe recovery faults retain the assembly for supervised intervention. No repeated forward roll, reset-to-retry or automatic torque escalation is permitted",
+      "An independent gauge obtains a fresh full-coverage16.04–16.08mm ID record after actual mandrel release, roller collapse, physical tool exit, zero speed and lubrication off; qualified bore cleaning and gauge calibration are explicit prerequisites",
+      "ProcessOK covers prescribed process/ID checks only. Leak tightness, pressure resistance, joint pullout and vessel compliance require separate tests; the plant is an actuator/feedback simulation, not tube plasticity or seal physics",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

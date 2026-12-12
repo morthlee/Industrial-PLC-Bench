@@ -1,0 +1,44 @@
+{
+  "id": "peck_drilling-b4e90c8ff26b",
+  "title": "深孔分步进给与全退刀排屑",
+  "family": "peck_drilling",
+  "root_family": "peck_drilling",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "heldout_10",
+    "upgrade_15_parent"
+  ],
+  "metrics": {
+    "loc_noncomment": 285,
+    "function_blocks": 2,
+    "declared_states": 11,
+    "declared_transitions": 21,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 18,
+    "real_inputs": 1,
+    "output_scalars": 15,
+    "global_fault_guards": 15
+  },
+  "verification_counts": {
+    "functional_scenarios": 15,
+    "functional_scans": 436,
+    "lean_trace_theorems": 32,
+    "lean_safety_theorems": 12,
+    "lean_projection_theorems": 26,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 9
+  },
+  "sha256": {
+    "contract.json": "7bfd7126fd67f550b984e1f50b85e18c8fcb04f86b4447d947e4bcc953bce9d5",
+    "reference.st": "a61cd6644987a166c7673507377c503094bd65b349db7b869111e40b61bd5394",
+    "vectors.txt.gz": "a5a7ca46fc8172f7430db2a0b0b63b2325bf2e6f7d5b8edfad9b4656d660245c",
+    "model.smv": "c6e0fb7e43d81c6dabfd6c7609beedc0f8e431df5b978bce2a0810b86b8d1f1f",
+    "public_spec.md": "57fb428a8e21554fa1675ad994c3ddfa12ba72aeb78c11d1404c589e2ab9e05e"
+  }
+}

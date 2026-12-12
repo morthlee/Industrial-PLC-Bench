@@ -1,0 +1,42 @@
+{
+  "id": "oriented_spin_weld-fccc4a8a3a67",
+  "title": "塑料圆形总成定向旋转摩擦焊与静止保压",
+  "family": "oriented_spin_weld",
+  "root_family": "oriented_spin_weld",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool",
+    "core_21"
+  ],
+  "metrics": {
+    "loc_noncomment": 289,
+    "function_blocks": 2,
+    "declared_states": 11,
+    "declared_transitions": 21,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 21,
+    "real_inputs": 4,
+    "output_scalars": 18,
+    "global_fault_guards": 21
+  },
+  "verification_counts": {
+    "functional_scenarios": 36,
+    "functional_scans": 1911,
+    "lean_trace_theorems": 35,
+    "lean_safety_theorems": 21,
+    "lean_projection_theorems": 26,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 18
+  },
+  "sha256": {
+    "contract.json": "3326d4e0d18b2548d8b6ff1b60055931100749322b8e26cf461bbb0df649ca65",
+    "reference.st": "fca66078463069037b225b6205d4826c8c1da5a8d337343b1d25e01fe0761691",
+    "vectors.txt.gz": "668055a94bf027c886a6b709df70ccde44e0423cb4381cc3b2fd4cf721373dfd",
+    "model.smv": "968fbb793141a5175cca154e99254f8bc41a92d9bad88416f6a8d941c62b1bfd"
+  }
+}

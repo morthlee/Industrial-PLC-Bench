@@ -1,0 +1,454 @@
+{
+  "id": "screw_presenter_handover-e3066efd5016",
+  "title": "螺钉真空拾取与接收鼻嘴机械交接",
+  "family": "screw_presenter_handover",
+  "root_family": "screw_presenter_handover",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "螺钉真空拾取与接收鼻嘴机械交接（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：供钉拾取位确认 → 真空吸钉 → 提升并确认原位清空 → 保压横移 → 接收鼻嘴捕获 → 解除真空卸载 → 吸嘴返回。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "AtPick": "BOOL",
+    "AtReceiver": "BOOL",
+    "ZTop": "BOOL",
+    "ZBottom": "BOOL",
+    "ScrewAtPick": "BOOL",
+    "ScrewOnNozzle": "BOOL",
+    "ReceiverOpen": "BOOL",
+    "ReceiverClosed": "BOOL",
+    "ScrewAtReceiver": "BOOL",
+    "PresenterAlarm": "BOOL",
+    "VacuumKPa": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "PresenterEnable": "BOOL",
+    "LowerCmd": "BOOL",
+    "RaiseCmd": "BOOL",
+    "ToReceiverCmd": "BOOL",
+    "ToPickCmd": "BOOL",
+    "VacuumCmd": "BOOL",
+    "ReceiverCloseCmd": "BOOL",
+    "ScrewReady": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "screw_presenter_handover",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "retention_vacuum_kpa": -50.0
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "AtPick": "BOOL",
+      "AtReceiver": "BOOL",
+      "ZTop": "BOOL",
+      "ZBottom": "BOOL",
+      "ScrewAtPick": "BOOL",
+      "ScrewOnNozzle": "BOOL",
+      "ReceiverOpen": "BOOL",
+      "ReceiverClosed": "BOOL",
+      "ScrewAtReceiver": "BOOL",
+      "PresenterAlarm": "BOOL",
+      "VacuumKPa": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "PresenterEnable": "BOOL",
+      "LowerCmd": "BOOL",
+      "RaiseCmd": "BOOL",
+      "ToReceiverCmd": "BOOL",
+      "ToPickCmd": "BOOL",
+      "VacuumCmd": "BOOL",
+      "ReceiverCloseCmd": "BOOL",
+      "ScrewReady": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "PresenterEnable": "State == 10 and AtPick and ZTop and not ScrewOnNozzle",
+      "LowerCmd": "State in (20,60) and (AtPick or AtReceiver)",
+      "RaiseCmd": "State in (40,100)",
+      "ToReceiverCmd": "State == 50 and ZTop",
+      "ToPickCmd": "State == 110 and ZTop",
+      "VacuumCmd": "Holding or State == 30",
+      "ReceiverCloseCmd": "State in (70,80,100,110,90)",
+      "ScrewReady": "State == 90"
+    },
+    "initial_latches": {
+      "Holding": false,
+      "HandedOver": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost; held screw vacuum request retained"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "cycle aborted; supervised retained-load recovery"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic period"
+      },
+      {
+        "if": "not (VacuumKPa == VacuumKPa and VacuumKPa <= 3.4028234663852886e38 and VacuumKPa >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "VacuumKPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or PresenterAlarm",
+        "code": 5,
+        "meaning": "supply or presenter fault"
+      },
+      {
+        "if": "(AtPick and AtReceiver) or (ZTop and ZBottom) or (ReceiverOpen and ReceiverClosed)",
+        "code": 10,
+        "meaning": "contradictory axis or receiver switches"
+      },
+      {
+        "if": "VacuumKPa < -100.0 or VacuumKPa > 5.0",
+        "code": 11,
+        "meaning": "vacuum sensor outside commissioned range"
+      },
+      {
+        "if": "State in (10,20,30,40) and not AtPick",
+        "code": 12,
+        "meaning": "pick location lost"
+      },
+      {
+        "if": "State in (60,70,80,100) and not AtReceiver",
+        "code": 13,
+        "meaning": "receiver location lost"
+      },
+      {
+        "if": "State in (50,110) and not ZTop",
+        "code": 14,
+        "meaning": "horizontal travel below clearance"
+      },
+      {
+        "if": "State in (30,70,80) and not ZBottom",
+        "code": 15,
+        "meaning": "vertical engagement lost"
+      },
+      {
+        "if": "State in (40,50,60,70) and (not ScrewOnNozzle or VacuumKPa > -50.0)",
+        "code": 16,
+        "meaning": "screw retention lost before handover"
+      },
+      {
+        "if": "State in (50,60) and not ReceiverOpen",
+        "code": 17,
+        "meaning": "receiver not available before insertion"
+      },
+      {
+        "if": "State in (80,100,110,90) and (not ReceiverClosed or not ScrewAtReceiver)",
+        "code": 18,
+        "meaning": "captive receiver retention lost"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60,70) and not WorkpiecePresent",
+        "code": 19,
+        "meaning": "assembly fixture missing"
+      },
+      {
+        "if": "State == 20 and not ScrewAtPick",
+        "code": 20,
+        "meaning": "presented screw vanished before pickup"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "吸嘴原位且接收鼻嘴空闲",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and AtPick and ZTop and not ScrewOnNozzle and ReceiverOpen and not ScrewAtReceiver",
+            "goto": 10,
+            "set": {
+              "Holding": "False",
+              "HandedOver": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "允许供钉并等拾取位有螺钉",
+        "transitions": [
+          {
+            "if": "ScrewAtPick",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "吸嘴下降接触螺钉头",
+        "transitions": [
+          {
+            "if": "ZBottom",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "建立吸持真空并确认吸嘴载钉",
+        "transitions": [
+          {
+            "if": "VacuumKPa <= -50.0 and ScrewOnNozzle",
+            "goto": 40,
+            "set": {
+              "Holding": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "提升并确认原拾取位清空",
+        "transitions": [
+          {
+            "if": "ZTop and not ScrewAtPick",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "保压横移到接收鼻嘴",
+        "transitions": [
+          {
+            "if": "AtReceiver",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "将螺钉送入接收鼻嘴",
+        "transitions": [
+          {
+            "if": "ZBottom and ScrewAtReceiver",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "鼻嘴机械夹持后才移交",
+        "transitions": [
+          {
+            "if": "ReceiverClosed and ScrewAtReceiver",
+            "goto": 80,
+            "set": {
+              "Holding": "False",
+              "HandedOver": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "解除真空并确认吸嘴卸载",
+        "transitions": [
+          {
+            "if": "not ScrewOnNozzle and VacuumKPa > -10.0",
+            "goto": 100,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "100": {
+        "name": "吸嘴退出接收鼻嘴",
+        "transitions": [
+          {
+            "if": "ZTop",
+            "goto": 110,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "200"
+            }
+          }
+        ]
+      },
+      "110": {
+        "name": "返回供钉位置",
+        "transitions": [
+          {
+            "if": "AtPick and HandedOver",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "210"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "螺钉已移交后续拧紧工位",
+        "transitions": [
+          {
+            "if": "CycleAck",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and not PresenterAlarm and AtPick and not AtReceiver and ZTop and not ZBottom and not ScrewOnNozzle and ReceiverOpen and not ReceiverClosed and not ScrewAtReceiver) and (VacuumKPa == VacuumKPa and VacuumKPa <= 3.4028234663852886e38 and VacuumKPa >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (40,50,60,70) or Holding",
+      "State not in (80,100,110,90) or (HandedOver and not Holding)"
+    ],
+    "invariants": [
+      "not (LowerCmd and RaiseCmd)",
+      "not (ToPickCmd and ToReceiverCmd)",
+      "not (ToPickCmd or ToReceiverCmd) or ZTop",
+      "not PresenterEnable or (AtPick and ZTop and not ScrewOnNozzle)",
+      "not Holding or VacuumCmd",
+      "State not in (80,100,110,90) or (ReceiverClosed and ScrewAtReceiver)",
+      "not ScrewReady or (HandedOver and not Holding)",
+      "not Fault or not (LowerCmd or RaiseCmd or ToReceiverCmd or ToPickCmd or PresenterEnable)"
+    ],
+    "mechanism": "供钉拾取位确认 → 真空吸钉 → 提升并确认原位清空 → 保压横移 → 接收鼻嘴捕获 → 解除真空卸载 → 吸嘴返回。",
+    "sources": [
+      "https://www.deprag.com/en/feeding-technology/feeding-systems/screw-presenter.html"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.deprag.com/en/feeding-technology/feeding-systems/screw-presenter.html"
+    ],
+    "source_supported_mechanism": "positioned screw presentation, vacuum pickup and pickup-position monitoring",
+    "engineering_additions": [
+      "receiver nosepiece capture and transfer-axis sequence are engineering integration, not a DEPRAG product controller implementation",
+      "receiver is mechanically captive once closed; motion drives stop on command loss; vacuum storage/check valve supports retained load on faults",
+      "vacuum thresholds, axis durations and 3-second phase limits are commissioning examples",
+      "the task ends at screw handover; torque-controlled tightening belongs to a separate process",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

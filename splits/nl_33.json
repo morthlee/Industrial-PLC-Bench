@@ -1,0 +1,239 @@
+{
+  "split": "nl_33",
+  "paper_name": "NL-33",
+  "count": 33,
+  "description": "33 natural-language specification tasks from tasks/main/ (each directory includes public_spec.md).",
+  "tasks": [
+    {
+      "id": "aluminium_ceramic_foam_filter_campaign-824b065d8398",
+      "root_family": "aluminium_ceramic_foam_filter_campaign",
+      "domain": "process_manufacturing",
+      "regime": "continuous_operation",
+      "task_dir": "tasks/main/aluminium_ceramic_foam_filter_campaign-824b065d8398"
+    },
+    {
+      "id": "aluminium_dc_casting_level_withdrawal-9ad0dd44a0bd",
+      "root_family": "aluminium_dc_casting_level_withdrawal",
+      "domain": "process_manufacturing",
+      "regime": "continuous_operation",
+      "task_dir": "tasks/main/aluminium_dc_casting_level_withdrawal-9ad0dd44a0bd"
+    },
+    {
+      "id": "aluminium_ladle_rotary_degassing-c2c30295a717",
+      "root_family": "aluminium_ladle_rotary_degassing",
+      "domain": "process_manufacturing",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/aluminium_ladle_rotary_degassing-c2c30295a717"
+    },
+    {
+      "id": "aluminum_circular_saw_cutoff-ddd738374134",
+      "root_family": "aluminum_circular_saw_cutoff",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/aluminum_circular_saw_cutoff-ddd738374134"
+    },
+    {
+      "id": "automatic_blind_riveting-a9b15403aed7",
+      "root_family": "automatic_blind_riveting",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/automatic_blind_riveting-a9b15403aed7"
+    },
+    {
+      "id": "automatic_thread_go_nogo-f1ac74891837",
+      "root_family": "automatic_thread_go_nogo",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/automatic_thread_go_nogo-f1ac74891837"
+    },
+    {
+      "id": "bearing_induction_hot_mount-b407e4a39be6",
+      "root_family": "bearing_induction_hot_mount",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/bearing_induction_hot_mount-b407e4a39be6"
+    },
+    {
+      "id": "copper_electrowinning_circulation_rectifier-a38be71ad5be",
+      "root_family": "copper_electrowinning_circulation_rectifier",
+      "domain": "process_manufacturing",
+      "regime": "continuous_operation",
+      "task_dir": "tasks/main/copper_electrowinning_circulation_rectifier-a38be71ad5be"
+    },
+    {
+      "id": "drilling-05053e70ab42",
+      "root_family": "drilling",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/drilling-05053e70ab42"
+    },
+    {
+      "id": "dual_stop_escapement-a1b9602adcba",
+      "root_family": "dual_stop_escapement",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/dual_stop_escapement-a1b9602adcba"
+    },
+    {
+      "id": "external_retaining_ring-583ae4ea4c60",
+      "root_family": "external_retaining_ring",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/external_retaining_ring-583ae4ea4c60"
+    },
+    {
+      "id": "external_shaft_roller_burnishing-e87d01c2dacc",
+      "root_family": "external_shaft_roller_burnishing",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/external_shaft_roller_burnishing-e87d01c2dacc"
+    },
+    {
+      "id": "fine_boring-08d7b4e10c64",
+      "root_family": "fine_boring",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/fine_boring-08d7b4e10c64"
+    },
+    {
+      "id": "industrial_wastewater_batch_neutralization-7a6b3a87d1df",
+      "root_family": "industrial_wastewater_batch_neutralization",
+      "domain": "process_manufacturing",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/industrial_wastewater_batch_neutralization-7a6b3a87d1df"
+    },
+    {
+      "id": "loading-303f1f3ae2b9",
+      "root_family": "loading",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/loading-303f1f3ae2b9"
+    },
+    {
+      "id": "mineral_slurry_membrane_filter_press-3f7680b8a4e2",
+      "root_family": "mineral_slurry_membrane_filter_press",
+      "domain": "process_manufacturing",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/mineral_slurry_membrane_filter_press-3f7680b8a4e2"
+    },
+    {
+      "id": "pallet_seat_clamping-01f5f6473b47",
+      "root_family": "pallet_seat_clamping",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/pallet_seat_clamping-01f5f6473b47"
+    },
+    {
+      "id": "peck_drilling-b4e90c8ff26b",
+      "root_family": "peck_drilling",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/peck_drilling-b4e90c8ff26b"
+    },
+    {
+      "id": "pressfit-e87ba6a3043b",
+      "root_family": "pressfit",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/pressfit-e87ba6a3043b"
+    },
+    {
+      "id": "pressure_decay-ba3434364fbf",
+      "root_family": "pressure_decay",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/pressure_decay-ba3434364fbf"
+    },
+    {
+      "id": "rotary_air_peening_media_cutoff_purge-d0cc0a80bda4",
+      "root_family": "rotary_air_peening_media_cutoff_purge",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/rotary_air_peening_media_cutoff_purge-d0cc0a80bda4"
+    },
+    {
+      "id": "sheet_clinch_joining-1dfd29e4eaa8",
+      "root_family": "sheet_clinch_joining",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/sheet_clinch_joining-1dfd29e4eaa8"
+    },
+    {
+      "id": "steel_billet_secondary_cooling-7f1b146b63a0",
+      "root_family": "steel_billet_secondary_cooling",
+      "domain": "process_manufacturing",
+      "regime": "continuous_operation",
+      "task_dir": "tasks/main/steel_billet_secondary_cooling-7f1b146b63a0"
+    },
+    {
+      "id": "steel_hot_billet_soak_mill_standstill-c643a52289f5",
+      "root_family": "steel_hot_billet_soak_mill_standstill",
+      "domain": "process_manufacturing",
+      "regime": "continuous_operation",
+      "task_dir": "tasks/main/steel_hot_billet_soak_mill_standstill-c643a52289f5"
+    },
+    {
+      "id": "tapping-cd588ea5e883",
+      "root_family": "tapping",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/tapping-cd588ea5e883"
+    },
+    {
+      "id": "thermoplastic_hot_plate_weld-c6b6336792e0",
+      "root_family": "thermoplastic_hot_plate_weld",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/thermoplastic_hot_plate_weld-c6b6336792e0"
+    },
+    {
+      "id": "thinwall_supported_housing_milling-94746f0020c2",
+      "root_family": "thinwall_supported_housing_milling",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/thinwall_supported_housing_milling-94746f0020c2"
+    },
+    {
+      "id": "through_hole_reaming-bc6eb4893056",
+      "root_family": "through_hole_reaming",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/through_hole_reaming-bc6eb4893056"
+    },
+    {
+      "id": "torque_angle_fastening-f851b0cf897a",
+      "root_family": "torque_angle_fastening",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/torque_angle_fastening-f851b0cf897a"
+    },
+    {
+      "id": "ultrasonic_energy_weld-4c21becc28c1",
+      "root_family": "ultrasonic_energy_weld",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/ultrasonic_energy_weld-4c21becc28c1"
+    },
+    {
+      "id": "umbrella_tool_change-a9075f288a2e",
+      "root_family": "umbrella_tool_change",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/umbrella_tool_change-a9075f288a2e"
+    },
+    {
+      "id": "wire_strip_crimp-ebc1b7e9df8b",
+      "root_family": "wire_strip_crimp",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/wire_strip_crimp-ebc1b7e9df8b"
+    },
+    {
+      "id": "wire_terminal_pull_hold-9b49b80a906b",
+      "root_family": "wire_terminal_pull_hold",
+      "domain": "discrete",
+      "regime": "cyclic",
+      "task_dir": "tasks/main/wire_terminal_pull_hold-9b49b80a906b"
+    }
+  ]
+}

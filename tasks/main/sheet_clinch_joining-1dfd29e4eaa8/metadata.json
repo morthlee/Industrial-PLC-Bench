@@ -1,0 +1,42 @@
+{
+  "id": "sheet_clinch_joining-1dfd29e4eaa8",
+  "title": "搭接薄板无铆钉压铆",
+  "family": "sheet_clinch_joining",
+  "root_family": "sheet_clinch_joining",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33"
+  ],
+  "metrics": {
+    "loc_noncomment": 295,
+    "function_blocks": 2,
+    "declared_states": 15,
+    "declared_transitions": 31,
+    "sustained_states": 0,
+    "retained_process_latches": 3,
+    "input_scalars": 23,
+    "real_inputs": 3,
+    "output_scalars": 22,
+    "global_fault_guards": 21
+  },
+  "verification_counts": {
+    "functional_scenarios": 35,
+    "functional_scans": 2392,
+    "lean_trace_theorems": 40,
+    "lean_safety_theorems": 20,
+    "lean_projection_theorems": 31,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 17
+  },
+  "sha256": {
+    "contract.json": "dc63c271d8d04856bfa23738e6d62d045ec096a7e42798e635eda9a9a2f9aace",
+    "reference.st": "e30619d5e1faae3dbb6aaa947419bad0e828ecc41d6b13aa6c26178cc76057cd",
+    "vectors.txt.gz": "64b784e698cabc07f1f5058bb756dfcc846943e532d75b4e5a294bbf8f930703",
+    "model.smv": "e6901bc9743a6a39f9a6320432d3a3f66e0c6c504e588b4a0aa829709e493558",
+    "public_spec.md": "c08af0bfac4bd3c29e67b0c35db7ffcbc4c37015770a46858a09b64c1fc8491a"
+  }
+}

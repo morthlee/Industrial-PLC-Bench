@@ -1,0 +1,40 @@
+{
+  "id": "thermoplastic_enclosure_ultrasonic_weld_leak-6a2fe6dd748d",
+  "title": "超声焊壳体热平衡确认、气密检测与泄压分流",
+  "family": "thermoplastic_enclosure_ultrasonic_weld_leak",
+  "root_family": "thermoplastic_enclosure_ultrasonic_weld",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 486,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 36,
+    "sustained_states": 0,
+    "retained_process_latches": 8,
+    "input_scalars": 43,
+    "real_inputs": 6,
+    "output_scalars": 25,
+    "global_fault_guards": 37
+  },
+  "verification_counts": {
+    "functional_scenarios": 79,
+    "functional_scans": 5009,
+    "lean_trace_theorems": 48,
+    "lean_safety_theorems": 27,
+    "lean_projection_theorems": 39,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 24
+  },
+  "sha256": {
+    "contract.json": "7738f6d03e6b78a7ba055b809f9e8f33fdcb61281c66feb40116da166c8e9ec3",
+    "reference.st": "9c1b3cff094065ae3c32d665e750bc710dac1020fe6bd632ec16f0d341e27b00",
+    "vectors.txt.gz": "d9c6f75a20a6cb493c232f4480222a658f9f587b132ddd780fdb1ee9305f78bb",
+    "model.smv": "1c03a99f7ef3ba88488fd9417570eb8bc1442a49d25177c8a0d41226d3859aaa"
+  }
+}

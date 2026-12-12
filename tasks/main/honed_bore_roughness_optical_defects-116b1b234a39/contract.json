@@ -1,0 +1,1383 @@
+{
+  "id": "honed_bore_roughness_optical_defects-116b1b234a39",
+  "title": "珩磨后内孔粗糙度与独立360度表面缺陷检测判定",
+  "family": "honed_bore_roughness_optical_defects",
+  "root_family": "power_stroked_bore_honing",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "珩磨后内孔粗糙度与独立360度表面缺陷检测判定（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：合格通孔件抗扭夹持→过滤珩磨油→磨条收缩入孔→新周期启动实际旋转/往复→实际张开磨条→限定行程加工记录→实际停转停位→实际收缩磨条→清记录→退刀→停油排液→独立量头新孔径记录→清记录并真实退量头→松夹。加工NOK跳过终检但仍完成实际收缩与退刀；孔径NOK不重珩。 孔径合格、珩磨头和量头已退出及排液确认后，保持装夹，独立确认清洁干燥和温度，取得指定孔壁测线的新粗糙度记录；粗糙度合格并触针实际退回后另取规定360度/轴向覆盖的光学缺陷记录。记录清除不代替实际测头退出，NOK隔离而不重珩。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "BlankQualified": "BOOL",
+    "MaterialQualified": "BOOL",
+    "FixtureQualified": "BOOL",
+    "MandrelQualified": "BOOL",
+    "AbrasiveQualified": "BOOL",
+    "StrokeQualified": "BOOL",
+    "GaugeQualified": "BOOL",
+    "CalibrationValid": "BOOL",
+    "GuardLocked": "BOOL",
+    "OilQualified": "BOOL",
+    "FilterReady": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "ToolHome": "BOOL",
+    "ToolInBore": "BOOL",
+    "AxisStopped": "BOOL",
+    "StrokeParked": "BOOL",
+    "StonesCollapsed": "BOOL",
+    "StonesExpanded": "BOOL",
+    "SpindleStopped": "BOOL",
+    "SpindleAtSpeed": "BOOL",
+    "StrokeRunning": "BOOL",
+    "OilFlow": "BOOL",
+    "DrainVerified": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "RecordAccepted": "BOOL",
+    "StrokeCoverageComplete": "BOOL",
+    "GaugeHome": "BOOL",
+    "GaugeInPosition": "BOOL",
+    "GaugeReady": "BOOL",
+    "GaugeBusy": "BOOL",
+    "GaugeDone": "BOOL",
+    "GaugeAlarm": "BOOL",
+    "GaugeRecordComplete": "BOOL",
+    "GaugeCoverageComplete": "BOOL",
+    "HandlingPermission": "BOOL",
+    "StartBoreMm": "REAL",
+    "SpindleRPM": "REAL",
+    "StrokeRateSPM": "REAL",
+    "OilFlowLpm": "REAL",
+    "PeakFeedForceN": "REAL",
+    "FinalMinBoreMm": "REAL",
+    "FinalMaxBoreMm": "REAL",
+    "ResultRecipe": "DINT",
+    "CompletedStrokes": "DINT",
+    "CuttingMs": "DINT",
+    "GaugeRecipe": "DINT",
+    "InspectReady": "BOOL",
+    "InspectBusy": "BOOL",
+    "InspectDone": "BOOL",
+    "InspectAlarm": "BOOL",
+    "InspectHeadHome": "BOOL",
+    "InspectMethodQualified": "BOOL",
+    "InspectCalibrationValid": "BOOL",
+    "BoreDatumQualified": "BOOL",
+    "InspectAccessQualified": "BOOL",
+    "BoreCleanDryVerified": "BOOL",
+    "InspectRecordComplete": "BOOL",
+    "RoughnessCoverageComplete": "BOOL",
+    "FilterSetupVerified": "BOOL",
+    "OpticalCoverageComplete": "BOOL",
+    "OpticalAccepted": "BOOL",
+    "OpticalMethodQualified": "BOOL",
+    "OpticalCalibrationValid": "BOOL",
+    "WindowCleanVerified": "BOOL",
+    "LightingVerified": "BOOL",
+    "InspectRecipe": "DINT",
+    "InspectFeature": "DINT",
+    "RaUm": "REAL",
+    "RzUm": "REAL",
+    "EvaluationLengthMm": "REAL",
+    "BoreTempC": "REAL",
+    "MaxScratchWidthMm": "REAL",
+    "MaxPitAreaMm2": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "OilCmd": "BOOL",
+    "InsertToolCmd": "BOOL",
+    "RetractToolCmd": "BOOL",
+    "MotionAbort": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "FeedPermit": "BOOL",
+    "StopMotionRequest": "BOOL",
+    "CollapseStonesCmd": "BOOL",
+    "GaugeInsertCmd": "BOOL",
+    "GaugeRetractCmd": "BOOL",
+    "GaugeExecute": "BOOL",
+    "GaugeAck": "BOOL",
+    "GaugeAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedRecipe": "DINT",
+    "RequestedGaugeRecipe": "DINT",
+    "InspectExecute": "BOOL",
+    "InspectAck": "BOOL",
+    "InspectAbort": "BOOL",
+    "InspectRequestedRecipe": "DINT",
+    "InspectRequestedFeature": "DINT"
+  },
+  "industrial_contract": {
+    "family": "honed_bore_roughness_optical_defects",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "BlankQualified": "BOOL",
+      "MaterialQualified": "BOOL",
+      "FixtureQualified": "BOOL",
+      "MandrelQualified": "BOOL",
+      "AbrasiveQualified": "BOOL",
+      "StrokeQualified": "BOOL",
+      "GaugeQualified": "BOOL",
+      "CalibrationValid": "BOOL",
+      "GuardLocked": "BOOL",
+      "OilQualified": "BOOL",
+      "FilterReady": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "ToolHome": "BOOL",
+      "ToolInBore": "BOOL",
+      "AxisStopped": "BOOL",
+      "StrokeParked": "BOOL",
+      "StonesCollapsed": "BOOL",
+      "StonesExpanded": "BOOL",
+      "SpindleStopped": "BOOL",
+      "SpindleAtSpeed": "BOOL",
+      "StrokeRunning": "BOOL",
+      "OilFlow": "BOOL",
+      "DrainVerified": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "RecordAccepted": "BOOL",
+      "StrokeCoverageComplete": "BOOL",
+      "GaugeHome": "BOOL",
+      "GaugeInPosition": "BOOL",
+      "GaugeReady": "BOOL",
+      "GaugeBusy": "BOOL",
+      "GaugeDone": "BOOL",
+      "GaugeAlarm": "BOOL",
+      "GaugeRecordComplete": "BOOL",
+      "GaugeCoverageComplete": "BOOL",
+      "HandlingPermission": "BOOL",
+      "StartBoreMm": "REAL",
+      "SpindleRPM": "REAL",
+      "StrokeRateSPM": "REAL",
+      "OilFlowLpm": "REAL",
+      "PeakFeedForceN": "REAL",
+      "FinalMinBoreMm": "REAL",
+      "FinalMaxBoreMm": "REAL",
+      "ResultRecipe": "DINT",
+      "CompletedStrokes": "DINT",
+      "CuttingMs": "DINT",
+      "GaugeRecipe": "DINT",
+      "InspectReady": "BOOL",
+      "InspectBusy": "BOOL",
+      "InspectDone": "BOOL",
+      "InspectAlarm": "BOOL",
+      "InspectHeadHome": "BOOL",
+      "InspectMethodQualified": "BOOL",
+      "InspectCalibrationValid": "BOOL",
+      "BoreDatumQualified": "BOOL",
+      "InspectAccessQualified": "BOOL",
+      "BoreCleanDryVerified": "BOOL",
+      "InspectRecordComplete": "BOOL",
+      "RoughnessCoverageComplete": "BOOL",
+      "FilterSetupVerified": "BOOL",
+      "OpticalCoverageComplete": "BOOL",
+      "OpticalAccepted": "BOOL",
+      "OpticalMethodQualified": "BOOL",
+      "OpticalCalibrationValid": "BOOL",
+      "WindowCleanVerified": "BOOL",
+      "LightingVerified": "BOOL",
+      "InspectRecipe": "DINT",
+      "InspectFeature": "DINT",
+      "RaUm": "REAL",
+      "RzUm": "REAL",
+      "EvaluationLengthMm": "REAL",
+      "BoreTempC": "REAL",
+      "MaxScratchWidthMm": "REAL",
+      "MaxPitAreaMm2": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "OilCmd": "BOOL",
+      "InsertToolCmd": "BOOL",
+      "RetractToolCmd": "BOOL",
+      "MotionAbort": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "FeedPermit": "BOOL",
+      "StopMotionRequest": "BOOL",
+      "CollapseStonesCmd": "BOOL",
+      "GaugeInsertCmd": "BOOL",
+      "GaugeRetractCmd": "BOOL",
+      "GaugeExecute": "BOOL",
+      "GaugeAck": "BOOL",
+      "GaugeAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedRecipe": "DINT",
+      "RequestedGaugeRecipe": "DINT",
+      "InspectExecute": "BOOL",
+      "InspectAck": "BOOL",
+      "InspectAbort": "BOOL",
+      "InspectRequestedRecipe": "DINT",
+      "InspectRequestedFeature": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "合格通孔毛坯、缩回磨条和独立量头均处于安全原位",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and BlankQualified and MaterialQualified and FixtureQualified and MandrelQualified and AbrasiveQualified and StrokeQualified and GaugeQualified and CalibrationValid and GuardLocked and OilQualified and FilterReady and ClampOpen and not ClampClosed and ToolHome and not ToolInBore and StonesCollapsed and not StonesExpanded and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0 and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and not GaugeInPosition and not OilFlow and OilFlowLpm <= 0.1 and DrainVerified and StartBoreMm >= 17.95 and StartBoreMm <= 17.97 and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and InspectMethodQualified and InspectCalibrationValid and BoreDatumQualified and InspectAccessQualified and OpticalMethodQualified and OpticalCalibrationValid and WindowCleanVerified and LightingVerified",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "OilSeen": "False",
+              "Inserted": "False",
+              "CycleStarted": "False",
+              "MotionSeen": "False",
+              "CutEngaged": "False",
+              "HoneSeen": "False",
+              "HoneGood": "False",
+              "StoppedVerified": "False",
+              "CollapsedVerified": "False",
+              "HoneCleared": "False",
+              "ToolReturned": "False",
+              "OilCleared": "False",
+              "GaugePositioned": "False",
+              "GaugeStarted": "False",
+              "GaugeSeen": "False",
+              "GaugeGood": "False",
+              "GaugeCleared": "False",
+              "GaugeReturned": "False",
+              "RejectLatched": "False",
+              "SurfaceStarted": "False",
+              "SurfaceSeen": "False",
+              "SurfaceGood": "False",
+              "SurfaceCleared": "False",
+              "SurfaceReturned": "False",
+              "OpticalStarted": "False",
+              "OpticalSeen": "False",
+              "OpticalGood": "False",
+              "OpticalCleared": "False",
+              "OpticalReturned": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "合格抗扭夹具保持通孔件",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 20,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "建立经过滤的珩磨油窗口",
+        "transitions": [
+          {
+            "if": "OilFlow and OilFlowLpm >= 4.0 and OilFlowLpm <= 6.0",
+            "goto": 25,
+            "set": {
+              "OilSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "磨条保持收缩且主轴停转，将珩磨头插入合格行程区域",
+        "transitions": [
+          {
+            "if": "ToolInBore and not ToolHome and AxisStopped and StrokeParked",
+            "goto": 30,
+            "set": {
+              "Inserted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "请求专用珩磨控制器开启本件新周期",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 32,
+            "set": {
+              "CycleStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "32": {
+        "name": "磨条未张开时确认主轴与往复轴实际达到合格速度",
+        "transitions": [
+          {
+            "if": "SpindleAtSpeed and not SpindleStopped and SpindleRPM >= 550.0 and SpindleRPM <= 650.0 and StrokeRunning and StrokeRateSPM >= 220.0 and StrokeRateSPM <= 260.0",
+            "goto": 33,
+            "set": {
+              "MotionSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "132"
+            }
+          }
+        ]
+      },
+      "33": {
+        "name": "授权磨条径向进给，独立确认实际张开",
+        "transitions": [
+          {
+            "if": "StonesExpanded and not StonesCollapsed",
+            "goto": 35,
+            "set": {
+              "CutEngaged": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "133"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "控制器执行限定行程与进给，取得完整本件加工记录",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted and CompletedStrokes >= 12 and CompletedStrokes <= 20 and CuttingMs >= 3000 and CuttingMs <= 5000 and PeakFeedForceN >= 180.0 and PeakFeedForceN <= 220.0",
+            "goto": 40,
+            "set": {
+              "HoneSeen": "True",
+              "HoneGood": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 40,
+            "set": {
+              "HoneSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "停止旋转和往复运动并停在合格退出位置",
+        "transitions": [
+          {
+            "if": "SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0 and StrokeParked",
+            "goto": 45,
+            "set": {
+              "StoppedVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "实际静止后收缩磨条，收缩命令不能代替实际状态",
+        "transitions": [
+          {
+            "if": "StonesCollapsed and not StonesExpanded",
+            "goto": 50,
+            "set": {
+              "CollapsedVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "清除本件加工记录",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 55,
+            "set": {
+              "HoneCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "实际磨条收缩、运动停止、行程停位后退出孔外",
+        "transitions": [
+          {
+            "if": "ToolHome and not ToolInBore and StonesCollapsed and not StonesExpanded and AxisStopped",
+            "goto": 60,
+            "set": {
+              "ToolReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "停油并确认实际排液；加工NOK直接隔离",
+        "transitions": [
+          {
+            "if": "not OilFlow and OilFlowLpm <= 0.1 and DrainVerified and RejectLatched",
+            "goto": 85,
+            "set": {
+              "OilCleared": "True"
+            }
+          },
+          {
+            "if": "not OilFlow and OilFlowLpm <= 0.1 and DrainVerified and HoneGood and not RejectLatched",
+            "goto": 65,
+            "set": {
+              "OilCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "珩磨头确已退出后插入独立孔径量头",
+        "transitions": [
+          {
+            "if": "GaugeInPosition and not GaugeHome",
+            "goto": 70,
+            "set": {
+              "GaugePositioned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "另取规定轴向截面及角向位置的新孔径记录",
+        "transitions": [
+          {
+            "if": "GaugeBusy",
+            "goto": 72,
+            "set": {
+              "GaugeStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "72": {
+        "name": "完整孔径记录判定，不因NOK再启动珩磨",
+        "transitions": [
+          {
+            "if": "GaugeDone and not GaugeBusy and FinalMinBoreMm >= 18.0 and FinalMaxBoreMm <= 18.01",
+            "goto": 75,
+            "set": {
+              "GaugeSeen": "True",
+              "GaugeGood": "True"
+            }
+          },
+          {
+            "if": "GaugeDone and not GaugeBusy",
+            "goto": 75,
+            "set": {
+              "GaugeSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "172"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "清除独立终检记录",
+        "transitions": [
+          {
+            "if": "GaugeReady and not GaugeBusy and not GaugeDone",
+            "goto": 80,
+            "set": {
+              "GaugeCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "量头实际退出才允许松夹",
+        "transitions": [
+          {
+            "if": "GaugeHome and not GaugeInPosition and RejectLatched",
+            "goto": 85,
+            "set": {
+              "GaugeReturned": "True"
+            }
+          },
+          {
+            "if": "GaugeHome and not GaugeInPosition and GaugeGood and not RejectLatched",
+            "goto": 200,
+            "set": {
+              "GaugeReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "磨条收缩、双轴停止、刀具量头净空及油液清除后松夹",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and HoneGood and GaugeGood and not RejectLatched and SurfaceGood and OpticalGood",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 6000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "珩磨记录及规定截面孔径合格",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "不合格隔离，禁止自动重珩",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "200": {
+        "name": "孔径终检合格且量头实际退出后另启孔壁触针检测",
+        "transitions": [
+          {
+            "if": "InspectBusy",
+            "goto": 205,
+            "set": {
+              "SurfaceStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "205": {
+        "name": "完整指定孔壁测线、滤波设置与评价长度的新粗糙度记录",
+        "transitions": [
+          {
+            "if": "InspectDone and not InspectBusy and RaUm <= 0.4 and RzUm <= 2.5",
+            "goto": 210,
+            "set": {
+              "SurfaceSeen": "True",
+              "SurfaceGood": "True"
+            }
+          },
+          {
+            "if": "InspectDone and not InspectBusy",
+            "goto": 210,
+            "set": {
+              "SurfaceSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "305"
+            }
+          }
+        ]
+      },
+      "210": {
+        "name": "清除粗糙度记录，不能视为触针已退出内孔",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone",
+            "goto": 220,
+            "set": {
+              "SurfaceCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "310"
+            }
+          }
+        ]
+      },
+      "220": {
+        "name": "触针实际退出；粗糙度NOK跳过光学检测",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and RejectLatched",
+            "goto": 85,
+            "set": {
+              "SurfaceReturned": "True"
+            }
+          },
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and SurfaceGood and not RejectLatched",
+            "goto": 230,
+            "set": {
+              "SurfaceReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "320"
+            }
+          }
+        ]
+      },
+      "230": {
+        "name": "清洁窗口和照明资格满足后另启内孔光学扫描",
+        "transitions": [
+          {
+            "if": "InspectBusy",
+            "goto": 235,
+            "set": {
+              "OpticalStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "330"
+            }
+          }
+        ]
+      },
+      "235": {
+        "name": "360度及指定轴向区域的完整新缺陷记录判定",
+        "transitions": [
+          {
+            "if": "InspectDone and not InspectBusy and OpticalAccepted and MaxScratchWidthMm <= 0.2 and MaxPitAreaMm2 <= 0.05",
+            "goto": 240,
+            "set": {
+              "OpticalSeen": "True",
+              "OpticalGood": "True"
+            }
+          },
+          {
+            "if": "InspectDone and not InspectBusy",
+            "goto": 240,
+            "set": {
+              "OpticalSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "335"
+            }
+          }
+        ]
+      },
+      "240": {
+        "name": "清除内孔光学记录",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone",
+            "goto": 250,
+            "set": {
+              "OpticalCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "340"
+            }
+          }
+        ]
+      },
+      "250": {
+        "name": "内孔相机及触针均实际退出后才允许松夹",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+            "goto": 85,
+            "set": {
+              "OpticalReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "350"
+            }
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "(State in (10, 20, 25, 30, 32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80) or (State == 999 and Retained and not ClampOpen)) or State in (200, 205, 210, 220, 230, 235, 240, 250)",
+      "ClampOpenCmd": "(State == 85 and ToolHome and not ToolInBore and StonesCollapsed and not StonesExpanded and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0 and GaugeHome and not GaugeInPosition and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and not OilFlow and OilFlowLpm <= 0.1 and DrainVerified and HandlingPermission) and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+      "OilCmd": "State in (20,25,30,32,33,35,40,45,50,55) or (State == 999 and ToolInBore)",
+      "InsertToolCmd": "(State == 25 and WorkpiecePresent and ClampClosed and not ClampOpen and BlankQualified and MaterialQualified and FixtureQualified and MandrelQualified and AbrasiveQualified and StrokeQualified and GaugeQualified and CalibrationValid and GuardLocked and OilQualified and FilterReady and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0 and StonesCollapsed and not StonesExpanded and OilFlow and OilFlowLpm >= 4.0 and OilFlowLpm <= 6.0 and GaugeHome and not GaugeInPosition) and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+      "RetractToolCmd": "(State == 55 and WorkpiecePresent and ClampClosed and not ClampOpen and StonesCollapsed and not StonesExpanded and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0 and StrokeParked and UnitReady and not UnitBusy and not UnitDone and OilFlow and OilFlowLpm >= 4.0 and OilFlowLpm <= 6.0 and GaugeHome and not GaugeInPosition) and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+      "MotionAbort": "State == 999",
+      "UnitExecute": "(State == 30 and WorkpiecePresent and ClampClosed and not ClampOpen and BlankQualified and MaterialQualified and FixtureQualified and MandrelQualified and AbrasiveQualified and StrokeQualified and GaugeQualified and CalibrationValid and GuardLocked and OilQualified and FilterReady and ToolInBore and not ToolHome and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0 and StonesCollapsed and not StonesExpanded and UnitReady and not UnitBusy and not UnitDone and OilFlow and OilFlowLpm >= 4.0 and OilFlowLpm <= 6.0 and GaugeHome and not GaugeInPosition) and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+      "UnitAck": "State == 50",
+      "UnitAbort": "State == 999",
+      "FeedPermit": "(State in (33,35) and UnitBusy and not UnitDone and WorkpiecePresent and ClampClosed and not ClampOpen and BlankQualified and MaterialQualified and FixtureQualified and MandrelQualified and AbrasiveQualified and StrokeQualified and GaugeQualified and CalibrationValid and GuardLocked and OilQualified and FilterReady and ToolInBore and not ToolHome and SpindleAtSpeed and not SpindleStopped and SpindleRPM >= 550.0 and SpindleRPM <= 650.0 and StrokeRunning and StrokeRateSPM >= 220.0 and StrokeRateSPM <= 260.0 and OilFlow and OilFlowLpm >= 4.0 and OilFlowLpm <= 6.0 and GaugeHome and not GaugeInPosition) and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+      "StopMotionRequest": "(State in (0,10,20,25,40,45,50,55,60,65,70,72,75,80,85,90,91,999)) or State in (200, 205, 210, 220, 230, 235, 240, 250)",
+      "CollapseStonesCmd": "(State == 45 and WorkpiecePresent and ClampClosed and not ClampOpen and ToolInBore and not ToolHome and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0 and StrokeParked) and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+      "GaugeInsertCmd": "(State == 65 and WorkpiecePresent and ClampClosed and not ClampOpen and ToolHome and not ToolInBore and StonesCollapsed and not StonesExpanded and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0 and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and not OilFlow and OilFlowLpm <= 0.1 and DrainVerified) and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+      "GaugeRetractCmd": "State == 80 and ToolHome and not ToolInBore and StonesCollapsed and not StonesExpanded and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0 and GaugeReady and not GaugeBusy and not GaugeDone",
+      "GaugeExecute": "(State == 70 and WorkpiecePresent and ClampClosed and not ClampOpen and ToolHome and not ToolInBore and StonesCollapsed and not StonesExpanded and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0 and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and GaugeInPosition and not GaugeHome and not OilFlow and OilFlowLpm <= 0.1 and DrainVerified) and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+      "GaugeAck": "State == 75",
+      "GaugeAbort": "State == 999",
+      "RequestedRecipe": "77",
+      "RequestedGaugeRecipe": "78",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and CutEngaged)",
+      "UnloadPermit": "(State in (90,91) and ToolHome and not ToolInBore and StonesCollapsed and not StonesExpanded and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0 and GaugeHome and not GaugeInPosition and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and not OilFlow and OilFlowLpm <= 0.1 and DrainVerified and ClampOpen and not ClampClosed and HandlingPermission) and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+      "InspectExecute": "State in (200, 230) and WorkpiecePresent and ClampClosed and not ClampOpen and ToolHome and not ToolInBore and StonesCollapsed and not StonesExpanded and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0 and GaugeHome and not GaugeInPosition and not OilFlow and OilFlowLpm <= 0.1 and DrainVerified and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and InspectMethodQualified and InspectCalibrationValid and BoreDatumQualified and InspectAccessQualified and BoreCleanDryVerified and BoreTempC >= 15.0 and BoreTempC <= 30.0 and (State != 230 or (OpticalMethodQualified and OpticalCalibrationValid and WindowCleanVerified and LightingVerified))",
+      "InspectAck": "State in (210, 240)",
+      "InspectAbort": "State == 999",
+      "InspectRequestedRecipe": "79",
+      "InspectRequestedFeature": "2 if State in (230,235,240,250) else 1"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "OilSeen": false,
+      "Inserted": false,
+      "CycleStarted": false,
+      "MotionSeen": false,
+      "CutEngaged": false,
+      "HoneSeen": false,
+      "HoneGood": false,
+      "StoppedVerified": false,
+      "CollapsedVerified": false,
+      "HoneCleared": false,
+      "ToolReturned": false,
+      "OilCleared": false,
+      "GaugePositioned": false,
+      "GaugeStarted": false,
+      "GaugeSeen": false,
+      "GaugeGood": false,
+      "GaugeCleared": false,
+      "GaugeReturned": false,
+      "RejectLatched": false,
+      "SurfaceStarted": false,
+      "SurfaceSeen": false,
+      "SurfaceGood": false,
+      "SurfaceCleared": false,
+      "SurfaceReturned": false,
+      "OpticalStarted": false,
+      "OpticalSeen": false,
+      "OpticalGood": false,
+      "OpticalCleared": false,
+      "OpticalReturned": false
+    },
+    "proof_invariants": [
+      "State not in (20, 25, 30, 32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80, 85) or Retained",
+      "State not in (10,20,25,30,32,33,35,65,70,72) or not RejectLatched",
+      "State not in (40,45,50,55,60,85) or (HoneSeen and (HoneGood or RejectLatched))",
+      "State not in (65,70,72,75,80) or HoneGood",
+      "State not in (10,20,25,30,32,33,35,40,45,50,55,60,65,70,72) or not GaugeGood",
+      "State not in (75,80) or (GaugeSeen and (GaugeGood or RejectLatched))",
+      "State not in (85,90) or RejectLatched or (HoneGood and GaugePositioned and GaugeStarted and GaugeSeen and GaugeGood and GaugeCleared and GaugeReturned)",
+      "State != 90 or (HoneGood and GaugeGood and not RejectLatched and not Retained)",
+      "State != 91 or (RejectLatched and not Retained)",
+      "State not in (10, 20, 25, 30, 32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80) or not (GaugeGood and RejectLatched)",
+      "State not in (25, 30, 32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80, 85, 90, 91) or OilSeen",
+      "State not in (30, 32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80, 85, 90, 91) or Inserted",
+      "State not in (32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80, 85, 90, 91) or CycleStarted",
+      "State not in (33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80, 85, 90, 91) or MotionSeen",
+      "State not in (35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80, 85, 90, 91) or CutEngaged",
+      "State not in (40, 45, 50, 55, 60, 65, 70, 72, 75, 80, 85, 90, 91) or HoneSeen",
+      "State not in (45, 50, 55, 60, 65, 70, 72, 75, 80, 85, 90, 91) or StoppedVerified",
+      "State not in (50, 55, 60, 65, 70, 72, 75, 80, 85, 90, 91) or CollapsedVerified",
+      "State not in (55, 60, 65, 70, 72, 75, 80, 85, 90, 91) or HoneCleared",
+      "State not in (60, 65, 70, 72, 75, 80, 85, 90, 91) or ToolReturned",
+      "State not in (65, 70, 72, 75, 80, 85, 90, 91) or OilCleared",
+      "State not in (70,72,75,80) or GaugePositioned",
+      "State not in (72,75,80) or GaugeStarted",
+      "State != 80 or GaugeCleared",
+      "State not in (200, 205, 210, 220, 230, 235, 240, 250) or (Retained and OilSeen and Inserted and CycleStarted and MotionSeen and CutEngaged and HoneSeen and HoneGood and StoppedVerified and CollapsedVerified and HoneCleared and ToolReturned and OilCleared and GaugePositioned and GaugeStarted and GaugeSeen and GaugeGood and GaugeCleared and GaugeReturned)",
+      "State not in (200,205) or (not SurfaceGood and not RejectLatched)",
+      "State not in (205, 210, 220, 230, 235, 240, 250) or SurfaceStarted",
+      "State not in (210, 220, 230, 235, 240, 250) or (SurfaceSeen and (SurfaceGood or RejectLatched))",
+      "State not in (220, 230, 235, 240, 250) or SurfaceCleared",
+      "State != 85 or RejectLatched or (SurfaceStarted and SurfaceSeen and SurfaceGood and SurfaceCleared and SurfaceReturned)",
+      "State != 90 or (SurfaceStarted and SurfaceSeen and SurfaceGood and SurfaceCleared and SurfaceReturned)",
+      "State not in (10, 20, 25, 30, 32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80) or not SurfaceStarted",
+      "State not in (10, 20, 25, 30, 32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80) or not SurfaceSeen",
+      "State not in (10, 20, 25, 30, 32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80) or not SurfaceGood",
+      "State not in (10, 20, 25, 30, 32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80) or not SurfaceCleared",
+      "State not in (10, 20, 25, 30, 32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80) or not SurfaceReturned",
+      "State not in (10, 20, 25, 30, 32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80) or not OpticalStarted",
+      "State not in (10, 20, 25, 30, 32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80) or not OpticalSeen",
+      "State not in (10, 20, 25, 30, 32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80) or not OpticalGood",
+      "State not in (10, 20, 25, 30, 32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80) or not OpticalCleared",
+      "State not in (10, 20, 25, 30, 32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80) or not OpticalReturned",
+      "State not in (230,235,240,250) or (SurfaceGood and SurfaceReturned)",
+      "State not in (230,235) or (not OpticalGood and not RejectLatched)",
+      "State not in (235,240,250) or OpticalStarted",
+      "State not in (240,250) or (OpticalSeen and (OpticalGood or RejectLatched))",
+      "State != 250 or OpticalCleared",
+      "State != 85 or RejectLatched or (OpticalStarted and OpticalSeen and OpticalGood and OpticalCleared and OpticalReturned)",
+      "State != 90 or (OpticalStarted and OpticalSeen and OpticalGood and OpticalCleared and OpticalReturned)",
+      "State not in (200,205,210,220) or not OpticalStarted",
+      "State not in (200,205,210,220) or not OpticalSeen",
+      "State not in (200,205,210,220) or not OpticalGood",
+      "State not in (200,205,210,220) or not OpticalCleared",
+      "State not in (200,205,210,220) or not OpticalReturned"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "protective permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (StartBoreMm == StartBoreMm and StartBoreMm <= 3.4028234663852886e38 and StartBoreMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "StartBoreMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SpindleRPM == SpindleRPM and SpindleRPM <= 3.4028234663852886e38 and SpindleRPM >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "SpindleRPM is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (StrokeRateSPM == StrokeRateSPM and StrokeRateSPM <= 3.4028234663852886e38 and StrokeRateSPM >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "StrokeRateSPM is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (OilFlowLpm == OilFlowLpm and OilFlowLpm <= 3.4028234663852886e38 and OilFlowLpm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "OilFlowLpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakFeedForceN == PeakFeedForceN and PeakFeedForceN <= 3.4028234663852886e38 and PeakFeedForceN >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "PeakFeedForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (FinalMinBoreMm == FinalMinBoreMm and FinalMinBoreMm <= 3.4028234663852886e38 and FinalMinBoreMm >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "FinalMinBoreMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (FinalMaxBoreMm == FinalMaxBoreMm and FinalMaxBoreMm <= 3.4028234663852886e38 and FinalMaxBoreMm >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "FinalMaxBoreMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RaUm == RaUm and RaUm <= 3.4028234663852886e38 and RaUm >= -3.4028234663852886e38)",
+        "code": 907,
+        "meaning": "RaUm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RzUm == RzUm and RzUm <= 3.4028234663852886e38 and RzUm >= -3.4028234663852886e38)",
+        "code": 908,
+        "meaning": "RzUm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (EvaluationLengthMm == EvaluationLengthMm and EvaluationLengthMm <= 3.4028234663852886e38 and EvaluationLengthMm >= -3.4028234663852886e38)",
+        "code": 909,
+        "meaning": "EvaluationLengthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (BoreTempC == BoreTempC and BoreTempC <= 3.4028234663852886e38 and BoreTempC >= -3.4028234663852886e38)",
+        "code": 910,
+        "meaning": "BoreTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MaxScratchWidthMm == MaxScratchWidthMm and MaxScratchWidthMm <= 3.4028234663852886e38 and MaxScratchWidthMm >= -3.4028234663852886e38)",
+        "code": 911,
+        "meaning": "MaxScratchWidthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MaxPitAreaMm2 == MaxPitAreaMm2 and MaxPitAreaMm2 <= 3.4028234663852886e38 and MaxPitAreaMm2 >= -3.4028234663852886e38)",
+        "code": 912,
+        "meaning": "MaxPitAreaMm2 is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm or UnitAlarm or GaugeAlarm",
+        "code": 5,
+        "meaning": "machine or metrology alarm"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or ToolHome and ToolInBore or StonesCollapsed and StonesExpanded or SpindleStopped and SpindleAtSpeed or AxisStopped and StrokeRunning or GaugeHome and GaugeInPosition or UnitBusy and UnitDone or GaugeBusy and GaugeDone",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80, 85) and (not WorkpiecePresent or not (BlankQualified and MaterialQualified and FixtureQualified and MandrelQualified and AbrasiveQualified and StrokeQualified and GaugeQualified and CalibrationValid and GuardLocked and OilQualified and FilterReady))",
+        "code": 7,
+        "meaning": "part or qualified setup lost"
+      },
+      {
+        "if": "State in (20, 25, 30, 32, 33, 35, 40, 45, 50, 55, 60, 65, 70, 72, 75, 80) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "retention lost"
+      },
+      {
+        "if": "State in (25,30,32,33,35,40,45,50,55) and not (OilFlow and OilFlowLpm >= 4.0 and OilFlowLpm <= 6.0)",
+        "code": 9,
+        "meaning": "honing fluid lost"
+      },
+      {
+        "if": "State in (30,32,33,35,40,45,50) and not (ToolInBore and not ToolHome)",
+        "code": 10,
+        "meaning": "tool outside qualified bore zone"
+      },
+      {
+        "if": "State in (33,35) and UnitBusy and not (SpindleAtSpeed and not SpindleStopped and SpindleRPM >= 550.0 and SpindleRPM <= 650.0 and StrokeRunning and StrokeRateSPM >= 220.0 and StrokeRateSPM <= 260.0)",
+        "code": 11,
+        "meaning": "cutting motion lost"
+      },
+      {
+        "if": "State in (0,10,20,25,45,50,55,60,65,70,72,75,80,85,90,91) and not (SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0)",
+        "code": 12,
+        "meaning": "unexpected machine motion"
+      },
+      {
+        "if": "State in (0,10,20,25,30,32,55,60,65,70,72,75,80,85,90,91) and (not StonesCollapsed or StonesExpanded)",
+        "code": 13,
+        "meaning": "unrequested expansion or missing collapse"
+      },
+      {
+        "if": "State in (0,10,20,60,65,70,72,75,80,85,90,91) and not (ToolHome and not ToolInBore and StonesCollapsed and not StonesExpanded)",
+        "code": 14,
+        "meaning": "honing tool obstructs gauge/handling"
+      },
+      {
+        "if": "State not in (65,70,72,75,80,999) and not (GaugeHome and not GaugeInPosition)",
+        "code": 15,
+        "meaning": "gauge obstructs honing"
+      },
+      {
+        "if": "UnitBusy and State not in (30,32,33,35) or UnitDone and State not in (35,40,45,50)",
+        "code": 16,
+        "meaning": "stale or unrequested honing record"
+      },
+      {
+        "if": "State in (32,33,35) and not UnitBusy and not UnitDone",
+        "code": 17,
+        "meaning": "honing transaction lost"
+      },
+      {
+        "if": "UnitDone and (not RecordComplete or not StrokeCoverageComplete or ResultRecipe != 77)",
+        "code": 18,
+        "meaning": "incomplete coverage or wrong honing recipe"
+      },
+      {
+        "if": "State not in (30,32,33,35,40,45,50,999) and not (UnitReady and not UnitBusy and not UnitDone)",
+        "code": 19,
+        "meaning": "honing transaction not cleared"
+      },
+      {
+        "if": "GaugeBusy and State not in (70,72,75) or GaugeDone and State not in (72,75)",
+        "code": 20,
+        "meaning": "stale or unrequested gauge record"
+      },
+      {
+        "if": "State == 72 and not GaugeBusy and not GaugeDone",
+        "code": 21,
+        "meaning": "measurement disappeared"
+      },
+      {
+        "if": "GaugeDone and (not GaugeRecordComplete or not GaugeCoverageComplete or GaugeRecipe != 78)",
+        "code": 22,
+        "meaning": "wrong or incomplete independent bore measurement"
+      },
+      {
+        "if": "State in (70,72,75) and (not GaugeInPosition or GaugeHome)",
+        "code": 23,
+        "meaning": "gauge position lost"
+      },
+      {
+        "if": "State == 35 and UnitBusy and (not StonesExpanded or StonesCollapsed)",
+        "code": 25,
+        "meaning": "stones lost established cutting contact"
+      },
+      {
+        "if": "State in (65,70,72,75,80,85,90,91) and not (not OilFlow and OilFlowLpm <= 0.1 and DrainVerified)",
+        "code": 26,
+        "meaning": "oil/drain clearance lost during metrology or handling"
+      },
+      {
+        "if": "StartBoreMm < 17.8 or StartBoreMm > 18.2 or SpindleRPM < 0.0 or SpindleRPM > 700.0 or StrokeRateSPM < 0.0 or StrokeRateSPM > 300.0 or OilFlowLpm < 0.0 or OilFlowLpm > 8.0 or PeakFeedForceN < 0.0 or PeakFeedForceN > 500.0 or FinalMinBoreMm < 17.8 or FinalMaxBoreMm > 18.2 or FinalMinBoreMm > FinalMaxBoreMm or CompletedStrokes < 0 or CompletedStrokes > 100 or CuttingMs < 0 or CuttingMs > 10000",
+        "code": 24,
+        "meaning": "invalid machine or calibrated measurement range"
+      },
+      {
+        "if": "InspectAlarm",
+        "code": 801,
+        "meaning": "inspection unit alarm"
+      },
+      {
+        "if": "InspectBusy and InspectDone",
+        "code": 802,
+        "meaning": "contradictory inspection handshake"
+      },
+      {
+        "if": "InspectDone and State not in (205, 210, 235, 240)",
+        "code": 803,
+        "meaning": "stale record cannot become current-cycle evidence"
+      },
+      {
+        "if": "State in (205, 235) and not InspectBusy and not InspectDone",
+        "code": 804,
+        "meaning": "active inspection transaction lost"
+      },
+      {
+        "if": "InspectDone and (not InspectRecordComplete or InspectRecipe != 79 or InspectFeature != (2 if State in (230,235,240,250) else 1))",
+        "code": 805,
+        "meaning": "incomplete or wrong recipe/feature record"
+      },
+      {
+        "if": "InspectDone and ((State in (205,210) and (not RoughnessCoverageComplete or not FilterSetupVerified or EvaluationLengthMm != 4.0)) or (State in (235,240) and not OpticalCoverageComplete))",
+        "code": 806,
+        "meaning": "missing prescribed inspection coverage/filter"
+      },
+      {
+        "if": "State in (200, 205, 210, 220, 230, 235, 240, 250) and (not (WorkpiecePresent and ClampClosed and not ClampOpen) or not (ToolHome and not ToolInBore and StonesCollapsed and not StonesExpanded and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0 and GaugeHome and not GaugeInPosition and not OilFlow and OilFlowLpm <= 0.1 and DrainVerified) or not (UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone) or not (InspectMethodQualified and InspectCalibrationValid and BoreDatumQualified and InspectAccessQualified) or not (BoreCleanDryVerified and BoreTempC >= 15.0 and BoreTempC <= 30.0))",
+        "code": 807,
+        "meaning": "retention, tool clearance or qualified clean measurement condition lost"
+      },
+      {
+        "if": "State not in (200, 205, 210, 220, 230, 235, 240, 250, 999) and not (InspectReady and not InspectBusy and not InspectDone and InspectHeadHome)",
+        "code": 808,
+        "meaning": "inspection equipment obstructs machining, gauging or release"
+      },
+      {
+        "if": "RaUm < 0.0 or RaUm > 20.0 or RzUm < 0.0 or RzUm > 100.0 or EvaluationLengthMm < 0.0 or EvaluationLengthMm > 20.0 or BoreTempC < 0.0 or BoreTempC > 80.0 or MaxScratchWidthMm < 0.0 or MaxScratchWidthMm > 10.0 or MaxPitAreaMm2 < 0.0 or MaxPitAreaMm2 > 10.0",
+        "code": 809,
+        "meaning": "invalid calibrated range"
+      },
+      {
+        "if": "State in (230,235,240,250) and not (OpticalMethodQualified and OpticalCalibrationValid and WindowCleanVerified and LightingVerified)",
+        "code": 810,
+        "meaning": "optical method, window or lighting lost"
+      }
+    ],
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and not UnitAlarm and not GaugeAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and ToolHome and not ToolInBore and StonesCollapsed and not StonesExpanded and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0 and GaugeHome and not GaugeInPosition and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and not OilFlow and OilFlowLpm <= 0.1 and DrainVerified and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and not InspectAlarm) and (StartBoreMm == StartBoreMm and StartBoreMm <= 3.4028234663852886e38 and StartBoreMm >= -3.4028234663852886e38) and (SpindleRPM == SpindleRPM and SpindleRPM <= 3.4028234663852886e38 and SpindleRPM >= -3.4028234663852886e38) and (StrokeRateSPM == StrokeRateSPM and StrokeRateSPM <= 3.4028234663852886e38 and StrokeRateSPM >= -3.4028234663852886e38) and (OilFlowLpm == OilFlowLpm and OilFlowLpm <= 3.4028234663852886e38 and OilFlowLpm >= -3.4028234663852886e38) and (PeakFeedForceN == PeakFeedForceN and PeakFeedForceN <= 3.4028234663852886e38 and PeakFeedForceN >= -3.4028234663852886e38) and (FinalMinBoreMm == FinalMinBoreMm and FinalMinBoreMm <= 3.4028234663852886e38 and FinalMinBoreMm >= -3.4028234663852886e38) and (FinalMaxBoreMm == FinalMaxBoreMm and FinalMaxBoreMm <= 3.4028234663852886e38 and FinalMaxBoreMm >= -3.4028234663852886e38) and (RaUm == RaUm and RaUm <= 3.4028234663852886e38 and RaUm >= -3.4028234663852886e38) and (RzUm == RzUm and RzUm <= 3.4028234663852886e38 and RzUm >= -3.4028234663852886e38) and (EvaluationLengthMm == EvaluationLengthMm and EvaluationLengthMm <= 3.4028234663852886e38 and EvaluationLengthMm >= -3.4028234663852886e38) and (BoreTempC == BoreTempC and BoreTempC <= 3.4028234663852886e38 and BoreTempC >= -3.4028234663852886e38) and (MaxScratchWidthMm == MaxScratchWidthMm and MaxScratchWidthMm <= 3.4028234663852886e38 and MaxScratchWidthMm >= -3.4028234663852886e38) and (MaxPitAreaMm2 == MaxPitAreaMm2 and MaxPitAreaMm2 <= 3.4028234663852886e38 and MaxPitAreaMm2 >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (InsertToolCmd and RetractToolCmd)",
+      "not (FeedPermit and CollapseStonesCmd)",
+      "not (GaugeInsertCmd and GaugeRetractCmd)",
+      "not FeedPermit or (CycleStarted and MotionSeen and WorkpiecePresent and ClampClosed and not ClampOpen and ToolInBore and not ToolHome and SpindleAtSpeed and not SpindleStopped and SpindleRPM >= 550.0 and SpindleRPM <= 650.0 and StrokeRunning and StrokeRateSPM >= 220.0 and StrokeRateSPM <= 260.0 and OilFlow and OilFlowLpm >= 4.0 and OilFlowLpm <= 6.0 and GaugeHome and not GaugeInPosition)",
+      "not CollapseStonesCmd or (HoneSeen and StoppedVerified and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0)",
+      "not RetractToolCmd or (CollapsedVerified and HoneCleared and StonesCollapsed and not StonesExpanded and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0)",
+      "not GaugeExecute or (HoneGood and ToolReturned and OilCleared and GaugePositioned and ToolHome and not ToolInBore and StonesCollapsed and not StonesExpanded and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0)",
+      "not ClampOpenCmd or (ToolReturned and StoppedVerified and CollapsedVerified and OilCleared and ToolHome and not ToolInBore and StonesCollapsed and not StonesExpanded and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0 and GaugeHome and not GaugeInPosition and UnitReady and not UnitBusy and not UnitDone and GaugeReady and not GaugeBusy and not GaugeDone and not OilFlow and OilFlowLpm <= 0.1 and DrainVerified)",
+      "not QualityOK or (CycleStarted and CutEngaged and HoneSeen and HoneGood and CollapsedVerified and HoneCleared and ToolReturned and GaugeStarted and GaugeSeen and GaugeGood and GaugeCleared and GaugeReturned)",
+      "not Fault or (MotionAbort and UnitAbort and GaugeAbort and StopMotionRequest and not FeedPermit and not RetractToolCmd and not ClampOpenCmd)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd",
+      "not (InspectExecute and InspectAck)",
+      "not InspectExecute or (HoneGood and GaugeGood and ToolReturned and GaugeReturned and WorkpiecePresent and ClampClosed and not ClampOpen and ToolHome and not ToolInBore and StonesCollapsed and not StonesExpanded and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped and not StrokeRunning and StrokeRateSPM <= 1.0 and GaugeHome and not GaugeInPosition and not OilFlow and OilFlowLpm <= 0.1 and DrainVerified and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and InspectMethodQualified and InspectCalibrationValid and BoreDatumQualified and InspectAccessQualified and BoreCleanDryVerified and BoreTempC >= 15.0 and BoreTempC <= 30.0)",
+      "not (InspectExecute and InspectRequestedFeature == 2) or (SurfaceGood and SurfaceReturned and OpticalMethodQualified and OpticalCalibrationValid and WindowCleanVerified and LightingVerified)",
+      "not QualityOK or (SurfaceStarted and SurfaceSeen and SurfaceGood and SurfaceCleared and SurfaceReturned and OpticalStarted and OpticalSeen and OpticalGood and OpticalCleared and OpticalReturned)",
+      "not (UnitExecute or FeedPermit or InsertToolCmd or GaugeExecute or ClampOpenCmd or UnloadPermit) or (InspectReady and not InspectBusy and not InspectDone and InspectHeadHome)",
+      "not Fault or (InspectAbort and not InspectExecute)"
+    ],
+    "sources": [
+      "https://www.sunnen.com/cdn/shop/files/SH-2000A-201502.pdf?v=1753395491",
+      "https://cdn.shopify.com/s/files/1/0903/7856/7977/files/92-93.pdf-Retractable_Mandrels.pdf?v=1753395468",
+      "https://metrology.mahr.com/en-us/products/article/9900501-mes-halbautomatische-messplaetze-marsurf-engineered-engineered-solutions-marsurf-engineered-serie-501/",
+      "https://www.hommel-etamic.com/-/media/hommel-etamic-documents/metrology/neu/visionline/technical%20data%20visionline/visionline-technical-data-2022-05-en.pdf"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 6000,
+      "stock_bore_mm": [
+        17.95,
+        17.97
+      ],
+      "finished_bore_mm": [
+        18.0,
+        18.01
+      ],
+      "spindle_rpm": [
+        550.0,
+        650.0
+      ],
+      "stroke_rate_spm": [
+        220.0,
+        260.0
+      ],
+      "oil_lpm": [
+        4.0,
+        6.0
+      ],
+      "stroke_count": [
+        12,
+        20
+      ],
+      "cutting_ms": [
+        3000,
+        5000
+      ],
+      "feed_force_n": [
+        180.0,
+        220.0
+      ],
+      "surface_ra_max_um": 0.4,
+      "surface_rz_max_um": 2.5,
+      "evaluation_length_mm": 4.0,
+      "inspection_recipe": 79,
+      "optical_defect_check": true,
+      "example_scratch_max_mm": 0.2,
+      "example_pit_area_max_mm2": 0.05,
+      "inspection_temperature_c": [
+        15.0,
+        30.0
+      ]
+    },
+    "mechanism": "合格通孔件抗扭夹持→过滤珩磨油→磨条收缩入孔→新周期启动实际旋转/往复→实际张开磨条→限定行程加工记录→实际停转停位→实际收缩磨条→清记录→退刀→停油排液→独立量头新孔径记录→清记录并真实退量头→松夹。加工NOK跳过终检但仍完成实际收缩与退刀；孔径NOK不重珩。 孔径合格、珩磨头和量头已退出及排液确认后，保持装夹，独立确认清洁干燥和温度，取得指定孔壁测线的新粗糙度记录；粗糙度合格并触针实际退回后另取规定360度/轴向覆盖的光学缺陷记录。记录清除不代替实际测头退出，NOK隔离而不重珩。",
+    "process_family": "power_stroked_bore_honing",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.sunnen.com/cdn/shop/files/SH-2000A-201502.pdf?v=1753395491",
+      "https://cdn.shopify.com/s/files/1/0903/7856/7977/files/92-93.pdf-Retractable_Mandrels.pdf?v=1753395468",
+      "https://metrology.mahr.com/en-us/products/article/9900501-mes-halbautomatische-messplaetze-marsurf-engineered-engineered-solutions-marsurf-engineered-serie-501/",
+      "https://www.hommel-etamic.com/-/media/hommel-etamic-documents/metrology/neu/visionline/technical%20data%20visionline/visionline-technical-data-2022-05-en.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Sunnen power-stroked honing uses controlled stone feed/force, spindle rotation and repeatable stroke settings, with optional automatic sizing and stroke-count programs",
+      "Retractable mandrels provide stone retraction; this differs from a fitted loose-abrasive lap and enables declared clearance checks before axial withdrawal",
+      "Mahr provides aligned small-bore roughness/contour measurement; independent roughness measurement adds evidence beyond diameter",
+      "HOMMEL ETAMIC Visionline uses optical inspection for internal bore surfaces, with B5/B20 starting at5/14mm and declared flaw-detection capability"
+    ],
+    "engineering_additions": [
+      "This is a qualified automated integration for a rigid through-bore workpiece with torque restraint, selected retractable mandrel, bonded abrasive and lubricating filtered honing fluid. It is not an OEM PLC/register implementation or a blind-hole recipe",
+      "The machine controller owns spindle/stroker dynamics, stock-removal control, overrun limits, stroke reversals and protective abort. PLC requests one recipe77 cycle, verifies actual speed before feed permission and actual stone expansion before accepting its record;50ms scans do not implement the motion servo",
+      "Example incoming17.95–17.97mm bore, final18.000–18.010mm extrema,550–650rpm,220–260strokes/min,4–6L/min oil,12–20completed strokes,3–5s active cutting and180–220N feed-force window require workpiece/tool-specific qualification. Simulation represents feedback/events, not abrasive mechanics or guaranteed finish",
+      "On completion the qualified controller stops rotation/reciprocation in the prescribed exit park with lubrication retained, after which actual stone collapse is checked before record acknowledgement and axial withdrawal. Commands or Done cannot substitute for stopped/parked/collapsed feedback. Independent machine protection owns hazardous motion on faults",
+      "After tooling withdrawal and verified oil drainage a separate calibrated gauge acquires a fresh complete record over recipe78 specified axial sections and angular positions; it owns metrology and coverage. Final diameter acceptance does not certify roughness, crosshatch angle, cylindricity outside those measurements or cleanliness",
+      "Process NOK bypasses the independent acceptance gauge but still requires actual stop, park, collapse, record clearance, withdrawal and drainage. Any NOK is quarantined without extra honing. Faults keep the retained part and request stop/abort; oil remains requested while the tool is in the bore",
+      "This engineering integration retains a qualified18mm through-bore workpiece in its accessible fixture. Qualified tactile and optical units must be compatible with the declared depth and unobstructed measurement zones; their collision control and trajectories belong to the instruments, not50ms PLC scans",
+      "An independent preparation process verifies a clean dry bore and15–30C temperature after oil drainage. Oil-off alone cannot establish surface cleanliness. Recipe79 defines exact axial/angular measurement sites, filter/stylus settings and4mm evaluation length; Ra<=0.4um and Rz<=2.5um are engineering drawing examples",
+      "The optional optical unit returns a separate complete360-degree and prescribed axial-region record after the tactile head has physically returned. Window cleanliness, qualified lighting, calibration and detection method remain mandatory through acquisition and return. Example scratch width<=0.2mm and pit area<=0.05mm2 supplement the qualified instrument defect decision; these are not vendor universal limits",
+      "The cited optical data describes100um flaw detection, not detection of every smaller defect. Qualification must establish visibility/contrast, defect classes and detection capability for this bore/material. No claim is made for subsurface damage, all microscopic defects, crosshatch-angle conformity, fatigue life or arbitrary inaccessible zones",
+      "Honing or diameter NOK bypasses both additional inspections; roughness NOK bypasses optical inspection. Every NOK is isolated without another honing cycle. Record acknowledgement and actual return of all inspection heads are independent conditions before release",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

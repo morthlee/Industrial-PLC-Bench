@@ -1,0 +1,40 @@
+{
+  "id": "drilling_check_after-cbbcb153f323",
+  "title": "钻孔单元：加工后断刀检查及工件隔离",
+  "family": "drilling_check_after",
+  "root_family": "drilling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 305,
+    "function_blocks": 2,
+    "declared_states": 15,
+    "declared_transitions": 32,
+    "sustained_states": 0,
+    "retained_process_latches": 4,
+    "input_scalars": 23,
+    "real_inputs": 1,
+    "output_scalars": 18,
+    "global_fault_guards": 22
+  },
+  "verification_counts": {
+    "functional_scenarios": 24,
+    "functional_scans": 1377,
+    "lean_trace_theorems": 37,
+    "lean_safety_theorems": 20,
+    "lean_projection_theorems": 28,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 17
+  },
+  "sha256": {
+    "contract.json": "bc873b56b7e058775beee36bda7707d54fc5362422be123a4f127d0d708e3b1a",
+    "reference.st": "1baf801c4f313e5b576ef793b9df4dcac563270637028ca673c3f3554f76c846",
+    "vectors.txt.gz": "d8928205c33ea63d83ad2cff9109b847ee3f6e7b1cb5466f667b882352fb3e45",
+    "model.smv": "3a88581cbe70902163b54064923a966b42ee93348e479d5d5a4bbc82a43cd2b2"
+  }
+}

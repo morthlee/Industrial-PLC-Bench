@@ -1,0 +1,40 @@
+{
+  "id": "pressfit_cell_gauge_lube-3822723268a0",
+  "title": "压装单元：装前配合量测＋配合面定量润滑",
+  "family": "pressfit_cell_gauge_lube",
+  "root_family": "pressfit",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 416,
+    "function_blocks": 2,
+    "declared_states": 20,
+    "declared_transitions": 44,
+    "sustained_states": 0,
+    "retained_process_latches": 4,
+    "input_scalars": 35,
+    "real_inputs": 4,
+    "output_scalars": 25,
+    "global_fault_guards": 36
+  },
+  "verification_counts": {
+    "functional_scenarios": 50,
+    "functional_scans": 2112,
+    "lean_trace_theorems": 44,
+    "lean_safety_theorems": 27,
+    "lean_projection_theorems": 35,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 24
+  },
+  "sha256": {
+    "contract.json": "63e9ac6eaf27ae2c74657229499f4c0d13f8732cf865ac12605a63c4fa9983e0",
+    "reference.st": "b0c5e3a458224168378578bf5a6933a1e520a9bb54eafd022cd47d4986fa92e7",
+    "vectors.txt.gz": "5617820c686ae33366818bbbeccae1f1d0d6ca39672526460f78893f7a31b10f",
+    "model.smv": "58a3193c1a474e50b164b394ef69551f9a445435818ed3ecfd36a328f598afdd"
+  }
+}

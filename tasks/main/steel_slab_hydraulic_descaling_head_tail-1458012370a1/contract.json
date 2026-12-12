@@ -1,0 +1,531 @@
+{
+  "id": "steel_slab_hydraulic_descaling_head_tail-1458012370a1",
+  "title": "热轧板坯高压水除鳞及头尾跟踪",
+  "family": "steel_slab_hydraulic_descaling_head_tail",
+  "root_family": "steel_slab_hydraulic_descaling_head_tail",
+  "cohort": "main",
+  "domain": "process_manufacturing",
+  "regime": "cyclic",
+  "requirements": "热轧板坯高压水除鳞及头尾跟踪（流程工业，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：卸荷启泵→建立高压水→喷头阀开及真实流量确认→辊道送坯与入口头部事件→出口头部事件→入口出口清空及独立尾部跟踪→关喷头并确认断流→卸荷停泵及残压确认→下游交接。只有经过本周期头尾事件与隔离确认才产生过程完成记录。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "RecipeQualified": "BOOL",
+    "WaterReady": "BOOL",
+    "FilterReady": "BOOL",
+    "PumpReady": "BOOL",
+    "PumpRunning": "BOOL",
+    "PumpAlarm": "BOOL",
+    "UnloaderOpen": "BOOL",
+    "SprayValveOpen": "BOOL",
+    "SprayValveClosed": "BOOL",
+    "HoodClosed": "BOOL",
+    "DrainReady": "BOOL",
+    "RollReady": "BOOL",
+    "RollStopped": "BOOL",
+    "EntryBeam": "BOOL",
+    "ExitBeam": "BOOL",
+    "TailClearVerified": "BOOL",
+    "DownstreamReady": "BOOL",
+    "TransferAck": "BOOL",
+    "RecoveredEmpty": "BOOL",
+    "HeaderBar": "REAL",
+    "WaterLMin": "REAL",
+    "RollSpeedMPS": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "PumpCmd": "BOOL",
+    "UnloadCmd": "BOOL",
+    "SprayCmd": "BOOL",
+    "RollCmd": "BOOL",
+    "DescalingActive": "BOOL",
+    "TransferRequest": "BOOL",
+    "ProcessRecordReady": "BOOL",
+    "Quarantine": "BOOL",
+    "AbortRequest": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "steel_slab_hydraulic_descaling_head_tail",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "RecipeQualified": "BOOL",
+      "WaterReady": "BOOL",
+      "FilterReady": "BOOL",
+      "PumpReady": "BOOL",
+      "PumpRunning": "BOOL",
+      "PumpAlarm": "BOOL",
+      "UnloaderOpen": "BOOL",
+      "SprayValveOpen": "BOOL",
+      "SprayValveClosed": "BOOL",
+      "HoodClosed": "BOOL",
+      "DrainReady": "BOOL",
+      "RollReady": "BOOL",
+      "RollStopped": "BOOL",
+      "EntryBeam": "BOOL",
+      "ExitBeam": "BOOL",
+      "TailClearVerified": "BOOL",
+      "DownstreamReady": "BOOL",
+      "TransferAck": "BOOL",
+      "RecoveredEmpty": "BOOL",
+      "HeaderBar": "REAL",
+      "WaterLMin": "REAL",
+      "RollSpeedMPS": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "PumpCmd": "BOOL",
+      "UnloadCmd": "BOOL",
+      "SprayCmd": "BOOL",
+      "RollCmd": "BOOL",
+      "DescalingActive": "BOOL",
+      "TransferRequest": "BOOL",
+      "ProcessRecordReady": "BOOL",
+      "Quarantine": "BOOL",
+      "AbortRequest": "BOOL"
+    },
+    "states": {
+      "0": {
+        "name": "热板坯待除鳞，验证水源、喷头隔离和独立辊道许可",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and RecipeQualified and WaterReady and FilterReady and PumpReady and not PumpAlarm and HoodClosed and DrainReady and RollReady and SprayValveClosed and not SprayValveOpen and WaterLMin <= 0.1 and HeaderBar <= 5.0 and not PumpRunning and RollStopped and UnloaderOpen and not EntryBeam and not ExitBeam and TailClearVerified and not TransferAck",
+            "goto": 10,
+            "set": {
+              "PressureSeen": "False",
+              "WaterSeen": "False",
+              "HeadSeen": "False",
+              "ExitSeen": "False",
+              "TailPassed": "False",
+              "CutoffSeen": "False",
+              "Depressurized": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "卸荷状态启动高压泵，等实际运行和卸荷阀反馈",
+        "transitions": [
+          {
+            "if": "PumpRunning and UnloaderOpen",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "关闭卸荷支路并建立总管压力，辊道尚不送坯",
+        "transitions": [
+          {
+            "if": "not UnloaderOpen and HeaderBar >= 180.0 and HeaderBar <= 220.0",
+            "goto": 30,
+            "set": {
+              "PressureSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "开启除鳞喷头，等实际阀开和喷水流量",
+        "transitions": [
+          {
+            "if": "WaterLMin >= 150.0 and WaterLMin <= 250.0 and SprayValveOpen and not SprayValveClosed",
+            "goto": 40,
+            "set": {
+              "WaterSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "合格喷水下启动辊道，等板坯头部进入检测区",
+        "transitions": [
+          {
+            "if": "EntryBeam and RollSpeedMPS >= 0.7 and RollSpeedMPS <= 1.3 and not RollStopped",
+            "goto": 50,
+            "set": {
+              "HeadSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "头部已进入，持续喷水，等头部到出口且入口已清空",
+        "transitions": [
+          {
+            "if": "ExitBeam and not EntryBeam",
+            "goto": 55,
+            "set": {
+              "ExitSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "持续冲洗尾部，等两个光束清空及独立尾部跟踪完成",
+        "transitions": [
+          {
+            "if": "not EntryBeam and not ExitBeam and TailClearVerified",
+            "goto": 60,
+            "set": {
+              "TailPassed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "尾部通过后关闭喷头，实测阀关和喷水归零",
+        "transitions": [
+          {
+            "if": "SprayValveClosed and not SprayValveOpen and WaterLMin <= 0.1",
+            "goto": 70,
+            "set": {
+              "CutoffSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "卸荷停泵并确认残余压力与辊道停止",
+        "transitions": [
+          {
+            "if": "SprayValveClosed and not SprayValveOpen and WaterLMin <= 0.1 and HeaderBar <= 5.0 and not PumpRunning and RollStopped and UnloaderOpen",
+            "goto": 80,
+            "set": {
+              "Depressurized": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "向下游交接本次除鳞过程记录，不代表表面质量合格",
+        "transitions": [
+          {
+            "if": "DownstreamReady and TransferAck and not WorkpiecePresent",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "周期完成保持，等待上位确认",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "PumpCmd": "State in (10,20,30,40,50,55,60)",
+      "UnloadCmd": "State in (0,10,70,80,90,999)",
+      "SprayCmd": "State in (30,40,50,55) and PressureSeen and RecipeQualified and WaterReady and FilterReady and PumpReady and not PumpAlarm and HoodClosed and DrainReady and RollReady and HeaderBar >= 180.0 and HeaderBar <= 220.0",
+      "RollCmd": "State in (40,50,55) and WaterSeen and RecipeQualified and WaterReady and FilterReady and PumpReady and not PumpAlarm and HoodClosed and DrainReady and RollReady and HeaderBar >= 180.0 and HeaderBar <= 220.0 and WaterLMin >= 150.0 and WaterLMin <= 250.0 and SprayValveOpen and not SprayValveClosed",
+      "DescalingActive": "State in (50,55) and HeadSeen and RecipeQualified and WaterReady and FilterReady and PumpReady and not PumpAlarm and HoodClosed and DrainReady and RollReady and HeaderBar >= 180.0 and HeaderBar <= 220.0 and WaterLMin >= 150.0 and WaterLMin <= 250.0 and SprayValveOpen and not SprayValveClosed and RollSpeedMPS >= 0.7 and RollSpeedMPS <= 1.3 and not RollStopped",
+      "TransferRequest": "State == 80 and TailPassed and CutoffSeen and Depressurized and DownstreamReady and SprayValveClosed and not SprayValveOpen and WaterLMin <= 0.1 and HeaderBar <= 5.0 and not PumpRunning and RollStopped",
+      "ProcessRecordReady": "State == 90",
+      "Quarantine": "State == 999 and HeadSeen",
+      "AbortRequest": "State == 999"
+    },
+    "initial_latches": {
+      "PressureSeen": false,
+      "WaterSeen": false,
+      "HeadSeen": false,
+      "ExitSeen": false,
+      "TailPassed": false,
+      "CutoffSeen": false,
+      "Depressurized": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (HeaderBar == HeaderBar and HeaderBar <= 3.4028234663852886e38 and HeaderBar >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "HeaderBar is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (WaterLMin == WaterLMin and WaterLMin <= 3.4028234663852886e38 and WaterLMin >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "WaterLMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RollSpeedMPS == RollSpeedMPS and RollSpeedMPS <= 3.4028234663852886e38 and RollSpeedMPS >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "RollSpeedMPS is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "HeaderBar < 0.0 or HeaderBar > 250.0",
+        "code": 5,
+        "meaning": "header pressure outside task range"
+      },
+      {
+        "if": "WaterLMin < 0.0 or WaterLMin > 1000.0",
+        "code": 6,
+        "meaning": "water flow outside instrument range"
+      },
+      {
+        "if": "RollSpeedMPS < 0.0 or RollSpeedMPS > 2.0",
+        "code": 7,
+        "meaning": "roller speed outside task range"
+      },
+      {
+        "if": "SprayValveOpen and SprayValveClosed",
+        "code": 8,
+        "meaning": "contradictory spray valve feedback"
+      },
+      {
+        "if": "State in (10,20,30,40,50,55,60) and not (RecipeQualified and WaterReady and FilterReady and PumpReady and not PumpAlarm and HoodClosed and DrainReady and RollReady)",
+        "code": 9,
+        "meaning": "descaling supply or containment lost"
+      },
+      {
+        "if": "State in (20,30,40,50,55,60) and not PumpRunning",
+        "code": 10,
+        "meaning": "high pressure pump stopped"
+      },
+      {
+        "if": "State in (30,40,50,55) and (UnloaderOpen or not (HeaderBar >= 180.0 and HeaderBar <= 220.0))",
+        "code": 11,
+        "meaning": "descaling pressure lost"
+      },
+      {
+        "if": "State in (40,50,55) and not (WaterLMin >= 150.0 and WaterLMin <= 250.0 and SprayValveOpen and not SprayValveClosed)",
+        "code": 12,
+        "meaning": "water delivery interrupted"
+      },
+      {
+        "if": "State in (50,55) and not (RollSpeedMPS >= 0.7 and RollSpeedMPS <= 1.3 and not RollStopped)",
+        "code": 13,
+        "meaning": "actual transport speed lost"
+      },
+      {
+        "if": "State in (10,20) and (not SprayValveClosed or SprayValveOpen or WaterLMin > 0.1)",
+        "code": 14,
+        "meaning": "water delivered before priming"
+      },
+      {
+        "if": "State in (10,20,30) and (EntryBeam or ExitBeam)",
+        "code": 15,
+        "meaning": "slab arrived before qualified water"
+      },
+      {
+        "if": "State == 40 and ExitBeam",
+        "code": 16,
+        "meaning": "exit event before entry accepted"
+      },
+      {
+        "if": "State == 55 and EntryBeam",
+        "code": 17,
+        "meaning": "inconsistent head/tail sequence"
+      },
+      {
+        "if": "State in (70,80,90) and (not SprayValveClosed or SprayValveOpen or WaterLMin > 0.1)",
+        "code": 18,
+        "meaning": "water restarted after cutoff"
+      },
+      {
+        "if": "State in (80,90) and not (SprayValveClosed and not SprayValveOpen and WaterLMin <= 0.1 and HeaderBar <= 5.0 and not PumpRunning and RollStopped)",
+        "code": 19,
+        "meaning": "residual energy returned during handover"
+      }
+    ],
+    "proof_invariants": [
+      "State not in (30, 40, 50, 55, 60, 70, 80, 90) or PressureSeen",
+      "State not in (40, 50, 55, 60, 70, 80, 90) or WaterSeen",
+      "State not in (50, 55, 60, 70, 80, 90) or HeadSeen",
+      "State not in (55, 60, 70, 80, 90) or ExitSeen",
+      "State not in (60, 70, 80, 90) or TailPassed",
+      "State not in (70, 80, 90) or CutoffSeen",
+      "State not in (80, 90) or Depressurized"
+    ],
+    "reset_guard": "(SafetyOK and RecoveredEmpty and not WorkpiecePresent and not EntryBeam and not ExitBeam and TailClearVerified and SprayValveClosed and not SprayValveOpen and WaterLMin <= 0.1 and HeaderBar <= 5.0 and not PumpRunning and RollStopped) and (HeaderBar == HeaderBar and HeaderBar <= 3.4028234663852886e38 and HeaderBar >= -3.4028234663852886e38) and (WaterLMin == WaterLMin and WaterLMin <= 3.4028234663852886e38 and WaterLMin >= -3.4028234663852886e38) and (RollSpeedMPS == RollSpeedMPS and RollSpeedMPS <= 3.4028234663852886e38 and RollSpeedMPS >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "PressureSeen": "False",
+        "WaterSeen": "False",
+        "HeadSeen": "False",
+        "ExitSeen": "False",
+        "TailPassed": "False",
+        "CutoffSeen": "False",
+        "Depressurized": "False"
+      }
+    },
+    "invariants": [
+      "not (SprayCmd and UnloadCmd)",
+      "not RollCmd or (SprayCmd and WaterSeen and WaterLMin >= 150.0 and WaterLMin <= 250.0 and SprayValveOpen and not SprayValveClosed and HeaderBar >= 180.0 and HeaderBar <= 220.0)",
+      "not DescalingActive or (RollCmd and HeadSeen and RollSpeedMPS >= 0.7 and RollSpeedMPS <= 1.3 and not RollStopped)",
+      "not TransferRequest or (TailPassed and CutoffSeen and Depressurized and SprayValveClosed and not SprayValveOpen and WaterLMin <= 0.1 and HeaderBar <= 5.0 and not PumpRunning and RollStopped)",
+      "not ProcessRecordReady or (PressureSeen and WaterSeen and HeadSeen and ExitSeen and TailPassed and CutoffSeen and Depressurized)",
+      "not Fault or (UnloadCmd and AbortRequest and not PumpCmd and not SprayCmd and not RollCmd and not TransferRequest)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "header_bar": [
+        180,
+        220
+      ],
+      "water_l_min": [
+        150,
+        250
+      ],
+      "roller_m_s": [
+        0.7,
+        1.3
+      ]
+    },
+    "mechanism": "卸荷启泵→建立高压水→喷头阀开及真实流量确认→辊道送坯与入口头部事件→出口头部事件→入口出口清空及独立尾部跟踪→关喷头并确认断流→卸荷停泵及残压确认→下游交接。只有经过本周期头尾事件与隔离确认才产生过程完成记录。",
+    "sources": [
+      "https://www.primetals.com/en/portfolio/solutions/hot-rolling/primary-and-secondary-descaling/",
+      "https://www.spray.com/industries/steel-and-metal-manufacturing/hot-rolling/"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.primetals.com/en/portfolio/solutions/hot-rolling/primary-and-secondary-descaling/",
+      "https://www.spray.com/industries/steel-and-metal-manufacturing/hot-rolling/"
+    ],
+    "source_supported_mechanism": [
+      "High-pressure water headers remove oxide scale before hot rolling; actual water delivery, pressure and line speed matter to the process. Off-load pump startup and unloading hardware are established equipment mechanisms."
+    ],
+    "engineering_additions": [
+      "This is a bounded single-slab offline supervisory example, not the supplier PLC, line tracking implementation, or a production recipe.",
+      "The task uses illustrative 180–220bar,150–250L/min,0.7–1.3m/s windows and5000ms per-phase limits; thresholds and beam placement are engineering assumptions.",
+      "EntryBeam,ExitBeam and TailClearVerified come from independent line tracking. Travel dynamics are simulated; speed regulation, collision prevention, thermal control and redundant pressure relief are external prerequisites.",
+      "Faults stop normal transport and spray commands, unload the pump and quarantine a slab already admitted; the independent safety system owns physical stopping and high-pressure protection.",
+      "ProcessRecordReady means this sequence completed, not that scale removal, steel surface quality or regulatory safety has been certified.",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

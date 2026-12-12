@@ -1,0 +1,40 @@
+{
+  "id": "pulsed_demagnetize_fieldcheck-948949969fd1",
+  "title": "机加工钢套脉冲退磁、独立区域表面磁场复核与隔离",
+  "family": "pulsed_demagnetize_fieldcheck",
+  "root_family": "pulsed_demagnetize_fieldcheck",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 493,
+    "function_blocks": 2,
+    "declared_states": 19,
+    "declared_transitions": 37,
+    "sustained_states": 0,
+    "retained_process_latches": 12,
+    "input_scalars": 48,
+    "real_inputs": 3,
+    "output_scalars": 24,
+    "global_fault_guards": 36
+  },
+  "verification_counts": {
+    "functional_scenarios": 67,
+    "functional_scans": 5293,
+    "lean_trace_theorems": 51,
+    "lean_safety_theorems": 17,
+    "lean_projection_theorems": 42,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 14
+  },
+  "sha256": {
+    "contract.json": "1b50aa2b10d9757e297b1c4deb7bd612d84dc59e484ce9b4f22493f8503a1278",
+    "reference.st": "da6b0ee9fccf3d3c9bde2c0048af33105ab0f15037ec02307ff9ff815a53f845",
+    "vectors.txt.gz": "e1a6ac0ccb2eb46b3582be0798b9f3461dc3ad8465d9aad03b991148c2551fa0",
+    "model.smv": "ac1ffb72799a160585377e5d7aac0bc2a159619a1230547cbf5234596ad68860"
+  }
+}

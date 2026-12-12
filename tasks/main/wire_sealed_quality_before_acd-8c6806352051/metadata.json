@@ -1,0 +1,40 @@
+{
+  "id": "wire_sealed_quality_before_acd-8c6806352051",
+  "title": "先装圈后剥线：导体刀触监测",
+  "family": "wire_sealed_quality_before_acd",
+  "root_family": "wire_strip_crimp",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 389,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 39,
+    "sustained_states": 0,
+    "retained_process_latches": 4,
+    "input_scalars": 36,
+    "real_inputs": 4,
+    "output_scalars": 25,
+    "global_fault_guards": 32
+  },
+  "verification_counts": {
+    "functional_scenarios": 55,
+    "functional_scans": 2573,
+    "lean_trace_theorems": 44,
+    "lean_safety_theorems": 31,
+    "lean_projection_theorems": 35,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 28
+  },
+  "sha256": {
+    "contract.json": "1855dc194aa7db7780e46841b4a76cb615e9261d0ff70df5eb9fcdeaa80e16b2",
+    "reference.st": "c7b70223df1aad10d83619190f5bcea006b9beb3e87541e0adc9264764fce00b",
+    "vectors.txt.gz": "1759277efe59036f6d2f072ba629f48673eda98d6754be56e8ec3888c6d354ac",
+    "model.smv": "52ac9360d59330bdd4e39e60b7072709b3862dc0f8eb98067dc9a3a9ea536a0d"
+  }
+}

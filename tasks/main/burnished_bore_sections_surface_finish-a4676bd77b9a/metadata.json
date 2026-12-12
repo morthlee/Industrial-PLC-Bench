@@ -1,0 +1,40 @@
+{
+  "id": "burnished_bore_sections_surface_finish-a4676bd77b9a",
+  "title": "缸筒滚压后多截面孔径与独立触针粗糙度终检",
+  "family": "burnished_bore_sections_surface_finish",
+  "root_family": "cylinder_bore_collapsible_roller_burnishing",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 816,
+    "function_blocks": 2,
+    "declared_states": 24,
+    "declared_transitions": 51,
+    "sustained_states": 0,
+    "retained_process_latches": 24,
+    "input_scalars": 81,
+    "real_inputs": 20,
+    "output_scalars": 29,
+    "global_fault_guards": 53
+  },
+  "verification_counts": {
+    "functional_scenarios": 184,
+    "functional_scans": 125083,
+    "lean_trace_theorems": 68,
+    "lean_safety_theorems": 43,
+    "lean_projection_theorems": 59,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 40
+  },
+  "sha256": {
+    "contract.json": "9885bddb1e211fa7502c7aa0d1da85a9591ba514d60345b0b8516e0f543b8f28",
+    "reference.st": "4559f51baab603e5738110d1790d32150e4c94ca1e93bd3649dd938e1a34b632",
+    "vectors.txt.gz": "e2b2d97b618a5398483d12e379a6bd5f70367c9eb8141a2497d14c3550035ff7",
+    "model.smv": "bc0561194de9198f0b38b8f029b357997832524d9cafa2ece93c0bedbdeaafbd"
+  }
+}

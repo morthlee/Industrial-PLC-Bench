@@ -1,0 +1,41 @@
+{
+  "id": "dual_zone_vacuum_plate_milling-c3b0b8662013",
+  "title": "双区真空装夹铝板静态保持检查与浅腔铣削",
+  "family": "dual_zone_vacuum_plate_milling",
+  "root_family": "dual_zone_vacuum_plate_milling",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 451,
+    "function_blocks": 2,
+    "declared_states": 18,
+    "declared_transitions": 35,
+    "sustained_states": 0,
+    "retained_process_latches": 11,
+    "input_scalars": 36,
+    "real_inputs": 5,
+    "output_scalars": 21,
+    "global_fault_guards": 31
+  },
+  "verification_counts": {
+    "functional_scenarios": 66,
+    "functional_scans": 4712,
+    "lean_trace_theorems": 47,
+    "lean_safety_theorems": 20,
+    "lean_projection_theorems": 125,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 17
+  },
+  "sha256": {
+    "contract.json": "0b847037302075aeca95a9ddfc09cadbbc7fe6c503feca345b324d63ca432a7e",
+    "reference.st": "75a8d4c0bc8cfa9f71fa2e5d3d278c0dc0cf20afca22a1a6eb01d176320085ef",
+    "vectors.txt.gz": "0d9a6d4b02581657f55cb2c3cd75c14482630f26a10339ff9f648c81ac5e70b0",
+    "model.smv": "45cc8283b295dce9bf4be2744db8d67eee5c5afd35a98fac3dd0bfda5cac3471"
+  }
+}

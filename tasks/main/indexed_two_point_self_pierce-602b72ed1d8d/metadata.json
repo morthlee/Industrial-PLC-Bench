@@ -1,0 +1,40 @@
+{
+  "id": "indexed_two_point_self_pierce-602b72ed1d8d",
+  "title": "保持式板层双点自冲铆接独立成形记录核对",
+  "family": "indexed_two_point_self_pierce",
+  "root_family": "sheet_stack_self_pierce_riveting",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 501,
+    "function_blocks": 2,
+    "declared_states": 20,
+    "declared_transitions": 44,
+    "sustained_states": 0,
+    "retained_process_latches": 12,
+    "input_scalars": 51,
+    "real_inputs": 4,
+    "output_scalars": 31,
+    "global_fault_guards": 41
+  },
+  "verification_counts": {
+    "functional_scenarios": 84,
+    "functional_scans": 5189,
+    "lean_trace_theorems": 58,
+    "lean_safety_theorems": 27,
+    "lean_projection_theorems": 49,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 24
+  },
+  "sha256": {
+    "contract.json": "fd8af42f00771afd3e12af25656f0c93220610d9ae94472246708080e76dd65b",
+    "reference.st": "ea52c523c0025284bbf4aeba867cf31a844acbef00695ec7472ba55665bbb90c",
+    "vectors.txt.gz": "4021d10d948e9034d03371cd553baca04f9cd9d82016d3cd0dcd7c02e9e6c928",
+    "model.smv": "1e3ddfe32815a4a07de73a6fd596c457ef07887b478a6251eae8baa57ffe5dda"
+  }
+}

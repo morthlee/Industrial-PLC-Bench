@@ -1,0 +1,43 @@
+{
+  "id": "external_shaft_roller_burnishing-e87d01c2dacc",
+  "title": "预车轴颈外圆单滚轮滚压光整与卸载后退回",
+  "family": "external_shaft_roller_burnishing",
+  "root_family": "external_shaft_roller_burnishing",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "upgrade_15_parent"
+  ],
+  "metrics": {
+    "loc_noncomment": 304,
+    "function_blocks": 2,
+    "declared_states": 12,
+    "declared_transitions": 22,
+    "sustained_states": 0,
+    "retained_process_latches": 4,
+    "input_scalars": 25,
+    "real_inputs": 3,
+    "output_scalars": 20,
+    "global_fault_guards": 26
+  },
+  "verification_counts": {
+    "functional_scenarios": 40,
+    "functional_scans": 2670,
+    "lean_trace_theorems": 39,
+    "lean_safety_theorems": 18,
+    "lean_projection_theorems": 30,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 15
+  },
+  "sha256": {
+    "contract.json": "3fa2302066222409a419e6053f558d60ba110a3b512a0cc1b3f172c767413076",
+    "reference.st": "96346de365ac8cfa96b0dabe74f232b47f8dc6372deac03983da577ec258b774",
+    "vectors.txt.gz": "eb2be41b6a03656708c7d9cc21a872050859aa5f963341d93df49250ad41c45d",
+    "model.smv": "0ba30784ce0f1adc4eb04cfe57135846fd32cd403d00f1209b1621a17300093c",
+    "public_spec.md": "62aa731b52353b81d3ff73c6f7973e455538b953f4b0d1660e28aad10dcf4689"
+  }
+}

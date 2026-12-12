@@ -1,0 +1,537 @@
+{
+  "id": "wire_strip_crimp-ebc1b7e9df8b",
+  "title": "卷带端子剥线压接单元",
+  "family": "wire_strip_crimp",
+  "root_family": "wire_strip_crimp",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "卷带端子剥线压接单元（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：夹线 → 切绝缘/拉脱并检剥长 → 开刀吹废皮 → 转移裸线入端子 → 单次压接及高度/力判定 → 净空返回并分流。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "GripOpen": "BOOL",
+    "GripClosed": "BOOL",
+    "BladeOpen": "BOOL",
+    "BladeClosed": "BOOL",
+    "CarriageHome": "BOOL",
+    "AtStripEnd": "BOOL",
+    "AtCrimp": "BOOL",
+    "SlugClear": "BOOL",
+    "TerminalReady": "BOOL",
+    "PressHome": "BOOL",
+    "PressDone": "BOOL",
+    "PressReady": "BOOL",
+    "PressAlarm": "BOOL",
+    "AirOK": "BOOL",
+    "StripLengthMm": "REAL",
+    "CrimpHeightMm": "REAL",
+    "PeakForceN": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "GripCloseCmd": "BOOL",
+    "GripOpenCmd": "BOOL",
+    "BladeCloseCmd": "BOOL",
+    "BladeOpenCmd": "BOOL",
+    "StripPullCmd": "BOOL",
+    "SlugBlowCmd": "BOOL",
+    "TransferCmd": "BOOL",
+    "CrimpExecute": "BOOL",
+    "PressAck": "BOOL",
+    "CarriageReturnCmd": "BOOL",
+    "AbortCmd": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "wire_strip_crimp",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "strip_length_mm": [
+        4.8,
+        5.2
+      ],
+      "crimp_height_mm": [
+        1.2,
+        1.3
+      ],
+      "peak_force_n": [
+        800.0,
+        1400.0
+      ],
+      "slug_blow_ms": 200
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "GripOpen": "BOOL",
+      "GripClosed": "BOOL",
+      "BladeOpen": "BOOL",
+      "BladeClosed": "BOOL",
+      "CarriageHome": "BOOL",
+      "AtStripEnd": "BOOL",
+      "AtCrimp": "BOOL",
+      "SlugClear": "BOOL",
+      "TerminalReady": "BOOL",
+      "PressHome": "BOOL",
+      "PressDone": "BOOL",
+      "PressReady": "BOOL",
+      "PressAlarm": "BOOL",
+      "AirOK": "BOOL",
+      "StripLengthMm": "REAL",
+      "CrimpHeightMm": "REAL",
+      "PeakForceN": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "GripCloseCmd": "BOOL",
+      "GripOpenCmd": "BOOL",
+      "BladeCloseCmd": "BOOL",
+      "BladeOpenCmd": "BOOL",
+      "StripPullCmd": "BOOL",
+      "SlugBlowCmd": "BOOL",
+      "TransferCmd": "BOOL",
+      "CrimpExecute": "BOOL",
+      "PressAck": "BOOL",
+      "CarriageReturnCmd": "BOOL",
+      "AbortCmd": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "GripCloseCmd": "State in (10,20,30,40,45,50,60,65,70)",
+      "GripOpenCmd": "State == 80 and CarriageHome and BladeOpen and PressHome",
+      "BladeCloseCmd": "State in (20,30) and GripClosed and PressHome",
+      "BladeOpenCmd": "State in (40,45,50,60,65,70,80)",
+      "StripPullCmd": "State == 30 and BladeClosed and GripClosed and PressHome",
+      "SlugBlowCmd": "State == 45 and BladeOpen and PressHome",
+      "TransferCmd": "State == 50 and Stripped and SlugClear and BladeOpen and GripClosed and PressHome",
+      "CrimpExecute": "State == 60 and Stripped and SlugClear and BladeOpen and GripClosed and AtCrimp and TerminalReady",
+      "PressAck": "State == 65 and PressHome",
+      "CarriageReturnCmd": "State == 70 and BladeOpen and PressHome",
+      "AbortCmd": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "initial_latches": {
+      "Stripped": false,
+      "Qualified": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "guard or independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort strip/crimp and inspect wire"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (StripLengthMm == StripLengthMm and StripLengthMm <= 3.4028234663852886e38 and StripLengthMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "StripLengthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CrimpHeightMm == CrimpHeightMm and CrimpHeightMm <= 3.4028234663852886e38 and CrimpHeightMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "CrimpHeightMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakForceN == PeakForceN and PeakForceN <= 3.4028234663852886e38 and PeakForceN >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "PeakForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not PressReady or PressAlarm",
+        "code": 5,
+        "meaning": "air/terminator unavailable"
+      },
+      {
+        "if": "(GripOpen and GripClosed) or (BladeOpen and BladeClosed)",
+        "code": 10,
+        "meaning": "contradictory gripping/blade feedback"
+      },
+      {
+        "if": "(CarriageHome and (AtStripEnd or AtCrimp)) or (AtStripEnd and AtCrimp)",
+        "code": 11,
+        "meaning": "contradictory wire carriage positions"
+      },
+      {
+        "if": "State in (20,30,40,45,50,60,65,70) and not GripClosed",
+        "code": 12,
+        "meaning": "wire slipped out of gripper"
+      },
+      {
+        "if": "State in (10,20,30,40,45,50,60,65,70) and not WorkpiecePresent",
+        "code": 13,
+        "meaning": "wire missing"
+      },
+      {
+        "if": "State in (10,20,30,40,45,50,65,70,80,90,91) and not PressHome",
+        "code": 14,
+        "meaning": "press not clear for wire/strip motion"
+      },
+      {
+        "if": "State in (45,50,60,65,70,80) and not BladeOpen",
+        "code": 15,
+        "meaning": "strip blades not clear"
+      },
+      {
+        "if": "State == 30 and not BladeClosed",
+        "code": 16,
+        "meaning": "insulation cut lost during pull"
+      },
+      {
+        "if": "State in (50,60) and (not TerminalReady or not SlugClear)",
+        "code": 17,
+        "meaning": "terminal unavailable or insulation slug remains"
+      },
+      {
+        "if": "State == 60 and not AtCrimp",
+        "code": 18,
+        "meaning": "wire insertion position lost"
+      },
+      {
+        "if": "State in (10,20,30,40,45,50) and PressDone",
+        "code": 19,
+        "meaning": "stale press result before current crimp request"
+      },
+      {
+        "if": "StripLengthMm < 0.0 or CrimpHeightMm < 0.0 or PeakForceN < 0.0 or PeakForceN > 2000.0",
+        "code": 20,
+        "meaning": "invalid feedback or crimp overload"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "线端定位且压机上位",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and GripOpen and BladeOpen and CarriageHome and PressHome and TerminalReady and not PressDone",
+            "goto": 10,
+            "set": {
+              "Stripped": "False",
+              "Qualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹持导线",
+        "transitions": [
+          {
+            "if": "GripClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "闭合剥线刀切入绝缘层",
+        "transitions": [
+          {
+            "if": "BladeClosed",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "轴向拉脱绝缘并检查剥长",
+        "transitions": [
+          {
+            "if": "AtStripEnd and StripLengthMm >= 4.8 and StripLengthMm <= 5.2",
+            "goto": 40,
+            "set": {
+              "Stripped": "True"
+            }
+          },
+          {
+            "if": "AtStripEnd",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "打开刀片释放废皮",
+        "transitions": [
+          {
+            "if": "BladeOpen",
+            "goto": 45,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "吹走废皮再决定是否允许压接",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 200 and SlugClear and Stripped",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 200 and SlugClear",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "裸线端转移至端子筒",
+        "transitions": [
+          {
+            "if": "AtCrimp",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "单次压接及新结果判定",
+        "transitions": [
+          {
+            "if": "PressDone and PressHome and CrimpHeightMm >= 1.2 and CrimpHeightMm <= 1.3 and PeakForceN >= 800.0 and PeakForceN <= 1400.0",
+            "goto": 65,
+            "set": {
+              "Qualified": "True"
+            }
+          },
+          {
+            "if": "PressDone and PressHome",
+            "goto": 65,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "确认并清除压接结果",
+        "transitions": [
+          {
+            "if": "not PressDone",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "压机与刀片净空后返回导线",
+        "transitions": [
+          {
+            "if": "CarriageHome",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "松开夹线并分流",
+        "transitions": [
+          {
+            "if": "GripOpen and Stripped and Qualified",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "GripOpen",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "剥长及压接窗口合格",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "剥线或压接结果不合格隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and PressReady and not PressAlarm and PressHome and not PressDone and GripOpen and not GripClosed and BladeOpen and not BladeClosed and CarriageHome and not AtStripEnd and not AtCrimp) and (StripLengthMm == StripLengthMm and StripLengthMm <= 3.4028234663852886e38 and StripLengthMm >= -3.4028234663852886e38) and (CrimpHeightMm == CrimpHeightMm and CrimpHeightMm <= 3.4028234663852886e38 and CrimpHeightMm >= -3.4028234663852886e38) and (PeakForceN == PeakForceN and PeakForceN <= 3.4028234663852886e38 and PeakForceN >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "not Qualified or Stripped",
+      "State not in (50,60,65,90) or Stripped",
+      "State != 90 or Qualified"
+    ],
+    "invariants": [
+      "not (GripCloseCmd and GripOpenCmd)",
+      "not (BladeCloseCmd and BladeOpenCmd)",
+      "not (TransferCmd and CarriageReturnCmd)",
+      "not StripPullCmd or (BladeClosed and GripClosed and PressHome)",
+      "not CrimpExecute or (Stripped and BladeOpen and GripClosed and AtCrimp and TerminalReady and SlugClear and WorkpiecePresent)",
+      "not TransferCmd or (BladeOpen and PressHome and Stripped)",
+      "not CarriageReturnCmd or (BladeOpen and PressHome)",
+      "not GripOpenCmd or (CarriageHome and BladeOpen and PressHome)",
+      "not QualityOK or (Stripped and Qualified)",
+      "not Fault or (AbortCmd and not CrimpExecute and not TransferCmd and not StripPullCmd and not CarriageReturnCmd)"
+    ],
+    "mechanism": "夹线 → 切绝缘/拉脱并检剥长 → 开刀吹废皮 → 转移裸线入端子 → 单次压接及高度/力判定 → 净空返回并分流。",
+    "sources": [
+      "https://www.te.com/en/products/application-tooling/benchtop-crimping-machines/amp-3k-40-and-5k-40-terminators.html",
+      "https://www.te.com/en/products/application-tooling/intersection/crimp-quality-monitoring-cqm.html",
+      "https://www.te.com/content/dam/te-com/documents/application-tooling/global/gatd-br-CQM-PRO-en-0226-final.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.te.com/en/products/application-tooling/benchtop-crimping-machines/amp-3k-40-and-5k-40-terminators.html",
+      "https://www.te.com/en/products/application-tooling/intersection/crimp-quality-monitoring-cqm.html",
+      "https://www.te.com/content/dam/te-com/documents/application-tooling/global/gatd-br-CQM-PRO-en-0226-final.pdf"
+    ],
+    "source_supported_mechanism": "terminators use reeled terminals; an optional module strips immediately before crimping and ejects insulation slugs by air; crimp height and peak-force monitoring support process evaluation",
+    "engineering_additions": [
+      "wire gripper/carriage, stripping sensor and latched Execute/Done/Ack interface are engineering integration, not TE machine register mappings",
+      "dedicated guarded press executes one complete stroke per request rising edge, holds results until acknowledged, and owns high-speed mechanics",
+      "example strip length, crimp height and force windows require terminal/wire-specific qualification; no use is made of the inconsistent metric/inch repeatability figures in the brochure",
+      "accepted means process windows matched; conductor damage, pull strength and electrical resistance need separate production checks; no automatic second crimp",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

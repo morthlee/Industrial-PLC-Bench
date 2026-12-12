@@ -1,0 +1,644 @@
+{
+  "id": "mineral_slurry_membrane_filter_press-3f7680b8a4e2",
+  "title": "矿浆隔膜压滤、双回路泄压与卸饼交接",
+  "family": "mineral_slurry_membrane_filter_press",
+  "root_family": "mineral_slurry_membrane_filter_press",
+  "cohort": "main",
+  "domain": "process_manufacturing",
+  "regime": "cyclic",
+  "requirements": "矿浆隔膜压滤、双回路泄压与卸饼交接（流程工业，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：矿浆压滤：闭合压紧及接液盘隔离→实测初始滤液→高压低尾流并满足最短过滤时间→进料阀隔离→隔膜后腔水压压榨→供水隔离并保持压榨→合格气流吹干→滤室和隔膜后腔分别泄压→独立无压许可→开接液盘→开滤板→本周期卸饼→移板归位及输送清空。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "SlurryReady": "BOOL",
+    "ClothAligned": "BOOL",
+    "MembraneHealthy": "BOOL",
+    "PackOpen": "BOOL",
+    "PackClosed": "BOOL",
+    "PackClamped": "BOOL",
+    "TrayOpen": "BOOL",
+    "TrayClosed": "BOOL",
+    "FiltratePathOpen": "BOOL",
+    "FeedValveClosed": "BOOL",
+    "MembraneSupplyClosed": "BOOL",
+    "AirValveClosed": "BOOL",
+    "AirFlowOK": "BOOL",
+    "ZeroEnergyPermit": "BOOL",
+    "ConveyorReady": "BOOL",
+    "ConveyorClear": "BOOL",
+    "ShifterHome": "BOOL",
+    "ShifterMoving": "BOOL",
+    "CakeDischargeDone": "BOOL",
+    "RecoveredEmpty": "BOOL",
+    "ChamberBar": "REAL",
+    "MembraneBar": "REAL",
+    "FiltrateLpm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClosePackCmd": "BOOL",
+    "ClampHoldCmd": "BOOL",
+    "FiltrateOpenCmd": "BOOL",
+    "FeedCmd": "BOOL",
+    "SqueezeCmd": "BOOL",
+    "BlowCmd": "BOOL",
+    "DepressurizeCmd": "BOOL",
+    "TrayCloseCmd": "BOOL",
+    "TrayOpenCmd": "BOOL",
+    "OpenPackCmd": "BOOL",
+    "DischargeCmd": "BOOL",
+    "ContainmentHold": "BOOL",
+    "AbortRequest": "BOOL",
+    "BatchRecordReady": "BOOL",
+    "Quarantine": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "mineral_slurry_membrane_filter_press",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "SlurryReady": "BOOL",
+      "ClothAligned": "BOOL",
+      "MembraneHealthy": "BOOL",
+      "PackOpen": "BOOL",
+      "PackClosed": "BOOL",
+      "PackClamped": "BOOL",
+      "TrayOpen": "BOOL",
+      "TrayClosed": "BOOL",
+      "FiltratePathOpen": "BOOL",
+      "FeedValveClosed": "BOOL",
+      "MembraneSupplyClosed": "BOOL",
+      "AirValveClosed": "BOOL",
+      "AirFlowOK": "BOOL",
+      "ZeroEnergyPermit": "BOOL",
+      "ConveyorReady": "BOOL",
+      "ConveyorClear": "BOOL",
+      "ShifterHome": "BOOL",
+      "ShifterMoving": "BOOL",
+      "CakeDischargeDone": "BOOL",
+      "RecoveredEmpty": "BOOL",
+      "ChamberBar": "REAL",
+      "MembraneBar": "REAL",
+      "FiltrateLpm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClosePackCmd": "BOOL",
+      "ClampHoldCmd": "BOOL",
+      "FiltrateOpenCmd": "BOOL",
+      "FeedCmd": "BOOL",
+      "SqueezeCmd": "BOOL",
+      "BlowCmd": "BOOL",
+      "DepressurizeCmd": "BOOL",
+      "TrayCloseCmd": "BOOL",
+      "TrayOpenCmd": "BOOL",
+      "OpenPackCmd": "BOOL",
+      "DischargeCmd": "BOOL",
+      "ContainmentHold": "BOOL",
+      "AbortRequest": "BOOL",
+      "BatchRecordReady": "BOOL",
+      "Quarantine": "BOOL"
+    },
+    "states": {
+      "0": {
+        "name": "空压滤机与新矿浆批次待命，排除陈旧卸饼完成",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and SlurryReady and ClothAligned and MembraneHealthy and PackOpen and not PackClosed and not PackClamped and ShifterHome and not ShifterMoving and ConveyorReady and not CakeDischargeDone and FeedValveClosed and MembraneSupplyClosed and AirValveClosed and ChamberBar <= 0.1 and MembraneBar <= 0.1",
+            "goto": 10,
+            "set": {
+              "FlowSeen": "False",
+              "Filled": "False",
+              "Squeezed": "False",
+              "Dried": "False",
+              "Depressurized": "False",
+              "Discharged": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "压紧滤板，接液盘关闭",
+        "transitions": [
+          {
+            "if": "PackClosed and PackClamped and not PackOpen and TrayClosed and not TrayOpen",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "打开滤液通路并进浆，确认实际滤液流出",
+        "transitions": [
+          {
+            "if": "FiltratePathOpen and ChamberBar >= 1.0 and FiltrateLpm >= 1.0",
+            "goto": 25,
+            "set": {
+              "FlowSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "成饼过滤，最小过滤时间后以高压低流量判定充满",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 30000 and ChamberBar >= 6.0 and FiltrateLpm <= 0.5",
+            "goto": 30,
+            "set": {
+              "Filled": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "停止进浆并确认进料阀隔离",
+        "transitions": [
+          {
+            "if": "FeedValveClosed",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "向隔膜后腔供水建立压榨压力",
+        "transitions": [
+          {
+            "if": "MembraneBar >= 8.0",
+            "goto": 45,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "合格隔膜压力下保持压榨并确认滤液尾流下降",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 20000 and FiltrateLpm <= 0.2",
+            "goto": 50,
+            "set": {
+              "Squeezed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "隔膜供水阀关闭，保持后腔压力",
+        "transitions": [
+          {
+            "if": "MembraneSupplyClosed",
+            "goto": 55,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "隔离进料后建立滤饼吹干气流",
+        "transitions": [
+          {
+            "if": "AirFlowOK and ChamberBar >= 2.0",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "实测气流及压力合格时吹干",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 65,
+            "set": {
+              "Dried": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "停气并泄放滤室及隔膜后腔，两路低压与独立许可均确认",
+        "transitions": [
+          {
+            "if": "FeedValveClosed and MembraneSupplyClosed and AirValveClosed and ChamberBar <= 0.1 and MembraneBar <= 0.1 and ZeroEnergyPermit",
+            "goto": 70,
+            "set": {
+              "Depressurized": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "开接液盘，为落饼让出通道",
+        "transitions": [
+          {
+            "if": "TrayOpen and not TrayClosed",
+            "goto": 75,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "维持无压隔离后打开滤板组",
+        "transitions": [
+          {
+            "if": "PackOpen and not PackClosed and not PackClamped",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "板移/刮饼机构卸料，等待本周期卸饼反馈",
+        "transitions": [
+          {
+            "if": "CakeDischargeDone",
+            "goto": 85,
+            "set": {
+              "Discharged": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "停止卸料并等待移板归位和输送通道清空",
+        "transitions": [
+          {
+            "if": "ShifterHome and not ShifterMoving and ConveyorClear",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "本批压滤过程结束，交接记录",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClosePackCmd": "State == 10",
+      "ClampHoldCmd": "State in (10,20,25,30,40,45,50,55,60,65,70,999)",
+      "FiltrateOpenCmd": "State in (20,25,30,40,45,50,55,60,65,999)",
+      "FeedCmd": "State in (20,25) and PackClosed and PackClamped and not PackOpen and TrayClosed and not TrayOpen and FiltratePathOpen and MembraneHealthy",
+      "SqueezeCmd": "State in (40,45) and Filled and FeedValveClosed and PackClosed and PackClamped and not PackOpen and TrayClosed and not TrayOpen and FiltratePathOpen and MembraneHealthy",
+      "BlowCmd": "State in (55,60) and Squeezed and FeedValveClosed and MembraneSupplyClosed and PackClosed and PackClamped and not PackOpen and TrayClosed and not TrayOpen and FiltratePathOpen and MembraneBar >= 8.0",
+      "DepressurizeCmd": "State in (65,70,75,80,85,90,999)",
+      "TrayCloseCmd": "State in (10,20,25,30,40,45,50,55,60,65)",
+      "TrayOpenCmd": "State in (70,75,80,85) and Depressurized and ZeroEnergyPermit and FeedValveClosed and MembraneSupplyClosed and AirValveClosed and ChamberBar <= 0.1 and MembraneBar <= 0.1",
+      "OpenPackCmd": "State in (75,80,85) and Depressurized and ZeroEnergyPermit and TrayOpen and not TrayClosed and FeedValveClosed and MembraneSupplyClosed and AirValveClosed and ChamberBar <= 0.1 and MembraneBar <= 0.1",
+      "DischargeCmd": "State == 80 and Depressurized and Dried and ZeroEnergyPermit and ConveyorReady and PackOpen and not PackClosed and not PackClamped and TrayOpen and not TrayClosed and FeedValveClosed and MembraneSupplyClosed and AirValveClosed and ChamberBar <= 0.1 and MembraneBar <= 0.1",
+      "ContainmentHold": "State == 999",
+      "AbortRequest": "State == 999",
+      "BatchRecordReady": "State == 90",
+      "Quarantine": "State == 999 and FlowSeen"
+    },
+    "initial_latches": {
+      "FlowSeen": false,
+      "Filled": false,
+      "Squeezed": false,
+      "Dried": false,
+      "Depressurized": false,
+      "Discharged": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (ChamberBar == ChamberBar and ChamberBar <= 3.4028234663852886e38 and ChamberBar >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ChamberBar is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MembraneBar == MembraneBar and MembraneBar <= 3.4028234663852886e38 and MembraneBar >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "MembraneBar is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (FiltrateLpm == FiltrateLpm and FiltrateLpm <= 3.4028234663852886e38 and FiltrateLpm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "FiltrateLpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "ChamberBar < 0.0 or ChamberBar > 7.0",
+        "code": 5,
+        "meaning": "chamber pressure outside qualified range"
+      },
+      {
+        "if": "MembraneBar < 0.0 or MembraneBar > 10.0",
+        "code": 6,
+        "meaning": "membrane pressure outside qualified range"
+      },
+      {
+        "if": "FiltrateLpm < 0.0 or FiltrateLpm > 8.0",
+        "code": 7,
+        "meaning": "filtrate flow outside instrument range"
+      },
+      {
+        "if": "(PackOpen and PackClosed) or (TrayOpen and TrayClosed)",
+        "code": 8,
+        "meaning": "contradictory mechanical feedback"
+      },
+      {
+        "if": "State in (20,25,30,40,45,50,55,60,65,70) and not (PackClosed and PackClamped and not PackOpen)",
+        "code": 9,
+        "meaning": "plate pack clamping lost"
+      },
+      {
+        "if": "State in (20,25,30,40,45,50,55,60,65) and not (TrayClosed and not TrayOpen)",
+        "code": 10,
+        "meaning": "filtrate and cake routes not separated"
+      },
+      {
+        "if": "State in (20,25,30,40,45,50,55,60) and (not ClothAligned or not MembraneHealthy)",
+        "code": 11,
+        "meaning": "cloth alignment or membrane integrity lost"
+      },
+      {
+        "if": "State in (25,30,40,45,50,55,60) and not FiltratePathOpen",
+        "code": 12,
+        "meaning": "filtrate outlet unavailable"
+      },
+      {
+        "if": "State in (40,45,50,55,60,65,70,75,80,85,90) and not FeedValveClosed",
+        "code": 13,
+        "meaning": "slurry isolation lost"
+      },
+      {
+        "if": "State in (45,50,55,60) and MembraneBar < 8.0",
+        "code": 14,
+        "meaning": "squeeze pressure lost"
+      },
+      {
+        "if": "State in (55,60,65,70,75,80,85,90) and not MembraneSupplyClosed",
+        "code": 15,
+        "meaning": "membrane supply isolation lost"
+      },
+      {
+        "if": "State == 60 and (not AirFlowOK or ChamberBar < 2.0)",
+        "code": 16,
+        "meaning": "qualified cake drying interrupted"
+      },
+      {
+        "if": "State in (70,75,80,85,90) and (not ZeroEnergyPermit or not (FeedValveClosed and MembraneSupplyClosed and AirValveClosed and ChamberBar <= 0.1 and MembraneBar <= 0.1))",
+        "code": 17,
+        "meaning": "opening pressure isolation lost"
+      },
+      {
+        "if": "State in (75,80,85) and (not TrayOpen or TrayClosed)",
+        "code": 18,
+        "meaning": "cake discharge route obstructed"
+      },
+      {
+        "if": "State in (80,85) and (not PackOpen or PackClosed or PackClamped or not ConveyorReady)",
+        "code": 19,
+        "meaning": "open plate pack or discharge conveyor unavailable"
+      },
+      {
+        "if": "State in (10,20,25,30,40,45,50,55,60,65,70,75) and CakeDischargeDone",
+        "code": 20,
+        "meaning": "premature stale discharge handshake"
+      }
+    ],
+    "proof_invariants": [
+      "State not in (25, 30, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90) or FlowSeen",
+      "State not in (30, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90) or Filled",
+      "State not in (50, 55, 60, 65, 70, 75, 80, 85, 90) or Squeezed",
+      "State not in (65, 70, 75, 80, 85, 90) or Dried",
+      "State not in (70, 75, 80, 85, 90) or Depressurized",
+      "State not in (85, 90) or Discharged"
+    ],
+    "reset_guard": "(SafetyOK and RecoveredEmpty and not WorkpiecePresent and MembraneHealthy and ClothAligned and PackOpen and not PackClosed and not PackClamped and ShifterHome and not ShifterMoving and ZeroEnergyPermit and FeedValveClosed and MembraneSupplyClosed and AirValveClosed and ChamberBar <= 0.1 and MembraneBar <= 0.1) and (ChamberBar == ChamberBar and ChamberBar <= 3.4028234663852886e38 and ChamberBar >= -3.4028234663852886e38) and (MembraneBar == MembraneBar and MembraneBar <= 3.4028234663852886e38 and MembraneBar >= -3.4028234663852886e38) and (FiltrateLpm == FiltrateLpm and FiltrateLpm <= 3.4028234663852886e38 and FiltrateLpm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "FlowSeen": "False",
+        "Filled": "False",
+        "Squeezed": "False",
+        "Dried": "False",
+        "Depressurized": "False",
+        "Discharged": "False"
+      }
+    },
+    "invariants": [
+      "not (FeedCmd and SqueezeCmd)",
+      "not (FeedCmd and BlowCmd)",
+      "not (SqueezeCmd and BlowCmd)",
+      "not (ClosePackCmd and OpenPackCmd)",
+      "not (TrayOpenCmd and TrayCloseCmd)",
+      "not FeedCmd or (PackClosed and PackClamped and not PackOpen and TrayClosed and not TrayOpen and FiltratePathOpen)",
+      "not SqueezeCmd or (Filled and FeedValveClosed and PackClosed and PackClamped and not PackOpen)",
+      "not BlowCmd or (Squeezed and FeedValveClosed and MembraneSupplyClosed and PackClosed and PackClamped and not PackOpen)",
+      "not OpenPackCmd or (Dried and Depressurized and ZeroEnergyPermit and FeedValveClosed and MembraneSupplyClosed and AirValveClosed and ChamberBar <= 0.1 and MembraneBar <= 0.1)",
+      "not DischargeCmd or (PackOpen and TrayOpen and ConveyorReady and FeedValveClosed and MembraneSupplyClosed and AirValveClosed and ChamberBar <= 0.1 and MembraneBar <= 0.1)",
+      "not BatchRecordReady or (FlowSeen and Filled and Squeezed and Dried and Depressurized and Discharged)",
+      "not Fault or (ClampHoldCmd and DepressurizeCmd and ContainmentHold and AbortRequest and not FeedCmd and not SqueezeCmd and not BlowCmd and not OpenPackCmd and not DischargeCmd)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 60000,
+      "minimum_filter_ms": 30000,
+      "squeeze_ms": 20000,
+      "dry_ms": 10000,
+      "filtration_completion_bar": 6.0,
+      "squeeze_bar": [
+        8.0,
+        10.0
+      ],
+      "dry_min_bar": 2.0,
+      "release_max_bar": 0.1
+    },
+    "mechanism": "矿浆压滤：闭合压紧及接液盘隔离→实测初始滤液→高压低尾流并满足最短过滤时间→进料阀隔离→隔膜后腔水压压榨→供水隔离并保持压榨→合格气流吹干→滤室和隔膜后腔分别泄压→独立无压许可→开接液盘→开滤板→本周期卸饼→移板归位及输送清空。",
+    "sources": [
+      "https://www.metso.com/portfolio/larox-ffp-membrane-filter-press/",
+      "https://www.andritz.com/products-en/separation/filter-presses/filter-press-side-bar-overhead",
+      "https://www.andritz.com/resource/blob/295726/ee3cd0ed4c2be45a908db2aea015ccfb/pb-metris-addiq-for-filter-presses-en-data.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.metso.com/portfolio/larox-ffp-membrane-filter-press/",
+      "https://www.andritz.com/products-en/separation/filter-presses/filter-press-side-bar-overhead",
+      "https://www.andritz.com/resource/blob/295726/ee3cd0ed4c2be45a908db2aea015ccfb/pb-metris-addiq-for-filter-presses-en-data.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Membrane filter presses dewater mineral concentrates/tailings using filtration, membrane squeezing and optional air drying; automation separates filtrate collection from cake discharge"
+    ],
+    "engineering_additions": [
+      "Engineering batch sequence derived from public principles, not supplier PLC code or an OEM validated recipe; optional cake washing is outside this declared task",
+      "WorkpiecePresent denotes an available mineral-slurry batch in this legacy common interface, not a discrete metal workpiece",
+      "Illustrative thin-cake pilot recipe: at least30s filling/filtration before6bar and0.5L/min end condition;20s squeeze at8–10bar and at most0.2L/min tailflow;10s air drying at at least2bar. Real material-dependent durations and pressures require separate trials",
+      "FiltratePathOpen and membrane/cloth integrity are independent feedback assumptions; initial actual filtrate flow is required before low tailflow can mean cake formation. Flow/pressure alone cannot prove cake dryness or chemical recovery",
+      "Membrane pressure is physically retained by its isolated hydraulic circuit until DepressurizeCmd. Both chamber and membrane pressure must be at most0.1bar and an independent ZeroEnergyPermit must be true before opening",
+      "CakeDischargeDone is a fresh-cycle feedback from the plate-shifting/cake removal mechanism. ConveyorClear and ShifterHome are separate completion conditions",
+      "On fault normal feed/squeeze/air/discharge requests stop while containment and independent depressurization are requested. Independent relief, guarding, isolation and controlled manual recovery remain outside this ordinary sequence; no functional safety rating is claimed",
+      "BatchRecordReady certifies only this controller sequence; it is not a measurement of moisture, grade, recovery or saleable product quality",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

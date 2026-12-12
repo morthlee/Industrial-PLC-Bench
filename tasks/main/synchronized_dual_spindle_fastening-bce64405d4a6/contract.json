@@ -1,0 +1,620 @@
+{
+  "id": "synchronized_dual_spindle_fastening-bce64405d4a6",
+  "title": "双螺栓端盖双轴同步预紧与最终拧紧",
+  "family": "synchronized_dual_spindle_fastening",
+  "root_family": "synchronized_dual_spindle_fastening",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "双螺栓端盖双轴同步预紧与最终拧紧（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：双轴共夹紧啮合 → 各自预紧 → 全部完成且合格 → 同步停转及清结果 → 共同终拧 → 全部完成且合格 → 停转退套筒 → 总成分流。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "ToolHome": "BOOL",
+    "ToolEngaged": "BOOL",
+    "BitsPresent": "BOOL",
+    "AReady": "BOOL",
+    "ABusy": "BOOL",
+    "ADone": "BOOL",
+    "AStopped": "BOOL",
+    "AAlarm": "BOOL",
+    "AJob": "DINT",
+    "ATorqueNm": "REAL",
+    "AAngleDeg": "REAL",
+    "BReady": "BOOL",
+    "BBusy": "BOOL",
+    "BDone": "BOOL",
+    "BStopped": "BOOL",
+    "BAlarm": "BOOL",
+    "BJob": "DINT",
+    "BTorqueNm": "REAL",
+    "BAngleDeg": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "ToolDownCmd": "BOOL",
+    "ToolUpCmd": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "JobRequest": "DINT",
+    "TargetTorqueNm": "REAL",
+    "AExecute": "BOOL",
+    "AAbort": "BOOL",
+    "AAck": "BOOL",
+    "BExecute": "BOOL",
+    "BAbort": "BOOL",
+    "BAck": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "synchronized_dual_spindle_fastening",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "ToolHome": "BOOL",
+      "ToolEngaged": "BOOL",
+      "BitsPresent": "BOOL",
+      "AReady": "BOOL",
+      "ABusy": "BOOL",
+      "ADone": "BOOL",
+      "AStopped": "BOOL",
+      "AAlarm": "BOOL",
+      "AJob": "DINT",
+      "ATorqueNm": "REAL",
+      "AAngleDeg": "REAL",
+      "BReady": "BOOL",
+      "BBusy": "BOOL",
+      "BDone": "BOOL",
+      "BStopped": "BOOL",
+      "BAlarm": "BOOL",
+      "BJob": "DINT",
+      "BTorqueNm": "REAL",
+      "BAngleDeg": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "ToolDownCmd": "BOOL",
+      "ToolUpCmd": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "JobRequest": "DINT",
+      "TargetTorqueNm": "REAL",
+      "AExecute": "BOOL",
+      "AAbort": "BOOL",
+      "AAck": "BOOL",
+      "BExecute": "BOOL",
+      "BAbort": "BOOL",
+      "BAck": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,30,40,42,44,46,48,50,60)",
+      "ClampOpenCmd": "State == 70 and ToolHome and AStopped and BStopped",
+      "ToolDownCmd": "State == 20",
+      "ToolUpCmd": "State == 60 and AStopped and BStopped",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "JobRequest": "1 if State in (30,40,42,44) else (2 if State in (46,48,50) else 0)",
+      "TargetTorqueNm": "6.0 if State in (30,40) else (12.0 if State in (46,48) else 0.0)",
+      "AExecute": "State in (30,46)",
+      "AAbort": "State == 999",
+      "AAck": "(AStopped and BStopped) and (State == 44 or (CycleAck and State in (0,90,91)))",
+      "BExecute": "State in (30,46)",
+      "BAbort": "State == 999",
+      "BAck": "(AStopped and BStopped) and (State == 44 or (CycleAck and State in (0,90,91)))"
+    },
+    "states": {
+      "0": {
+        "name": "装件并确认两轴就绪",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and ToolHome and BitsPresent and AReady and BReady and not ABusy and not BBusy and not ADone and not BDone and AStopped and BStopped",
+            "goto": 10,
+            "set": {
+              "SnugPassed": "False",
+              "Qualified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "共同夹紧总成",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "双套筒共用滑台啮合并确认无旧结果",
+        "transitions": [
+          {
+            "if": "ToolEngaged and AReady and BReady and not ABusy and not BBusy and not ADone and not BDone and AStopped and BStopped",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "同时请求两轴预紧并等待各自Busy",
+        "transitions": [
+          {
+            "if": "ABusy and BBusy",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "等待两轴全部预紧完成并分别判定",
+        "transitions": [
+          {
+            "if": "ADone and BDone and not ABusy and not BBusy and ATorqueNm >= 5.5 and ATorqueNm <= 6.5 and AAngleDeg >= 90.0 and AAngleDeg <= 180.0 and BTorqueNm >= 5.5 and BTorqueNm <= 6.5 and BAngleDeg >= 90.0 and BAngleDeg <= 180.0",
+            "goto": 42,
+            "set": {
+              "SnugPassed": "True"
+            }
+          },
+          {
+            "if": "ADone and BDone and not ABusy and not BBusy",
+            "goto": 50,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "42": {
+        "name": "同步点：两轴都停转才能清结果",
+        "transitions": [
+          {
+            "if": "AStopped and BStopped",
+            "goto": 44,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "142"
+            }
+          }
+        ]
+      },
+      "44": {
+        "name": "两轴都完成清结果和就绪才能进入终拧",
+        "transitions": [
+          {
+            "if": "AReady and BReady and not ABusy and not BBusy and not ADone and not BDone and AStopped and BStopped",
+            "goto": 46,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "144"
+            }
+          }
+        ]
+      },
+      "46": {
+        "name": "同时请求两轴最终拧紧",
+        "transitions": [
+          {
+            "if": "ABusy and BBusy",
+            "goto": 48,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "146"
+            }
+          }
+        ]
+      },
+      "48": {
+        "name": "等待两轴全部终拧完成并分别判定",
+        "transitions": [
+          {
+            "if": "ADone and BDone and not ABusy and not BBusy and ATorqueNm >= 11.0 and ATorqueNm <= 13.0 and AAngleDeg >= 180.0 and AAngleDeg <= 360.0 and BTorqueNm >= 11.0 and BTorqueNm <= 13.0 and BAngleDeg >= 180.0 and BAngleDeg <= 360.0",
+            "goto": 50,
+            "set": {
+              "Qualified": "True"
+            }
+          },
+          {
+            "if": "ADone and BDone and not ABusy and not BBusy",
+            "goto": 50,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "148"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "等待两轴确认停止",
+        "transitions": [
+          {
+            "if": "AStopped and BStopped",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "双套筒退出到原位",
+        "transitions": [
+          {
+            "if": "ToolHome",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "松夹后按完整组结果分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and SnugPassed and Qualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen",
+            "goto": 91,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "总成合格待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "总成隔离；不自动重拧",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (ATorqueNm == ATorqueNm and ATorqueNm <= 3.4028234663852886e38 and ATorqueNm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ATorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (AAngleDeg == AAngleDeg and AAngleDeg <= 3.4028234663852886e38 and AAngleDeg >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "AAngleDeg is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (BTorqueNm == BTorqueNm and BTorqueNm <= 3.4028234663852886e38 and BTorqueNm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "BTorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (BAngleDeg == BAngleDeg and BAngleDeg <= 3.4028234663852886e38 and BAngleDeg >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "BAngleDeg is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "fixture air lost; mechanical retention required"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory fixture feedback"
+      },
+      {
+        "if": "ToolHome and ToolEngaged",
+        "code": 7,
+        "meaning": "contradictory common slide feedback"
+      },
+      {
+        "if": "State in (20,30,40,42,44,46,48,50,60) and not ClampClosed",
+        "code": 8,
+        "meaning": "fixture lost"
+      },
+      {
+        "if": "State in (10,20,30,40,42,44,46,48,50,60) and not WorkpiecePresent",
+        "code": 9,
+        "meaning": "assembly missing"
+      },
+      {
+        "if": "State in (20,30,40,42,44,46,48) and not BitsPresent",
+        "code": 10,
+        "meaning": "one or both sockets missing"
+      },
+      {
+        "if": "State in (30,40,42,44,46,48) and not ToolEngaged",
+        "code": 11,
+        "meaning": "shared head lost engagement"
+      },
+      {
+        "if": "AAlarm",
+        "code": 31,
+        "meaning": "A: drive alarm"
+      },
+      {
+        "if": "ABusy and AStopped",
+        "code": 32,
+        "meaning": "A: contradictory drive motion feedback"
+      },
+      {
+        "if": "ATorqueNm < 0.0 or AAngleDeg < 0.0",
+        "code": 33,
+        "meaning": "A: invalid unsigned feedback"
+      },
+      {
+        "if": "ATorqueNm > 15.0",
+        "code": 34,
+        "meaning": "A: over-torque; abort both drives"
+      },
+      {
+        "if": "State in (30,46) and ADone",
+        "code": 35,
+        "meaning": "A: stale or premature result at group request"
+      },
+      {
+        "if": "State in (40,48) and not ABusy and not ADone",
+        "code": 36,
+        "meaning": "A: job vanished without result"
+      },
+      {
+        "if": "State in (30,40) and (ABusy or ADone) and AJob != 1",
+        "code": 37,
+        "meaning": "A: wrong snug-job identity"
+      },
+      {
+        "if": "State in (46,48) and (ABusy or ADone) and AJob != 2",
+        "code": 38,
+        "meaning": "A: wrong final-job identity"
+      },
+      {
+        "if": "BAlarm",
+        "code": 39,
+        "meaning": "B: drive alarm"
+      },
+      {
+        "if": "BBusy and BStopped",
+        "code": 40,
+        "meaning": "B: contradictory drive motion feedback"
+      },
+      {
+        "if": "BTorqueNm < 0.0 or BAngleDeg < 0.0",
+        "code": 41,
+        "meaning": "B: invalid unsigned feedback"
+      },
+      {
+        "if": "BTorqueNm > 15.0",
+        "code": 42,
+        "meaning": "B: over-torque; abort both drives"
+      },
+      {
+        "if": "State in (30,46) and BDone",
+        "code": 43,
+        "meaning": "B: stale or premature result at group request"
+      },
+      {
+        "if": "State in (40,48) and not BBusy and not BDone",
+        "code": 44,
+        "meaning": "B: job vanished without result"
+      },
+      {
+        "if": "State in (30,40) and (BBusy or BDone) and BJob != 1",
+        "code": 45,
+        "meaning": "B: wrong snug-job identity"
+      },
+      {
+        "if": "State in (46,48) and (BBusy or BDone) and BJob != 2",
+        "code": 46,
+        "meaning": "B: wrong final-job identity"
+      }
+    ],
+    "initial_latches": {
+      "SnugPassed": false,
+      "Qualified": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and ToolHome and not ToolEngaged and ClampOpen and not ClampClosed and not AAlarm and not BAlarm and AReady and BReady and not ABusy and not BBusy and not ADone and not BDone and AStopped and BStopped) and (ATorqueNm == ATorqueNm and ATorqueNm <= 3.4028234663852886e38 and ATorqueNm >= -3.4028234663852886e38) and (AAngleDeg == AAngleDeg and AAngleDeg <= 3.4028234663852886e38 and AAngleDeg >= -3.4028234663852886e38) and (BTorqueNm == BTorqueNm and BTorqueNm <= 3.4028234663852886e38 and BTorqueNm >= -3.4028234663852886e38) and (BAngleDeg == BAngleDeg and BAngleDeg <= 3.4028234663852886e38 and BAngleDeg >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (ToolDownCmd and ToolUpCmd)",
+      "not ClampOpenCmd or (ToolHome and AStopped and BStopped)",
+      "not ToolUpCmd or (AStopped and BStopped)",
+      "not QualityOK or (SnugPassed and Qualified and not RejectLatched)",
+      "not Fault or (AAbort and BAbort and not AExecute and not BExecute and not Busy)",
+      "AExecute == BExecute",
+      "State not in (46,48) or SnugPassed",
+      "not AExecute or (ClampClosed and WorkpiecePresent and ToolEngaged and BitsPresent)",
+      "not AAck or (AStopped and BStopped)",
+      "not BExecute or (ClampClosed and WorkpiecePresent and ToolEngaged and BitsPresent)",
+      "not BAck or (AStopped and BStopped)"
+    ],
+    "proof_invariants": [
+      "State not in (42,44,46,48) or SnugPassed",
+      "not Qualified or SnugPassed",
+      "State != 90 or (SnugPassed and Qualified and not RejectLatched)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 3000,
+      "snug_torque_nm": 6.0,
+      "final_torque_nm": 12.0
+    },
+    "sources": [
+      "https://picontent.atlascopco.com/cont/external/short/html/ToolsTalk-2-2-18/en-US/226067994720864385035.html"
+    ],
+    "mechanism": "双轴共夹紧啮合 → 各自预紧 → 全部完成且合格 → 同步停转及清结果 → 共同终拧 → 全部完成且合格 → 停转退套筒 → 总成分流。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://picontent.atlascopco.com/cont/external/short/html/ToolsTalk-2-2-18/en-US/226067994720864385035.html"
+    ],
+    "source_supported_mechanism": "Atlas Copco multistep tightening: independent tools meet synchronization points, all stop before continuing, and group OK/NOK determines continuation or termination",
+    "engineering_additions": [
+      "Two-bolt cover, shared axial slide, 6/12 Nm stages, angle windows and delays are explicit engineering design choices, not OEM recipes",
+      "Each drive closes its torque and motor-control loops; the PLC does not implement real-time multi-axis torque synchronization",
+      "Synchronization is a discrete stopped barrier between programs; completion times within a stage may differ",
+      "Fresh echoed program identities and individual busy/done/stopped/result-clear I/O are an abstract integration contract, not vendor registers",
+      "A missing or premature Busy acknowledgement aborts the group instead of attributing an unacknowledged completion to the current job",
+      "NOK group terminates without automatic re-tightening; fixture and shared head mechanically retain position on external safety abort",
+      "Torque/angle acceptance is not direct verification of clamp force, fatigue life or product certification",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

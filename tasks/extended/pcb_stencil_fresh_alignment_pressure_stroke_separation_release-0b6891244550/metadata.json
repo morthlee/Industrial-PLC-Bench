@@ -1,0 +1,40 @@
+{
+  "id": "pcb_stencil_fresh_alignment_pressure_stroke_separation_release-0b6891244550",
+  "title": "PCB钢网印刷：新对位、力速监控、停轴分离及SPI移交",
+  "family": "pcb_stencil_fresh_alignment_pressure_stroke_separation_release",
+  "root_family": "pcb_stencil_fresh_alignment_pressure_stroke_separation_release",
+  "cohort": "extended",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "ext_10"
+  ],
+  "metrics": {
+    "loc_noncomment": 288,
+    "function_blocks": 2,
+    "declared_states": 11,
+    "declared_transitions": 20,
+    "sustained_states": 0,
+    "retained_process_latches": 10,
+    "input_scalars": 34,
+    "real_inputs": 2,
+    "output_scalars": 18,
+    "global_fault_guards": 23
+  },
+  "verification_counts": {
+    "functional_scenarios": 31,
+    "functional_scans": 2891,
+    "lean_trace_theorems": 43,
+    "lean_safety_theorems": 14,
+    "lean_projection_theorems": 34,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 9
+  },
+  "sha256": {
+    "contract.json": "9c269f13ce25c27b1f073a04770613541de22bd5727ccabcd109528676e1f31a",
+    "reference.st": "617ceb0b7785d5a1830ec58710aa196fe4f401595711182be686cb07820f9d0f",
+    "vectors.txt.gz": "f40f2a3fe96de0aaf25d93368e94eb2f207083cff0b58ed0333aeca9ae3d4f5b",
+    "model.smv": "2d9b5d29bbb7710cc2fcc745cad8fc3d1c1d04a72fd68f379e1ec99a6cf51f7e"
+  }
+}

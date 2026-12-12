@@ -1,0 +1,40 @@
+{
+  "id": "wire_edm_opening_contour-5c07fb42bc4f",
+  "title": "线切割开口轮廓检测与隔离",
+  "family": "wire_edm_opening_contour",
+  "root_family": "submerged_wire_edm_retained_core",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 652,
+    "function_blocks": 2,
+    "declared_states": 24,
+    "declared_transitions": 49,
+    "sustained_states": 0,
+    "retained_process_latches": 28,
+    "input_scalars": 96,
+    "real_inputs": 15,
+    "output_scalars": 35,
+    "global_fault_guards": 50
+  },
+  "verification_counts": {
+    "functional_scenarios": 182,
+    "functional_scans": 66167,
+    "lean_trace_theorems": 78,
+    "lean_safety_theorems": 38,
+    "lean_projection_theorems": 69,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 35
+  },
+  "sha256": {
+    "contract.json": "3ccc0771c9dae4b2d8238da62714a6c00ec7153909540da8aae479af2a79a09c",
+    "reference.st": "127a927bc621295c05a9f790871e083a86b462114962585489003b0f4dd83858",
+    "vectors.txt.gz": "a6852e432c58dcdff68ccd6e978037cbb26082759db706b43ee439adc2a556c4",
+    "model.smv": "8832b4532aa49f7dcc262eb6741f7f77e36e8b830775924114aeaad5d6301614"
+  }
+}

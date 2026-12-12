@@ -1,0 +1,442 @@
+{
+  "id": "lathe_bar_feed-dbb13cd81e1f",
+  "title": "车床棒料定长送料与卡盘夹持余料检查",
+  "family": "lathe_bar_feed",
+  "root_family": "lathe_bar_feed",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "车床棒料定长送料与卡盘夹持余料检查（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：核对送料余量 → 推杆接触支承 → 松开卡盘 → 定长送料Busy/Done握手 → 行程和剩余长度检查 → 夹紧确认 → 推杆退出 → 加工交接；余料不足直接请求换料。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "SpindleStopped": "BOOL",
+    "ToolClear": "BOOL",
+    "ChuckClosed": "BOOL",
+    "ChuckOpen": "BOOL",
+    "ClampPressureOK": "BOOL",
+    "BarSupported": "BOOL",
+    "PusherHome": "BOOL",
+    "PusherContact": "BOOL",
+    "FeedReady": "BOOL",
+    "FeedBusy": "BOOL",
+    "FeedDone": "BOOL",
+    "FeedAlarm": "BOOL",
+    "RemainingLengthMm": "REAL",
+    "FeedTravelMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ContactBarCmd": "BOOL",
+    "HoldBarCmd": "BOOL",
+    "OpenChuckCmd": "BOOL",
+    "CloseChuckCmd": "BOOL",
+    "FeedExecute": "BOOL",
+    "FeedAbort": "BOOL",
+    "FeedAck": "BOOL",
+    "RetractPusherCmd": "BOOL",
+    "ReadyForMachining": "BOOL",
+    "RemnantChangeRequired": "BOOL",
+    "FeedDistanceMm": "REAL"
+  },
+  "industrial_contract": {
+    "family": "lathe_bar_feed",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "feed_distance_mm": 40.0,
+      "minimum_clamping_length_mm": 25.0,
+      "travel_tolerance_mm": 0.2
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "SpindleStopped": "BOOL",
+      "ToolClear": "BOOL",
+      "ChuckClosed": "BOOL",
+      "ChuckOpen": "BOOL",
+      "ClampPressureOK": "BOOL",
+      "BarSupported": "BOOL",
+      "PusherHome": "BOOL",
+      "PusherContact": "BOOL",
+      "FeedReady": "BOOL",
+      "FeedBusy": "BOOL",
+      "FeedDone": "BOOL",
+      "FeedAlarm": "BOOL",
+      "RemainingLengthMm": "REAL",
+      "FeedTravelMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ContactBarCmd": "BOOL",
+      "HoldBarCmd": "BOOL",
+      "OpenChuckCmd": "BOOL",
+      "CloseChuckCmd": "BOOL",
+      "FeedExecute": "BOOL",
+      "FeedAbort": "BOOL",
+      "FeedAck": "BOOL",
+      "RetractPusherCmd": "BOOL",
+      "ReadyForMachining": "BOOL",
+      "RemnantChangeRequired": "BOOL",
+      "FeedDistanceMm": "REAL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ContactBarCmd": "State == 10 and ChuckClosed and ClampPressureOK and SpindleStopped",
+      "HoldBarCmd": "State in (20,30,40,50)",
+      "OpenChuckCmd": "State in (20,30,40) and PusherContact and BarSupported and SpindleStopped",
+      "CloseChuckCmd": "State == 50 and not FeedBusy",
+      "FeedExecute": "State == 30 and ChuckOpen and not ChuckClosed and PusherContact and BarSupported and SpindleStopped",
+      "FeedAbort": "State == 999",
+      "FeedAck": "CycleAck and State in (0,90,91)",
+      "RetractPusherCmd": "State == 60 and ChuckClosed and ClampPressureOK and not FeedBusy",
+      "ReadyForMachining": "State == 90 and ChuckClosed and not ChuckOpen and ClampPressureOK and PusherHome and not FeedBusy and RemainingLengthMm >= 25.0",
+      "RemnantChangeRequired": "State == 91",
+      "FeedDistanceMm": "40.0"
+    },
+    "initial_latches": {
+      "Advanced": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort; supported-stock recovery required"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid task period"
+      },
+      {
+        "if": "not (RemainingLengthMm == RemainingLengthMm and RemainingLengthMm <= 3.4028234663852886e38 and RemainingLengthMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "RemainingLengthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (FeedTravelMm == FeedTravelMm and FeedTravelMm <= 3.4028234663852886e38 and FeedTravelMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "FeedTravelMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "FeedAlarm",
+        "code": 5,
+        "meaning": "bar feed drive alarm"
+      },
+      {
+        "if": "ChuckClosed and ChuckOpen",
+        "code": 10,
+        "meaning": "contradictory chuck switches"
+      },
+      {
+        "if": "PusherHome and PusherContact",
+        "code": 11,
+        "meaning": "contradictory pusher feedback"
+      },
+      {
+        "if": "RemainingLengthMm < 0.0 or RemainingLengthMm > 3000.0 or FeedTravelMm < 0.0 or FeedTravelMm > 40.2",
+        "code": 12,
+        "meaning": "invalid stock estimate or excessive feed travel"
+      },
+      {
+        "if": "State not in (0,90,91,999) and (not SpindleStopped or not ToolClear)",
+        "code": 13,
+        "meaning": "machine is not clear and stationary for feeding"
+      },
+      {
+        "if": "State not in (0,90,91,999) and not WorkpiecePresent",
+        "code": 14,
+        "meaning": "bar unexpectedly absent"
+      },
+      {
+        "if": "State in (10,20,30,40,50) and not BarSupported",
+        "code": 15,
+        "meaning": "bar guide support lost"
+      },
+      {
+        "if": "State == 10 and (not ChuckClosed or not ClampPressureOK)",
+        "code": 16,
+        "meaning": "bar clamp lost before pusher support established"
+      },
+      {
+        "if": "State in (20,30,40,50) and not PusherContact",
+        "code": 17,
+        "meaning": "rear bar support lost while chuck is released"
+      },
+      {
+        "if": "State in (30,40) and not ChuckOpen",
+        "code": 18,
+        "meaning": "chuck no longer open during advance"
+      },
+      {
+        "if": "State in (60,90) and (not ChuckClosed or not ClampPressureOK)",
+        "code": 19,
+        "meaning": "bar not clamped before pusher withdrawal or machining"
+      },
+      {
+        "if": "State in (20,30) and FeedDone and not FeedBusy",
+        "code": 20,
+        "meaning": "stale Done before request or without Busy acknowledgement"
+      },
+      {
+        "if": "State == 40 and not FeedBusy and not FeedDone",
+        "code": 21,
+        "meaning": "advance vanished without result"
+      },
+      {
+        "if": "State not in (30,40,999) and FeedBusy",
+        "code": 22,
+        "meaning": "unexpected pusher feed motion"
+      },
+      {
+        "if": "State in (50,60,90) and RemainingLengthMm < 25.0",
+        "code": 23,
+        "meaning": "insufficient remaining stock for secure clamping"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "检查送料后最小夹持余量",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and SpindleStopped and ToolClear and ChuckClosed and ClampPressureOK and BarSupported and PusherHome and FeedReady and not FeedBusy and not FeedDone and RemainingLengthMm >= 65.0",
+            "goto": 10,
+            "set": {
+              "Advanced": "False"
+            }
+          },
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and SpindleStopped and ToolClear and ChuckClosed and ClampPressureOK and BarSupported and PusherHome and FeedReady and not FeedBusy and not FeedDone and RemainingLengthMm < 65.0",
+            "goto": 91,
+            "set": {
+              "Advanced": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "推杆接触棒料尾端并支承",
+        "transitions": [
+          {
+            "if": "PusherContact",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "确认卡盘松开",
+        "transitions": [
+          {
+            "if": "ChuckOpen",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "请求定长送料并等Busy",
+        "transitions": [
+          {
+            "if": "FeedBusy",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "送料完成后检查行程和余量",
+        "transitions": [
+          {
+            "if": "FeedDone and not FeedBusy and FeedTravelMm >= 39.8 and RemainingLengthMm >= 25.0",
+            "goto": 50,
+            "set": {
+              "Advanced": "True"
+            }
+          },
+          {
+            "if": "FeedDone and not FeedBusy",
+            "goto": 999,
+            "set": {
+              "Error": "24"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "保留推杆支承并夹紧卡盘",
+        "transitions": [
+          {
+            "if": "ChuckClosed and ClampPressureOK",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "卡盘已夹紧后推杆退回",
+        "transitions": [
+          {
+            "if": "PusherHome and Advanced",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "送料结束向加工程序交接",
+        "transitions": [
+          {
+            "if": "CycleAck",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "余料不足拒绝打开卡盘并请求换料",
+        "transitions": [
+          {
+            "if": "CycleAck",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and not FeedAlarm and SpindleStopped and ToolClear and ChuckClosed and not ChuckOpen and ClampPressureOK and PusherHome and not PusherContact and not FeedBusy) and (RemainingLengthMm == RemainingLengthMm and RemainingLengthMm <= 3.4028234663852886e38 and RemainingLengthMm >= -3.4028234663852886e38) and (FeedTravelMm == FeedTravelMm and FeedTravelMm <= 3.4028234663852886e38 and FeedTravelMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (50,60,90) or Advanced"
+    ],
+    "invariants": [
+      "not (OpenChuckCmd and CloseChuckCmd)",
+      "not (ContactBarCmd and RetractPusherCmd)",
+      "not OpenChuckCmd or (PusherContact and BarSupported and SpindleStopped)",
+      "not FeedExecute or (ChuckOpen and not ChuckClosed and SpindleStopped and PusherContact and BarSupported)",
+      "not RetractPusherCmd or (ChuckClosed and ClampPressureOK and not FeedBusy)",
+      "not ReadyForMachining or (Advanced and RemainingLengthMm >= 25.0 and ChuckClosed and ClampPressureOK and PusherHome)",
+      "not RemnantChangeRequired or not (FeedExecute or OpenChuckCmd or ContactBarCmd)",
+      "not Fault or (FeedAbort and not FeedExecute and not OpenChuckCmd and not RetractPusherCmd)"
+    ],
+    "mechanism": "核对送料余量 → 推杆接触支承 → 松开卡盘 → 定长送料Busy/Done握手 → 行程和剩余长度检查 → 夹紧确认 → 推杆退出 → 加工交接；余料不足直接请求换料。",
+    "sources": [
+      "https://legacy-aem.haascnc.com/content/haascnc/en/service/online-operator-s-manuals/haas-bar-feeder---operator-s-manual-supplement/bf---operation.html",
+      "https://haascnc.com/service/online-operator-s-manuals/haas-bar-feeder---operator-s-manual-supplement/bf---programming.html"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://legacy-aem.haascnc.com/content/haascnc/en/service/online-operator-s-manuals/haas-bar-feeder---operator-s-manual-supplement/bf---operation.html",
+      "https://haascnc.com/service/online-operator-s-manuals/haas-bar-feeder---operator-s-manual-supplement/bf---programming.html"
+    ],
+    "source_supported_mechanism": "bar feed distance and minimum remaining clamping length, loading/measurement and clamping sequence",
+    "engineering_additions": [
+      "40 mm feed and 25 mm minimum clamping length are engineering recipe values, not Haas universal limits",
+      "support/contact sensors and Busy/Done motion interface are a supervisory integration, not Haas macro implementation",
+      "stock guide and latched chuck retain the workpiece under power loss; physical clamp capacity is a plant assumption",
+      "RemainingLengthMm comes from the feeder length estimator and decreases with travel; the PLC independently checks admission and final remaining length",
+      "short remnant is refused before chuck release; automatic remnant ejection and new-bar loading are separate operations",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

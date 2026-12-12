@@ -1,0 +1,817 @@
+{
+  "id": "pulsed_demagnetize_fieldcheck-948949969fd1",
+  "title": "机加工钢套脉冲退磁、独立区域表面磁场复核与隔离",
+  "family": "pulsed_demagnetize_fieldcheck",
+  "root_family": "pulsed_demagnetize_fieldcheck",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "机加工钢套脉冲退磁、独立区域表面磁场复核与隔离（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：机加工钢套在非磁性载具上夹持 → 每件强制完成专用退磁电源合格交变衰减配方 → 电源实际断场、电流零及场稳定 → 测头外置时移入独立屏蔽测量区 → 新的规定表面区域磁场扫描 → 测头回零 → 载具安全返回装卸位 → 松夹分流；超限隔离，不自动反复退磁。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "PartLocated": "BOOL",
+    "MaterialQualified": "BOOL",
+    "PulseMethodQualified": "BOOL",
+    "CarrierQualified": "BOOL",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "PulseReady": "BOOL",
+    "PulseBusy": "BOOL",
+    "PulseDone": "BOOL",
+    "PulseAlarm": "BOOL",
+    "PulseAccepted": "BOOL",
+    "AmplitudeReached": "BOOL",
+    "DecayComplete": "BOOL",
+    "CoilEnergized": "BOOL",
+    "CoilCurrentZero": "BOOL",
+    "CoilThermalReady": "BOOL",
+    "FieldSettled": "BOOL",
+    "TransferReady": "BOOL",
+    "TransferBusy": "BOOL",
+    "TransferDone": "BOOL",
+    "TransferAlarm": "BOOL",
+    "TransferAtCoil": "BOOL",
+    "TransferAtMeasure": "BOOL",
+    "TransferHeld": "BOOL",
+    "TransferPathQualified": "BOOL",
+    "MeasureReady": "BOOL",
+    "MeasureBusy": "BOOL",
+    "MeasureDone": "BOOL",
+    "MeasureAlarm": "BOOL",
+    "ProbeHome": "BOOL",
+    "MethodQualified": "BOOL",
+    "BackgroundQualified": "BOOL",
+    "ProbeCalibrated": "BOOL",
+    "CoverageComplete": "BOOL",
+    "StandoffQualified": "BOOL",
+    "PulseRecipe": "DINT",
+    "MeasureRecipe": "DINT",
+    "CoilTempC": "REAL",
+    "PeakSurfaceMt": "REAL",
+    "ProbeGapMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "PulseExecute": "BOOL",
+    "PulseAck": "BOOL",
+    "PulseSafeStop": "BOOL",
+    "TransferExecute": "BOOL",
+    "TransferAck": "BOOL",
+    "TransferAbort": "BOOL",
+    "MeasureExecute": "BOOL",
+    "MeasureAck": "BOOL",
+    "MeasureAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "TransferTarget": "DINT",
+    "PulseRequest": "DINT",
+    "MeasureRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "pulsed_demagnetize_fieldcheck",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "PartLocated": "BOOL",
+      "MaterialQualified": "BOOL",
+      "PulseMethodQualified": "BOOL",
+      "CarrierQualified": "BOOL",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "PulseReady": "BOOL",
+      "PulseBusy": "BOOL",
+      "PulseDone": "BOOL",
+      "PulseAlarm": "BOOL",
+      "PulseAccepted": "BOOL",
+      "AmplitudeReached": "BOOL",
+      "DecayComplete": "BOOL",
+      "CoilEnergized": "BOOL",
+      "CoilCurrentZero": "BOOL",
+      "CoilThermalReady": "BOOL",
+      "FieldSettled": "BOOL",
+      "TransferReady": "BOOL",
+      "TransferBusy": "BOOL",
+      "TransferDone": "BOOL",
+      "TransferAlarm": "BOOL",
+      "TransferAtCoil": "BOOL",
+      "TransferAtMeasure": "BOOL",
+      "TransferHeld": "BOOL",
+      "TransferPathQualified": "BOOL",
+      "MeasureReady": "BOOL",
+      "MeasureBusy": "BOOL",
+      "MeasureDone": "BOOL",
+      "MeasureAlarm": "BOOL",
+      "ProbeHome": "BOOL",
+      "MethodQualified": "BOOL",
+      "BackgroundQualified": "BOOL",
+      "ProbeCalibrated": "BOOL",
+      "CoverageComplete": "BOOL",
+      "StandoffQualified": "BOOL",
+      "PulseRecipe": "DINT",
+      "MeasureRecipe": "DINT",
+      "CoilTempC": "REAL",
+      "PeakSurfaceMt": "REAL",
+      "ProbeGapMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "PulseExecute": "BOOL",
+      "PulseAck": "BOOL",
+      "PulseSafeStop": "BOOL",
+      "TransferExecute": "BOOL",
+      "TransferAck": "BOOL",
+      "TransferAbort": "BOOL",
+      "MeasureExecute": "BOOL",
+      "MeasureAck": "BOOL",
+      "MeasureAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "TransferTarget": "DINT",
+      "PulseRequest": "DINT",
+      "MeasureRequest": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "已加工钢套在非磁性载具定位，载具处于线圈位且测量头清空",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and PartLocated and MaterialQualified and PulseMethodQualified and CarrierQualified and TransferPathQualified and MethodQualified and ProbeCalibrated and ClampOpen and not ClampClosed and TransferReady and not TransferBusy and not TransferDone and TransferHeld and TransferAtCoil and not TransferAtMeasure and PulseReady and not PulseBusy and not PulseDone and not CoilEnergized and CoilCurrentZero and CoilThermalReady and MeasureReady and not MeasureBusy and not MeasureDone and ProbeHome",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "PulseStarted": "False",
+              "PulseVerified": "False",
+              "FieldCleared": "False",
+              "AtMeasurement": "False",
+              "MeasurementStarted": "False",
+              "MeasurementSeen": "False",
+              "SurfaceQualified": "False",
+              "ProbeReturned": "False",
+              "ReturnStarted": "False",
+              "BackAtCoil": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "非磁性夹具保持钢套，不能在移动或测量时重新夹紧定位",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and PartLocated and ClampClosed and not ClampOpen",
+            "goto": 20,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "请求专用退磁电源执行合格交变衰减配方，PLC不合成电流波形",
+        "transitions": [
+          {
+            "if": "PulseBusy",
+            "goto": 25,
+            "set": {
+              "PulseStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "等待本件脉冲记录；峰值覆盖与衰减完整性均需接受",
+        "transitions": [
+          {
+            "if": "PulseDone and not PulseBusy",
+            "goto": 30,
+            "set": {
+              "PulseVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "清退磁记录，不以Done替代断场与电流零反馈",
+        "transitions": [
+          {
+            "if": "PulseReady and not PulseBusy and not PulseDone",
+            "goto": 35,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "静止等待电源断场、电流零及独立场稳定许可200ms",
+        "transitions": [
+          {
+            "if": "not CoilEnergized and CoilCurrentZero and FieldSettled and ElapsedMs >= 200",
+            "goto": 40,
+            "set": {
+              "FieldCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "工件保持，测头在外，移往远离加工磁盘的独立屏蔽测量位",
+        "transitions": [
+          {
+            "if": "TransferBusy",
+            "goto": 45,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "等待测量位实际到达与保持，移送Done不能替代位置",
+        "transitions": [
+          {
+            "if": "TransferDone and not TransferBusy and TransferHeld and TransferAtMeasure and not TransferAtCoil",
+            "goto": 50,
+            "set": {
+              "AtMeasurement": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "清移送事务，保持钢套供新的表面磁场测量",
+        "transitions": [
+          {
+            "if": "TransferReady and not TransferBusy and not TransferDone and TransferHeld",
+            "goto": 55,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "等待合格环境与探头距离，启动本件规定区域的完整新扫描",
+        "transitions": [
+          {
+            "if": "MeasureBusy",
+            "goto": 60,
+            "set": {
+              "MeasurementStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "接受规定外圆及端面区域扫描最大绝对磁通密度",
+        "transitions": [
+          {
+            "if": "MeasureDone and not MeasureBusy and PeakSurfaceMt <= 0.5",
+            "goto": 65,
+            "set": {
+              "MeasurementSeen": "True",
+              "SurfaceQualified": "True"
+            }
+          },
+          {
+            "if": "MeasureDone and not MeasureBusy",
+            "goto": 65,
+            "set": {
+              "MeasurementSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "清测量记录；高磁场NOK也先退出测头，不自动反复退磁",
+        "transitions": [
+          {
+            "if": "MeasureReady and not MeasureBusy and not MeasureDone",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "确认测头物理回零，才允许载具返回线圈装卸位",
+        "transitions": [
+          {
+            "if": "ProbeHome",
+            "goto": 75,
+            "set": {
+              "ProbeReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "停止测量、保持工件且线圈零电流，发起返回装卸位",
+        "transitions": [
+          {
+            "if": "TransferBusy",
+            "goto": 80,
+            "set": {
+              "ReturnStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "等待装卸位实际保持",
+        "transitions": [
+          {
+            "if": "TransferDone and not TransferBusy and TransferHeld and TransferAtCoil and not TransferAtMeasure",
+            "goto": 85,
+            "set": {
+              "BackAtCoil": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "清返回事务再松开非磁性夹具",
+        "transitions": [
+          {
+            "if": "TransferReady and not TransferBusy and not TransferDone and TransferHeld",
+            "goto": 88,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "88": {
+        "name": "线圈断场、测头净空和实际返回成立，松夹后按质量分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and SurfaceQualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "188"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "退磁配方与规定表面区域测量合格；不宣称内部磁化状态为零",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "退磁后测量超限，隔离待工程处置，不自动二次脉冲",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85)",
+      "ClampOpenCmd": "State == 88 and not CoilEnergized and CoilCurrentZero and PulseReady and not PulseBusy and not PulseDone and MeasureReady and not MeasureBusy and not MeasureDone and ProbeHome and TransferReady and not TransferBusy and not TransferDone and TransferHeld and TransferAtCoil and not TransferAtMeasure",
+      "PulseExecute": "State == 20 and WorkpiecePresent and PartLocated and ClampClosed and not ClampOpen and MaterialQualified and PulseMethodQualified and CarrierQualified and TransferPathQualified and MethodQualified and ProbeCalibrated and TransferReady and not TransferBusy and not TransferDone and TransferHeld and TransferAtCoil and not TransferAtMeasure and MeasureReady and not MeasureBusy and not MeasureDone and ProbeHome and CoilThermalReady and CoilTempC <= 40.0",
+      "PulseAck": "State == 30",
+      "PulseSafeStop": "State == 999",
+      "PulseRequest": "38",
+      "TransferExecute": "State in (40,75) and WorkpiecePresent and PartLocated and ClampClosed and not ClampOpen and not CoilEnergized and CoilCurrentZero and PulseReady and not PulseBusy and not PulseDone and MeasureReady and not MeasureBusy and not MeasureDone and ProbeHome and TransferPathQualified",
+      "TransferTarget": "1 if BackAtCoil or ProbeReturned else 2",
+      "TransferAck": "State in (50,85)",
+      "TransferAbort": "State == 999",
+      "MeasureExecute": "State == 55 and WorkpiecePresent and PartLocated and ClampClosed and not ClampOpen and not CoilEnergized and CoilCurrentZero and PulseReady and not PulseBusy and not PulseDone and TransferReady and not TransferBusy and not TransferDone and TransferHeld and TransferAtMeasure and not TransferAtCoil and BackgroundQualified and StandoffQualified and ProbeGapMm >= 0.4 and ProbeGapMm <= 0.6 and MethodQualified and ProbeCalibrated and ProbeHome",
+      "MeasureAck": "State == 65",
+      "MeasureAbort": "State == 999",
+      "MeasureRequest": "38",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and PulseStarted)"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "request qualified controlled field decay and stop movement"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (CoilTempC == CoilTempC and CoilTempC <= 3.4028234663852886e38 and CoilTempC >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "CoilTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakSurfaceMt == PeakSurfaceMt and PeakSurfaceMt <= 3.4028234663852886e38 and PeakSurfaceMt >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "PeakSurfaceMt is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ProbeGapMm == ProbeGapMm and ProbeGapMm <= 3.4028234663852886e38 and ProbeGapMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "ProbeGapMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "PulseAlarm or TransferAlarm or MeasureAlarm",
+        "code": 5,
+        "meaning": "controller alarm"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or TransferAtCoil and TransferAtMeasure or PulseBusy and PulseDone or TransferBusy and TransferDone or MeasureBusy and MeasureDone",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88) and (not WorkpiecePresent or not PartLocated or not (MaterialQualified and PulseMethodQualified and CarrierQualified and TransferPathQualified and MethodQualified and ProbeCalibrated))",
+        "code": 7,
+        "meaning": "part location or qualified process path lost"
+      },
+      {
+        "if": "State in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85) and not (WorkpiecePresent and PartLocated and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "part retention lost"
+      },
+      {
+        "if": "State in (0,10,20,25,30,35,85,88,90,91) and (not TransferHeld or not (TransferAtCoil and not TransferAtMeasure))",
+        "code": 9,
+        "meaning": "coil/loading location or holding lost"
+      },
+      {
+        "if": "State in (50,55,60,65,70) and (not TransferHeld or not (TransferAtMeasure and not TransferAtCoil))",
+        "code": 10,
+        "meaning": "measurement location or holding lost"
+      },
+      {
+        "if": "CoilEnergized and State not in (20,25,30,35,999)",
+        "code": 11,
+        "meaning": "unrequested field or field present during transfer/measurement"
+      },
+      {
+        "if": "State not in (20,25,30,35,999) and not (not CoilEnergized and CoilCurrentZero)",
+        "code": 12,
+        "meaning": "coil not electrically cleared"
+      },
+      {
+        "if": "PulseBusy and State not in (20,25,30)",
+        "code": 13,
+        "meaning": "unrequested pulse"
+      },
+      {
+        "if": "PulseDone and State not in (25,30)",
+        "code": 14,
+        "meaning": "stale pulse record"
+      },
+      {
+        "if": "State == 25 and not PulseBusy and not PulseDone",
+        "code": 15,
+        "meaning": "pulse transaction disappeared"
+      },
+      {
+        "if": "State in (25,30) and PulseDone and (PulseRecipe != 38 or not PulseAccepted or not AmplitudeReached or not DecayComplete)",
+        "code": 16,
+        "meaning": "wrong/rejected/incomplete controlled waveform"
+      },
+      {
+        "if": "State in (25,30) and not CoilThermalReady",
+        "code": 17,
+        "meaning": "pulse power controller thermal permission lost"
+      },
+      {
+        "if": "State not in (20,25,30,999) and not (PulseReady and not PulseBusy and not PulseDone)",
+        "code": 18,
+        "meaning": "pulse controller not cleared"
+      },
+      {
+        "if": "TransferBusy and State not in (40,45,50,75,80,85)",
+        "code": 19,
+        "meaning": "unrequested transfer"
+      },
+      {
+        "if": "TransferDone and State not in (45,50,80,85)",
+        "code": 20,
+        "meaning": "stale transfer result"
+      },
+      {
+        "if": "State in (45,80) and not TransferBusy and not TransferDone",
+        "code": 21,
+        "meaning": "transfer transaction disappeared"
+      },
+      {
+        "if": "State == 45 and TransferDone and (not TransferHeld or not (TransferAtMeasure and not TransferAtCoil))",
+        "code": 22,
+        "meaning": "wrong measurement destination"
+      },
+      {
+        "if": "State == 80 and TransferDone and (not TransferHeld or not (TransferAtCoil and not TransferAtMeasure))",
+        "code": 23,
+        "meaning": "wrong unloading destination"
+      },
+      {
+        "if": "State not in (40,45,50,75,80,85,999) and not (TransferReady and not TransferBusy and not TransferDone and TransferHeld)",
+        "code": 24,
+        "meaning": "transfer controller not clear"
+      },
+      {
+        "if": "MeasureBusy and State not in (55,60,65)",
+        "code": 25,
+        "meaning": "unrequested scan"
+      },
+      {
+        "if": "MeasureDone and State not in (60,65)",
+        "code": 26,
+        "meaning": "stale measurement"
+      },
+      {
+        "if": "State == 60 and not MeasureBusy and not MeasureDone",
+        "code": 27,
+        "meaning": "measurement disappeared"
+      },
+      {
+        "if": "State in (60,65) and MeasureDone and (MeasureRecipe != 38 or not CoverageComplete)",
+        "code": 28,
+        "meaning": "wrong/incomplete measurement scope"
+      },
+      {
+        "if": "State in (60,65) and not (BackgroundQualified and StandoffQualified and ProbeGapMm >= 0.4 and ProbeGapMm <= 0.6)",
+        "code": 29,
+        "meaning": "background or probe distance invalid during scan"
+      },
+      {
+        "if": "State not in (55,60,65,70,999) and (not (MeasureReady and not MeasureBusy and not MeasureDone) or not ProbeHome)",
+        "code": 30,
+        "meaning": "probe or measuring transaction not cleared"
+      },
+      {
+        "if": "CoilTempC < -10.0 or CoilTempC > 60.0 or PeakSurfaceMt < 0.0 or PeakSurfaceMt > 20.0 or ProbeGapMm < 0.0 or ProbeGapMm > 5.0",
+        "code": 31,
+        "meaning": "invalid numeric sensor range"
+      },
+      {
+        "if": "State == 40 and not TransferBusy and (not TransferHeld or not (TransferAtCoil and not TransferAtMeasure))",
+        "code": 32,
+        "meaning": "departure from coil without a fresh transfer"
+      },
+      {
+        "if": "State == 75 and not TransferBusy and (not TransferHeld or not (TransferAtMeasure and not TransferAtCoil))",
+        "code": 33,
+        "meaning": "departure from measurement without a fresh transfer"
+      }
+    ],
+    "initial_latches": {
+      "Retained": false,
+      "PulseStarted": false,
+      "PulseVerified": false,
+      "FieldCleared": false,
+      "AtMeasurement": false,
+      "MeasurementStarted": false,
+      "MeasurementSeen": false,
+      "SurfaceQualified": false,
+      "ProbeReturned": false,
+      "ReturnStarted": false,
+      "BackAtCoil": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and not PulseAlarm and not TransferAlarm and not MeasureAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and not CoilEnergized and CoilCurrentZero and PulseReady and not PulseBusy and not PulseDone and TransferReady and not TransferBusy and not TransferDone and TransferHeld and TransferAtCoil and not TransferAtMeasure and MeasureReady and not MeasureBusy and not MeasureDone and ProbeHome) and (CoilTempC == CoilTempC and CoilTempC <= 3.4028234663852886e38 and CoilTempC >= -3.4028234663852886e38) and (PeakSurfaceMt == PeakSurfaceMt and PeakSurfaceMt <= 3.4028234663852886e38 and PeakSurfaceMt >= -3.4028234663852886e38) and (ProbeGapMm == ProbeGapMm and ProbeGapMm <= 3.4028234663852886e38 and ProbeGapMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 90, 91) or Retained",
+      "State not in (25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 90, 91) or PulseStarted",
+      "State not in (30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 90, 91) or PulseVerified",
+      "State not in (40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 90, 91) or FieldCleared",
+      "State not in (50, 55, 60, 65, 70, 75, 80, 85, 88, 90, 91) or AtMeasurement",
+      "State not in (60, 65, 70, 75, 80, 85, 88, 90, 91) or MeasurementStarted",
+      "State not in (65, 70, 75, 80, 85, 88, 90, 91) or MeasurementSeen",
+      "State not in (75, 80, 85, 88, 90, 91) or ProbeReturned",
+      "State not in (80, 85, 88, 90, 91) or ReturnStarted",
+      "State not in (85, 88, 90, 91) or BackAtCoil",
+      "State not in (65,70,75,80,85,88,90,91) or SurfaceQualified or RejectLatched",
+      "State != 90 or (SurfaceQualified and not RejectLatched)",
+      "State != 91 or RejectLatched"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not PulseExecute or (WorkpiecePresent and PartLocated and ClampClosed and not ClampOpen and TransferAtCoil and not TransferAtMeasure and ProbeHome and not TransferExecute and not MeasureExecute)",
+      "not TransferExecute or (Retained and PulseVerified and FieldCleared and WorkpiecePresent and PartLocated and ClampClosed and not ClampOpen and not CoilEnergized and CoilCurrentZero and ProbeHome)",
+      "not MeasureExecute or (Retained and PulseStarted and PulseVerified and FieldCleared and AtMeasurement and WorkpiecePresent and PartLocated and ClampClosed and not ClampOpen and TransferAtMeasure and not TransferAtCoil and BackgroundQualified and StandoffQualified and ProbeGapMm >= 0.4 and ProbeGapMm <= 0.6 and not CoilEnergized and CoilCurrentZero)",
+      "not ClampOpenCmd or (PulseVerified and FieldCleared and MeasurementSeen and ProbeReturned and BackAtCoil and not CoilEnergized and CoilCurrentZero and ProbeHome and TransferAtCoil and not TransferAtMeasure)",
+      "not QualityOK or (PulseVerified and MeasurementStarted and MeasurementSeen and SurfaceQualified and ProbeReturned and BackAtCoil and not RejectLatched)",
+      "not Fault or (PulseSafeStop and TransferAbort and MeasureAbort and not PulseExecute and not TransferExecute and not MeasureExecute and not ClampOpenCmd)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "field_settle_ms": 200,
+      "peak_surface_limit_mt": 0.5,
+      "probe_gap_mm": [
+        0.4,
+        0.6
+      ],
+      "maximum_start_temperature_c": 40.0
+    },
+    "mechanism": "机加工钢套在非磁性载具上夹持 → 每件强制完成专用退磁电源合格交变衰减配方 → 电源实际断场、电流零及场稳定 → 测头外置时移入独立屏蔽测量区 → 新的规定表面区域磁场扫描 → 测头回零 → 载具安全返回装卸位 → 松夹分流；超限隔离，不自动反复退磁。",
+    "sources": [
+      "https://maurermagnetic.com/en/demagnetizing/technology/maurer-degaussing-method/",
+      "https://maurermagnetic.com/en/measuring-instruments/measuring-instrument-technology/"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://maurermagnetic.com/en/demagnetizing/technology/maurer-degaussing-method/",
+      "https://maurermagnetic.com/en/measuring-instruments/measuring-instrument-technology/"
+    ],
+    "source_supported_mechanism": [
+      "Dedicated pulse-demagnetization equipment controls alternating field polarity and decreasing amplitude; removal of a magnetic workholding field is distinct from treating residual workpiece magnetization",
+      "Surface-field results depend on the probe, standoff, covered regions and ambient field; internal closed magnetic structures cannot be certified absent by an external surface reading"
+    ],
+    "engineering_additions": [
+      "A machined ferromagnetic steel sleeve for subsequent cleaning/assembly is retained in a qualified nonmagnetic shuttle carrier. Every part receives a material/geometry-qualified pulse recipe; a low surface reading cannot bypass this process",
+      "The dedicated power unit owns waveform amplitude, frequency, decay and thermal duty limits. PLC Busy/Done/Ack, amplitude/decay acceptance and recipe signals are engineering integration interfaces, not manufacturer register names. SafeStop requests the qualified controlled-decay function; independent emergency safety has precedence",
+      "Actual field-off/current-zero and an independent field-settled permission are required before moving into a separate, qualified low-background measurement enclosure away from magnetic chucks. Return to the loading station also requires the coil to remain electrically cleared",
+      "The selected accessible outer-cylinder and end-face regions use an application-qualified close-probe scan with independently confirmed coverage and 0.4-0.6mm standoff. Any fixture occlusion or uninspected bore is excluded from the claimed measurement scope and handled by the drawing inspection plan. This does not claim unrestricted automatic detection of all fine-pole or internal magnetization",
+      "0.5mT is an illustrative drawing limit on the measured peak absolute surface flux density, with calibration uncertainty/guard band and background evaluation supplied by the qualified measurement method; it is not a universal standard or a conversion to bulk H. No zero-magnetism claim is made",
+      "A complete high-field result follows physical probe return and safe carrier return before quarantine; there is no automatic repeat pulse. Missing coverage, bad background, stale records and vanished transactions are hard faults, not quality results",
+      "Plant durations and magnetic readings are controlled fault-injection fixtures for the supervisory program; no electromagnetic material model or measured pulse effectiveness is implied",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,796 @@
+{
+  "id": "backed_aluminium_friction_stir_seam-46f22ee4b5e0",
+  "title": "背衬承载铝板对接搅拌摩擦焊、停留预热及牺牲引出片退刀",
+  "family": "backed_aluminium_friction_stir_seam",
+  "root_family": "backed_aluminium_friction_stir_seam",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "背衬承载铝板对接搅拌摩擦焊、停留预热及牺牲引出片退刀（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：3mm铝合金对接板件搅拌摩擦焊：合格背衬与侧向装夹→停转接近引入片→新周期→达速旋转压入→肩部接触预热→持续搅拌行进→牺牲引出片旋转退刀→实际净空后停转→新过程记录→清记录→实际冷却→松夹；NOK不重焊。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "JointPrepared": "BOOL",
+    "MaterialQualified": "BOOL",
+    "ToolQualified": "BOOL",
+    "ProcedureQualified": "BOOL",
+    "BackingSupported": "BOOL",
+    "LateralFixtureQualified": "BOOL",
+    "RunonTabQualified": "BOOL",
+    "RunoffTabQualified": "BOOL",
+    "PathQualified": "BOOL",
+    "GuardLocked": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "ToolHome": "BOOL",
+    "ToolAtStart": "BOOL",
+    "ToolClear": "BOOL",
+    "ToolInMaterial": "BOOL",
+    "ShoulderContact": "BOOL",
+    "AxisStopped": "BOOL",
+    "SpindleStopped": "BOOL",
+    "SpindleAtSpeed": "BOOL",
+    "PathComplete": "BOOL",
+    "OnRunoffTab": "BOOL",
+    "ThermometryValid": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "SeamCoverageComplete": "BOOL",
+    "DwellCoverageComplete": "BOOL",
+    "RecordAccepted": "BOOL",
+    "HandlingPermission": "BOOL",
+    "SpindleRPM": "REAL",
+    "AxialForceKN": "REAL",
+    "ToolDepthMm": "REAL",
+    "TravelMm": "REAL",
+    "PartTempC": "REAL",
+    "MinWeldForceKN": "REAL",
+    "MaxWeldForceKN": "REAL",
+    "MinWeldRPM": "REAL",
+    "MaxWeldRPM": "REAL",
+    "PeakRecordedTempC": "REAL",
+    "ResultRecipe": "DINT",
+    "DwellDurationMs": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "ApproachCmd": "BOOL",
+    "SpindlePermit": "BOOL",
+    "PlungePermit": "BOOL",
+    "DwellPermit": "BOOL",
+    "TraversePermit": "BOOL",
+    "WithdrawPermit": "BOOL",
+    "SpindleStopRequest": "BOOL",
+    "MotionAbort": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "CoolingRequest": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedRecipe": "DINT"
+  },
+  "industrial_contract": {
+    "family": "backed_aluminium_friction_stir_seam",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "JointPrepared": "BOOL",
+      "MaterialQualified": "BOOL",
+      "ToolQualified": "BOOL",
+      "ProcedureQualified": "BOOL",
+      "BackingSupported": "BOOL",
+      "LateralFixtureQualified": "BOOL",
+      "RunonTabQualified": "BOOL",
+      "RunoffTabQualified": "BOOL",
+      "PathQualified": "BOOL",
+      "GuardLocked": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "ToolHome": "BOOL",
+      "ToolAtStart": "BOOL",
+      "ToolClear": "BOOL",
+      "ToolInMaterial": "BOOL",
+      "ShoulderContact": "BOOL",
+      "AxisStopped": "BOOL",
+      "SpindleStopped": "BOOL",
+      "SpindleAtSpeed": "BOOL",
+      "PathComplete": "BOOL",
+      "OnRunoffTab": "BOOL",
+      "ThermometryValid": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "SeamCoverageComplete": "BOOL",
+      "DwellCoverageComplete": "BOOL",
+      "RecordAccepted": "BOOL",
+      "HandlingPermission": "BOOL",
+      "SpindleRPM": "REAL",
+      "AxialForceKN": "REAL",
+      "ToolDepthMm": "REAL",
+      "TravelMm": "REAL",
+      "PartTempC": "REAL",
+      "MinWeldForceKN": "REAL",
+      "MaxWeldForceKN": "REAL",
+      "MinWeldRPM": "REAL",
+      "MaxWeldRPM": "REAL",
+      "PeakRecordedTempC": "REAL",
+      "ResultRecipe": "DINT",
+      "DwellDurationMs": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "ApproachCmd": "BOOL",
+      "SpindlePermit": "BOOL",
+      "PlungePermit": "BOOL",
+      "DwellPermit": "BOOL",
+      "TraversePermit": "BOOL",
+      "WithdrawPermit": "BOOL",
+      "SpindleStopRequest": "BOOL",
+      "MotionAbort": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "CoolingRequest": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedRecipe": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "核对合格铝板对接边、钢背衬、侧向夹持、引入与牺牲引出片",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and JointPrepared and MaterialQualified and ToolQualified and ProcedureQualified and BackingSupported and LateralFixtureQualified and RunonTabQualified and RunoffTabQualified and PathQualified and GuardLocked and ClampOpen and not ClampClosed and ToolHome and ToolClear and not ToolInMaterial and not ShoulderContact and AxialForceKN <= 0.1 and AxisStopped and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and UnitReady and not UnitBusy and not UnitDone and ThermometryValid and PartTempC <= 40.0",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "Positioned": "False",
+              "CycleStarted": "False",
+              "SpeedSeen": "False",
+              "Plunged": "False",
+              "Dwelled": "False",
+              "Traversed": "False",
+              "Withdrawn": "False",
+              "StoppedVerified": "False",
+              "RecordSeen": "False",
+              "ProcessGood": "False",
+              "RejectLatched": "False",
+              "RecordCleared": "False",
+              "Cooled": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "侧向夹紧并保持背衬承载",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 15,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "实际停转、刀具净空时移至引入片上方",
+        "transitions": [
+          {
+            "if": "ToolAtStart and AxisStopped",
+            "goto": 20,
+            "set": {
+              "Positioned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "启动焊接控制器的新配方周期",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 25,
+            "set": {
+              "CycleStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "主轴实际达到合格转速后才允许压入",
+        "transitions": [
+          {
+            "if": "SpindleAtSpeed and not SpindleStopped and SpindleRPM >= 1000.0 and SpindleRPM <= 1200.0",
+            "goto": 30,
+            "set": {
+              "SpeedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "旋转压入至肩部接触，核对深度与轴向力",
+        "transitions": [
+          {
+            "if": "ToolInMaterial and not ToolClear and ShoulderContact and ToolDepthMm >= 2.8 and ToolDepthMm <= 2.9 and AxialForceKN >= 3.0 and AxialForceKN <= 4.0 and AxisStopped",
+            "goto": 35,
+            "set": {
+              "Plunged": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "保持旋转和肩部接触，在引入片上停留预热1000ms",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 1000",
+            "goto": 40,
+            "set": {
+              "Dwelled": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "专用数控执行连续接缝行进，直至实际进入牺牲引出片",
+        "transitions": [
+          {
+            "if": "PathComplete and OnRunoffTab and TravelMm >= 60.0 and TravelMm <= 60.5 and AxisStopped",
+            "goto": 45,
+            "set": {
+              "Traversed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 20000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "在引出片上旋转退刀，实际卸载且到安全原位才允许停转",
+        "transitions": [
+          {
+            "if": "ToolHome and ToolClear and not ToolInMaterial and not ShoulderContact and AxialForceKN <= 0.1 and AxisStopped",
+            "goto": 50,
+            "set": {
+              "Withdrawn": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "刀具净空后实际停转",
+        "transitions": [
+          {
+            "if": "SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and AxisStopped",
+            "goto": 55,
+            "set": {
+              "StoppedVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "接收本件完整覆盖及力转速温度记录",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and RecordAccepted and MinWeldForceKN >= 3.0 and MaxWeldForceKN <= 4.0 and MinWeldRPM >= 1000.0 and MaxWeldRPM <= 1200.0 and PeakRecordedTempC <= 520.0 and DwellDurationMs >= 1000 and DwellDurationMs <= 2000",
+            "goto": 60,
+            "set": {
+              "RecordSeen": "True",
+              "ProcessGood": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 60,
+            "set": {
+              "RecordSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "清除当前记录；NOK不自动重焊",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 65,
+            "set": {
+              "RecordCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "保持夹持，实际测温允许后才能卸件",
+        "transitions": [
+          {
+            "if": "ThermometryValid and PartTempC <= 40.0",
+            "goto": 70,
+            "set": {
+              "Cooled": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 20000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "刀具原位、实际停转、记录清除并冷却后松夹",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and ProcessGood and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "本件焊接过程记录合格，仍需后续焊缝检验",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "本件隔离，不自动重复热循环",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65) or (State == 999 and Retained and not ClampOpen)",
+      "ClampOpenCmd": "State == 70 and ToolHome and ToolClear and not ToolInMaterial and not ShoulderContact and AxialForceKN <= 0.1 and AxisStopped and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and UnitReady and not UnitBusy and not UnitDone and ThermometryValid and PartTempC <= 40.0 and HandlingPermission",
+      "ApproachCmd": "State == 15 and WorkpiecePresent and ClampClosed and not ClampOpen and JointPrepared and MaterialQualified and ToolQualified and ProcedureQualified and BackingSupported and LateralFixtureQualified and RunonTabQualified and RunoffTabQualified and PathQualified and GuardLocked and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and ToolClear and not ToolInMaterial and not ShoulderContact and AxialForceKN <= 0.1 and UnitReady and not UnitBusy and not UnitDone",
+      "SpindlePermit": "State in (25,30,35,40,45) and UnitBusy and not UnitDone and WorkpiecePresent and ClampClosed and not ClampOpen and JointPrepared and MaterialQualified and ToolQualified and ProcedureQualified and BackingSupported and LateralFixtureQualified and RunonTabQualified and RunoffTabQualified and PathQualified and GuardLocked",
+      "PlungePermit": "State == 30 and WorkpiecePresent and ClampClosed and not ClampOpen and JointPrepared and MaterialQualified and ToolQualified and ProcedureQualified and BackingSupported and LateralFixtureQualified and RunonTabQualified and RunoffTabQualified and PathQualified and GuardLocked and SpindleAtSpeed and not SpindleStopped and SpindleRPM >= 1000.0 and SpindleRPM <= 1200.0 and UnitBusy and not UnitDone and ToolAtStart",
+      "DwellPermit": "State == 35 and WorkpiecePresent and ClampClosed and not ClampOpen and JointPrepared and MaterialQualified and ToolQualified and ProcedureQualified and BackingSupported and LateralFixtureQualified and RunonTabQualified and RunoffTabQualified and PathQualified and GuardLocked and SpindleAtSpeed and not SpindleStopped and SpindleRPM >= 1000.0 and SpindleRPM <= 1200.0 and ToolInMaterial and not ToolClear and ShoulderContact and ToolDepthMm >= 2.8 and ToolDepthMm <= 2.9 and AxialForceKN >= 3.0 and AxialForceKN <= 4.0 and AxisStopped and UnitBusy and not UnitDone",
+      "TraversePermit": "State == 40 and WorkpiecePresent and ClampClosed and not ClampOpen and JointPrepared and MaterialQualified and ToolQualified and ProcedureQualified and BackingSupported and LateralFixtureQualified and RunonTabQualified and RunoffTabQualified and PathQualified and GuardLocked and SpindleAtSpeed and not SpindleStopped and SpindleRPM >= 1000.0 and SpindleRPM <= 1200.0 and ToolInMaterial and not ToolClear and ShoulderContact and ToolDepthMm >= 2.8 and ToolDepthMm <= 2.9 and AxialForceKN >= 3.0 and AxialForceKN <= 4.0 and UnitBusy and not UnitDone",
+      "WithdrawPermit": "State == 45 and WorkpiecePresent and ClampClosed and not ClampOpen and JointPrepared and MaterialQualified and ToolQualified and ProcedureQualified and BackingSupported and LateralFixtureQualified and RunonTabQualified and RunoffTabQualified and PathQualified and GuardLocked and SpindleAtSpeed and not SpindleStopped and SpindleRPM >= 1000.0 and SpindleRPM <= 1200.0 and OnRunoffTab and PathComplete and UnitBusy and not UnitDone",
+      "SpindleStopRequest": "State in (0,10,15,20,50,55,60,65,70,90,91,999)",
+      "MotionAbort": "State == 999",
+      "UnitExecute": "State == 20 and WorkpiecePresent and ClampClosed and not ClampOpen and JointPrepared and MaterialQualified and ToolQualified and ProcedureQualified and BackingSupported and LateralFixtureQualified and RunonTabQualified and RunoffTabQualified and PathQualified and GuardLocked and ToolAtStart and ToolClear and not ToolInMaterial and not ShoulderContact and AxialForceKN <= 0.1 and AxisStopped and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and UnitReady and not UnitBusy and not UnitDone",
+      "UnitAck": "State == 60",
+      "UnitAbort": "State == 999",
+      "RequestedRecipe": "83",
+      "CoolingRequest": "State in (55,60,65,70,90,91)",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and CycleStarted)",
+      "UnloadPermit": "State in (90,91) and ClampOpen and not ClampClosed and ToolHome and ToolClear and not ToolInMaterial and not ShoulderContact and AxialForceKN <= 0.1 and AxisStopped and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and UnitReady and not UnitBusy and not UnitDone and ThermometryValid and PartTempC <= 40.0 and HandlingPermission"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "Positioned": false,
+      "CycleStarted": false,
+      "SpeedSeen": false,
+      "Plunged": false,
+      "Dwelled": false,
+      "Traversed": false,
+      "Withdrawn": false,
+      "StoppedVerified": false,
+      "RecordSeen": false,
+      "ProcessGood": false,
+      "RejectLatched": false,
+      "RecordCleared": false,
+      "Cooled": false
+    },
+    "proof_invariants": [
+      "State not in (15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70) or Retained",
+      "State not in (10,15,20,25,30,35,40,45,50,55) or (not RecordSeen and not ProcessGood and not RejectLatched)",
+      "State not in (60,65,70) or (RecordSeen and (ProcessGood or RejectLatched))",
+      "not (ProcessGood and RejectLatched)",
+      "State != 90 or (ProcessGood and not RejectLatched and not Retained)",
+      "State != 91 or (RejectLatched and not Retained)",
+      "State not in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 90, 91) or Positioned",
+      "State not in (25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 90, 91) or CycleStarted",
+      "State not in (30, 35, 40, 45, 50, 55, 60, 65, 70, 90, 91) or SpeedSeen",
+      "State not in (35, 40, 45, 50, 55, 60, 65, 70, 90, 91) or Plunged",
+      "State not in (40, 45, 50, 55, 60, 65, 70, 90, 91) or Dwelled",
+      "State not in (45, 50, 55, 60, 65, 70, 90, 91) or Traversed",
+      "State not in (50, 55, 60, 65, 70, 90, 91) or Withdrawn",
+      "State not in (55, 60, 65, 70, 90, 91) or StoppedVerified",
+      "State not in (60, 65, 70, 90, 91) or RecordSeen",
+      "State not in (65, 70, 90, 91) or RecordCleared",
+      "State not in (70, 90, 91) or Cooled"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "protective stop"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (SpindleRPM == SpindleRPM and SpindleRPM <= 3.4028234663852886e38 and SpindleRPM >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "SpindleRPM is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (AxialForceKN == AxialForceKN and AxialForceKN <= 3.4028234663852886e38 and AxialForceKN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "AxialForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ToolDepthMm == ToolDepthMm and ToolDepthMm <= 3.4028234663852886e38 and ToolDepthMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "ToolDepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (TravelMm == TravelMm and TravelMm <= 3.4028234663852886e38 and TravelMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "TravelMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PartTempC == PartTempC and PartTempC <= 3.4028234663852886e38 and PartTempC >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "PartTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MinWeldForceKN == MinWeldForceKN and MinWeldForceKN <= 3.4028234663852886e38 and MinWeldForceKN >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "MinWeldForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MaxWeldForceKN == MaxWeldForceKN and MaxWeldForceKN <= 3.4028234663852886e38 and MaxWeldForceKN >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "MaxWeldForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MinWeldRPM == MinWeldRPM and MinWeldRPM <= 3.4028234663852886e38 and MinWeldRPM >= -3.4028234663852886e38)",
+        "code": 907,
+        "meaning": "MinWeldRPM is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MaxWeldRPM == MaxWeldRPM and MaxWeldRPM <= 3.4028234663852886e38 and MaxWeldRPM >= -3.4028234663852886e38)",
+        "code": 908,
+        "meaning": "MaxWeldRPM is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakRecordedTempC == PeakRecordedTempC and PeakRecordedTempC <= 3.4028234663852886e38 and PeakRecordedTempC >= -3.4028234663852886e38)",
+        "code": 909,
+        "meaning": "PeakRecordedTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm or UnitAlarm",
+        "code": 5,
+        "meaning": "drive/controller unavailable"
+      },
+      {
+        "if": "(ClampOpen and ClampClosed) or (ToolClear and (ToolInMaterial or ShoulderContact)) or (ToolHome and not ToolClear) or (SpindleStopped and SpindleAtSpeed) or (UnitBusy and UnitDone)",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65) and (not WorkpiecePresent or not (JointPrepared and MaterialQualified and ToolQualified and ProcedureQualified and BackingSupported and LateralFixtureQualified and RunonTabQualified and RunoffTabQualified and PathQualified and GuardLocked))",
+        "code": 7,
+        "meaning": "part, backing, restraint, tabs, path or guard qualification lost"
+      },
+      {
+        "if": "State in (15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "workholding lost"
+      },
+      {
+        "if": "State in (30,35,40,45) and not (SpindleAtSpeed and not SpindleStopped and SpindleRPM >= 1000.0 and SpindleRPM <= 1200.0)",
+        "code": 9,
+        "meaning": "required rotation lost"
+      },
+      {
+        "if": "State in (35,40) and not (ToolInMaterial and not ToolClear and ShoulderContact and ToolDepthMm >= 2.8 and ToolDepthMm <= 2.9 and AxialForceKN >= 3.0 and AxialForceKN <= 4.0)",
+        "code": 10,
+        "meaning": "shoulder engagement, plunge depth or forging force lost"
+      },
+      {
+        "if": "State in (20,25,30,35) and not ToolAtStart",
+        "code": 11,
+        "meaning": "starting-zone position lost"
+      },
+      {
+        "if": "State == 45 and (not OnRunoffTab or not PathComplete)",
+        "code": 12,
+        "meaning": "withdrawal outside qualified completed exit"
+      },
+      {
+        "if": "State in (0,10,15,20,55,60,65,70,90,91) and not (SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0)",
+        "code": 13,
+        "meaning": "rotation in stopped phase"
+      },
+      {
+        "if": "State in (0,10,15,20,25,50,55,60,65,70,90,91) and not (ToolClear and not ToolInMaterial and not ShoulderContact and AxialForceKN <= 0.1)",
+        "code": 14,
+        "meaning": "tool not unloaded and clear"
+      },
+      {
+        "if": "State in (0,10,20,25,35,55,60,65,70,90,91) and not AxisStopped",
+        "code": 15,
+        "meaning": "uncommanded axis motion"
+      },
+      {
+        "if": "UnitBusy and State not in (20,25,30,35,40,45,50,55)",
+        "code": 16,
+        "meaning": "unsolicited busy"
+      },
+      {
+        "if": "UnitDone and State not in (55,60)",
+        "code": 17,
+        "meaning": "stale or premature completion"
+      },
+      {
+        "if": "State in (25,30,35,40,45,50,55) and not UnitBusy and not UnitDone",
+        "code": 18,
+        "meaning": "active transaction disappeared"
+      },
+      {
+        "if": "UnitDone and (not RecordComplete or not SeamCoverageComplete or not DwellCoverageComplete or ResultRecipe != 83 or MinWeldForceKN > MaxWeldForceKN or MinWeldRPM > MaxWeldRPM)",
+        "code": 19,
+        "meaning": "incomplete or inconsistent current-cycle record"
+      },
+      {
+        "if": "State not in (20,25,30,35,40,45,50,55,60,999) and not (UnitReady and not UnitBusy and not UnitDone)",
+        "code": 20,
+        "meaning": "controller not clear"
+      },
+      {
+        "if": "not ThermometryValid",
+        "code": 21,
+        "meaning": "temperature measurement invalid"
+      },
+      {
+        "if": "SpindleRPM < 0.0 or SpindleRPM > 1500.0 or AxialForceKN < 0.0 or AxialForceKN > 5.0 or ToolDepthMm < 0.0 or ToolDepthMm > 3.5 or TravelMm < 0.0 or TravelMm > 65.0 or PartTempC < 0.0 or PartTempC > 600.0 or MinWeldForceKN < 0.0 or MinWeldForceKN > 5.0 or MaxWeldForceKN < 0.0 or MaxWeldForceKN > 5.0 or MinWeldRPM < 0.0 or MinWeldRPM > 1500.0 or MaxWeldRPM < 0.0 or MaxWeldRPM > 1500.0 or PeakRecordedTempC < 0.0 or PeakRecordedTempC > 600.0 or DwellDurationMs < 0 or DwellDurationMs > 10000",
+        "code": 22,
+        "meaning": "invalid engineering range"
+      }
+    ],
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and not UnitAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and ToolHome and ToolClear and not ToolInMaterial and not ShoulderContact and AxialForceKN <= 0.1 and AxisStopped and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and UnitReady and not UnitBusy and not UnitDone and ThermometryValid and PartTempC <= 40.0) and (SpindleRPM == SpindleRPM and SpindleRPM <= 3.4028234663852886e38 and SpindleRPM >= -3.4028234663852886e38) and (AxialForceKN == AxialForceKN and AxialForceKN <= 3.4028234663852886e38 and AxialForceKN >= -3.4028234663852886e38) and (ToolDepthMm == ToolDepthMm and ToolDepthMm <= 3.4028234663852886e38 and ToolDepthMm >= -3.4028234663852886e38) and (TravelMm == TravelMm and TravelMm <= 3.4028234663852886e38 and TravelMm >= -3.4028234663852886e38) and (PartTempC == PartTempC and PartTempC <= 3.4028234663852886e38 and PartTempC >= -3.4028234663852886e38) and (MinWeldForceKN == MinWeldForceKN and MinWeldForceKN <= 3.4028234663852886e38 and MinWeldForceKN >= -3.4028234663852886e38) and (MaxWeldForceKN == MaxWeldForceKN and MaxWeldForceKN <= 3.4028234663852886e38 and MaxWeldForceKN >= -3.4028234663852886e38) and (MinWeldRPM == MinWeldRPM and MinWeldRPM <= 3.4028234663852886e38 and MinWeldRPM >= -3.4028234663852886e38) and (MaxWeldRPM == MaxWeldRPM and MaxWeldRPM <= 3.4028234663852886e38 and MaxWeldRPM >= -3.4028234663852886e38) and (PeakRecordedTempC == PeakRecordedTempC and PeakRecordedTempC <= 3.4028234663852886e38 and PeakRecordedTempC >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not PlungePermit or (SpeedSeen and SpindleAtSpeed and not SpindleStopped and SpindleRPM >= 1000.0 and SpindleRPM <= 1200.0 and WorkpiecePresent and ClampClosed and not ClampOpen)",
+      "not TraversePermit or (Dwelled and Plunged and SpindleAtSpeed and not SpindleStopped and SpindleRPM >= 1000.0 and SpindleRPM <= 1200.0 and ToolInMaterial and not ToolClear and ShoulderContact and ToolDepthMm >= 2.8 and ToolDepthMm <= 2.9 and AxialForceKN >= 3.0 and AxialForceKN <= 4.0 and WorkpiecePresent and ClampClosed and not ClampOpen)",
+      "not WithdrawPermit or (Traversed and OnRunoffTab and PathComplete and SpindleAtSpeed and not SpindleStopped and SpindleRPM >= 1000.0 and SpindleRPM <= 1200.0)",
+      "State != 50 or (Withdrawn and SpindleStopRequest)",
+      "not ClampOpenCmd or (Withdrawn and StoppedVerified and RecordSeen and RecordCleared and Cooled and ToolHome and ToolClear and not ToolInMaterial and not ShoulderContact and AxialForceKN <= 0.1 and AxisStopped and SpindleStopped and not SpindleAtSpeed and SpindleRPM <= 1.0 and UnitReady and not UnitBusy and not UnitDone and ThermometryValid and PartTempC <= 40.0)",
+      "not QualityOK or (Positioned and CycleStarted and SpeedSeen and Plunged and Dwelled and Traversed and Withdrawn and StoppedVerified and RecordSeen and ProcessGood and RecordCleared and Cooled)",
+      "not Fault or (MotionAbort and UnitAbort and SpindleStopRequest and not SpindlePermit and not PlungePermit and not TraversePermit and not WithdrawPermit and not ClampOpenCmd)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd"
+    ],
+    "sources": [
+      "https://www.twi-global.com/technical-knowledge/faqs/friction-stir-welding-tools",
+      "https://www.twi-global.com/technical-knowledge/published-papers/developments-in-micro-applications-of-friction-stir-welding",
+      "https://www.twi-global.com/technical-knowledge/fsw-symposium-papers/FSWSymposia-201205-4APaper01.pdf"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 20000,
+      "motion_timeout_ms": 5000,
+      "dwell_ms": 1000,
+      "plate_thickness_mm": 3.0,
+      "plunge_depth_mm": [
+        2.8,
+        2.9
+      ],
+      "traverse_mm": 60.0,
+      "qualified_traverse_mm_min": 600.0,
+      "rpm": [
+        1000.0,
+        1200.0
+      ],
+      "forging_force_kn": [
+        3.0,
+        4.0
+      ],
+      "recorded_peak_temperature_max_c": 520.0,
+      "handling_max_c": 40.0
+    },
+    "mechanism": "3mm铝合金对接板件搅拌摩擦焊：合格背衬与侧向装夹→停转接近引入片→新周期→达速旋转压入→肩部接触预热→持续搅拌行进→牺牲引出片旋转退刀→实际净空后停转→新过程记录→清记录→实际冷却→松夹；NOK不重焊。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.twi-global.com/technical-knowledge/faqs/friction-stir-welding-tools",
+      "https://www.twi-global.com/technical-knowledge/published-papers/developments-in-micro-applications-of-friction-stir-welding",
+      "https://www.twi-global.com/technical-knowledge/fsw-symposium-papers/FSWSymposia-201205-4APaper01.pdf"
+    ],
+    "source_supported_mechanism": [
+      "TWI describes rotated plunge with shoulder/probe, backing reaction and lateral restraint, thermal dwell then traverse along the joint",
+      "Tool withdrawal leaves an exit hole; a qualified sacrificial run-off tab keeps that feature outside the retained product"
+    ],
+    "engineering_additions": [
+      "Example integration:3mm qualified aluminium butt panels, prescribed2.8–2.9mm plunge,1000–1200rpm,3–4kN axial force,1000ms dwell and60mm traverse at600mm/min. Values require procedure development for alloy/tool/fixture; they are not a published production welding recipe",
+      "A dedicated qualified motion controller owns plunge, force/position loops, weld path, run-on/run-off transitions and rotating withdrawal. The50ms PLC grants phase permissions and checks feedback; it does not synthesize a welding trajectory",
+      "A complete current-cycle record includes phase/length coverage and calibrated force, speed and temperature evidence. Example peak record<=520C and actual handling temperature<=40C are declared procedure limits; thermal sensing location and lag require qualification",
+      "This profile uses a sacrificial exit tab. Tab removal and final geometry, NDT, strength, leak tightness and subsurface bond acceptance are separate operations. ProcessOK does not establish those properties; no automatic re-welding is authorized",
+      "On fault, retain the clamped assembly and request controller abort/protective stop. Safe fault dynamics and independent safety-rated hardware remain explicit environment responsibilities",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

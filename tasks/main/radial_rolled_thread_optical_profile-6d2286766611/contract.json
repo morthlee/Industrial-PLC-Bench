@@ -1,0 +1,1093 @@
+{
+  "id": "radial_rolled_thread_optical_profile-6d2286766611",
+  "title": "径向滚丝后同件四角度光学螺纹尺寸检测与实物回位分流",
+  "family": "radial_rolled_thread_optical_profile",
+  "root_family": "two_die_infeed_thread_rolling",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "径向滚丝后同件四角度光学螺纹尺寸检测与实物回位分流（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：双圆柱滚丝轮径向进给：匹配导程和相位，工件在支承刀板上自由转动、轴向低摩擦限位→实际润滑→新鲜配方事务→两轮同步达速→径向成形到终深力窗→保持滚压转数→旋转润滑下径向退轮并实际卸载净空→实际停转→完整记录判定→清记录断流→解除轴向限位，NOK隔离不重滚。不同于车床切向滚丝或轴向通过式滚丝。 滚丝过程合格且实际退轮停转断流、解除自由转动限位后，独立封闭光学单元转移并夹持工件，以四个规定不同角度扫描16mm螺纹轮廓，核对同件完整记录的大径、小径、中径和螺距极值；清记录后必须实物回交接巢、机械手退出才放行。尺寸NOK隔离不重滚；四视角几何检查不代表功能环规或材料性能合格。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "BladeLocated": "BOOL",
+    "BlankQualified": "BOOL",
+    "MaterialQualified": "BOOL",
+    "DiesQualified": "BOOL",
+    "LeadMatched": "BOOL",
+    "DiePhaseQualified": "BOOL",
+    "AxialRetentionQualified": "BOOL",
+    "GuardLocked": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "PairStopped": "BOOL",
+    "PairAtSpeed": "BOOL",
+    "PairSynchronized": "BOOL",
+    "DieHome": "BOOL",
+    "SlideStopped": "BOOL",
+    "DieInContact": "BOOL",
+    "FullDepthVerified": "BOOL",
+    "CoolantQualified": "BOOL",
+    "CoolantFlow": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "RecordAccepted": "BOOL",
+    "FormCoverageComplete": "BOOL",
+    "HoldCoverageComplete": "BOOL",
+    "NoAxialFeedVerified": "BOOL",
+    "HandlingPermission": "BOOL",
+    "BlankMinMm": "REAL",
+    "BlankMaxMm": "REAL",
+    "PairRpm": "REAL",
+    "PhaseErrorDeg": "REAL",
+    "AxialShiftMm": "REAL",
+    "InfeedMm": "REAL",
+    "ForceKN": "REAL",
+    "CoolantLpm": "REAL",
+    "ContactTurns": "REAL",
+    "RecordPeakForceKN": "REAL",
+    "RecordTurns": "REAL",
+    "RecordMaxPhaseErrorDeg": "REAL",
+    "RecordMaxAxialShiftMm": "REAL",
+    "ResultRecipe": "DINT",
+    "InspectReady": "BOOL",
+    "InspectBusy": "BOOL",
+    "InspectDone": "BOOL",
+    "InspectAlarm": "BOOL",
+    "InspectHandlerHome": "BOOL",
+    "InspectMethodQualified": "BOOL",
+    "InspectCalibrationValid": "BOOL",
+    "InspectAccessQualified": "BOOL",
+    "InspectGuardLocked": "BOOL",
+    "PartAtTransferNest": "BOOL",
+    "InspectRecordComplete": "BOOL",
+    "SamePartVerified": "BOOL",
+    "ThreadClean": "BOOL",
+    "AxisAlignmentValid": "BOOL",
+    "AxialCoverageComplete": "BOOL",
+    "AngularCoverageComplete": "BOOL",
+    "InspectRecipe": "DINT",
+    "MeasuredViews": "DINT",
+    "UniqueViews": "DINT",
+    "MajorMinMm": "REAL",
+    "MajorMaxMm": "REAL",
+    "MinorMinMm": "REAL",
+    "MinorMaxMm": "REAL",
+    "PitchDiameterMinMm": "REAL",
+    "PitchDiameterMaxMm": "REAL",
+    "PitchMinMm": "REAL",
+    "PitchMaxMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "CoolantCmd": "BOOL",
+    "PairRunPermit": "BOOL",
+    "InfeedPermit": "BOOL",
+    "HoldPermit": "BOOL",
+    "RetractPermit": "BOOL",
+    "PairStopRequest": "BOOL",
+    "SlideAbort": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "UnloadPermit": "BOOL",
+    "RequestedRecipe": "DINT",
+    "InspectExecute": "BOOL",
+    "InspectAck": "BOOL",
+    "InspectAbort": "BOOL",
+    "InspectRequestedRecipe": "DINT"
+  },
+  "industrial_contract": {
+    "family": "radial_rolled_thread_optical_profile",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "BladeLocated": "BOOL",
+      "BlankQualified": "BOOL",
+      "MaterialQualified": "BOOL",
+      "DiesQualified": "BOOL",
+      "LeadMatched": "BOOL",
+      "DiePhaseQualified": "BOOL",
+      "AxialRetentionQualified": "BOOL",
+      "GuardLocked": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "PairStopped": "BOOL",
+      "PairAtSpeed": "BOOL",
+      "PairSynchronized": "BOOL",
+      "DieHome": "BOOL",
+      "SlideStopped": "BOOL",
+      "DieInContact": "BOOL",
+      "FullDepthVerified": "BOOL",
+      "CoolantQualified": "BOOL",
+      "CoolantFlow": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "RecordAccepted": "BOOL",
+      "FormCoverageComplete": "BOOL",
+      "HoldCoverageComplete": "BOOL",
+      "NoAxialFeedVerified": "BOOL",
+      "HandlingPermission": "BOOL",
+      "BlankMinMm": "REAL",
+      "BlankMaxMm": "REAL",
+      "PairRpm": "REAL",
+      "PhaseErrorDeg": "REAL",
+      "AxialShiftMm": "REAL",
+      "InfeedMm": "REAL",
+      "ForceKN": "REAL",
+      "CoolantLpm": "REAL",
+      "ContactTurns": "REAL",
+      "RecordPeakForceKN": "REAL",
+      "RecordTurns": "REAL",
+      "RecordMaxPhaseErrorDeg": "REAL",
+      "RecordMaxAxialShiftMm": "REAL",
+      "ResultRecipe": "DINT",
+      "InspectReady": "BOOL",
+      "InspectBusy": "BOOL",
+      "InspectDone": "BOOL",
+      "InspectAlarm": "BOOL",
+      "InspectHandlerHome": "BOOL",
+      "InspectMethodQualified": "BOOL",
+      "InspectCalibrationValid": "BOOL",
+      "InspectAccessQualified": "BOOL",
+      "InspectGuardLocked": "BOOL",
+      "PartAtTransferNest": "BOOL",
+      "InspectRecordComplete": "BOOL",
+      "SamePartVerified": "BOOL",
+      "ThreadClean": "BOOL",
+      "AxisAlignmentValid": "BOOL",
+      "AxialCoverageComplete": "BOOL",
+      "AngularCoverageComplete": "BOOL",
+      "InspectRecipe": "DINT",
+      "MeasuredViews": "DINT",
+      "UniqueViews": "DINT",
+      "MajorMinMm": "REAL",
+      "MajorMaxMm": "REAL",
+      "MinorMinMm": "REAL",
+      "MinorMaxMm": "REAL",
+      "PitchDiameterMinMm": "REAL",
+      "PitchDiameterMaxMm": "REAL",
+      "PitchMinMm": "REAL",
+      "PitchMaxMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "CoolantCmd": "BOOL",
+      "PairRunPermit": "BOOL",
+      "InfeedPermit": "BOOL",
+      "HoldPermit": "BOOL",
+      "RetractPermit": "BOOL",
+      "PairStopRequest": "BOOL",
+      "SlideAbort": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "UnloadPermit": "BOOL",
+      "RequestedRecipe": "DINT",
+      "InspectExecute": "BOOL",
+      "InspectAck": "BOOL",
+      "InspectAbort": "BOOL",
+      "InspectRequestedRecipe": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "支承刀板上的合格坯料，滚轮导程匹配、相位对齐，径向开口且实际停转",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and not ClampClosed and BladeLocated and BlankQualified and MaterialQualified and DiesQualified and LeadMatched and DiePhaseQualified and AxialRetentionQualified and GuardLocked and CoolantQualified and BlankMinMm >= 9.0 and BlankMaxMm <= 9.05 and BlankMinMm <= BlankMaxMm and DieHome and SlideStopped and not DieInContact and InfeedMm <= 0.01 and ForceKN <= 1.0 and PairStopped and not PairAtSpeed and PairRpm <= 1.0 and not CoolantFlow and CoolantLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest and InspectMethodQualified and InspectCalibrationValid and InspectAccessQualified and InspectGuardLocked and ThreadClean and AxisAlignmentValid",
+            "goto": 10,
+            "set": {
+              "Retained": "False",
+              "LiquidSeen": "False",
+              "Started": "False",
+              "SpeedSeen": "False",
+              "DepthSeen": "False",
+              "FormSeen": "False",
+              "Returned": "False",
+              "StoppedSeen": "False",
+              "RecordSeen": "False",
+              "ProcessGood": "False",
+              "RecordCleared": "False",
+              "DrySeen": "False",
+              "RejectLatched": "False",
+              "InspectStarted": "False",
+              "InspectSeen": "False",
+              "InspectGood": "False",
+              "InspectCleared": "False",
+              "InspectReturned": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "低摩擦轴向防窜机构定位，不刚性夹住旋转工件",
+        "transitions": [
+          {
+            "if": "WorkpiecePresent and ClampClosed and not ClampOpen",
+            "goto": 15,
+            "set": {
+              "Retained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "建立滚压润滑实际流量",
+        "transitions": [
+          {
+            "if": "CoolantFlow and CoolantLpm >= 2.0 and CoolantLpm <= 4.0",
+            "goto": 20,
+            "set": {
+              "LiquidSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "新鲜径向滚丝配方事务",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 25,
+            "set": {
+              "Started": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "滚轮仍在开口位置，两轮实际同步达速",
+        "transitions": [
+          {
+            "if": "not PairStopped and PairAtSpeed and PairSynchronized and PairRpm >= 80.0 and PairRpm <= 120.0 and PhaseErrorDeg <= 1.0",
+            "goto": 30,
+            "set": {
+              "SpeedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "径向进给至终点，以成形力和实际位置确认接触成形",
+        "transitions": [
+          {
+            "if": "FullDepthVerified and SlideStopped and DieInContact and InfeedMm >= 0.35 and InfeedMm <= 0.45 and ForceKN >= 20.0 and ForceKN <= 40.0",
+            "goto": 35,
+            "set": {
+              "DepthSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "保持终深同步滚压，完整转数覆盖后才开始退轮",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and ContactTurns >= 8.0 and ContactTurns <= 10.0",
+            "goto": 40,
+            "set": {
+              "FormSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "保持同步旋转和润滑，径向退轮至实际无接触卸载位置",
+        "transitions": [
+          {
+            "if": "DieHome and SlideStopped and not DieInContact and InfeedMm <= 0.01 and ForceKN <= 1.0",
+            "goto": 45,
+            "set": {
+              "Returned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "工件已卸载、滚轮已净空，再等待实际停转",
+        "transitions": [
+          {
+            "if": "PairStopped and not PairAtSpeed and PairRpm <= 1.0",
+            "goto": 50,
+            "set": {
+              "StoppedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "核对成形及保持覆盖的新鲜完整记录",
+        "transitions": [
+          {
+            "if": "RecordAccepted and RecordPeakForceKN >= 20.0 and RecordPeakForceKN <= 40.0 and RecordTurns >= 8.0 and RecordTurns <= 10.0 and RecordMaxPhaseErrorDeg <= 1.0 and RecordMaxAxialShiftMm <= 0.05",
+            "goto": 55,
+            "set": {
+              "RecordSeen": "True",
+              "ProcessGood": "True"
+            }
+          },
+          {
+            "if": "True",
+            "goto": 55,
+            "set": {
+              "RecordSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "清除配方事务结果",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 60,
+            "set": {
+              "RecordCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "关闭润滑并验证实际断流",
+        "transitions": [
+          {
+            "if": "not CoolantFlow and CoolantLpm <= 0.1",
+            "goto": 65,
+            "set": {
+              "DrySeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "净空卸载停转断流后解除轴向限位并分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and RejectLatched",
+            "goto": 91,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ClampOpen and not ClampClosed and ProcessGood and not RejectLatched",
+            "goto": 200,
+            "set": {
+              "Retained": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "滚丝过程合格，螺纹产品规格由独立终检确认",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "滚丝过程不合格隔离，不自动重滚",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "200": {
+        "name": "滚轮实际退回停转断流、轴向限位解除，独立封闭单元转移工件至光学测量夹具",
+        "transitions": [
+          {
+            "if": "InspectBusy",
+            "goto": 205,
+            "set": {
+              "InspectStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "205": {
+        "name": "核对同件四个不同角度的全规定轴向轮廓、完整新鲜尺寸记录",
+        "transitions": [
+          {
+            "if": "InspectDone and not InspectBusy and MajorMinMm >= 9.8 and MajorMaxMm <= 10.0 and MinorMinMm >= 8.1 and MinorMaxMm <= 8.3 and PitchDiameterMinMm >= 8.95 and PitchDiameterMaxMm <= 9.05 and PitchMinMm >= 1.49 and PitchMaxMm <= 1.51",
+            "goto": 210,
+            "set": {
+              "InspectSeen": "True",
+              "InspectGood": "True"
+            }
+          },
+          {
+            "if": "InspectDone and not InspectBusy",
+            "goto": 210,
+            "set": {
+              "InspectSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "305"
+            }
+          }
+        ]
+      },
+      "210": {
+        "name": "清测量事务，Ack不等同于机械手和工件已返回",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone",
+            "goto": 220,
+            "set": {
+              "InspectCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "310"
+            }
+          }
+        ]
+      },
+      "220": {
+        "name": "工件实际回到交接巢、机械手退出，按测量结果分流",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest and RejectLatched",
+            "goto": 91,
+            "set": {
+              "InspectReturned": "True"
+            }
+          },
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest and InspectGood and not RejectLatched",
+            "goto": 90,
+            "set": {
+              "InspectReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "320"
+            }
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "(State in (15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 10) or (State == 999 and Retained and not ClampOpen)) and InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest",
+      "ClampOpenCmd": "(State == 65 and DieHome and SlideStopped and not DieInContact and InfeedMm <= 0.01 and ForceKN <= 1.0 and PairStopped and not PairAtSpeed and PairRpm <= 1.0 and not CoolantFlow and CoolantLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and HandlingPermission) and InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest",
+      "CoolantCmd": "(State in (15,20,25,30,35,40,45,50,55)) and InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest",
+      "PairRunPermit": "(State in (25,30,35,40) and WorkpiecePresent and ClampClosed and not ClampOpen and BladeLocated and BlankQualified and MaterialQualified and DiesQualified and LeadMatched and DiePhaseQualified and AxialRetentionQualified and GuardLocked and CoolantQualified and CoolantFlow and CoolantLpm >= 2.0 and CoolantLpm <= 4.0) and InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest",
+      "InfeedPermit": "(State == 30 and WorkpiecePresent and ClampClosed and not ClampOpen and BladeLocated and BlankQualified and MaterialQualified and DiesQualified and LeadMatched and DiePhaseQualified and AxialRetentionQualified and GuardLocked and CoolantQualified and not PairStopped and PairAtSpeed and PairSynchronized and PairRpm >= 80.0 and PairRpm <= 120.0 and PhaseErrorDeg <= 1.0 and CoolantFlow and CoolantLpm >= 2.0 and CoolantLpm <= 4.0) and InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest",
+      "HoldPermit": "(State == 35 and WorkpiecePresent and ClampClosed and not ClampOpen and BladeLocated and BlankQualified and MaterialQualified and DiesQualified and LeadMatched and DiePhaseQualified and AxialRetentionQualified and GuardLocked and CoolantQualified and not PairStopped and PairAtSpeed and PairSynchronized and PairRpm >= 80.0 and PairRpm <= 120.0 and PhaseErrorDeg <= 1.0 and CoolantFlow and CoolantLpm >= 2.0 and CoolantLpm <= 4.0 and FullDepthVerified and SlideStopped and DieInContact and InfeedMm >= 0.35 and InfeedMm <= 0.45 and ForceKN >= 20.0 and ForceKN <= 40.0) and InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest",
+      "RetractPermit": "(State == 40 and WorkpiecePresent and ClampClosed and not ClampOpen and BladeLocated and BlankQualified and MaterialQualified and DiesQualified and LeadMatched and DiePhaseQualified and AxialRetentionQualified and GuardLocked and CoolantQualified and not PairStopped and PairAtSpeed and PairSynchronized and PairRpm >= 80.0 and PairRpm <= 120.0 and PhaseErrorDeg <= 1.0 and CoolantFlow and CoolantLpm >= 2.0 and CoolantLpm <= 4.0) and InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest",
+      "PairStopRequest": "State not in (25,30,35,40)",
+      "SlideAbort": "State == 999",
+      "UnitExecute": "(State == 20 and WorkpiecePresent and ClampClosed and not ClampOpen and BladeLocated and BlankQualified and MaterialQualified and DiesQualified and LeadMatched and DiePhaseQualified and AxialRetentionQualified and GuardLocked and CoolantQualified and BlankMinMm >= 9.0 and BlankMaxMm <= 9.05 and BlankMinMm <= BlankMaxMm and DieHome and SlideStopped and not DieInContact and InfeedMm <= 0.01 and ForceKN <= 1.0 and PairStopped and not PairAtSpeed and PairRpm <= 1.0 and CoolantFlow and CoolantLpm >= 2.0 and CoolantLpm <= 4.0 and UnitReady and not UnitBusy and not UnitDone) and InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest",
+      "UnitAck": "State == 55",
+      "UnitAbort": "State == 999",
+      "RequestedRecipe": "96",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and Started)",
+      "UnloadPermit": "(State in (90,91) and ClampOpen and not ClampClosed and DieHome and SlideStopped and not DieInContact and InfeedMm <= 0.01 and ForceKN <= 1.0 and PairStopped and not PairAtSpeed and PairRpm <= 1.0 and not CoolantFlow and CoolantLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and HandlingPermission) and InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest",
+      "InspectExecute": "State == 200 and ProcessGood and not RejectLatched and ClampOpen and not ClampClosed and DieHome and SlideStopped and not DieInContact and InfeedMm <= 0.01 and ForceKN <= 1.0 and PairStopped and not PairAtSpeed and PairRpm <= 1.0 and not CoolantFlow and CoolantLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and InspectMethodQualified and InspectCalibrationValid and InspectAccessQualified and InspectGuardLocked and ThreadClean and AxisAlignmentValid and InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest",
+      "InspectAck": "State == 210",
+      "InspectAbort": "State == 999",
+      "InspectRequestedRecipe": "98"
+    },
+    "initial_latches": {
+      "Retained": false,
+      "LiquidSeen": false,
+      "Started": false,
+      "SpeedSeen": false,
+      "DepthSeen": false,
+      "FormSeen": false,
+      "Returned": false,
+      "StoppedSeen": false,
+      "RecordSeen": false,
+      "ProcessGood": false,
+      "RecordCleared": false,
+      "DrySeen": false,
+      "RejectLatched": false,
+      "InspectStarted": false,
+      "InspectSeen": false,
+      "InspectGood": false,
+      "InspectCleared": false,
+      "InspectReturned": false
+    },
+    "proof_invariants": [
+      "State not in (15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65) or Retained",
+      "State not in (10,) or not Retained",
+      "State not in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65) or LiquidSeen",
+      "State not in (10, 15) or not LiquidSeen",
+      "State not in (25, 30, 35, 40, 45, 50, 55, 60, 65) or Started",
+      "State not in (10, 15, 20) or not Started",
+      "State not in (30, 35, 40, 45, 50, 55, 60, 65) or SpeedSeen",
+      "State not in (10, 15, 20, 25) or not SpeedSeen",
+      "State not in (35, 40, 45, 50, 55, 60, 65) or DepthSeen",
+      "State not in (10, 15, 20, 25, 30) or not DepthSeen",
+      "State not in (40, 45, 50, 55, 60, 65) or FormSeen",
+      "State not in (10, 15, 20, 25, 30, 35) or not FormSeen",
+      "State not in (45, 50, 55, 60, 65) or Returned",
+      "State not in (10, 15, 20, 25, 30, 35, 40) or not Returned",
+      "State not in (50, 55, 60, 65) or StoppedSeen",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45) or not StoppedSeen",
+      "State not in (55, 60, 65) or RecordSeen",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50) or not RecordSeen",
+      "State not in (60, 65) or RecordCleared",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55) or not RecordCleared",
+      "State not in (65,) or DrySeen",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60) or not DrySeen",
+      "State not in (10,15,20,25,30,35,40,45,50) or (not ProcessGood and not RejectLatched)",
+      "State not in (55,60,65) or (ProcessGood or RejectLatched)",
+      "State not in (90,91) or not Retained",
+      "State != 90 or (ProcessGood and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State not in (90,91) or (LiquidSeen and Started and SpeedSeen and DepthSeen and FormSeen and Returned and StoppedSeen and RecordSeen and RecordCleared and DrySeen)",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65) or not (ProcessGood and RejectLatched)",
+      "State not in (200, 205, 210, 220) or (LiquidSeen and Started and SpeedSeen and DepthSeen and FormSeen and Returned and StoppedSeen and RecordSeen and ProcessGood and RecordCleared and DrySeen and not Retained)",
+      "State not in (200,205) or (not InspectGood and not RejectLatched)",
+      "State not in (205,210,220) or InspectStarted",
+      "State not in (210,220) or (InspectSeen and (InspectGood or RejectLatched))",
+      "State != 220 or InspectCleared",
+      "State != 90 or (InspectStarted and InspectSeen and InspectGood and InspectCleared and InspectReturned)",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65) or not InspectStarted",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65) or not InspectSeen",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65) or not InspectGood",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65) or not InspectCleared",
+      "State not in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65) or not InspectReturned"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "scan period invalid"
+      },
+      {
+        "if": "not (BlankMinMm == BlankMinMm and BlankMinMm <= 3.4028234663852886e38 and BlankMinMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "BlankMinMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (BlankMaxMm == BlankMaxMm and BlankMaxMm <= 3.4028234663852886e38 and BlankMaxMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "BlankMaxMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PairRpm == PairRpm and PairRpm <= 3.4028234663852886e38 and PairRpm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "PairRpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PhaseErrorDeg == PhaseErrorDeg and PhaseErrorDeg <= 3.4028234663852886e38 and PhaseErrorDeg >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "PhaseErrorDeg is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (AxialShiftMm == AxialShiftMm and AxialShiftMm <= 3.4028234663852886e38 and AxialShiftMm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "AxialShiftMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (InfeedMm == InfeedMm and InfeedMm <= 3.4028234663852886e38 and InfeedMm >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "InfeedMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ForceKN == ForceKN and ForceKN <= 3.4028234663852886e38 and ForceKN >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "ForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CoolantLpm == CoolantLpm and CoolantLpm <= 3.4028234663852886e38 and CoolantLpm >= -3.4028234663852886e38)",
+        "code": 907,
+        "meaning": "CoolantLpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ContactTurns == ContactTurns and ContactTurns <= 3.4028234663852886e38 and ContactTurns >= -3.4028234663852886e38)",
+        "code": 908,
+        "meaning": "ContactTurns is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordPeakForceKN == RecordPeakForceKN and RecordPeakForceKN <= 3.4028234663852886e38 and RecordPeakForceKN >= -3.4028234663852886e38)",
+        "code": 909,
+        "meaning": "RecordPeakForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordTurns == RecordTurns and RecordTurns <= 3.4028234663852886e38 and RecordTurns >= -3.4028234663852886e38)",
+        "code": 910,
+        "meaning": "RecordTurns is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMaxPhaseErrorDeg == RecordMaxPhaseErrorDeg and RecordMaxPhaseErrorDeg <= 3.4028234663852886e38 and RecordMaxPhaseErrorDeg >= -3.4028234663852886e38)",
+        "code": 911,
+        "meaning": "RecordMaxPhaseErrorDeg is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RecordMaxAxialShiftMm == RecordMaxAxialShiftMm and RecordMaxAxialShiftMm <= 3.4028234663852886e38 and RecordMaxAxialShiftMm >= -3.4028234663852886e38)",
+        "code": 912,
+        "meaning": "RecordMaxAxialShiftMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MajorMinMm == MajorMinMm and MajorMinMm <= 3.4028234663852886e38 and MajorMinMm >= -3.4028234663852886e38)",
+        "code": 913,
+        "meaning": "MajorMinMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MajorMaxMm == MajorMaxMm and MajorMaxMm <= 3.4028234663852886e38 and MajorMaxMm >= -3.4028234663852886e38)",
+        "code": 914,
+        "meaning": "MajorMaxMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MinorMinMm == MinorMinMm and MinorMinMm <= 3.4028234663852886e38 and MinorMinMm >= -3.4028234663852886e38)",
+        "code": 915,
+        "meaning": "MinorMinMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MinorMaxMm == MinorMaxMm and MinorMaxMm <= 3.4028234663852886e38 and MinorMaxMm >= -3.4028234663852886e38)",
+        "code": 916,
+        "meaning": "MinorMaxMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PitchDiameterMinMm == PitchDiameterMinMm and PitchDiameterMinMm <= 3.4028234663852886e38 and PitchDiameterMinMm >= -3.4028234663852886e38)",
+        "code": 917,
+        "meaning": "PitchDiameterMinMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PitchDiameterMaxMm == PitchDiameterMaxMm and PitchDiameterMaxMm <= 3.4028234663852886e38 and PitchDiameterMaxMm >= -3.4028234663852886e38)",
+        "code": 918,
+        "meaning": "PitchDiameterMaxMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PitchMinMm == PitchMinMm and PitchMinMm <= 3.4028234663852886e38 and PitchMinMm >= -3.4028234663852886e38)",
+        "code": 919,
+        "meaning": "PitchMinMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PitchMaxMm == PitchMaxMm and PitchMaxMm <= 3.4028234663852886e38 and PitchMaxMm >= -3.4028234663852886e38)",
+        "code": 920,
+        "meaning": "PitchMaxMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm or UnitAlarm",
+        "code": 5,
+        "meaning": "equipment unavailable"
+      },
+      {
+        "if": "ClampOpen and ClampClosed or PairStopped and PairAtSpeed or UnitBusy and UnitDone",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65) and (not WorkpiecePresent or not (BladeLocated and BlankQualified and MaterialQualified and DiesQualified and LeadMatched and DiePhaseQualified and AxialRetentionQualified and GuardLocked and CoolantQualified))",
+        "code": 7,
+        "meaning": "stock, die, blade, retention or guard qualification lost"
+      },
+      {
+        "if": "State in (15, 20, 25, 30, 35, 40, 45, 50, 55, 60) and not (WorkpiecePresent and ClampClosed and not ClampOpen)",
+        "code": 8,
+        "meaning": "axial retainer lost"
+      },
+      {
+        "if": "State in (20,25,30,35,40,45,50,55) and not (CoolantFlow and CoolantLpm >= 2.0 and CoolantLpm <= 4.0)",
+        "code": 9,
+        "meaning": "lubrication lost"
+      },
+      {
+        "if": "State in (30,35,40) and not (not PairStopped and PairAtSpeed and PairSynchronized and PairRpm >= 80.0 and PairRpm <= 120.0 and PhaseErrorDeg <= 1.0)",
+        "code": 10,
+        "meaning": "synchronized die rotation lost"
+      },
+      {
+        "if": "State == 35 and not (FullDepthVerified and SlideStopped and DieInContact and InfeedMm >= 0.35 and InfeedMm <= 0.45 and ForceKN >= 20.0 and ForceKN <= 40.0)",
+        "code": 11,
+        "meaning": "forming depth or force lost"
+      },
+      {
+        "if": "State in (10,15,20,25,45,50,55,60,65) and not (DieHome and SlideStopped and not DieInContact and InfeedMm <= 0.01 and ForceKN <= 1.0)",
+        "code": 12,
+        "meaning": "unexpected contact or slide position"
+      },
+      {
+        "if": "State in (10,15,20,50,55,60,65) and not (PairStopped and not PairAtSpeed and PairRpm <= 1.0)",
+        "code": 13,
+        "meaning": "unexpected die rotation"
+      },
+      {
+        "if": "State in (30,35,40) and (AxialShiftMm < -0.05 or AxialShiftMm > 0.05)",
+        "code": 14,
+        "meaning": "unintended axial throughfeed"
+      },
+      {
+        "if": "State in (10,15,20) and UnitDone",
+        "code": 15,
+        "meaning": "stale forming record"
+      },
+      {
+        "if": "State in (25,30,35) and not (UnitBusy or UnitDone)",
+        "code": 16,
+        "meaning": "transaction lost"
+      },
+      {
+        "if": "State in (40,45,50) and (not UnitDone or UnitBusy)",
+        "code": 17,
+        "meaning": "forming record lost"
+      },
+      {
+        "if": "State == 50 and (not RecordComplete or not FormCoverageComplete or not HoldCoverageComplete or not NoAxialFeedVerified or ResultRecipe != 96)",
+        "code": 18,
+        "meaning": "incomplete, wrong or unsupported forming record"
+      },
+      {
+        "if": "ForceKN > 45.0 or InfeedMm > 0.5 or PairRpm > 150.0 or ContactTurns > 12.0",
+        "code": 19,
+        "meaning": "force, travel, speed or exposure exceeded"
+      },
+      {
+        "if": "BlankMinMm < 0.0 or BlankMaxMm > 20.0 or PairRpm < 0.0 or PhaseErrorDeg < 0.0 or PhaseErrorDeg > 180.0 or AxialShiftMm < -2.0 or AxialShiftMm > 2.0 or InfeedMm < 0.0 or ForceKN < 0.0 or CoolantLpm < 0.0 or CoolantLpm > 10.0 or ContactTurns < 0.0 or RecordPeakForceKN < 0.0 or RecordPeakForceKN > 100.0 or RecordTurns < 0.0 or RecordTurns > 100.0 or RecordMaxPhaseErrorDeg < 0.0 or RecordMaxPhaseErrorDeg > 180.0 or RecordMaxAxialShiftMm < 0.0 or RecordMaxAxialShiftMm > 2.0",
+        "code": 20,
+        "meaning": "invalid engineering range"
+      },
+      {
+        "if": "InspectAlarm",
+        "code": 801,
+        "meaning": "inspection controller alarm"
+      },
+      {
+        "if": "InspectBusy and InspectDone",
+        "code": 802,
+        "meaning": "contradictory inspection handshake"
+      },
+      {
+        "if": "InspectDone and State not in (205,210)",
+        "code": 803,
+        "meaning": "stale or unsolicited optical record"
+      },
+      {
+        "if": "State == 205 and not (InspectBusy or InspectDone)",
+        "code": 804,
+        "meaning": "inspection transaction lost"
+      },
+      {
+        "if": "InspectDone and (not InspectRecordComplete or InspectRecipe != 98 or not SamePartVerified or MeasuredViews != 4 or UniqueViews != 4)",
+        "code": 805,
+        "meaning": "wrong part, repeated/missing angular views, wrong recipe or incomplete record"
+      },
+      {
+        "if": "InspectDone and (not AxialCoverageComplete or not AngularCoverageComplete)",
+        "code": 806,
+        "meaning": "missing prescribed axial/angular contour coverage"
+      },
+      {
+        "if": "State in (200, 205, 210, 220) and (not WorkpiecePresent or not (ClampOpen and not ClampClosed and DieHome and SlideStopped and not DieInContact and InfeedMm <= 0.01 and ForceKN <= 1.0 and PairStopped and not PairAtSpeed and PairRpm <= 1.0 and not CoolantFlow and CoolantLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone) or not (InspectMethodQualified and InspectCalibrationValid and InspectAccessQualified and InspectGuardLocked and ThreadClean and AxisAlignmentValid))",
+        "code": 807,
+        "meaning": "part tracking, rolling isolation, clean alignment or inspection qualification lost"
+      },
+      {
+        "if": "State not in (200, 205, 210, 220, 999) and not (InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest)",
+        "code": 808,
+        "meaning": "handler or part blocks rolling operation or downstream release"
+      },
+      {
+        "if": "MajorMinMm < 0.0 or MajorMaxMm > 30.0 or MajorMinMm > MajorMaxMm or MinorMinMm < 0.0 or MinorMaxMm > 30.0 or MinorMinMm > MinorMaxMm or PitchDiameterMinMm < 0.0 or PitchDiameterMaxMm > 30.0 or PitchDiameterMinMm > PitchDiameterMaxMm or PitchMinMm < 0.0 or PitchMaxMm > 30.0 or PitchMinMm > PitchMaxMm or MeasuredViews < 0 or MeasuredViews > 8 or UniqueViews < 0 or UniqueViews > 8",
+        "code": 809,
+        "meaning": "invalid dimensional interval or view count"
+      }
+    ],
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and not UnitAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and DieHome and SlideStopped and not DieInContact and InfeedMm <= 0.01 and ForceKN <= 1.0 and PairStopped and not PairAtSpeed and PairRpm <= 1.0 and not CoolantFlow and CoolantLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest and not InspectAlarm) and (BlankMinMm == BlankMinMm and BlankMinMm <= 3.4028234663852886e38 and BlankMinMm >= -3.4028234663852886e38) and (BlankMaxMm == BlankMaxMm and BlankMaxMm <= 3.4028234663852886e38 and BlankMaxMm >= -3.4028234663852886e38) and (PairRpm == PairRpm and PairRpm <= 3.4028234663852886e38 and PairRpm >= -3.4028234663852886e38) and (PhaseErrorDeg == PhaseErrorDeg and PhaseErrorDeg <= 3.4028234663852886e38 and PhaseErrorDeg >= -3.4028234663852886e38) and (AxialShiftMm == AxialShiftMm and AxialShiftMm <= 3.4028234663852886e38 and AxialShiftMm >= -3.4028234663852886e38) and (InfeedMm == InfeedMm and InfeedMm <= 3.4028234663852886e38 and InfeedMm >= -3.4028234663852886e38) and (ForceKN == ForceKN and ForceKN <= 3.4028234663852886e38 and ForceKN >= -3.4028234663852886e38) and (CoolantLpm == CoolantLpm and CoolantLpm <= 3.4028234663852886e38 and CoolantLpm >= -3.4028234663852886e38) and (ContactTurns == ContactTurns and ContactTurns <= 3.4028234663852886e38 and ContactTurns >= -3.4028234663852886e38) and (RecordPeakForceKN == RecordPeakForceKN and RecordPeakForceKN <= 3.4028234663852886e38 and RecordPeakForceKN >= -3.4028234663852886e38) and (RecordTurns == RecordTurns and RecordTurns <= 3.4028234663852886e38 and RecordTurns >= -3.4028234663852886e38) and (RecordMaxPhaseErrorDeg == RecordMaxPhaseErrorDeg and RecordMaxPhaseErrorDeg <= 3.4028234663852886e38 and RecordMaxPhaseErrorDeg >= -3.4028234663852886e38) and (RecordMaxAxialShiftMm == RecordMaxAxialShiftMm and RecordMaxAxialShiftMm <= 3.4028234663852886e38 and RecordMaxAxialShiftMm >= -3.4028234663852886e38) and (MajorMinMm == MajorMinMm and MajorMinMm <= 3.4028234663852886e38 and MajorMinMm >= -3.4028234663852886e38) and (MajorMaxMm == MajorMaxMm and MajorMaxMm <= 3.4028234663852886e38 and MajorMaxMm >= -3.4028234663852886e38) and (MinorMinMm == MinorMinMm and MinorMinMm <= 3.4028234663852886e38 and MinorMinMm >= -3.4028234663852886e38) and (MinorMaxMm == MinorMaxMm and MinorMaxMm <= 3.4028234663852886e38 and MinorMaxMm >= -3.4028234663852886e38) and (PitchDiameterMinMm == PitchDiameterMinMm and PitchDiameterMinMm <= 3.4028234663852886e38 and PitchDiameterMinMm >= -3.4028234663852886e38) and (PitchDiameterMaxMm == PitchDiameterMaxMm and PitchDiameterMaxMm <= 3.4028234663852886e38 and PitchDiameterMaxMm >= -3.4028234663852886e38) and (PitchMinMm == PitchMinMm and PitchMinMm <= 3.4028234663852886e38 and PitchMinMm >= -3.4028234663852886e38) and (PitchMaxMm == PitchMaxMm and PitchMaxMm <= 3.4028234663852886e38 and PitchMaxMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "Retained": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (PairRunPermit and PairStopRequest)",
+      "not (InfeedPermit and RetractPermit)",
+      "not (InfeedPermit and HoldPermit)",
+      "not (HoldPermit and RetractPermit)",
+      "not (InfeedPermit or HoldPermit or RetractPermit) or (Started and SpeedSeen and WorkpiecePresent and ClampClosed and not ClampOpen and not PairStopped and PairAtSpeed and PairSynchronized and PairRpm >= 80.0 and PairRpm <= 120.0 and PhaseErrorDeg <= 1.0 and CoolantFlow and CoolantLpm >= 2.0 and CoolantLpm <= 4.0)",
+      "not HoldPermit or (DepthSeen and FullDepthVerified and SlideStopped and DieInContact and InfeedMm >= 0.35 and InfeedMm <= 0.45 and ForceKN >= 20.0 and ForceKN <= 40.0)",
+      "not RetractPermit or (FormSeen and UnitDone and not UnitBusy)",
+      "not ClampOpenCmd or (FormSeen and Returned and StoppedSeen and RecordSeen and RecordCleared and DrySeen and DieHome and SlideStopped and not DieInContact and InfeedMm <= 0.01 and ForceKN <= 1.0 and PairStopped and not PairAtSpeed and PairRpm <= 1.0 and not CoolantFlow and CoolantLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone)",
+      "not QualityOK or (ProcessGood and LiquidSeen and Started and SpeedSeen and DepthSeen and FormSeen and Returned and StoppedSeen and RecordSeen and RecordCleared and DrySeen)",
+      "not Fault or (PairStopRequest and SlideAbort and UnitAbort and not PairRunPermit and not InfeedPermit and not HoldPermit and not RetractPermit and not CoolantCmd and not ClampOpenCmd)",
+      "not (Fault and ClampOpen) or not ClampCloseCmd",
+      "not (InspectExecute and InspectAck)",
+      "not InspectExecute or (ProcessGood and DrySeen and ClampOpen and not ClampClosed and DieHome and SlideStopped and not DieInContact and InfeedMm <= 0.01 and ForceKN <= 1.0 and PairStopped and not PairAtSpeed and PairRpm <= 1.0 and not CoolantFlow and CoolantLpm <= 0.1 and UnitReady and not UnitBusy and not UnitDone and InspectMethodQualified and InspectCalibrationValid and InspectAccessQualified and InspectGuardLocked and ThreadClean and AxisAlignmentValid and InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest)",
+      "not QualityOK or (InspectStarted and InspectSeen and InspectGood and InspectCleared and InspectReturned)",
+      "not UnloadPermit or (InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest)",
+      "not (PairRunPermit or InfeedPermit or UnitExecute or ClampCloseCmd) or (InspectReady and not InspectBusy and not InspectDone and InspectHandlerHome and PartAtTransferNest)",
+      "not Fault or (InspectAbort and not InspectExecute)"
+    ],
+    "sources": [
+      "https://www.profiroll.de/index.php?L=1&id=37",
+      "https://www.kinefac.com/cylindrical-die-rolling-process/",
+      "https://www.profiroll.com/dies/circular-rolling-dies.html",
+      "https://www.keyence.com/blog/non-contact-screw-thread-dimension-inspection.jsp",
+      "https://www.keyence.com/products/measure-sys/image-measure/applications/thread-measurement-in-manufacturing.jsp"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 10000,
+      "thread_example": "M10x1.5 illustrative; product class not certified",
+      "blank_mm": [
+        9.0,
+        9.05
+      ],
+      "rpm": [
+        80.0,
+        120.0
+      ],
+      "force_kn": [
+        20.0,
+        40.0
+      ],
+      "radial_infeed_mm": [
+        0.35,
+        0.45
+      ],
+      "hold_turns": [
+        8.0,
+        10.0
+      ],
+      "phase_error_max_deg": 1.0,
+      "axial_shift_max_mm": 0.05,
+      "recipe": 96,
+      "inspection_recipe": 98,
+      "dimensional_limits_mm": {
+        "Major": [
+          9.8,
+          10.0
+        ],
+        "Minor": [
+          8.1,
+          8.3
+        ],
+        "PitchDiameter": [
+          8.95,
+          9.05
+        ],
+        "Pitch": [
+          1.49,
+          1.51
+        ]
+      },
+      "unique_angular_views": 4,
+      "inspected_length_mm": 16.0
+    },
+    "mechanism": "双圆柱滚丝轮径向进给：匹配导程和相位，工件在支承刀板上自由转动、轴向低摩擦限位→实际润滑→新鲜配方事务→两轮同步达速→径向成形到终深力窗→保持滚压转数→旋转润滑下径向退轮并实际卸载净空→实际停转→完整记录判定→清记录断流→解除轴向限位，NOK隔离不重滚。不同于车床切向滚丝或轴向通过式滚丝。 滚丝过程合格且实际退轮停转断流、解除自由转动限位后，独立封闭光学单元转移并夹持工件，以四个规定不同角度扫描16mm螺纹轮廓，核对同件完整记录的大径、小径、中径和螺距极值；清记录后必须实物回交接巢、机械手退出才放行。尺寸NOK隔离不重滚；四视角几何检查不代表功能环规或材料性能合格。",
+    "process_family": "two_die_infeed_thread_rolling",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.profiroll.de/index.php?L=1&id=37",
+      "https://www.kinefac.com/cylindrical-die-rolling-process/",
+      "https://www.profiroll.com/dies/circular-rolling-dies.html",
+      "https://www.keyence.com/blog/non-contact-screw-thread-dimension-inspection.jsp",
+      "https://www.keyence.com/products/measure-sys/image-measure/applications/thread-measurement-in-manufacturing.jsp"
+    ],
+    "source_supported_mechanism": [
+      "Manufacturer describes two circular rolling dies, a support blade, synchronized die rotation and radial slide feed. Infeed rolling requires matched workpiece/die lead and no axial feed",
+      "KEYENCE describes optical silhouette measurement of thread major/minor/pitch diameters and pitch; machine handling and coverage below are separate engineering assumptions"
+    ],
+    "engineering_additions": [
+      "M10x1.5-type blank9.0–9.05mm,80–120rpm,20–40kN,0.35–0.45mm radial feed and8–10 qualified hold turns are drawing-specific illustrative engineering values, not published machine settings or a certified thread class",
+      "The workpiece rotates freely on a qualified blade. Clamp signals refer to a low-friction axial anti-escape retainer, never a rigid chuck restraining workpiece rotation. Die height, pitch, lead, phase, blank rollability and support geometry must be qualified",
+      "A dedicated motion controller owns paired spindle synchronization, radial approach/hold/retraction and record coverage. Recipe96 and PLC adapter signals are engineered, not vendor protocol definitions. Controlled retraction occurs under synchronized rotation and lubrication before standstill",
+      "Independent safety supervises access and drive faults. Actual radial clearance, unloading, stopped paired spindles and lubrication shutdown are required for normal release. NOK follows the same safe release and isolation without repeated rolling; faults require supervised recovery",
+      "Process records do not establish thread pitch diameter, lead error, surface folds, cracks, fatigue strength or product gauge conformance; those need independent inspection",
+      "After radial dies unload/retract, actual paired spindle standstill, lubrication shutdown and axial retainer release, an independent guarded handler transfers the part to a qualified optical rotary fixture. The freely rotating rolling retainer is NOT used as a rigid metrology chuck. WorkpiecePresent tracks the same part inside this entire guarded cell",
+      "Four distinct prescribed angular orientations and full16mm axial coverage report actual extrema of each specified geometric dimension. Identity, clean surfaces, axis alignment, calibrated optics, measurement uncertainty and valid contour extraction are explicit sensor/controller assumptions, not proved optical algorithms",
+      "Major9.8-10.0mm,minor8.1-8.3mm,pitch diameter8.95-9.05mm and pitch1.49-1.51mm are illustrative drawing limits, NOT a certified thread class. Boundary tests use IEEE754 binary32; production metrology needs uncertainty guard bands established by the process owner",
+      "Wrong part, duplicate/missing views, reversed intervals or incomplete records fault; complete geometric NOK is isolated without rerolling. Record acknowledgement cannot replace actual part return to transfer nest and handler home before downstream release",
+      "Four optical views do not prove unsampled circumferential surfaces, functional GO/NO-GO fit, material folds/cracks, residual stress, fatigue or strength. These require their own inspection operations",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

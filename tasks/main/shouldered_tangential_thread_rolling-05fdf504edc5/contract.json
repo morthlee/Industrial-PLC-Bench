@@ -1,0 +1,645 @@
+{
+  "id": "shouldered_tangential_thread_rolling-05fdf504edc5",
+  "title": "轴肩附近短外螺纹切向滚压与连续运动监督",
+  "family": "shouldered_tangential_thread_rolling",
+  "root_family": "shouldered_tangential_thread_rolling",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "轴肩附近短外螺纹切向滚压与连续运动监督（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：轴肩附近短外螺纹：预车坯径和匹配滚轮准备 → 夹紧及润滑 → 工件定速旋转 → 滚头到安全预位 → 数控连续切向工进、少量终点转数和退回 → 核对新曲线及接触转数 → 独立确认滚头退出后停主轴、停润滑、松夹；NOK不自动重滚。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "BlankPrepared": "BOOL",
+    "RollToolingQualified": "BOOL",
+    "ShoulderClearanceQualified": "BOOL",
+    "LubricantFlow": "BOOL",
+    "SpindleStopped": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "HeadHome": "BOOL",
+    "HeadPreposition": "BOOL",
+    "RollingContact": "BOOL",
+    "RollEnd": "BOOL",
+    "RollReady": "BOOL",
+    "RollBusy": "BOOL",
+    "RollDone": "BOOL",
+    "RollAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "ProcessAccepted": "BOOL",
+    "FeedOverride100": "BOOL",
+    "SingleBlockOff": "BOOL",
+    "SpeedRPM": "REAL",
+    "CenterMarginMm": "REAL",
+    "ContactRevolutions": "REAL",
+    "RollRecipe": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "LubricantCmd": "BOOL",
+    "SpinRunCmd": "BOOL",
+    "SpinStopCmd": "BOOL",
+    "ApproachCmd": "BOOL",
+    "RollExecute": "BOOL",
+    "RollAck": "BOOL",
+    "RollAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "RollRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "shouldered_tangential_thread_rolling",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "BlankPrepared": "BOOL",
+      "RollToolingQualified": "BOOL",
+      "ShoulderClearanceQualified": "BOOL",
+      "LubricantFlow": "BOOL",
+      "SpindleStopped": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "HeadHome": "BOOL",
+      "HeadPreposition": "BOOL",
+      "RollingContact": "BOOL",
+      "RollEnd": "BOOL",
+      "RollReady": "BOOL",
+      "RollBusy": "BOOL",
+      "RollDone": "BOOL",
+      "RollAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "ProcessAccepted": "BOOL",
+      "FeedOverride100": "BOOL",
+      "SingleBlockOff": "BOOL",
+      "SpeedRPM": "REAL",
+      "CenterMarginMm": "REAL",
+      "ContactRevolutions": "REAL",
+      "RollRecipe": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "LubricantCmd": "BOOL",
+      "SpinRunCmd": "BOOL",
+      "SpinStopCmd": "BOOL",
+      "ApproachCmd": "BOOL",
+      "RollExecute": "BOOL",
+      "RollAck": "BOOL",
+      "RollAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "RollRequest": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "预车坯径及倒角，确认材料、滚轮宽度、齿轮同步和轴肩净空",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and BlankPrepared and RollToolingQualified and ShoulderClearanceQualified and ClampOpen and HeadHome and not HeadPreposition and not RollingContact and not RollEnd and CenterMarginMm >= 7.9 and SpindleStopped and SpeedRPM <= 1.0 and RollReady and not RollBusy and not RollDone and not LubricantFlow",
+            "goto": 10,
+            "set": {
+              "Clamped": "False",
+              "Prepositioned": "False",
+              "RollingStarted": "False",
+              "ContactSeen": "False",
+              "EndSeen": "False",
+              "RollQualified": "False",
+              "Returned": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹持轴类工件并建立切向滚压力反力",
+        "transitions": [
+          {
+            "if": "ClampClosed and not ClampOpen",
+            "goto": 20,
+            "set": {
+              "Clamped": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "建立已验证滚压润滑流量",
+        "transitions": [
+          {
+            "if": "LubricantFlow",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "工件主轴达到规定转速，滚轮由工件带动",
+        "transitions": [
+          {
+            "if": "SpeedRPM >= 580.0 and SpeedRPM <= 620.0 and not SpindleStopped",
+            "goto": 35,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "滚头快速到工件外的安全预位，禁止接触",
+        "transitions": [
+          {
+            "if": "HeadPreposition and not HeadHome and not RollingContact and CenterMarginMm >= 3.9",
+            "goto": 40,
+            "set": {
+              "Prepositioned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "请求本件连续滚压数控程序；不使用单段或降低倍率",
+        "transitions": [
+          {
+            "if": "RollBusy",
+            "goto": 45,
+            "set": {
+              "RollingStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "数控单元连续工进、少量终点转数和退回；记录接触及终点",
+        "transitions": [
+          {
+            "if": "RollDone and not RollBusy",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "RollEnd and ContactSeen and not EndSeen",
+            "goto": 45,
+            "set": {
+              "EndSeen": "True"
+            }
+          },
+          {
+            "if": "RollingContact and not ContactSeen",
+            "goto": 45,
+            "set": {
+              "ContactSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "核对本件完整工艺记录和受控接触转数",
+        "transitions": [
+          {
+            "if": "ProcessAccepted and ContactSeen and EndSeen and ContactRevolutions >= 18.0 and ContactRevolutions <= 26.0",
+            "goto": 55,
+            "set": {
+              "RollQualified": "True"
+            }
+          },
+          {
+            "if": "True",
+            "goto": 55,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "清除本件滚压事务，确认运动命令结束",
+        "transitions": [
+          {
+            "if": "RollReady and not RollBusy and not RollDone",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "独立确认滚头完全退出工件包络",
+        "transitions": [
+          {
+            "if": "HeadHome and not HeadPreposition and not RollingContact and not RollEnd and CenterMarginMm >= 7.9",
+            "goto": 70,
+            "set": {
+              "Returned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "滚头完全退出后停止工件旋转",
+        "transitions": [
+          {
+            "if": "SpindleStopped and SpeedRPM <= 1.0",
+            "goto": 75,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "停止润滑，确认流量消失",
+        "transitions": [
+          {
+            "if": "not LubricantFlow",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "滚头退出、工件停稳且事务清除后松夹分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and RollQualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "滚压过程合格，螺纹尺寸及牙形另行检验",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "本件工艺NOK隔离，不自动重复滚压",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,30,35,40,45,50,55,60,70,75)",
+      "ClampOpenCmd": "State == 80 and HeadHome and not HeadPreposition and not RollingContact and not RollEnd and CenterMarginMm >= 7.9 and SpindleStopped and SpeedRPM <= 1.0 and RollReady and not RollBusy and not RollDone and not LubricantFlow",
+      "LubricantCmd": "State in (20,30,35,40,45,50,55,60,70)",
+      "SpinRunCmd": "State in (30,35,40,45,50,55,60) and ClampClosed and not ClampOpen and WorkpiecePresent and LubricantFlow",
+      "SpinStopCmd": "State in (70,75,80,999)",
+      "ApproachCmd": "State == 35 and ClampClosed and not ClampOpen and WorkpiecePresent and BlankPrepared and RollToolingQualified and ShoulderClearanceQualified and LubricantFlow and SpeedRPM >= 580.0 and SpeedRPM <= 620.0 and not SpindleStopped and FeedOverride100 and SingleBlockOff and RollReady and not RollBusy and not RollDone and not RollingContact",
+      "RollExecute": "State == 40 and ClampClosed and not ClampOpen and WorkpiecePresent and BlankPrepared and RollToolingQualified and ShoulderClearanceQualified and LubricantFlow and SpeedRPM >= 580.0 and SpeedRPM <= 620.0 and not SpindleStopped and FeedOverride100 and SingleBlockOff and HeadPreposition and not HeadHome and not RollingContact",
+      "RollAck": "State == 55",
+      "RollAbort": "State == 999",
+      "RollRequest": "21",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and RollingStarted)"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "coordinated drive abort and workpiece retention"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (SpeedRPM == SpeedRPM and SpeedRPM <= 3.4028234663852886e38 and SpeedRPM >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "SpeedRPM is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CenterMarginMm == CenterMarginMm and CenterMarginMm <= 3.4028234663852886e38 and CenterMarginMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "CenterMarginMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ContactRevolutions == ContactRevolutions and ContactRevolutions <= 3.4028234663852886e38 and ContactRevolutions >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "ContactRevolutions is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not DriveReady or DriveAlarm or RollAlarm",
+        "code": 5,
+        "meaning": "drive or support unavailable"
+      },
+      {
+        "if": "(ClampOpen and ClampClosed) or (HeadHome and HeadPreposition) or (HeadHome and (RollingContact or RollEnd)) or (SpindleStopped and SpeedRPM > 1.0)",
+        "code": 6,
+        "meaning": "contradictory positions or spindle feedback"
+      },
+      {
+        "if": "State in (10, 20, 30, 35, 40, 45, 50, 55, 60, 70, 75, 80) and (not WorkpiecePresent or not (BlankPrepared and RollToolingQualified and ShoulderClearanceQualified))",
+        "code": 7,
+        "meaning": "blank, roll setup or shoulder clearance lost"
+      },
+      {
+        "if": "State in (20,30,35,40,45,50,55,60,70,75) and not ClampClosed",
+        "code": 8,
+        "meaning": "rotating workpiece retention lost"
+      },
+      {
+        "if": "State in (30,35,40,45,50,55,60) and not LubricantFlow",
+        "code": 9,
+        "meaning": "rolling lubrication lost"
+      },
+      {
+        "if": "State in (35,40,45,50,55,60) and not (SpeedRPM >= 580.0 and SpeedRPM <= 620.0 and not SpindleStopped)",
+        "code": 10,
+        "meaning": "rolling speed outside qualified range"
+      },
+      {
+        "if": "State in (35,40,45,50,55,60) and (not FeedOverride100 or not SingleBlockOff)",
+        "code": 11,
+        "meaning": "feed override or single block invalidates continuous rolling"
+      },
+      {
+        "if": "State in (0,10,20,30,70,75,80,90,91) and not (HeadHome and not HeadPreposition and not RollingContact and not RollEnd and CenterMarginMm >= 7.9)",
+        "code": 12,
+        "meaning": "rolling head not safely withdrawn"
+      },
+      {
+        "if": "State == 35 and RollingContact",
+        "code": 13,
+        "meaning": "rapid approach touched workpiece"
+      },
+      {
+        "if": "State == 40 and not RollBusy and (not HeadPreposition or RollingContact)",
+        "code": 14,
+        "meaning": "preposition lost before controller acknowledges cycle"
+      },
+      {
+        "if": "RollBusy and RollDone",
+        "code": 15,
+        "meaning": "contradictory cycle status"
+      },
+      {
+        "if": "RollBusy and State not in (40,45,55)",
+        "code": 16,
+        "meaning": "unrequested rolling cycle"
+      },
+      {
+        "if": "RollDone and State not in (45,50,55)",
+        "code": 17,
+        "meaning": "stale result"
+      },
+      {
+        "if": "(State == 45 and not RollBusy and not RollDone) or (State == 50 and not RollDone)",
+        "code": 18,
+        "meaning": "cycle or unacknowledged result disappeared"
+      },
+      {
+        "if": "State in (45,50,55) and RollDone and (RollRecipe != 21 or not RecordComplete)",
+        "code": 19,
+        "meaning": "wrong recipe or incomplete fresh process record"
+      },
+      {
+        "if": "State not in (40,45,50,55,999) and not (RollReady and not RollBusy and not RollDone)",
+        "code": 20,
+        "meaning": "uncleared CNC controller"
+      },
+      {
+        "if": "State in (0,10,20,80,90,91) and not (SpindleStopped and SpeedRPM <= 1.0)",
+        "code": 21,
+        "meaning": "unexpected workpiece rotation"
+      },
+      {
+        "if": "CenterMarginMm < 0.0 or CenterMarginMm > 8.1 or SpeedRPM < 0.0 or SpeedRPM > 650.0 or ContactRevolutions < 0.0 or ContactRevolutions >= 35.0",
+        "code": 22,
+        "meaning": "overtravel, overspeed or excessive rolling revolutions"
+      }
+    ],
+    "initial_latches": {
+      "Clamped": false,
+      "Prepositioned": false,
+      "RollingStarted": false,
+      "ContactSeen": false,
+      "EndSeen": false,
+      "RollQualified": false,
+      "Returned": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and DriveReady and not DriveAlarm and not RollAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and HeadHome and not HeadPreposition and not RollingContact and not RollEnd and CenterMarginMm >= 7.9 and SpindleStopped and SpeedRPM <= 1.0 and RollReady and not RollBusy and not RollDone and not LubricantFlow) and (SpeedRPM == SpeedRPM and SpeedRPM <= 3.4028234663852886e38 and SpeedRPM >= -3.4028234663852886e38) and (CenterMarginMm == CenterMarginMm and CenterMarginMm <= 3.4028234663852886e38 and CenterMarginMm >= -3.4028234663852886e38) and (ContactRevolutions == ContactRevolutions and ContactRevolutions <= 3.4028234663852886e38 and ContactRevolutions >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (20,30,35,40,45,50,55,60,70,75,80,90,91) or Clamped",
+      "State not in (40,45,50,55,60,70,75,80,90,91) or Prepositioned",
+      "State not in (45,50,55,60,70,75,80,90,91) or RollingStarted",
+      "not EndSeen or ContactSeen",
+      "not RollQualified or (ContactSeen and EndSeen)",
+      "State not in (55,60,70,75,80,90,91) or RollQualified or RejectLatched",
+      "State not in (70,75,80,90,91) or Returned",
+      "State != 90 or (RollQualified and not RejectLatched)",
+      "State != 91 or RejectLatched"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (SpinRunCmd and SpinStopCmd)",
+      "not (ApproachCmd and RollExecute)",
+      "not RollExecute or (Clamped and Prepositioned and ClampClosed and not ClampOpen and WorkpiecePresent and BlankPrepared and RollToolingQualified and ShoulderClearanceQualified and LubricantFlow and SpeedRPM >= 580.0 and SpeedRPM <= 620.0 and not SpindleStopped and FeedOverride100 and SingleBlockOff and HeadPreposition)",
+      "not ClampOpenCmd or (Returned and HeadHome and not HeadPreposition and not RollingContact and not RollEnd and CenterMarginMm >= 7.9 and SpindleStopped and SpeedRPM <= 1.0 and RollReady and not RollBusy and not RollDone)",
+      "not QualityOK or (Clamped and Prepositioned and RollingStarted and ContactSeen and EndSeen and RollQualified and Returned and not RejectLatched)",
+      "not Fault or (RollAbort and SpinStopCmd and not SpinRunCmd and not ApproachCmd and not RollExecute and not ClampOpenCmd)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "spindle_rpm": [
+        580.0,
+        620.0
+      ],
+      "accepted_contact_revolutions": [
+        18.0,
+        26.0
+      ],
+      "hard_contact_revolutions_exclusive": 35.0,
+      "end_margin_mm": 0.2,
+      "preposition_margin_mm": 4.0
+    },
+    "mechanism": "轴肩附近短外螺纹：预车坯径和匹配滚轮准备 → 夹紧及润滑 → 工件定速旋转 → 滚头到安全预位 → 数控连续切向工进、少量终点转数和退回 → 核对新曲线及接触转数 → 独立确认滚头退出后停主轴、停润滑、松夹；NOK不自动重滚。",
+    "sources": [
+      "https://www.lmt-tools.com/fileadmin/files/tools/Downloads/Rollsysteme/Betriebsanleitung/LMT_T18F_T27F_de_en.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.lmt-tools.com/fileadmin/files/tools/Downloads/Rollsysteme/Betriebsanleitung/LMT_T18F_T27F_de_en.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Synchronized rolls approach a rotating blank laterally; automatic working feed forms a short thread near a shoulder and the head withdraws",
+      "The qualified setting limits infeed; selected applications allow a few dwell rotations while total rolling revolutions stay below the stated limit"
+    ],
+    "engineering_additions": [
+      "Blank diameter/chamfer/material, roller width/profile/synchronization, shoulder clearance and machine force/torque are qualified before starting",
+      "A separate CNC motion unit owns uninterrupted working feed, endpoint dwell and rapid withdrawal; PLC requests the complete cycle, never single-blocks or times the cutting trajectory",
+      "600rpm, illustrative 4mm preposition and 0.2mm endpoint clearance, 18-26 contact turns and 300ms drive dwell are application examples, not vendor setup recommendations. Independent validated tool limits prevent crossing the workpiece center",
+      "Fresh transaction, complete record, recipe, observed contact/end and independent physical head clearance are required; missing phase observation rejects the part rather than assuming a valid process",
+      "The drive/safety subsystem owns coordinated stopping and mechanically retained clamping on abnormal operation; PLC fault outputs do not certify a safety function",
+      "QualityOK concerns process execution, not pitch/major diameter/lead/profile certification; the threaded product needs separate qualified dimensional inspection",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "compression_spring_two_height_force-77bfe613b2c5",
+  "title": "装配前压缩弹簧双实际高度力值检验",
+  "family": "compression_spring_two_height_force",
+  "root_family": "compression_spring_two_height_force",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 390,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 35,
+    "sustained_states": 0,
+    "retained_process_latches": 14,
+    "input_scalars": 35,
+    "real_inputs": 4,
+    "output_scalars": 19,
+    "global_fault_guards": 25
+  },
+  "verification_counts": {
+    "functional_scenarios": 66,
+    "functional_scans": 4250,
+    "lean_trace_theorems": 48,
+    "lean_safety_theorems": 19,
+    "lean_projection_theorems": 39,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 16
+  },
+  "sha256": {
+    "contract.json": "9df72b3fd621a574136122009b07ef228c7c78d080724bb40bc404136d7d209e",
+    "reference.st": "7e6aed57fa0dba0f2f1122ceb13eed381dfc0301a7b71f24a1a6704c5c9070ee",
+    "vectors.txt.gz": "0fcd0ba01b0903d12fe138977a1ef0c6ee3f05e6b3eb3af5d9a07b0f7dba386e",
+    "model.smv": "5f3c17cd61fee0f5a6e08792384753fc2c75c1c58eca217b492160632888a453"
+  }
+}

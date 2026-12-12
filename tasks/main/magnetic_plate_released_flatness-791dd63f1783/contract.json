@@ -1,0 +1,938 @@
+{
+  "id": "magnetic_plate_released_flatness-791dd63f1783",
+  "title": "电永磁铣削钢板释放后平面度检测",
+  "family": "magnetic_plate_released_flatness",
+  "root_family": "electropermanent_plate_milling",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "电永磁铣削钢板释放后平面度检测（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：钢件在合格方极电永磁台面定位 → 新磁化事务与实际夹持/加工许可确认 → 保持200ms → 无磁路开关脉冲的CNC浅腔铣削 → 新记录与独立退刀停转 → 独立释放/热保护许可 → 新释放事务 → 实际释放后卸料。断电或故障禁止自动消磁与自动续加工。 加工合格后完成磁盘释放，钢件仍在无强迫变形的合格被动支承上；等待稳定/温度/清洁，独立测量可达上表面平面度，取得新记录并等待测头实际退出，才允许下游取件；不自动重磁化、补铣或把磁盘Released解释为无剩磁。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "FerromagneticStock": "BOOL",
+    "ContactClean": "BOOL",
+    "PartLocated": "BOOL",
+    "PoleCoverageQualified": "BOOL",
+    "LoadPlanQualified": "BOOL",
+    "FixtureQualified": "BOOL",
+    "ControllerPowered": "BOOL",
+    "ControllerAlarm": "BOOL",
+    "MagReady": "BOOL",
+    "MagBusy": "BOOL",
+    "MagDone": "BOOL",
+    "MagRecordAccepted": "BOOL",
+    "Magnetized": "BOOL",
+    "Released": "BOOL",
+    "MillingEnable": "BOOL",
+    "SwitchThermalReady": "BOOL",
+    "ReleaseAuthorized": "BOOL",
+    "CNCReady": "BOOL",
+    "CNCBusy": "BOOL",
+    "CNCDone": "BOOL",
+    "CNCAlarm": "BOOL",
+    "ToolHome": "BOOL",
+    "SpindleStopped": "BOOL",
+    "CuttingMotion": "BOOL",
+    "RecordComplete": "BOOL",
+    "PathComplete": "BOOL",
+    "ProcessAccepted": "BOOL",
+    "MagResultOperation": "DINT",
+    "CNCRecipe": "DINT",
+    "StockThicknessMm": "REAL",
+    "ChuckTempC": "REAL",
+    "DepthMm": "REAL",
+    "PeakLoadPct": "REAL",
+    "InspectReady": "BOOL",
+    "InspectBusy": "BOOL",
+    "InspectDone": "BOOL",
+    "InspectAlarm": "BOOL",
+    "InspectHeadHome": "BOOL",
+    "InspectMethodQualified": "BOOL",
+    "InspectAccessQualified": "BOOL",
+    "ReleasedSupportQualified": "BOOL",
+    "PartStable": "BOOL",
+    "ThermalReady": "BOOL",
+    "PartClean": "BOOL",
+    "PlaneCoverageComplete": "BOOL",
+    "PocketCoverageComplete": "BOOL",
+    "DatumPlaneValid": "BOOL",
+    "TopFlatnessMm": "REAL",
+    "PocketMinDepthMm": "REAL",
+    "PocketMaxDepthMm": "REAL",
+    "InspectRecipe": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "MagExecute": "BOOL",
+    "DemagExecute": "BOOL",
+    "MagAck": "BOOL",
+    "CNCExecute": "BOOL",
+    "CNCPermit": "BOOL",
+    "CNCAck": "BOOL",
+    "CNCAbort": "BOOL",
+    "UnloadPermit": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "CNCRequest": "DINT",
+    "InspectExecute": "BOOL",
+    "InspectAck": "BOOL",
+    "InspectAbort": "BOOL",
+    "InspectRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "magnetic_plate_released_flatness",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "FerromagneticStock": "BOOL",
+      "ContactClean": "BOOL",
+      "PartLocated": "BOOL",
+      "PoleCoverageQualified": "BOOL",
+      "LoadPlanQualified": "BOOL",
+      "FixtureQualified": "BOOL",
+      "ControllerPowered": "BOOL",
+      "ControllerAlarm": "BOOL",
+      "MagReady": "BOOL",
+      "MagBusy": "BOOL",
+      "MagDone": "BOOL",
+      "MagRecordAccepted": "BOOL",
+      "Magnetized": "BOOL",
+      "Released": "BOOL",
+      "MillingEnable": "BOOL",
+      "SwitchThermalReady": "BOOL",
+      "ReleaseAuthorized": "BOOL",
+      "CNCReady": "BOOL",
+      "CNCBusy": "BOOL",
+      "CNCDone": "BOOL",
+      "CNCAlarm": "BOOL",
+      "ToolHome": "BOOL",
+      "SpindleStopped": "BOOL",
+      "CuttingMotion": "BOOL",
+      "RecordComplete": "BOOL",
+      "PathComplete": "BOOL",
+      "ProcessAccepted": "BOOL",
+      "MagResultOperation": "DINT",
+      "CNCRecipe": "DINT",
+      "StockThicknessMm": "REAL",
+      "ChuckTempC": "REAL",
+      "DepthMm": "REAL",
+      "PeakLoadPct": "REAL",
+      "InspectReady": "BOOL",
+      "InspectBusy": "BOOL",
+      "InspectDone": "BOOL",
+      "InspectAlarm": "BOOL",
+      "InspectHeadHome": "BOOL",
+      "InspectMethodQualified": "BOOL",
+      "InspectAccessQualified": "BOOL",
+      "ReleasedSupportQualified": "BOOL",
+      "PartStable": "BOOL",
+      "ThermalReady": "BOOL",
+      "PartClean": "BOOL",
+      "PlaneCoverageComplete": "BOOL",
+      "PocketCoverageComplete": "BOOL",
+      "DatumPlaneValid": "BOOL",
+      "TopFlatnessMm": "REAL",
+      "PocketMinDepthMm": "REAL",
+      "PocketMaxDepthMm": "REAL",
+      "InspectRecipe": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "MagExecute": "BOOL",
+      "DemagExecute": "BOOL",
+      "MagAck": "BOOL",
+      "CNCExecute": "BOOL",
+      "CNCPermit": "BOOL",
+      "CNCAck": "BOOL",
+      "CNCAbort": "BOOL",
+      "UnloadPermit": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "CNCRequest": "DINT",
+      "InspectExecute": "BOOL",
+      "InspectAck": "BOOL",
+      "InspectAbort": "BOOL",
+      "InspectRequest": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "合格钢坯覆盖相反磁极并落在刚性基准，磁盘已释放且无旧事务",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and FerromagneticStock and ContactClean and PartLocated and PoleCoverageQualified and LoadPlanQualified and FixtureQualified and StockThicknessMm >= 20.0 and StockThicknessMm <= 30.0 and ControllerPowered and SwitchThermalReady and ChuckTempC <= 40.0 and Released and not Magnetized and not MillingEnable and MagReady and not MagBusy and not MagDone and CNCReady and not CNCBusy and not CNCDone and ToolHome and SpindleStopped and not CuttingMotion and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and InspectMethodQualified and InspectAccessQualified and ReleasedSupportQualified",
+            "goto": 10,
+            "set": {
+              "MagStarted": "False",
+              "MagRecordSeen": "False",
+              "HoldingQualified": "False",
+              "CutStarted": "False",
+              "RecordSeen": "False",
+              "CutQualified": "False",
+              "ToolReturned": "False",
+              "DemagStarted": "False",
+              "DemagRecordSeen": "False",
+              "ReleaseVerified": "False",
+              "RejectLatched": "False",
+              "InspectStarted": "False",
+              "FlatnessQualified": "False",
+              "PocketQualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "请求专用磁盘控制器完成本件磁化脉冲，PLC不直接控制线圈电流",
+        "transitions": [
+          {
+            "if": "MagBusy",
+            "goto": 20,
+            "set": {
+              "MagStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "等待本件正确磁化操作及控制器接受记录",
+        "transitions": [
+          {
+            "if": "MagDone and not MagBusy",
+            "goto": 25,
+            "set": {
+              "MagRecordSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "应答磁化记录并等待控制器清除事务",
+        "transitions": [
+          {
+            "if": "MagReady and not MagBusy and not MagDone",
+            "goto": 30,
+            "set": {
+              "HoldingQualified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "确认磁化、独立加工许可和静态位置保持200ms",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 200",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "磁盘不再接收开关脉冲，启动本件CNC浅腔铣削",
+        "transitions": [
+          {
+            "if": "CNCBusy",
+            "goto": 45,
+            "set": {
+              "CutStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "保持磁路与加工许可，等待本件完整加工记录",
+        "transitions": [
+          {
+            "if": "CNCDone and not CNCBusy and PathComplete and ProcessAccepted and DepthMm >= 1.95 and DepthMm <= 2.05 and PeakLoadPct <= 70.0",
+            "goto": 50,
+            "set": {
+              "RecordSeen": "True",
+              "CutQualified": "True"
+            }
+          },
+          {
+            "if": "CNCDone and not CNCBusy",
+            "goto": 50,
+            "set": {
+              "RecordSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "确认记录后请求独立退刀停转，不能立即消磁",
+        "transitions": [
+          {
+            "if": "CNCReady and not CNCBusy and not CNCDone",
+            "goto": 55,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "确认实际刀具回零、主轴停转和轴运动停止",
+        "transitions": [
+          {
+            "if": "ToolHome and SpindleStopped and not CuttingMotion",
+            "goto": 60,
+            "set": {
+              "ToolReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "等待独立释放授权和磁盘热保护许可，才启动释放脉冲",
+        "transitions": [
+          {
+            "if": "MagBusy",
+            "goto": 65,
+            "set": {
+              "DemagStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "等待本件正确释放操作及控制器接受记录",
+        "transitions": [
+          {
+            "if": "MagDone and not MagBusy",
+            "goto": 70,
+            "set": {
+              "DemagRecordSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "应答释放操作记录；应答不代替释放反馈",
+        "transitions": [
+          {
+            "if": "MagReady and not MagBusy and not MagDone",
+            "goto": 75,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "实际已释放且加工许可撤销后才允许卸料",
+        "transitions": [
+          {
+            "if": "Released and not Magnetized and not MillingEnable and RejectLatched",
+            "goto": 91,
+            "set": {
+              "ReleaseVerified": "True"
+            }
+          },
+          {
+            "if": "Released and not Magnetized and not MillingEnable and CutQualified and not RejectLatched",
+            "goto": 200,
+            "set": {
+              "ReleaseVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "磁盘释放后的上表面平面度合格，允许下游按其余检验计划接收",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "加工或释放后几何NOK安全隔离，不自动重磁化或补铣",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "200": {
+        "name": "磁盘实际释放后工件仍在合格被动支承上，等待稳定、清洁和温度许可",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 300 and WorkpiecePresent and PartLocated and PartStable and ThermalReady and PartClean and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+            "goto": 201,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "201": {
+        "name": "启动本件释放后的上基准面独立检测",
+        "transitions": [
+          {
+            "if": "InspectBusy",
+            "goto": 202,
+            "set": {
+              "InspectStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "301"
+            }
+          }
+        ]
+      },
+      "202": {
+        "name": "接收完整新三维测量，不能用CNC轴深度代替工件尺寸",
+        "transitions": [
+          {
+            "if": "InspectDone and not InspectBusy and TopFlatnessMm <= 0.05",
+            "goto": 203,
+            "set": {
+              "FlatnessQualified": "True",
+              "PocketQualified": "False"
+            }
+          },
+          {
+            "if": "InspectDone and not InspectBusy",
+            "goto": 203,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "302"
+            }
+          }
+        ]
+      },
+      "203": {
+        "name": "应答几何记录并等待测头返回",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone",
+            "goto": 204,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "303"
+            }
+          }
+        ]
+      },
+      "204": {
+        "name": "检测头物理净空后才能允许下游取件",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and FlatnessQualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "304"
+            }
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "MagExecute": "State == 10 and WorkpiecePresent and FerromagneticStock and ContactClean and PartLocated and PoleCoverageQualified and LoadPlanQualified and FixtureQualified and StockThicknessMm >= 20.0 and StockThicknessMm <= 30.0 and ToolHome and SpindleStopped and not CuttingMotion and CNCReady and not CNCBusy and not CNCDone and ControllerPowered and SwitchThermalReady and ChuckTempC <= 40.0",
+      "DemagExecute": "State == 60 and ToolHome and SpindleStopped and not CuttingMotion and CNCReady and not CNCBusy and not CNCDone and Magnetized and not Released and MillingEnable and ReleaseAuthorized and ControllerPowered and SwitchThermalReady and ChuckTempC <= 40.0",
+      "MagAck": "State in (25,70)",
+      "CNCExecute": "State == 40 and WorkpiecePresent and FerromagneticStock and ContactClean and PartLocated and PoleCoverageQualified and LoadPlanQualified and FixtureQualified and StockThicknessMm >= 20.0 and StockThicknessMm <= 30.0 and Magnetized and not Released and MillingEnable and MagReady and not MagBusy and not MagDone and ToolHome and SpindleStopped and not CuttingMotion",
+      "CNCPermit": "State in (40,45) and WorkpiecePresent and FerromagneticStock and ContactClean and PartLocated and PoleCoverageQualified and LoadPlanQualified and FixtureQualified and StockThicknessMm >= 20.0 and StockThicknessMm <= 30.0 and Magnetized and not Released and MillingEnable and MagReady and not MagBusy and not MagDone and ControllerPowered and ChuckTempC <= 60.0",
+      "CNCAck": "State == 50",
+      "CNCAbort": "State == 999",
+      "CNCRequest": "37",
+      "UnloadPermit": "State in (90,91) and ReleaseVerified and Released and not Magnetized and not MillingEnable and ToolHome and SpindleStopped and not CuttingMotion and CNCReady and not CNCBusy and not CNCDone and MagReady and not MagBusy and not MagDone and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and CutStarted)",
+      "InspectExecute": "State == 201 and Released and not Magnetized and not MillingEnable and MagReady and not MagBusy and not MagDone and ToolHome and SpindleStopped and not CuttingMotion and CNCReady and not CNCBusy and not CNCDone and WorkpiecePresent and PartLocated and PartStable and ThermalReady and PartClean and InspectMethodQualified and InspectAccessQualified and ReleasedSupportQualified and InspectHeadHome",
+      "InspectAck": "State == 203",
+      "InspectAbort": "State == 999",
+      "InspectRequest": "39"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort without switching magnetic circuit"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (StockThicknessMm == StockThicknessMm and StockThicknessMm <= 3.4028234663852886e38 and StockThicknessMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "StockThicknessMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ChuckTempC == ChuckTempC and ChuckTempC <= 3.4028234663852886e38 and ChuckTempC >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ChuckTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "DepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakLoadPct == PeakLoadPct and PeakLoadPct <= 3.4028234663852886e38 and PeakLoadPct >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "PeakLoadPct is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (TopFlatnessMm == TopFlatnessMm and TopFlatnessMm <= 3.4028234663852886e38 and TopFlatnessMm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "TopFlatnessMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PocketMinDepthMm == PocketMinDepthMm and PocketMinDepthMm <= 3.4028234663852886e38 and PocketMinDepthMm >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "PocketMinDepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PocketMaxDepthMm == PocketMaxDepthMm and PocketMaxDepthMm <= 3.4028234663852886e38 and PocketMaxDepthMm >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "PocketMaxDepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not ControllerPowered or ControllerAlarm or CNCAlarm",
+        "code": 5,
+        "meaning": "controller power or diagnostic failure; no automatic demagnetization"
+      },
+      {
+        "if": "Magnetized and Released or MagBusy and MagDone or CNCBusy and CNCDone",
+        "code": 6,
+        "meaning": "contradictory physical/transaction feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 40, 45, 50, 55, 60, 65, 70, 75) and not (WorkpiecePresent and FerromagneticStock and ContactClean and PartLocated and PoleCoverageQualified and LoadPlanQualified and FixtureQualified and StockThicknessMm >= 20.0 and StockThicknessMm <= 30.0)",
+        "code": 7,
+        "meaning": "stock, pole coverage, contact, location or qualified load path lost"
+      },
+      {
+        "if": "State in (30,40,45,50,55,60) and not (Magnetized and not Released and MillingEnable)",
+        "code": 8,
+        "meaning": "retention indication or machining permission lost"
+      },
+      {
+        "if": "State in (0,10,20,25,30,60,65,70,75,90,91) and not (ToolHome and SpindleStopped and not CuttingMotion)",
+        "code": 9,
+        "meaning": "motion outside machining/return phase"
+      },
+      {
+        "if": "MagBusy and State not in (10,20,25,60,65,70)",
+        "code": 10,
+        "meaning": "unrequested magnetic switching"
+      },
+      {
+        "if": "MagDone and State not in (20,25,65,70)",
+        "code": 11,
+        "meaning": "stale magnetic result"
+      },
+      {
+        "if": "State in (20,65) and not MagBusy and not MagDone",
+        "code": 12,
+        "meaning": "magnetic transaction disappeared"
+      },
+      {
+        "if": "State in (20,25) and MagDone and (MagResultOperation != 1 or not MagRecordAccepted)",
+        "code": 13,
+        "meaning": "wrong or rejected magnetization record"
+      },
+      {
+        "if": "State in (65,70) and MagDone and (MagResultOperation != 2 or not MagRecordAccepted)",
+        "code": 14,
+        "meaning": "wrong or rejected release record"
+      },
+      {
+        "if": "State not in (10,20,25,60,65,70,999) and not (MagReady and not MagBusy and not MagDone)",
+        "code": 15,
+        "meaning": "magnetic controller not clear"
+      },
+      {
+        "if": "CNCBusy and State not in (40,45,50)",
+        "code": 16,
+        "meaning": "unrequested machining"
+      },
+      {
+        "if": "CNCDone and State not in (45,50)",
+        "code": 17,
+        "meaning": "stale machining record"
+      },
+      {
+        "if": "State == 45 and not CNCBusy and not CNCDone",
+        "code": 18,
+        "meaning": "CNC transaction disappeared"
+      },
+      {
+        "if": "State in (45,50) and CNCDone and (CNCRecipe != 37 or not RecordComplete)",
+        "code": 19,
+        "meaning": "wrong or incomplete CNC record"
+      },
+      {
+        "if": "State not in (40,45,50,999) and not (CNCReady and not CNCBusy and not CNCDone)",
+        "code": 20,
+        "meaning": "CNC record not cleared"
+      },
+      {
+        "if": "State in (90,91) and not (Released and not Magnetized and not MillingEnable)",
+        "code": 21,
+        "meaning": "release indication lost"
+      },
+      {
+        "if": "State in (20,25,65,70) and not SwitchThermalReady",
+        "code": 22,
+        "meaning": "magnetic controller thermal permission lost during switching"
+      },
+      {
+        "if": "State in (65,70) and not ReleaseAuthorized",
+        "code": 23,
+        "meaning": "release permission lost during switching"
+      },
+      {
+        "if": "StockThicknessMm < 0.0 or StockThicknessMm > 100.0 or ChuckTempC < -10.0 or ChuckTempC > 60.0 or DepthMm < 0.0 or DepthMm > 2.5 or PeakLoadPct < 0.0 or PeakLoadPct > 95.0",
+        "code": 24,
+        "meaning": "hard sensor/thermal/cutting limit"
+      },
+      {
+        "if": "InspectAlarm",
+        "code": 700,
+        "meaning": "metrology controller alarm"
+      },
+      {
+        "if": "InspectBusy and InspectDone",
+        "code": 701,
+        "meaning": "contradictory inspection transaction"
+      },
+      {
+        "if": "InspectBusy and State not in (201,202,203)",
+        "code": 702,
+        "meaning": "unrequested inspection"
+      },
+      {
+        "if": "InspectDone and State not in (202,203)",
+        "code": 703,
+        "meaning": "stale inspection record"
+      },
+      {
+        "if": "State == 202 and not InspectBusy and not InspectDone",
+        "code": 704,
+        "meaning": "inspection transaction disappeared"
+      },
+      {
+        "if": "State in (202,203) and InspectDone and (InspectRecipe != 39 or not PlaneCoverageComplete)",
+        "code": 705,
+        "meaning": "wrong recipe or incomplete qualified measurement coverage"
+      },
+      {
+        "if": "State in (200, 201, 202, 203, 204) and (not (Released and not Magnetized and not MillingEnable and MagReady and not MagBusy and not MagDone and ToolHome and SpindleStopped and not CuttingMotion and CNCReady and not CNCBusy and not CNCDone) or not WorkpiecePresent or not PartLocated)",
+        "code": 706,
+        "meaning": "magnetic release, machining clearance or passive part location lost"
+      },
+      {
+        "if": "State in (200, 201, 202, 203, 204) and not (InspectMethodQualified and InspectAccessQualified and ReleasedSupportQualified)",
+        "code": 707,
+        "meaning": "measurement/support qualification lost"
+      },
+      {
+        "if": "State in (201,202,203) and (not PartStable or not ThermalReady or not PartClean)",
+        "code": 708,
+        "meaning": "stable clean thermal measurement conditions lost"
+      },
+      {
+        "if": "State not in (201,202,203,204,999) and not (InspectReady and not InspectBusy and not InspectDone and InspectHeadHome)",
+        "code": 709,
+        "meaning": "inspection head/record not clear for machining or handoff"
+      },
+      {
+        "if": "TopFlatnessMm < 0.0 or TopFlatnessMm > 2.0 or PocketMinDepthMm < 0.0 or PocketMaxDepthMm > 5.0 or PocketMinDepthMm > PocketMaxDepthMm",
+        "code": 710,
+        "meaning": "invalid geometry result"
+      }
+    ],
+    "initial_latches": {
+      "MagStarted": false,
+      "MagRecordSeen": false,
+      "HoldingQualified": false,
+      "CutStarted": false,
+      "RecordSeen": false,
+      "CutQualified": false,
+      "ToolReturned": false,
+      "DemagStarted": false,
+      "DemagRecordSeen": false,
+      "ReleaseVerified": false,
+      "RejectLatched": false,
+      "InspectStarted": false,
+      "FlatnessQualified": false,
+      "PocketQualified": false
+    },
+    "reset_guard": "(SafetyOK and not ControllerAlarm and not CNCAlarm and ControllerPowered and not WorkpiecePresent and Released and not Magnetized and not MillingEnable and MagReady and not MagBusy and not MagDone and CNCReady and not CNCBusy and not CNCDone and ToolHome and SpindleStopped and not CuttingMotion and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and InspectMethodQualified and InspectAccessQualified and ReleasedSupportQualified and not InspectAlarm) and (StockThicknessMm == StockThicknessMm and StockThicknessMm <= 3.4028234663852886e38 and StockThicknessMm >= -3.4028234663852886e38) and (ChuckTempC == ChuckTempC and ChuckTempC <= 3.4028234663852886e38 and ChuckTempC >= -3.4028234663852886e38) and (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38) and (PeakLoadPct == PeakLoadPct and PeakLoadPct <= 3.4028234663852886e38 and PeakLoadPct >= -3.4028234663852886e38) and (TopFlatnessMm == TopFlatnessMm and TopFlatnessMm <= 3.4028234663852886e38 and TopFlatnessMm >= -3.4028234663852886e38) and (PocketMinDepthMm == PocketMinDepthMm and PocketMinDepthMm <= 3.4028234663852886e38 and PocketMinDepthMm >= -3.4028234663852886e38) and (PocketMaxDepthMm == PocketMaxDepthMm and PocketMaxDepthMm <= 3.4028234663852886e38 and PocketMaxDepthMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (20, 25, 30, 40, 45, 50, 55, 60, 65, 70, 75, 90, 91) or MagStarted",
+      "State not in (25, 30, 40, 45, 50, 55, 60, 65, 70, 75, 90, 91) or MagRecordSeen",
+      "State not in (30, 40, 45, 50, 55, 60, 65, 70, 75, 90, 91) or HoldingQualified",
+      "State not in (45, 50, 55, 60, 65, 70, 75, 90, 91) or CutStarted",
+      "State not in (50, 55, 60, 65, 70, 75, 90, 91) or RecordSeen",
+      "State not in (60, 65, 70, 75, 90, 91) or ToolReturned",
+      "State not in (65, 70, 75, 90, 91) or DemagStarted",
+      "State not in (70, 75, 90, 91) or DemagRecordSeen",
+      "State not in (90, 91) or ReleaseVerified",
+      "State not in (50,55,60,65,70,75,90,91) or CutQualified or RejectLatched",
+      "State != 90 or (CutQualified and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State not in (200, 201, 202, 203, 204) or (MagStarted and MagRecordSeen and HoldingQualified and CutStarted and RecordSeen and CutQualified and ToolReturned and DemagStarted and DemagRecordSeen and ReleaseVerified)",
+      "State not in (202,203,204) or InspectStarted",
+      "State not in (203,204) or FlatnessQualified or RejectLatched",
+      "State != 90 or (InspectStarted and FlatnessQualified)"
+    ],
+    "invariants": [
+      "not (MagExecute and DemagExecute)",
+      "not (MagExecute or DemagExecute) or (ToolHome and SpindleStopped and not CuttingMotion and CNCReady and not CNCBusy and not CNCDone)",
+      "not DemagExecute or (MagStarted and MagRecordSeen and HoldingQualified and CutStarted and RecordSeen and ToolReturned and ReleaseAuthorized)",
+      "not CNCPermit or (MagStarted and MagRecordSeen and HoldingQualified and Magnetized and not Released and MillingEnable and not MagExecute and not DemagExecute)",
+      "not CNCExecute or (HoldingQualified and Magnetized and not Released and MillingEnable and ToolHome and SpindleStopped and not CuttingMotion)",
+      "not UnloadPermit or (ToolReturned and DemagStarted and DemagRecordSeen and ReleaseVerified and Released and not Magnetized and not MillingEnable and ToolHome and SpindleStopped and not CuttingMotion)",
+      "not QualityOK or (HoldingQualified and CutQualified and ToolReturned and ReleaseVerified and not RejectLatched)",
+      "not Fault or (CNCAbort and not MagExecute and not DemagExecute and not CNCExecute and not CNCPermit and not UnloadPermit)",
+      "not (InspectExecute and InspectAck)",
+      "not InspectExecute or (Released and not Magnetized and not MillingEnable and MagReady and not MagBusy and not MagDone and ToolHome and SpindleStopped and not CuttingMotion and CNCReady and not CNCBusy and not CNCDone and WorkpiecePresent and PartLocated and PartStable and ThermalReady and PartClean and MagStarted and MagRecordSeen and HoldingQualified and CutStarted and RecordSeen and CutQualified and ToolReturned and DemagStarted and DemagRecordSeen and ReleaseVerified)",
+      "State not in (200, 201, 202, 203, 204) or (not MagExecute and not DemagExecute and not CNCExecute and not CNCPermit and not UnloadPermit)",
+      "not UnloadPermit or (Released and not Magnetized and not MillingEnable and MagReady and not MagBusy and not MagDone and ToolHome and SpindleStopped and not CuttingMotion and CNCReady and not CNCBusy and not CNCDone and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome)",
+      "not QualityOK or (InspectStarted and FlatnessQualified)",
+      "not Fault or (InspectAbort and not InspectExecute)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "holding_settle_ms": 200,
+      "stock_thickness_mm": [
+        20.0,
+        30.0
+      ],
+      "maximum_switch_temperature_c": 40.0,
+      "maximum_chuck_temperature_c": 60.0,
+      "depth_mm": [
+        1.95,
+        2.05
+      ],
+      "inspection_recipe": 39,
+      "minimum_released_settle_ms": 300,
+      "top_flatness_mm": 0.05,
+      "pocket_depth_mm": [
+        1.95,
+        2.05
+      ],
+      "pocket_in_acceptance": false
+    },
+    "mechanism": "钢件在合格方极电永磁台面定位 → 新磁化事务与实际夹持/加工许可确认 → 保持200ms → 无磁路开关脉冲的CNC浅腔铣削 → 新记录与独立退刀停转 → 独立释放/热保护许可 → 新释放事务 → 实际释放后卸料。断电或故障禁止自动消磁与自动续加工。 加工合格后完成磁盘释放，钢件仍在无强迫变形的合格被动支承上；等待稳定/温度/清洁，独立测量可达上表面平面度，取得新记录并等待测头实际退出，才允许下游取件；不自动重磁化、补铣或把磁盘Released解释为无剩磁。",
+    "sources": [
+      "https://schunk.com/us/en/workpiece-clamping-technology/magnetic-clamping-technology/milling-applications/mfrs2/c/PGR_7528",
+      "https://schunk.com/in/en/workpiece-clamping-technology/magnetic-clamping-technology/control-unit/c/PUB_8546",
+      "https://www.mag-tecnomagnete.com/en/product/quad-extra",
+      "https://www.zeiss.com/metrology/us/systems/cmms/vmms.html"
+    ],
+    "process_family": "electropermanent_plate_milling",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://schunk.com/us/en/workpiece-clamping-technology/magnetic-clamping-technology/milling-applications/mfrs2/c/PGR_7528",
+      "https://schunk.com/in/en/workpiece-clamping-technology/magnetic-clamping-technology/control-unit/c/PUB_8546",
+      "https://www.mag-tecnomagnete.com/en/product/quad-extra",
+      "https://www.zeiss.com/metrology/us/systems/cmms/vmms.html"
+    ],
+    "source_supported_mechanism": [
+      "Electropermanent magnetic chucks clamp ferromagnetic workpieces for milling and need switching energy for MAG/DEMAG rather than continuous coil energization during holding",
+      "Compatible magnetic control units support automated machine integration and clamped/released status; magnetic pole arrangement and contact support affect the workholding application",
+      "Multisensor coordinate measuring systems combine optical and three-dimensional probing for qualified geometry inspection"
+    ],
+    "engineering_additions": [
+      "A qualified 200x200x25mm ferromagnetic steel blank covers both pole polarities on a clean supported fixture with positive lateral datums. Material permeability, effective pole coverage, air gaps, stock remaining after the 2mm pocket, cutter forces and load moments are independently qualified; neither a green status nor the example thickness window alone certifies holding force",
+      "Busy/Done/Ack, operation code, record acceptance, actual magnetized/released indications and independent MillingEnable are an engineering adapter contract to a selected qualified magnetic controller, not claimed vendor register names. Dedicated equipment owns coil current, switching sequence and thermal protection",
+      "SwitchThermalReady must reflect the selected hardware duty-cycle protection, not a timer invented by this PLC. A temperature <=40C is an additional example switching condition, not a substitute for duty-cycle permission. The 60C operating bound is a qualified application assumption",
+      "MAG/DEMAG requests are forbidden during CNC motion; a new full-power qualified magnetization record and stable holding status precede cutting. Soft process NOK follows the same physical return and release sequence; no automatic remachining",
+      "Power loss or other hard fault aborts CNC without sending a release pulse; the permanent magnetic circuit is not intentionally changed. Independent machine safety must establish the actual stopping and retention behavior. Automatic restart is prohibited; qualified manual recovery of a still-magnetized part is outside this automatic cycle",
+      "Controller release completion and actual Released/!Magnetized/!MillingEnable are all required before unload permission. Released denotes qualified workpiece-removal permission, not a claim of zero residual material magnetism or suitability for a downstream magnetism-sensitive process",
+      "Plant pulse and machining durations are deterministic supervisory-test surrogates, not an electromagnetic/thermal material model. Actual hardware switching protection remains a separate input even in repeated-cycle tests",
+      "This cell retains the original qualified magnetic machining and controlled release sequence. After physical release the steel plate rests on qualified passive supports without active magnetic hold; support bias and residual attraction must be shown acceptable for the drawing evaluation, otherwise ReleasedSupportQualified is false",
+      "A dedicated calibrated 3D optical or multisensor head measures the accessible top datum lands and, in the combined task, the pocket floor. This is not a claim that an arbitrary 2D camera measures depth. Top flatness uses the specified full-area drawing evaluation; pocket minimum/maximum depths are relative to the qualified top datum plane",
+      "0.05mm flatness and 1.95-2.05mm pocket depth are illustrative drawing limits with application-qualified coverage, uncertainty guard bands, surface suitability and thermal compensation. They are measured independently of the CNC depth value; neither the underside nor internal material defects are claimed inspected",
+      "The flatness-only task leaves pocket dimensional acceptance to a separate downstream station. The combined task rejects shallow/deep pockets even when the CNC process record reports 2.0mm and the top surface passes flatness",
+      "A 300ms control settling delay does not certify thermal equilibrium. Independent stable/thermal/clean permissions remain required during acquisition. Machining NOK bypasses metrology and follows safe release to quarantine; metrology NOK cannot trigger automatic remagnetization or corrective cutting",
+      "Result acknowledgement is separate from physical measurement-head return. Downstream handling waits for UnloadPermit and routes QualityNOK to quarantine. Any loss of release, support qualification, part location or machining clearance during inspection is a hard fault",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,893 @@
+{
+  "id": "tube_flare_geometry_check-202bb512bc55",
+  "title": "旋转扩口后保持夹紧检测外径与角度",
+  "family": "tube_flare_geometry_check",
+  "root_family": "tube_orbital_37deg_flaring",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "旋转扩口后保持夹紧检测外径与角度（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：管端和预装法兰确认 → 挡块定位并夹模保持 → 挡块退出 → 新润滑事务 → 扩口主轴旋转到速 → 锥轴向进给至机械终点及力窗口 → 旋转整形、卸力、旋转退回 → 主轴停稳后松夹；NOK不自动重扩口。 过程合格后仍夹紧管件，停止主轴并确认检测净空、洁净表面与稳定管轴基准；独立检测单元获取本件新扩口外径和角度；清结果后单独等待测头回零再松夹。过程NOK跳过检测，不自动重扩口。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "TubePrepared": "BOOL",
+    "FlangePreloaded": "BOOL",
+    "ToolingQualified": "BOOL",
+    "StopIn": "BOOL",
+    "StopClear": "BOOL",
+    "TubeAtStop": "BOOL",
+    "HeadHome": "BOOL",
+    "FormEnd": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "LubeReady": "BOOL",
+    "LubeBusy": "BOOL",
+    "LubeDone": "BOOL",
+    "LubeAlarm": "BOOL",
+    "DoseComplete": "BOOL",
+    "DoseAccepted": "BOOL",
+    "LubeRecipe": "DINT",
+    "SpeedRPM": "REAL",
+    "ForceKN": "REAL",
+    "InspectReady": "BOOL",
+    "InspectBusy": "BOOL",
+    "InspectDone": "BOOL",
+    "InspectAlarm": "BOOL",
+    "InspectHeadHome": "BOOL",
+    "InspectMethodQualified": "BOOL",
+    "InspectAccessQualified": "BOOL",
+    "InspectDatumStable": "BOOL",
+    "InspectPartClean": "BOOL",
+    "GeometryCoverageComplete": "BOOL",
+    "SurfaceCoverageComplete": "BOOL",
+    "SealingSurfaceAccepted": "BOOL",
+    "FlareDiameterMm": "REAL",
+    "FlareAngleDeg": "REAL",
+    "InspectRecipe": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "StopExtendCmd": "BOOL",
+    "StopRetractCmd": "BOOL",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "LubeExecute": "BOOL",
+    "LubeAck": "BOOL",
+    "SpinRunCmd": "BOOL",
+    "SpinStopCmd": "BOOL",
+    "FormFeedCmd": "BOOL",
+    "FormHoldCmd": "BOOL",
+    "UnloadCmd": "BOOL",
+    "RetractCmd": "BOOL",
+    "LubeAbort": "BOOL",
+    "AxisAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "LubeRequest": "DINT",
+    "InspectExecute": "BOOL",
+    "InspectAck": "BOOL",
+    "InspectAbort": "BOOL",
+    "InspectRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "tube_flare_geometry_check",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "TubePrepared": "BOOL",
+      "FlangePreloaded": "BOOL",
+      "ToolingQualified": "BOOL",
+      "StopIn": "BOOL",
+      "StopClear": "BOOL",
+      "TubeAtStop": "BOOL",
+      "HeadHome": "BOOL",
+      "FormEnd": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "LubeReady": "BOOL",
+      "LubeBusy": "BOOL",
+      "LubeDone": "BOOL",
+      "LubeAlarm": "BOOL",
+      "DoseComplete": "BOOL",
+      "DoseAccepted": "BOOL",
+      "LubeRecipe": "DINT",
+      "SpeedRPM": "REAL",
+      "ForceKN": "REAL",
+      "InspectReady": "BOOL",
+      "InspectBusy": "BOOL",
+      "InspectDone": "BOOL",
+      "InspectAlarm": "BOOL",
+      "InspectHeadHome": "BOOL",
+      "InspectMethodQualified": "BOOL",
+      "InspectAccessQualified": "BOOL",
+      "InspectDatumStable": "BOOL",
+      "InspectPartClean": "BOOL",
+      "GeometryCoverageComplete": "BOOL",
+      "SurfaceCoverageComplete": "BOOL",
+      "SealingSurfaceAccepted": "BOOL",
+      "FlareDiameterMm": "REAL",
+      "FlareAngleDeg": "REAL",
+      "InspectRecipe": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "StopExtendCmd": "BOOL",
+      "StopRetractCmd": "BOOL",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "LubeExecute": "BOOL",
+      "LubeAck": "BOOL",
+      "SpinRunCmd": "BOOL",
+      "SpinStopCmd": "BOOL",
+      "FormFeedCmd": "BOOL",
+      "FormHoldCmd": "BOOL",
+      "UnloadCmd": "BOOL",
+      "RetractCmd": "BOOL",
+      "LubeAbort": "BOOL",
+      "AxisAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "LubeRequest": "DINT",
+      "InspectExecute": "BOOL",
+      "InspectAck": "BOOL",
+      "InspectAbort": "BOOL",
+      "InspectRequest": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "装入切平去毛刺的管端，预装连接法兰并确认37度扩口工装",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and TubePrepared and FlangePreloaded and ToolingQualified and ClampOpen and HeadHome and not FormEnd and ForceKN <= 0.5 and SpeedRPM <= 1.0 and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and InspectMethodQualified and InspectAccessQualified",
+            "goto": 10,
+            "set": {
+              "Located": "False",
+              "LubeStarted": "False",
+              "Lubed": "False",
+              "RotationSeen": "False",
+              "EndReached": "False",
+              "FormQualified": "False",
+              "Unloaded": "False",
+              "Returned": "False",
+              "RejectLatched": "False",
+              "InspectStarted": "False",
+              "GeometryQualified": "False",
+              "SurfaceQualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "伸出管端轴向定位挡块",
+        "transitions": [
+          {
+            "if": "StopIn and not StopClear",
+            "goto": 15,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "管端贴住挡块后夹紧，不允许未定位管件被夹紧启动",
+        "transitions": [
+          {
+            "if": "TubeAtStop and ClampClosed",
+            "goto": 20,
+            "set": {
+              "Located": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "保持管件夹紧，退出定位挡块让出扩口锥运动包络",
+        "transitions": [
+          {
+            "if": "StopClear and not StopIn",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "请求本件匹配润滑剂定量供给",
+        "transitions": [
+          {
+            "if": "LubeBusy",
+            "goto": 26,
+            "set": {
+              "LubeStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "26": {
+        "name": "等待新润滑供给完整记录",
+        "transitions": [
+          {
+            "if": "LubeDone and not LubeBusy",
+            "goto": 27,
+            "set": {
+              "Lubed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "126"
+            }
+          }
+        ]
+      },
+      "27": {
+        "name": "清除本件润滑事务",
+        "transitions": [
+          {
+            "if": "LubeReady and not LubeBusy and not LubeDone",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "127"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "扩口主轴旋转到速，管件保持静止",
+        "transitions": [
+          {
+            "if": "SpeedRPM >= 180.0 and SpeedRPM <= 220.0",
+            "goto": 40,
+            "set": {
+              "RotationSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "旋转扩口锥轴向进给至已调整的机械行程终点",
+        "transitions": [
+          {
+            "if": "FormEnd and ForceKN >= 6.0 and ForceKN <= 10.0",
+            "goto": 45,
+            "set": {
+              "EndReached": "True"
+            }
+          },
+          {
+            "if": "FormEnd",
+            "goto": 50,
+            "set": {
+              "EndReached": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "终点力窗口内短时旋转整形",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 200",
+            "goto": 50,
+            "set": {
+              "FormQualified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "保持旋转和夹紧，卸去轴向成形载荷",
+        "transitions": [
+          {
+            "if": "ForceKN <= 0.5",
+            "goto": 60,
+            "set": {
+              "Unloaded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "保持旋转，扩口主轴退回原位",
+        "transitions": [
+          {
+            "if": "HeadHome and not FormEnd and ForceKN <= 0.5",
+            "goto": 70,
+            "set": {
+              "Returned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "工具完全退出后停止主轴",
+        "transitions": [
+          {
+            "if": "SpeedRPM <= 1.0 and RejectLatched",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "SpeedRPM <= 1.0 and FormQualified and not RejectLatched",
+            "goto": 200,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "确认主轴停止和工具净空，再松开夹模",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and FormQualified and not RejectLatched and GeometryQualified",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "过程顺序及终点窗口合格，扩口尺寸表面和密封另行检验",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "终点力不合格隔离，禁止自动重复扩口",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "200": {
+        "name": "保持管件夹紧，确认洁净完整视区和稳定基准后请求本件扩口检测",
+        "transitions": [
+          {
+            "if": "InspectBusy",
+            "goto": 201,
+            "set": {
+              "InspectStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "201": {
+        "name": "核对本件扩口外径和相对管轴角度",
+        "transitions": [
+          {
+            "if": "InspectDone and not InspectBusy and FlareDiameterMm >= 19.8 and FlareDiameterMm <= 20.2 and FlareAngleDeg >= 36.5 and FlareAngleDeg <= 37.5",
+            "goto": 202,
+            "set": {
+              "GeometryQualified": "True",
+              "SurfaceQualified": "False"
+            }
+          },
+          {
+            "if": "InspectDone and not InspectBusy",
+            "goto": 202,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "301"
+            }
+          }
+        ]
+      },
+      "202": {
+        "name": "确认测量结果并让检测头退出",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone",
+            "goto": 203,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "302"
+            }
+          }
+        ]
+      },
+      "203": {
+        "name": "检测头物理回零后允许松夹分流",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "303"
+            }
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "StopExtendCmd": "State in (10,15) and HeadHome and not FormEnd and ForceKN <= 0.5 and SpeedRPM <= 1.0",
+      "StopRetractCmd": "(State in (20,25,26,27,30,40,45,50,60,70,80)) or State in (200,201,202,203)",
+      "ClampCloseCmd": "((State == 15 and TubeAtStop) or State in (20,25,26,27,30,40,45,50,60,70)) or State in (200,201,202,203)",
+      "ClampOpenCmd": "State == 80 and HeadHome and not FormEnd and ForceKN <= 0.5 and SpeedRPM <= 1.0 and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+      "LubeExecute": "State == 25 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and FlangePreloaded and ToolingQualified and StopClear and not StopIn and HeadHome and not FormEnd and ForceKN <= 0.5 and SpeedRPM <= 1.0",
+      "LubeAck": "State == 27",
+      "SpinRunCmd": "State in (30,40,45,50,60) and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and FlangePreloaded and ToolingQualified and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone",
+      "SpinStopCmd": "(State in (70,80,90,91,999)) or State in (200,201,202,203)",
+      "FormFeedCmd": "State == 40 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and FlangePreloaded and ToolingQualified and StopClear and not StopIn and SpeedRPM >= 180.0 and SpeedRPM <= 220.0 and LubeReady and not LubeBusy and not LubeDone",
+      "FormHoldCmd": "State == 45 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and FlangePreloaded and ToolingQualified and StopClear and not StopIn and SpeedRPM >= 180.0 and SpeedRPM <= 220.0 and LubeReady and not LubeBusy and not LubeDone",
+      "UnloadCmd": "State == 50 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and FlangePreloaded and ToolingQualified and StopClear and not StopIn and SpeedRPM >= 180.0 and SpeedRPM <= 220.0",
+      "RetractCmd": "State == 60 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and FlangePreloaded and ToolingQualified and StopClear and not StopIn and SpeedRPM >= 180.0 and SpeedRPM <= 220.0 and ForceKN <= 0.5",
+      "LubeAbort": "State == 999",
+      "AxisAbort": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and RotationSeen)",
+      "LubeRequest": "12",
+      "InspectExecute": "State == 200 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and FlangePreloaded and ToolingQualified and HeadHome and not FormEnd and ForceKN <= 0.5 and SpeedRPM <= 1.0 and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone and InspectMethodQualified and InspectAccessQualified and InspectDatumStable and InspectPartClean and InspectHeadHome",
+      "InspectAck": "State == 202",
+      "InspectAbort": "State == 999",
+      "InspectRequest": "13"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort and retain partly formed tube"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (SpeedRPM == SpeedRPM and SpeedRPM <= 3.4028234663852886e38 and SpeedRPM >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "SpeedRPM is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ForceKN == ForceKN and ForceKN <= 3.4028234663852886e38 and ForceKN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (FlareDiameterMm == FlareDiameterMm and FlareDiameterMm <= 3.4028234663852886e38 and FlareDiameterMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "FlareDiameterMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (FlareAngleDeg == FlareAngleDeg and FlareAngleDeg <= 3.4028234663852886e38 and FlareAngleDeg >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "FlareAngleDeg is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not DriveReady or DriveAlarm or LubeAlarm",
+        "code": 5,
+        "meaning": "drive or lubrication unit unavailable"
+      },
+      {
+        "if": "(ClampOpen and ClampClosed) or (StopIn and StopClear) or (HeadHome and FormEnd)",
+        "code": 6,
+        "meaning": "contradictory position feedback"
+      },
+      {
+        "if": "State in (10, 15, 20, 25, 26, 27, 30, 40, 45, 50, 60, 70, 80) and (not WorkpiecePresent or not TubePrepared or not FlangePreloaded or not ToolingQualified)",
+        "code": 7,
+        "meaning": "tube preparation or matched tooling permissive lost"
+      },
+      {
+        "if": "State in (20,25,26,27,30,40,45,50,60,70) and not ClampClosed",
+        "code": 8,
+        "meaning": "stationary tube retention lost"
+      },
+      {
+        "if": "State in (25,26,27,30,40,45,50,60,70,80) and not (StopClear and not StopIn)",
+        "code": 9,
+        "meaning": "tube stop obstructs orbital forming envelope"
+      },
+      {
+        "if": "State in (0,10,15,20,25,26,27,30,70,80,90,91) and not (HeadHome and not FormEnd and ForceKN <= 0.5)",
+        "code": 10,
+        "meaning": "head not safely withdrawn"
+      },
+      {
+        "if": "State in (0,10,15,20,25,26,27,80,90,91) and not (SpeedRPM <= 1.0)",
+        "code": 11,
+        "meaning": "unexpected rotation while locating or releasing"
+      },
+      {
+        "if": "State in (40,45,50,60) and not (SpeedRPM >= 180.0 and SpeedRPM <= 220.0)",
+        "code": 12,
+        "meaning": "orbital rotation lost or overspeed"
+      },
+      {
+        "if": "State == 15 and (not StopIn or StopClear)",
+        "code": 13,
+        "meaning": "locating stop moved before clamping"
+      },
+      {
+        "if": "LubeBusy and LubeDone",
+        "code": 14,
+        "meaning": "contradictory lubrication transaction"
+      },
+      {
+        "if": "LubeBusy and State not in (25,26,27)",
+        "code": 15,
+        "meaning": "unrequested lubrication"
+      },
+      {
+        "if": "LubeDone and State not in (26,27)",
+        "code": 16,
+        "meaning": "stale lubrication result"
+      },
+      {
+        "if": "State == 26 and not LubeBusy and not LubeDone",
+        "code": 17,
+        "meaning": "lubrication transaction vanished"
+      },
+      {
+        "if": "State in (26,27) and LubeDone and (LubeRecipe != 12 or not DoseComplete or not DoseAccepted)",
+        "code": 18,
+        "meaning": "incomplete or wrong lubricant dose"
+      },
+      {
+        "if": "State not in (25,26,27,999) and not (LubeReady and not LubeBusy and not LubeDone)",
+        "code": 19,
+        "meaning": "uncleared lubrication controller"
+      },
+      {
+        "if": "State == 45 and (not FormEnd or ForceKN < 6.0 or ForceKN > 10.0)",
+        "code": 20,
+        "meaning": "forming end or load lost during finishing"
+      },
+      {
+        "if": "State == 60 and ForceKN > 0.5",
+        "code": 21,
+        "meaning": "loaded spindle cannot retract"
+      },
+      {
+        "if": "ForceKN < 0.0 or ForceKN > 20.0 or SpeedRPM < 0.0 or SpeedRPM > 250.0",
+        "code": 22,
+        "meaning": "hard load or rotation limit"
+      },
+      {
+        "if": "InspectAlarm",
+        "code": 700,
+        "meaning": "metrology controller alarm"
+      },
+      {
+        "if": "InspectBusy and InspectDone",
+        "code": 701,
+        "meaning": "contradictory metrology transaction"
+      },
+      {
+        "if": "InspectBusy and State not in (200,201,202)",
+        "code": 702,
+        "meaning": "unrequested measurement"
+      },
+      {
+        "if": "InspectDone and State not in (201,202)",
+        "code": 703,
+        "meaning": "stale measurement result"
+      },
+      {
+        "if": "State == 201 and not InspectBusy and not InspectDone",
+        "code": 704,
+        "meaning": "measurement disappeared before result"
+      },
+      {
+        "if": "State in (201,202) and InspectDone and (InspectRecipe != 13 or not GeometryCoverageComplete)",
+        "code": 705,
+        "meaning": "wrong recipe or incomplete current coverage"
+      },
+      {
+        "if": "State in (200,201,202,203) and (not (ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and FlangePreloaded and ToolingQualified) or not (HeadHome and not FormEnd and ForceKN <= 0.5 and SpeedRPM <= 1.0 and StopClear and not StopIn) or not (LubeReady and not LubeBusy and not LubeDone))",
+        "code": 706,
+        "meaning": "tube retention or process tool clearance lost"
+      },
+      {
+        "if": "State in (200,201,202,203) and not (InspectMethodQualified and InspectAccessQualified)",
+        "code": 707,
+        "meaning": "measurement access or method qualification lost"
+      },
+      {
+        "if": "State in (201,202) and (not InspectDatumStable or not InspectPartClean)",
+        "code": 708,
+        "meaning": "metrology datum or clean measuring surface lost"
+      },
+      {
+        "if": "State not in (200,201,202,203,999) and not (InspectReady and not InspectBusy and not InspectDone and InspectHeadHome)",
+        "code": 709,
+        "meaning": "uncleared inspection head prevents forming or release"
+      },
+      {
+        "if": "FlareDiameterMm < 0.0 or FlareDiameterMm > 100.0 or FlareAngleDeg < 0.0 or FlareAngleDeg > 90.0",
+        "code": 710,
+        "meaning": "invalid geometric result"
+      }
+    ],
+    "initial_latches": {
+      "Located": false,
+      "LubeStarted": false,
+      "Lubed": false,
+      "RotationSeen": false,
+      "EndReached": false,
+      "FormQualified": false,
+      "Unloaded": false,
+      "Returned": false,
+      "RejectLatched": false,
+      "InspectStarted": false,
+      "GeometryQualified": false,
+      "SurfaceQualified": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and DriveReady and not DriveAlarm and not LubeAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and HeadHome and not FormEnd and ForceKN <= 0.5 and SpeedRPM <= 1.0 and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and InspectMethodQualified and InspectAccessQualified and not InspectAlarm) and (SpeedRPM == SpeedRPM and SpeedRPM <= 3.4028234663852886e38 and SpeedRPM >= -3.4028234663852886e38) and (ForceKN == ForceKN and ForceKN <= 3.4028234663852886e38 and ForceKN >= -3.4028234663852886e38) and (FlareDiameterMm == FlareDiameterMm and FlareDiameterMm <= 3.4028234663852886e38 and FlareDiameterMm >= -3.4028234663852886e38) and (FlareAngleDeg == FlareAngleDeg and FlareAngleDeg <= 3.4028234663852886e38 and FlareAngleDeg >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (20,25,26,27,30,40,45,50,60,70,80,90,91) or Located",
+      "State not in (26,27,30,40,45,50,60,70,80,90,91) or LubeStarted",
+      "State not in (27, 30, 40, 45, 50, 60, 70, 80, 90, 91) or Lubed",
+      "State not in (40,45,50,60,70,80,90,91) or RotationSeen",
+      "State not in (45,50,60,70,80,90,91) or EndReached",
+      "State not in (50,60,70,80,90,91) or FormQualified or RejectLatched",
+      "State not in (60,70,80,90,91) or Unloaded",
+      "State not in (70,80,90,91) or Returned",
+      "State != 90 or (FormQualified and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State not in (200,201,202,203) or (Located and LubeStarted and Lubed and RotationSeen and EndReached and FormQualified and Unloaded and Returned)",
+      "State not in (201,202,203) or InspectStarted",
+      "State not in (202,203) or GeometryQualified or RejectLatched",
+      "State != 80 or RejectLatched or (GeometryQualified and InspectStarted)",
+      "State != 90 or (GeometryQualified and InspectStarted)"
+    ],
+    "invariants": [
+      "not (StopExtendCmd and StopRetractCmd)",
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (SpinRunCmd and SpinStopCmd)",
+      "not (FormFeedCmd and RetractCmd)",
+      "not FormFeedCmd or (Located and Lubed and RotationSeen and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and FlangePreloaded and ToolingQualified and StopClear and not StopIn and SpeedRPM >= 180.0 and SpeedRPM <= 220.0)",
+      "not RetractCmd or (EndReached and Unloaded and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and FlangePreloaded and ToolingQualified and StopClear and not StopIn and SpeedRPM >= 180.0 and SpeedRPM <= 220.0 and ForceKN <= 0.5)",
+      "not ClampOpenCmd or (Returned and Unloaded and HeadHome and not FormEnd and ForceKN <= 0.5 and SpeedRPM <= 1.0 and StopClear and not StopIn)",
+      "not QualityOK or (Located and LubeStarted and Lubed and RotationSeen and EndReached and FormQualified and Unloaded and Returned and not RejectLatched)",
+      "not Fault or (LubeAbort and AxisAbort and SpinStopCmd and not FormFeedCmd and not FormHoldCmd and not RetractCmd and not ClampOpenCmd)",
+      "not (InspectExecute and InspectAck)",
+      "not InspectExecute or (ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and FlangePreloaded and ToolingQualified and HeadHome and not FormEnd and ForceKN <= 0.5 and SpeedRPM <= 1.0 and StopClear and not StopIn and FormQualified and Unloaded and Returned)",
+      "not ClampOpenCmd or (InspectReady and not InspectBusy and not InspectDone and InspectHeadHome)",
+      "not QualityOK or (InspectStarted and GeometryQualified)",
+      "not Fault or (InspectAbort and not InspectExecute and not ClampOpenCmd)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "flare_angle_deg": [
+        36.5,
+        37.5
+      ],
+      "speed_rpm": [
+        180.0,
+        220.0
+      ],
+      "finish_force_kn": [
+        6.0,
+        10.0
+      ],
+      "finish_dwell_ms": 200,
+      "unloaded_force_kn": 0.5,
+      "flare_diameter_mm": [
+        19.8,
+        20.2
+      ],
+      "inspection_recipe": 13,
+      "sealing_surface_check": false
+    },
+    "mechanism": "管端和预装法兰确认 → 挡块定位并夹模保持 → 挡块退出 → 新润滑事务 → 扩口主轴旋转到速 → 锥轴向进给至机械终点及力窗口 → 旋转整形、卸力、旋转退回 → 主轴停稳后松夹；NOK不自动重扩口。 过程合格后仍夹紧管件，停止主轴并确认检测净空、洁净表面与稳定管轴基准；独立检测单元获取本件新扩口外径和角度；清结果后单独等待测头回零再松夹。过程NOK跳过检测，不自动重扩口。",
+    "sources": [
+      "https://www.parker.com/content/dam/Parker-com/Literature/HPCE/Installation-Guides/F37-Installation-guide-FF-UK-4176-8.pdf",
+      "https://www.parker.com/content/dam/Parker-com/Literature/Tube-Fittings-Division/Parflange-ECO-25-Tube-Flanging-and-Flaring-Unit-Manual--4391-ECO25.pdf",
+      "https://www.parker.com/content/dam/Parker-com/Literature/Tube-Fittings-Division/Dry-Technology-The-Guide-to-Leak-Free-Connections.pdf"
+    ],
+    "process_family": "tube_orbital_37deg_flaring",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.parker.com/content/dam/Parker-com/Literature/HPCE/Installation-Guides/F37-Installation-guide-FF-UK-4176-8.pdf",
+      "https://www.parker.com/content/dam/Parker-com/Literature/Tube-Fittings-Division/Parflange-ECO-25-Tube-Flanging-and-Flaring-Unit-Manual--4391-ECO25.pdf",
+      "https://www.parker.com/content/dam/Parker-com/Literature/Tube-Fittings-Division/Dry-Technology-The-Guide-to-Leak-Free-Connections.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Matched clamping dies and preset tube/spindle stops establish tube protrusion and flaring depth",
+      "Tube end is located and clamped; stop is removed from the forming path and matched lubricant is applied",
+      "Orbital spindle rotates during axial forming and return; spindle stops before dies release the tube",
+      "Flared tubes are inspected for diameter, angle and sealing-surface quality; under/over-flare and surface damage require rejection within the corresponding inspection scope"
+    ],
+    "engineering_additions": [
+      "This is an engineered automated supervisory cell derived from published manual machine process instructions, not replacement firmware or a vendor PLC register map",
+      "Cut squareness, deburring, cleaning, tube material/wall, preloaded flange, die grip and 37-degree tool geometry are qualified before starting; TubePrepared/ToolingQualified represent this external preparation",
+      "A separate loader supports the stationary tube at the stop; a fail-retained die clamp and independent safety controller own physical retention and emergency stopping",
+      "Retractable stop, fresh Busy/Done/Ack dosing, feedback sensors and 180-220rpm/6-10kN/200ms finish are engineering examples requiring application qualification, not Parker machine settings",
+      "The hydraulic/servo subsystem owns approach speed, pressure limitation, finish dwell and controlled unloading; PLC supervises feedback and sequencing, not fast inner-loop regulation",
+      "QualityOK means the declared process sequence and finish window passed; it does not certify flare angle/diameter, surface finish, wall thinning or hydraulic leak tightness",
+      "Aborted or NOK tubes are isolated without automatic re-flaring; reset requires removal and restored clear/stopped plant",
+      "A separately calibrated metrology unit references the stationary tube axis after forming-head withdrawal; qualified access includes the entire flare circumference, angle profile and, for the surface task, every designated sealing region",
+      "Retained jaws, preloaded flange and tooling must not obscure the required views; InspectAccessQualified represents fixture-specific collision and coverage validation, not an assumption that any commercial machine provides this clearance",
+      "Cleanliness and datum stability are established by external qualified preparation and monitored throughout acquisition; this PLC does not implement a cleaning actuator or infer cleanliness from a passing forming cycle",
+      "20+/-0.2mm diameter and 37+/-0.5 degree angle are illustrative drawing limits. The metrology controller owns calibrated acquisition, defect detection and probe movement; PLC checks fresh results and physical head return",
+      "Surface acceptance is limited to the validated visible-defect catalogue and full designated coverage, not internal crack detection, strength or a pressure/leak test",
+      "The geometry-only stage releases by geometry for downstream surface inspection; the combined stage additionally rejects visible sealing-surface nonconformity. Neither stage automatically re-flares or performs fitting assembly",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

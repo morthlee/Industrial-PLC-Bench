@@ -1,0 +1,548 @@
+{
+  "id": "gearbox_running_torque-4c3516910703",
+  "title": "齿轮箱总成整圈旋转阻力检测",
+  "family": "gearbox_running_torque",
+  "root_family": "gearbox_running_torque",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "齿轮箱总成整圈旋转阻力检测（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：夹紧齿轮箱 → 静止接合联轴器 → 转动并排除起步角 → 完整一圈阻力窗口检查 → 停转、清结果 → 脱开联轴器 → 松夹及质量分流。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "CouplingHome": "BOOL",
+    "CouplingEngaged": "BOOL",
+    "LubricationReady": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveBusy": "BOOL",
+    "DriveDone": "BOOL",
+    "DriveStopped": "BOOL",
+    "DriveAlarm": "BOOL",
+    "WindowComplete": "BOOL",
+    "ActiveProfile": "DINT",
+    "MinTorqueNm": "REAL",
+    "PeakTorqueNm": "REAL",
+    "MeasuredAngleDeg": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "CouplingAdvanceCmd": "BOOL",
+    "CouplingRetractCmd": "BOOL",
+    "DriveExecute": "BOOL",
+    "DriveAbort": "BOOL",
+    "DriveAck": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "ProfileRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "gearbox_running_torque",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "CouplingHome": "BOOL",
+      "CouplingEngaged": "BOOL",
+      "LubricationReady": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveBusy": "BOOL",
+      "DriveDone": "BOOL",
+      "DriveStopped": "BOOL",
+      "DriveAlarm": "BOOL",
+      "WindowComplete": "BOOL",
+      "ActiveProfile": "DINT",
+      "MinTorqueNm": "REAL",
+      "PeakTorqueNm": "REAL",
+      "MeasuredAngleDeg": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "CouplingAdvanceCmd": "BOOL",
+      "CouplingRetractCmd": "BOOL",
+      "DriveExecute": "BOOL",
+      "DriveAbort": "BOOL",
+      "DriveAck": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "ProfileRequest": "DINT"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,25,30,40,50,55,56,60)",
+      "ClampOpenCmd": "State == 70 and CouplingHome and DriveStopped and not DriveBusy",
+      "CouplingAdvanceCmd": "State == 20 and DriveStopped and not DriveBusy",
+      "CouplingRetractCmd": "State == 60 and DriveReady and DriveStopped and not DriveBusy and not DriveDone",
+      "DriveExecute": "State == 30",
+      "DriveAbort": "State == 999",
+      "DriveAck": "State == 55 and DriveStopped and not DriveBusy",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "ProfileRequest": "1 if State in (25,30,40,50,55) else 0"
+    },
+    "states": {
+      "0": {
+        "name": "装入齿轮箱并确认空闲测量系统",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and CouplingHome and LubricationReady and DriveReady and DriveStopped and not DriveBusy and not DriveDone",
+            "goto": 10,
+            "set": {
+              "Measured": "False",
+              "Qualified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧齿轮箱壳体",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "静止状态接合驱动联轴器",
+        "transitions": [
+          {
+            "if": "CouplingEngaged",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "确认测量程序、润滑和驱动初始状态",
+        "transitions": [
+          {
+            "if": "DriveReady and DriveStopped and not DriveBusy and not DriveDone",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "启动阻力测量程序并等本次Busy",
+        "transitions": [
+          {
+            "if": "DriveBusy",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "核对整圈测量窗口及最小最大阻力",
+        "transitions": [
+          {
+            "if": "DriveDone and not DriveBusy and WindowComplete and MeasuredAngleDeg >= 450.0 and MeasuredAngleDeg <= 460.0 and MinTorqueNm >= 1.0 and PeakTorqueNm <= 4.0",
+            "goto": 50,
+            "set": {
+              "Measured": "True",
+              "Qualified": "True"
+            }
+          },
+          {
+            "if": "DriveDone and not DriveBusy",
+            "goto": 50,
+            "set": {
+              "Measured": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "结果已锁存但必须等待驱动真正停转",
+        "transitions": [
+          {
+            "if": "DriveStopped and not DriveBusy",
+            "goto": 55,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "确认本次结果并等待驱动清除",
+        "transitions": [
+          {
+            "if": "DriveReady and DriveStopped and not DriveBusy and not DriveDone",
+            "goto": 56,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "56": {
+        "name": "清除结果后才允许脱开联轴器",
+        "transitions": [
+          {
+            "if": "DriveReady and DriveStopped and not DriveBusy and not DriveDone",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "156"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "静止脱开联轴器",
+        "transitions": [
+          {
+            "if": "CouplingHome and DriveReady and DriveStopped and not DriveBusy and not DriveDone",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "松夹并按阻力检测结果分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and Measured and Qualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen",
+            "goto": 91,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "旋转阻力合格，等待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "阻力或窗口不合格隔离，不自动复测",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator stop"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (MinTorqueNm == MinTorqueNm and MinTorqueNm <= 3.4028234663852886e38 and MinTorqueNm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "MinTorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakTorqueNm == PeakTorqueNm and PeakTorqueNm <= 3.4028234663852886e38 and PeakTorqueNm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "PeakTorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MeasuredAngleDeg == MeasuredAngleDeg and MeasuredAngleDeg <= 3.4028234663852886e38 and MeasuredAngleDeg >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "MeasuredAngleDeg is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "fixture air lost; retained clamp requires external mechanical measures"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory fixture feedback"
+      },
+      {
+        "if": "CouplingHome and CouplingEngaged",
+        "code": 7,
+        "meaning": "contradictory coupling slide feedback"
+      },
+      {
+        "if": "DriveAlarm",
+        "code": 8,
+        "meaning": "drive alarm"
+      },
+      {
+        "if": "State in (20,25,30,40,50,55,56,60) and not ClampClosed",
+        "code": 9,
+        "meaning": "assembly fixture lost"
+      },
+      {
+        "if": "State in (10,20,25,30,40,50,55,56,60) and not WorkpiecePresent",
+        "code": 10,
+        "meaning": "gearbox assembly missing"
+      },
+      {
+        "if": "State in (10,20,25,30,40,50) and not LubricationReady",
+        "code": 11,
+        "meaning": "required assembly lubrication not confirmed"
+      },
+      {
+        "if": "State in (25,30,40,50,55,56) and not CouplingEngaged",
+        "code": 12,
+        "meaning": "coupling disengaged before measurement and stop"
+      },
+      {
+        "if": "DriveBusy and DriveDone",
+        "code": 13,
+        "meaning": "contradictory measurement handshake"
+      },
+      {
+        "if": "State not in (30,40,50,55,999) and (DriveBusy or not DriveStopped)",
+        "code": 14,
+        "meaning": "unsolicited drive motion"
+      },
+      {
+        "if": "State not in (30,40,50,55,999) and DriveDone",
+        "code": 15,
+        "meaning": "stale measurement result"
+      },
+      {
+        "if": "State == 30 and DriveDone",
+        "code": 16,
+        "meaning": "completion without a fresh Busy acknowledgement"
+      },
+      {
+        "if": "State == 40 and not DriveBusy and not DriveDone",
+        "code": 17,
+        "meaning": "measurement disappeared without result"
+      },
+      {
+        "if": "State in (30,40,50) and (DriveBusy or DriveDone) and ActiveProfile != 1",
+        "code": 18,
+        "meaning": "wrong angle-window profile"
+      },
+      {
+        "if": "State == 50 and not DriveDone",
+        "code": 19,
+        "meaning": "latched measurement lost before stop confirmation"
+      },
+      {
+        "if": "MinTorqueNm < 0.0 or PeakTorqueNm < 0.0 or MeasuredAngleDeg < 0.0",
+        "code": 20,
+        "meaning": "invalid unsigned measurement"
+      },
+      {
+        "if": "State == 40 and DriveDone and MinTorqueNm > PeakTorqueNm",
+        "code": 21,
+        "meaning": "inconsistent minimum and maximum measurement"
+      },
+      {
+        "if": "State in (30,40,50) and PeakTorqueNm > 6.0",
+        "code": 22,
+        "meaning": "hard overload: stop and retain for manual recovery"
+      }
+    ],
+    "initial_latches": {
+      "Measured": false,
+      "Qualified": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and CouplingHome and not CouplingEngaged and ClampOpen and not ClampClosed and DriveReady and DriveStopped and not DriveBusy and not DriveDone and not DriveAlarm) and (MinTorqueNm == MinTorqueNm and MinTorqueNm <= 3.4028234663852886e38 and MinTorqueNm >= -3.4028234663852886e38) and (PeakTorqueNm == PeakTorqueNm and PeakTorqueNm <= 3.4028234663852886e38 and PeakTorqueNm >= -3.4028234663852886e38) and (MeasuredAngleDeg == MeasuredAngleDeg and MeasuredAngleDeg <= 3.4028234663852886e38 and MeasuredAngleDeg >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (50,55,56,60,70,90,91) or Measured",
+      "State != 90 or (Measured and Qualified and not RejectLatched)"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (CouplingAdvanceCmd and CouplingRetractCmd)",
+      "not DriveExecute or (ClampClosed and WorkpiecePresent and CouplingEngaged and LubricationReady)",
+      "not CouplingAdvanceCmd or (DriveStopped and not DriveBusy and ClampClosed)",
+      "not CouplingRetractCmd or (DriveStopped and DriveReady and not DriveBusy and not DriveDone and Measured)",
+      "not ClampOpenCmd or (CouplingHome and DriveStopped and not DriveBusy and Measured)",
+      "not DriveAck or (DriveStopped and not DriveBusy and Measured)",
+      "not QualityOK or (Measured and Qualified and not RejectLatched)",
+      "not Fault or (DriveAbort and not DriveExecute and not Busy)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 3000,
+      "direction": "clockwise",
+      "rotation_deg": 450.0,
+      "window_start_deg": 90.0,
+      "window_length_deg": 360.0,
+      "min_torque_nm": 1.0,
+      "max_torque_nm": 4.0,
+      "hard_overload_nm": 6.0,
+      "compensation": "off; no subsequent tightening operation"
+    },
+    "sources": [
+      "https://files.desouttertools.com/documentation-files/6159925480_EN.pdf",
+      "https://picontent.atlascopco.com/cont/external/dir/f8/16261047819__html5_external/en-US/15404633483.html"
+    ],
+    "mechanism": "夹紧齿轮箱 → 静止接合联轴器 → 转动并排除起步角 → 完整一圈阻力窗口检查 → 停转、清结果 → 脱开联轴器 → 松夹及质量分流。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://files.desouttertools.com/documentation-files/6159925480_EN.pdf",
+      "https://picontent.atlascopco.com/cont/external/dir/f8/16261047819__html5_external/en-US/15404633483.html"
+    ],
+    "source_supported_mechanism": "Prevailing-torque inspection of mechanical assemblies detects low resistance and hard spots; dedicated drives monitor torque over angle windows",
+    "engineering_additions": [
+      "A single-direction gearbox inspection is distinct from bolt tightening; no fastener is tightened and no torque compensation is applied",
+      "A dedicated angle-synchronous measuring drive reports minimum, peak and completed window; ST does not implement high-speed measurement or infer internal defects uniquely",
+      "90 degree run-in followed by 360 degrees of measurement, 1-4 Nm and the abort limit are example engineering recipes requiring assembly-specific qualification",
+      "LubricationReady is a validated upstream preparation signal, not a viscosity or temperature measurement",
+      "Coupling slide, fixture, job-profile ID, fresh Busy/Done/result-clear and stop feedback are designed integration I/O, not manufacturer register mappings",
+      "Complete results remain latched through coast-down; stopped feedback and result-clear are mandatory before uncoupling and release",
+      "Low resistance or a local hard spot causes one measurement and quarantine; hard overload requires external safe recovery with no automatic re-test",
+      "The plant models event order and controller responses, not calibrated gearbox dynamics or product life",
+      "External guarding, stop function and retained fixture must implement machine safety independently",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

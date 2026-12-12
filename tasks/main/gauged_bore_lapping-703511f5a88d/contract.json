@@ -1,0 +1,579 @@
+{
+  "id": "gauged_bore_lapping-703511f5a88d",
+  "title": "液压阀套测径反馈内孔研磨",
+  "family": "gauged_bore_lapping",
+  "root_family": "gauged_bore_lapping",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "液压阀套测径反馈内孔研磨（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：游离磨料供给 → 旋转往复内孔研磨 → 工具退出停转 → 独立测径 → 尺寸不足时至多一次精研再测 → 合格或隔离；测头与研磨头互锁。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "HeadHome": "BOOL",
+    "StrokeTop": "BOOL",
+    "StrokeBottom": "BOOL",
+    "SpinAtSpeed": "BOOL",
+    "SpinStopped": "BOOL",
+    "CompoundFlow": "BOOL",
+    "GaugeHome": "BOOL",
+    "GaugeSeated": "BOOL",
+    "GaugeReady": "BOOL",
+    "GaugeDone": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "BoreDiameterMm": "REAL",
+    "LapTorqueNm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "CompoundCmd": "BOOL",
+    "SpinRunCmd": "BOOL",
+    "SpinStopCmd": "BOOL",
+    "InsertLapCmd": "BOOL",
+    "StrokeDownCmd": "BOOL",
+    "StrokeUpCmd": "BOOL",
+    "RetractLapCmd": "BOOL",
+    "GaugeInsertCmd": "BOOL",
+    "GaugeMeasureCmd": "BOOL",
+    "GaugeRetractCmd": "BOOL",
+    "AbortCmd": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "gauged_bore_lapping",
+    "recipe": {
+      "transition_timeout_ms": 5000,
+      "scan_ms": 50,
+      "bore_diameter_mm": [
+        18.0,
+        18.01
+      ],
+      "maximum_lapping_passes": 2
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "HeadHome": "BOOL",
+      "StrokeTop": "BOOL",
+      "StrokeBottom": "BOOL",
+      "SpinAtSpeed": "BOOL",
+      "SpinStopped": "BOOL",
+      "CompoundFlow": "BOOL",
+      "GaugeHome": "BOOL",
+      "GaugeSeated": "BOOL",
+      "GaugeReady": "BOOL",
+      "GaugeDone": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "BoreDiameterMm": "REAL",
+      "LapTorqueNm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "CompoundCmd": "BOOL",
+      "SpinRunCmd": "BOOL",
+      "SpinStopCmd": "BOOL",
+      "InsertLapCmd": "BOOL",
+      "StrokeDownCmd": "BOOL",
+      "StrokeUpCmd": "BOOL",
+      "RetractLapCmd": "BOOL",
+      "GaugeInsertCmd": "BOOL",
+      "GaugeMeasureCmd": "BOOL",
+      "GaugeRetractCmd": "BOOL",
+      "AbortCmd": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,25,30,40,45,50,55,60,65,70,75)",
+      "ClampOpenCmd": "State == 80 and HeadHome and GaugeHome and SpinStopped",
+      "CompoundCmd": "State in (20,25,30,40,45,50)",
+      "SpinRunCmd": "State in (25,30,40,45,50) and ClampClosed and GaugeHome",
+      "SpinStopCmd": "State in (55,60,65,70,75,80,90,91,999)",
+      "InsertLapCmd": "State == 30 and SpinAtSpeed and CompoundFlow and GaugeHome and ClampClosed",
+      "StrokeDownCmd": "State == 40 and SpinAtSpeed and CompoundFlow and ClampClosed and GaugeHome",
+      "StrokeUpCmd": "State == 45 and SpinAtSpeed and CompoundFlow and ClampClosed and GaugeHome",
+      "RetractLapCmd": "State == 50 and SpinAtSpeed and GaugeHome",
+      "GaugeInsertCmd": "State == 60 and HeadHome and SpinStopped and ClampClosed",
+      "GaugeMeasureCmd": "State == 65 and GaugeSeated and HeadHome and SpinStopped",
+      "GaugeRetractCmd": "State in (70,75) and HeadHome and SpinStopped",
+      "AbortCmd": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "initial_latches": {
+      "SecondPass": false,
+      "Qualified": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort bore finishing for inspection"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (BoreDiameterMm == BoreDiameterMm and BoreDiameterMm <= 3.4028234663852886e38 and BoreDiameterMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "BoreDiameterMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LapTorqueNm == LapTorqueNm and LapTorqueNm <= 3.4028234663852886e38 and LapTorqueNm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "LapTorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm or not GaugeReady",
+        "code": 5,
+        "meaning": "drive or measurement unit unavailable"
+      },
+      {
+        "if": "ClampOpen and ClampClosed",
+        "code": 10,
+        "meaning": "contradictory workholding feedback"
+      },
+      {
+        "if": "(HeadHome and (StrokeTop or StrokeBottom)) or (StrokeTop and StrokeBottom)",
+        "code": 11,
+        "meaning": "contradictory axial lap positions"
+      },
+      {
+        "if": "(GaugeHome and GaugeSeated) or (SpinAtSpeed and SpinStopped)",
+        "code": 12,
+        "meaning": "contradictory gauge/spindle status"
+      },
+      {
+        "if": "State in (20,25,30,40,45,50,55,60,65,70,75) and not ClampClosed",
+        "code": 13,
+        "meaning": "workholding lost"
+      },
+      {
+        "if": "State in (10,20,25,30,40,45,50,55,60,65,70,75) and not WorkpiecePresent",
+        "code": 14,
+        "meaning": "workpiece lost before tool/gauge clearance"
+      },
+      {
+        "if": "State in (10,20,25,30,40,45,50,55) and not GaugeHome",
+        "code": 15,
+        "meaning": "gauge overlaps lapping motion envelope"
+      },
+      {
+        "if": "State in (60,65,70,75,80,90,91) and (not HeadHome or not SpinStopped)",
+        "code": 16,
+        "meaning": "tool not clear and stopped for measurement/release"
+      },
+      {
+        "if": "State in (0,10,20) and not SpinStopped",
+        "code": 17,
+        "meaning": "rotation before prepared entry"
+      },
+      {
+        "if": "State in (30,40,45,50) and (not SpinAtSpeed or not CompoundFlow)",
+        "code": 18,
+        "meaning": "lapping rotation or abrasive compound lost"
+      },
+      {
+        "if": "State in (10,20,25) and not HeadHome",
+        "code": 19,
+        "meaning": "tool entered before compound and rotation setup"
+      },
+      {
+        "if": "State in (10,20,25,30,40,45,50,55,60) and GaugeDone",
+        "code": 20,
+        "meaning": "stale diameter result before requested measurement"
+      },
+      {
+        "if": "BoreDiameterMm < 0.0 or LapTorqueNm < 0.0 or LapTorqueNm > 5.0",
+        "code": 21,
+        "meaning": "invalid reading or lapping hard overload"
+      },
+      {
+        "if": "State == 65 and not GaugeSeated",
+        "code": 22,
+        "meaning": "measurement head not seated"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "阀套内孔及研磨/测量单元原位",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and HeadHome and GaugeHome and SpinStopped and not GaugeDone",
+            "goto": 10,
+            "set": {
+              "SecondPass": "False",
+              "Qualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧阀套",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "建立游离磨料供给",
+        "transitions": [
+          {
+            "if": "CompoundFlow",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "研磨工具旋转到速",
+        "transitions": [
+          {
+            "if": "SpinAtSpeed",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "带研磨剂进入内孔行程上端",
+        "transitions": [
+          {
+            "if": "StrokeTop",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "旋转并向下研磨行程",
+        "transitions": [
+          {
+            "if": "StrokeBottom",
+            "goto": 45,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "旋转并向上研磨行程",
+        "transitions": [
+          {
+            "if": "StrokeTop",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "研磨工具退出测量空间",
+        "transitions": [
+          {
+            "if": "HeadHome",
+            "goto": 55,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "停止旋转准备测量",
+        "transitions": [
+          {
+            "if": "SpinStopped",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "独立孔径测头进入",
+        "transitions": [
+          {
+            "if": "GaugeSeated and not GaugeDone",
+            "goto": 65,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "测量孔径并决定一次精研或分流",
+        "transitions": [
+          {
+            "if": "GaugeDone and BoreDiameterMm >= 18.0 and BoreDiameterMm <= 18.01",
+            "goto": 70,
+            "set": {
+              "Qualified": "True"
+            }
+          },
+          {
+            "if": "GaugeDone and BoreDiameterMm < 18.0 and not SecondPass",
+            "goto": 75,
+            "set": {
+              "SecondPass": "True"
+            }
+          },
+          {
+            "if": "GaugeDone",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "退测头后交付或隔离",
+        "transitions": [
+          {
+            "if": "GaugeHome and not GaugeDone",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "退测头并清除结果后允许唯一一次精研",
+        "transitions": [
+          {
+            "if": "GaugeHome and not GaugeDone",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "工具和测头净空后松夹",
+        "transitions": [
+          {
+            "if": "ClampOpen and Qualified",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "孔径窗口合格",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "超尺寸或精研后仍不足，隔离待检",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and GaugeReady and HeadHome and not StrokeTop and not StrokeBottom and GaugeHome and not GaugeSeated and not GaugeDone and SpinStopped and not SpinAtSpeed and ClampOpen and not ClampClosed) and (BoreDiameterMm == BoreDiameterMm and BoreDiameterMm <= 3.4028234663852886e38 and BoreDiameterMm >= -3.4028234663852886e38) and (LapTorqueNm == LapTorqueNm and LapTorqueNm <= 3.4028234663852886e38 and LapTorqueNm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State != 75 or SecondPass",
+      "State != 90 or Qualified"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (SpinRunCmd and SpinStopCmd)",
+      "not (StrokeDownCmd and StrokeUpCmd)",
+      "not (InsertLapCmd or StrokeDownCmd or StrokeUpCmd or RetractLapCmd) or (GaugeHome and SpinAtSpeed and CompoundFlow and ClampClosed)",
+      "not (GaugeInsertCmd or GaugeMeasureCmd or GaugeRetractCmd) or (HeadHome and SpinStopped)",
+      "not GaugeMeasureCmd or GaugeSeated",
+      "not ClampOpenCmd or (HeadHome and GaugeHome and SpinStopped)",
+      "not QualityOK or Qualified",
+      "not Fault or (AbortCmd and SpinStopCmd and not SpinRunCmd and not StrokeDownCmd and not StrokeUpCmd and not GaugeInsertCmd)"
+    ],
+    "mechanism": "游离磨料供给 → 旋转往复内孔研磨 → 工具退出停转 → 独立测径 → 尺寸不足时至多一次精研再测 → 合格或隔离；测头与研磨头互锁。",
+    "sources": [
+      "https://www.sunnen.com/pages/processes"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.sunnen.com/pages/processes"
+    ],
+    "source_supported_mechanism": "a grooved lap carries loose abrasive, rotates and reciprocates in the bore; automated measurement determines whether further lapping is needed",
+    "engineering_additions": [
+      "hydraulic sleeve fixture, independent retractable bore gauge, I/O and two-pass cap are engineering additions; not Sunnen proprietary controller code",
+      "this example uses loose abrasive with a fitted grooved lap, not expanding bonded honing stones; motion drive regulates feed and contact conditions",
+      "18.000 to 18.010 mm window and linear removal plant are illustrative settings; the model does not predict real removal rate, roundness, surface finish or thermal drift",
+      "at most one measured finishing repeat; oversize is never corrected by more removal, and undersize after the second pass is rejected",
+      "measurement requires lap clearance and stopped spindle; faults require external recovery before reset",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "robotic_two_pass_panel_hemming-851401cd63bd",
+  "title": "机器人两道滚边装配内外薄板组件与独立卸载净空",
+  "family": "robotic_two_pass_panel_hemming",
+  "root_family": "robotic_two_pass_panel_hemming",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 388,
+    "function_blocks": 2,
+    "declared_states": 16,
+    "declared_transitions": 33,
+    "sustained_states": 0,
+    "retained_process_latches": 15,
+    "input_scalars": 37,
+    "real_inputs": 4,
+    "output_scalars": 20,
+    "global_fault_guards": 23
+  },
+  "verification_counts": {
+    "functional_scenarios": 82,
+    "functional_scans": 7635,
+    "lean_trace_theorems": 50,
+    "lean_safety_theorems": 21,
+    "lean_projection_theorems": 41,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 18
+  },
+  "sha256": {
+    "contract.json": "1e91dccfce36515f4863c30806b66bed1fee559b64dca7e63fd92be6e16dca4f",
+    "reference.st": "cf4fea8aca1220e43b6448fa08997ddcbd37dad61c81d64167e8047d99a1ea2d",
+    "vectors.txt.gz": "103b123b6575dc0878e0449c3617933f22feb6df5ef6d1dd03407d0a62bc7cf7",
+    "model.smv": "976d07b02a5a8377de20820fcdd5ccd870411aff17e2f18aa6cf6493ef7add57"
+  }
+}

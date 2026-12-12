@@ -1,0 +1,374 @@
+{
+  "id": "pressure_decay-ba3434364fbf",
+  "title": "装配总成压降气密检测与泄压互锁",
+  "family": "pressure_decay",
+  "root_family": "pressure_decay",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "装配总成压降气密检测与泄压互锁（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：总成定位密封 → 充气 → 关闭气源稳定 → 采样初始压力 → 定时测量压降 → 泄压确认 → 解开接头 → 合格/不合格分流。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "SealClosed": "BOOL",
+    "SealOpen": "BOOL",
+    "PressureKPa": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "SealCloseCmd": "BOOL",
+    "SealOpenCmd": "BOOL",
+    "FillValve": "BOOL",
+    "DumpValve": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "MeasuredDropKPa": "REAL"
+  },
+  "industrial_contract": {
+    "family": "pressure_decay",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "fill_kpa": 300.0,
+      "minimum_stable_kpa": 280.0,
+      "stabilize_ms": 500,
+      "measure_ms": 500,
+      "maximum_drop_kpa": 10.0,
+      "safe_release_kpa": 5.0
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "SealClosed": "BOOL",
+      "SealOpen": "BOOL",
+      "PressureKPa": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "SealCloseCmd": "BOOL",
+      "SealOpenCmd": "BOOL",
+      "FillValve": "BOOL",
+      "DumpValve": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "MeasuredDropKPa": "REAL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "SealCloseCmd": "State in (10,20,30,40,50) or (State == 999 and PressureKPa > 5.0)",
+      "SealOpenCmd": "State == 60 and PressureKPa <= 5.0",
+      "FillValve": "State == 20",
+      "DumpValve": "State in (50,60,999)",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "MeasuredDropKPa": "MeasuredDrop"
+    },
+    "initial_latches": {
+      "RejectLatched": false,
+      "TestPassed": false,
+      "StartPressure": 0.0,
+      "MeasuredDrop": 0.0
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost; vent independently of process start"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid task period"
+      },
+      {
+        "if": "not (PressureKPa == PressureKPa and PressureKPa <= 3.4028234663852886e38 and PressureKPa >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PressureKPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "air supply unavailable"
+      },
+      {
+        "if": "SealClosed and SealOpen",
+        "code": 6,
+        "meaning": "contradictory fixture feedback"
+      },
+      {
+        "if": "State in (20,30,40,50) and not SealClosed",
+        "code": 80,
+        "meaning": "test connection opened before depressurization"
+      },
+      {
+        "if": "State in (10,20,30,40,50) and not WorkpiecePresent",
+        "code": 81,
+        "meaning": "assembly lost during test"
+      },
+      {
+        "if": "PressureKPa < -1.0 or PressureKPa > 400.0",
+        "code": 82,
+        "meaning": "pressure feedback outside supervised range"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "装件与接头原位确认",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and SealOpen and PressureKPa <= 5.0",
+            "goto": 10,
+            "set": {
+              "RejectLatched": "False",
+              "TestPassed": "False",
+              "StartPressure": "0.0",
+              "MeasuredDrop": "0.0"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "连接并密封被测总成",
+        "transitions": [
+          {
+            "if": "SealClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "充气达到测试压力",
+        "transitions": [
+          {
+            "if": "PressureKPa >= 300.0",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "隔离气源并稳定压力",
+        "transitions": [
+          {
+            "if": "PressureKPa < 280.0",
+            "goto": 50,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 500",
+            "goto": 40,
+            "set": {
+              "StartPressure": "PressureKPa"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "定时测量压降",
+        "transitions": [
+          {
+            "if": "PressureKPa > StartPressure + 5.0",
+            "goto": 999,
+            "set": {
+              "Error": "83"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 500 and StartPressure - PressureKPa <= 10.0",
+            "goto": 50,
+            "set": {
+              "TestPassed": "True",
+              "MeasuredDrop": "StartPressure - PressureKPa"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 500",
+            "goto": 50,
+            "set": {
+              "RejectLatched": "True",
+              "MeasuredDrop": "StartPressure - PressureKPa"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "受控泄压",
+        "transitions": [
+          {
+            "if": "PressureKPa <= 5.0",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "解开测试接头并分流",
+        "transitions": [
+          {
+            "if": "SealOpen and TestPassed and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "SealOpen",
+            "goto": 91,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "气密合格待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "气密不合格隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and SealOpen and not SealClosed and PressureKPa >= -1.0 and PressureKPa <= 5.0) and (PressureKPa == PressureKPa and PressureKPa <= 3.4028234663852886e38 and PressureKPa >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "invariants": [
+      "not (SealCloseCmd and SealOpenCmd)",
+      "not (FillValve and DumpValve)",
+      "not FillValve or (SealClosed and WorkpiecePresent)",
+      "not SealOpenCmd or PressureKPa <= 5.0",
+      "not QualityOK or (TestPassed and not RejectLatched)",
+      "not Fault or (DumpValve and not FillValve and not Busy)"
+    ],
+    "mechanism": "总成定位密封 → 充气 → 关闭气源稳定 → 采样初始压力 → 定时测量压降 → 泄压确认 → 解开接头 → 合格/不合格分流。",
+    "sources": [
+      "https://www.ateq-leaktesting.com/wp-content/uploads/2021/02/QSG_F670_363.00_EN_01_2021-02-09.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production-site controller code",
+    "sources": [
+      "https://www.ateq-leaktesting.com/wp-content/uploads/2021/02/QSG_F670_363.00_EN_01_2021-02-09.pdf"
+    ],
+    "source_supported_mechanism": "fill, stabilization, timed pressure-decay measurement and dumping",
+    "engineering_additions": [
+      "fixture connection, pressure-confirmed release and reject routing are the case-specific integration design",
+      "pressure/timeout recipes are simulation assumptions, not OEM settings",
+      "abstract I/O names, not an ATEQ fieldbus register map",
+      "dump valve assumes independent pressure-relief hardware; fixture mechanically holds on power loss",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,1116 @@
+{
+  "id": "ram_bead_profile_passage_gauge-aedf85e40fe5",
+  "title": "缩径凸筋全周外形检测及最小通径塞规检查",
+  "family": "ram_bead_profile_passage_gauge",
+  "root_family": "tube_ram_neck_beading",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "缩径凸筋全周外形检测及最小通径塞规检查（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：管坯贴挡块定位并夹模保持自由长度 → 挡块退出 → 本件新润滑 → 组合冲头先缩径后轴向压缩形成凸筋，记录缩径载荷窗口 → 终点力内短时保持 → 受控微量回退卸载 → 冲头退出后松夹；NOK隔离且不自动再压。 成形合格后保持夹紧，取得缩径外径、凸筋外径、基准轮廓宽度及距管端位置的全周最小/最大值；清结果并确认测头退出。外形合格再用新事务的最小通径塞规低力检查指定长度，受控退出并确认物理回零后松夹；任一前序NOK旁路后序。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "TubePrepared": "BOOL",
+    "TubeAtStop": "BOOL",
+    "ToolingQualified": "BOOL",
+    "StopIn": "BOOL",
+    "StopClear": "BOOL",
+    "RamHome": "BOOL",
+    "FormEnd": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "LubeReady": "BOOL",
+    "LubeBusy": "BOOL",
+    "LubeDone": "BOOL",
+    "LubeAlarm": "BOOL",
+    "DoseComplete": "BOOL",
+    "DoseAccepted": "BOOL",
+    "RamPosMm": "REAL",
+    "ForceKN": "REAL",
+    "LubeRecipe": "DINT",
+    "InspectReady": "BOOL",
+    "InspectBusy": "BOOL",
+    "InspectDone": "BOOL",
+    "InspectAlarm": "BOOL",
+    "InspectHeadHome": "BOOL",
+    "InspectMethodQualified": "BOOL",
+    "InspectAccessQualified": "BOOL",
+    "InspectDatumStable": "BOOL",
+    "InspectPartClean": "BOOL",
+    "ProfileCoverageComplete": "BOOL",
+    "NeckMinMm": "REAL",
+    "NeckMaxMm": "REAL",
+    "BeadMinMm": "REAL",
+    "BeadMaxMm": "REAL",
+    "WidthMinMm": "REAL",
+    "WidthMaxMm": "REAL",
+    "OffsetMinMm": "REAL",
+    "OffsetMaxMm": "REAL",
+    "InspectRecipe": "DINT",
+    "GaugeReady": "BOOL",
+    "GaugeBusy": "BOOL",
+    "GaugeDone": "BOOL",
+    "GaugeAlarm": "BOOL",
+    "GaugeHome": "BOOL",
+    "GaugeMethodQualified": "BOOL",
+    "GaugeAccessQualified": "BOOL",
+    "GaugeRecordComplete": "BOOL",
+    "PassageClear": "BOOL",
+    "GaugeRecipe": "DINT",
+    "GaugeDepthMm": "REAL",
+    "GaugePeakForceN": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "StopExtendCmd": "BOOL",
+    "StopRetractCmd": "BOOL",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "LubeExecute": "BOOL",
+    "LubeAck": "BOOL",
+    "LubeAbort": "BOOL",
+    "FormFeedCmd": "BOOL",
+    "FormHoldCmd": "BOOL",
+    "UnloadCmd": "BOOL",
+    "RetractCmd": "BOOL",
+    "RamAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "LubeRequest": "DINT",
+    "InspectExecute": "BOOL",
+    "InspectAck": "BOOL",
+    "InspectAbort": "BOOL",
+    "InspectRequest": "DINT",
+    "GaugeExecute": "BOOL",
+    "GaugeAck": "BOOL",
+    "GaugeAbort": "BOOL",
+    "GaugeRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "ram_bead_profile_passage_gauge",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "TubePrepared": "BOOL",
+      "TubeAtStop": "BOOL",
+      "ToolingQualified": "BOOL",
+      "StopIn": "BOOL",
+      "StopClear": "BOOL",
+      "RamHome": "BOOL",
+      "FormEnd": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "LubeReady": "BOOL",
+      "LubeBusy": "BOOL",
+      "LubeDone": "BOOL",
+      "LubeAlarm": "BOOL",
+      "DoseComplete": "BOOL",
+      "DoseAccepted": "BOOL",
+      "RamPosMm": "REAL",
+      "ForceKN": "REAL",
+      "LubeRecipe": "DINT",
+      "InspectReady": "BOOL",
+      "InspectBusy": "BOOL",
+      "InspectDone": "BOOL",
+      "InspectAlarm": "BOOL",
+      "InspectHeadHome": "BOOL",
+      "InspectMethodQualified": "BOOL",
+      "InspectAccessQualified": "BOOL",
+      "InspectDatumStable": "BOOL",
+      "InspectPartClean": "BOOL",
+      "ProfileCoverageComplete": "BOOL",
+      "NeckMinMm": "REAL",
+      "NeckMaxMm": "REAL",
+      "BeadMinMm": "REAL",
+      "BeadMaxMm": "REAL",
+      "WidthMinMm": "REAL",
+      "WidthMaxMm": "REAL",
+      "OffsetMinMm": "REAL",
+      "OffsetMaxMm": "REAL",
+      "InspectRecipe": "DINT",
+      "GaugeReady": "BOOL",
+      "GaugeBusy": "BOOL",
+      "GaugeDone": "BOOL",
+      "GaugeAlarm": "BOOL",
+      "GaugeHome": "BOOL",
+      "GaugeMethodQualified": "BOOL",
+      "GaugeAccessQualified": "BOOL",
+      "GaugeRecordComplete": "BOOL",
+      "PassageClear": "BOOL",
+      "GaugeRecipe": "DINT",
+      "GaugeDepthMm": "REAL",
+      "GaugePeakForceN": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "StopExtendCmd": "BOOL",
+      "StopRetractCmd": "BOOL",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "LubeExecute": "BOOL",
+      "LubeAck": "BOOL",
+      "LubeAbort": "BOOL",
+      "FormFeedCmd": "BOOL",
+      "FormHoldCmd": "BOOL",
+      "UnloadCmd": "BOOL",
+      "RetractCmd": "BOOL",
+      "RamAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "LubeRequest": "DINT",
+      "InspectExecute": "BOOL",
+      "InspectAck": "BOOL",
+      "InspectAbort": "BOOL",
+      "InspectRequest": "DINT",
+      "GaugeExecute": "BOOL",
+      "GaugeAck": "BOOL",
+      "GaugeAbort": "BOOL",
+      "GaugeRequest": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "装入切平、去毛刺、材料及壁厚已确认的管坯，匹配缩径和凸筋组合工装",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and TubePrepared and ToolingQualified and ClampOpen and RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5 and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and InspectMethodQualified and InspectAccessQualified and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and GaugeMethodQualified and GaugeAccessQualified",
+            "goto": 10,
+            "set": {
+              "Located": "False",
+              "LubeStarted": "False",
+              "Lubed": "False",
+              "NeckWindowSeen": "False",
+              "EndReached": "False",
+              "FormQualified": "False",
+              "Unloaded": "False",
+              "Returned": "False",
+              "RejectLatched": "False",
+              "InspectStarted": "False",
+              "ProfileQualified": "False",
+              "GaugeStarted": "False",
+              "PassageQualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "伸出轴向定位挡块",
+        "transitions": [
+          {
+            "if": "StopIn and not StopClear",
+            "goto": 15,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "管坯贴挡块，夹模保持规定凸筋成形自由长度",
+        "transitions": [
+          {
+            "if": "TubeAtStop and ClampClosed",
+            "goto": 20,
+            "set": {
+              "Located": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "保持夹紧并撤出挡块，腾出轴向冲头包络",
+        "transitions": [
+          {
+            "if": "StopClear and not StopIn",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "请求本件匹配缩径工艺的润滑供给",
+        "transitions": [
+          {
+            "if": "LubeBusy",
+            "goto": 26,
+            "set": {
+              "LubeStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "26": {
+        "name": "确认新润滑剂量记录",
+        "transitions": [
+          {
+            "if": "LubeDone and not LubeBusy",
+            "goto": 27,
+            "set": {
+              "Lubed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "126"
+            }
+          }
+        ]
+      },
+      "27": {
+        "name": "清除润滑事务后允许冲头动作",
+        "transitions": [
+          {
+            "if": "LubeReady and not LubeBusy and not LubeDone",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "127"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "冲头先缩径，再轴向压缩自由段形成凸筋；记录缩径段载荷窗口",
+        "transitions": [
+          {
+            "if": "FormEnd and RamPosMm >= 5.9 and RamPosMm <= 6.1 and ForceKN >= 12.0 and ForceKN <= 18.0 and NeckWindowSeen",
+            "goto": 45,
+            "set": {
+              "EndReached": "True"
+            }
+          },
+          {
+            "if": "FormEnd and RamPosMm >= 5.9 and RamPosMm <= 6.1",
+            "goto": 50,
+            "set": {
+              "EndReached": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "RamPosMm >= 2.0 and RamPosMm <= 3.5 and ForceKN >= 5.0 and ForceKN <= 9.0 and not NeckWindowSeen",
+            "goto": 40,
+            "set": {
+              "NeckWindowSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "终点力窗口内短时保持凸筋成形",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 200",
+            "goto": 50,
+            "set": {
+              "FormQualified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "保持夹模，以受控微量回退卸除冲头轴向载荷",
+        "transitions": [
+          {
+            "if": "ForceKN <= 0.5",
+            "goto": 60,
+            "set": {
+              "Unloaded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "卸载后冲头完全退出管端",
+        "transitions": [
+          {
+            "if": "RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5 and RejectLatched",
+            "goto": 70,
+            "set": {
+              "Returned": "True"
+            }
+          },
+          {
+            "if": "RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5 and FormQualified and not RejectLatched",
+            "goto": 200,
+            "set": {
+              "Returned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "确认冲头原位、低载荷及挡块净空，松夹并分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and FormQualified and not RejectLatched and ProfileQualified and PassageQualified",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "缩径及凸筋全周外形和规定最小通径检查合格，未覆盖质量项目另行检验",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "成形或后续检查NOK隔离，不自动重压或强迫塞规",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "200": {
+        "name": "保持夹模，在洁净稳定的管轴及端面基准上请求全周外形检测",
+        "transitions": [
+          {
+            "if": "InspectBusy",
+            "goto": 201,
+            "set": {
+              "InspectStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "201": {
+        "name": "用各指定截面的最小及最大尺寸检查缩径、凸筋外径、基准轮廓宽度和轴向位置",
+        "transitions": [
+          {
+            "if": "InspectDone and not InspectBusy and NeckMinMm >= 17.9 and NeckMaxMm <= 18.1 and BeadMinMm >= 21.8 and BeadMaxMm <= 22.2 and WidthMinMm >= 2.8 and WidthMaxMm <= 3.2 and OffsetMinMm >= 5.8 and OffsetMaxMm <= 6.2",
+            "goto": 202,
+            "set": {
+              "ProfileQualified": "True"
+            }
+          },
+          {
+            "if": "InspectDone and not InspectBusy",
+            "goto": 202,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "301"
+            }
+          }
+        ]
+      },
+      "202": {
+        "name": "清除本件外形结果，请求测量头退出",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone",
+            "goto": 203,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "302"
+            }
+          }
+        ]
+      },
+      "203": {
+        "name": "确认外形测量头物理回零",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and RejectLatched",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and ProfileQualified and not RejectLatched",
+            "goto": 210,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "303"
+            }
+          }
+        ]
+      },
+      "210": {
+        "name": "外形合格且测头回零后请求本件最小通径塞规检查",
+        "transitions": [
+          {
+            "if": "GaugeBusy",
+            "goto": 211,
+            "set": {
+              "GaugeStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "310"
+            }
+          }
+        ]
+      },
+      "211": {
+        "name": "核对新通径检查：无强迫插入且达到规定全长，NOK也要求受控退出",
+        "transitions": [
+          {
+            "if": "GaugeDone and not GaugeBusy and PassageClear and GaugeDepthMm >= 10.0 and GaugeDepthMm <= 10.2 and GaugePeakForceN <= 12.0",
+            "goto": 212,
+            "set": {
+              "PassageQualified": "True"
+            }
+          },
+          {
+            "if": "GaugeDone and not GaugeBusy",
+            "goto": 212,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "311"
+            }
+          }
+        ]
+      },
+      "212": {
+        "name": "清除本件通径记录，确认退出命令",
+        "transitions": [
+          {
+            "if": "GaugeReady and not GaugeBusy and not GaugeDone",
+            "goto": 213,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "312"
+            }
+          }
+        ]
+      },
+      "213": {
+        "name": "独立确认塞规物理回零后允许分流松夹",
+        "transitions": [
+          {
+            "if": "GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "313"
+            }
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "StopExtendCmd": "State in (10,15) and RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5",
+      "StopRetractCmd": "(State in (20,25,26,27,40,45,50,60,70)) or State in (200, 201, 202, 203, 210, 211, 212, 213)",
+      "ClampCloseCmd": "((State == 15 and TubeAtStop) or State in (20,25,26,27,40,45,50,60)) or State in (200, 201, 202, 203, 210, 211, 212, 213)",
+      "ClampOpenCmd": "State == 70 and RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5 and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome",
+      "LubeExecute": "State == 25 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and StopClear and not StopIn and RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5",
+      "LubeAck": "State == 27",
+      "LubeAbort": "State == 999",
+      "LubeRequest": "18",
+      "FormFeedCmd": "State == 40 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone",
+      "FormHoldCmd": "State == 45 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone",
+      "UnloadCmd": "State == 50 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone",
+      "RetractCmd": "State == 60 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone and ForceKN <= 0.5",
+      "RamAbort": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and (NeckWindowSeen or RamPosMm > 0.1))",
+      "InspectExecute": "State == 200 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5 and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone and InspectMethodQualified and InspectAccessQualified and InspectDatumStable and InspectPartClean and InspectHeadHome and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome",
+      "InspectAck": "State == 202",
+      "InspectAbort": "State == 999",
+      "InspectRequest": "22",
+      "GaugeExecute": "State == 210 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5 and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and GaugeMethodQualified and GaugeAccessQualified and InspectDatumStable and InspectPartClean and GaugeHome",
+      "GaugeAck": "State == 212",
+      "GaugeAbort": "State == 999",
+      "GaugeRequest": "23"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort and retain partly formed tube"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (RamPosMm == RamPosMm and RamPosMm <= 3.4028234663852886e38 and RamPosMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "RamPosMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ForceKN == ForceKN and ForceKN <= 3.4028234663852886e38 and ForceKN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (NeckMinMm == NeckMinMm and NeckMinMm <= 3.4028234663852886e38 and NeckMinMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "NeckMinMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (NeckMaxMm == NeckMaxMm and NeckMaxMm <= 3.4028234663852886e38 and NeckMaxMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "NeckMaxMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (BeadMinMm == BeadMinMm and BeadMinMm <= 3.4028234663852886e38 and BeadMinMm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "BeadMinMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (BeadMaxMm == BeadMaxMm and BeadMaxMm <= 3.4028234663852886e38 and BeadMaxMm >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "BeadMaxMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (WidthMinMm == WidthMinMm and WidthMinMm <= 3.4028234663852886e38 and WidthMinMm >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "WidthMinMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (WidthMaxMm == WidthMaxMm and WidthMaxMm <= 3.4028234663852886e38 and WidthMaxMm >= -3.4028234663852886e38)",
+        "code": 907,
+        "meaning": "WidthMaxMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (OffsetMinMm == OffsetMinMm and OffsetMinMm <= 3.4028234663852886e38 and OffsetMinMm >= -3.4028234663852886e38)",
+        "code": 908,
+        "meaning": "OffsetMinMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (OffsetMaxMm == OffsetMaxMm and OffsetMaxMm <= 3.4028234663852886e38 and OffsetMaxMm >= -3.4028234663852886e38)",
+        "code": 909,
+        "meaning": "OffsetMaxMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (GaugeDepthMm == GaugeDepthMm and GaugeDepthMm <= 3.4028234663852886e38 and GaugeDepthMm >= -3.4028234663852886e38)",
+        "code": 910,
+        "meaning": "GaugeDepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (GaugePeakForceN == GaugePeakForceN and GaugePeakForceN <= 3.4028234663852886e38 and GaugePeakForceN >= -3.4028234663852886e38)",
+        "code": 911,
+        "meaning": "GaugePeakForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not DriveReady or DriveAlarm or LubeAlarm",
+        "code": 5,
+        "meaning": "ram or lubrication unit unavailable"
+      },
+      {
+        "if": "(ClampOpen and ClampClosed) or (StopIn and StopClear) or (RamHome and FormEnd)",
+        "code": 6,
+        "meaning": "contradictory actuator positions"
+      },
+      {
+        "if": "State in (10, 15, 20, 25, 26, 27, 40, 45, 50, 60, 70) and (not WorkpiecePresent or not TubePrepared or not ToolingQualified)",
+        "code": 7,
+        "meaning": "tube preparation or tooling qualification lost"
+      },
+      {
+        "if": "State in (20,25,26,27,40,45,50,60) and not ClampClosed",
+        "code": 8,
+        "meaning": "axial reaction clamp lost"
+      },
+      {
+        "if": "State in (25,26,27,40,45,50,60,70) and not (StopClear and not StopIn)",
+        "code": 9,
+        "meaning": "locating stop obstructs ram"
+      },
+      {
+        "if": "State in (0,10,15,20,25,26,27,70,90,91) and not (RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5)",
+        "code": 10,
+        "meaning": "ram not safely withdrawn"
+      },
+      {
+        "if": "State == 15 and (not StopIn or StopClear)",
+        "code": 11,
+        "meaning": "locating stop moved before clamping"
+      },
+      {
+        "if": "LubeBusy and LubeDone",
+        "code": 12,
+        "meaning": "contradictory lubrication transaction"
+      },
+      {
+        "if": "LubeBusy and State not in (25,26,27)",
+        "code": 13,
+        "meaning": "unrequested lubrication"
+      },
+      {
+        "if": "LubeDone and State not in (26,27)",
+        "code": 14,
+        "meaning": "stale lubrication result"
+      },
+      {
+        "if": "State == 26 and not LubeBusy and not LubeDone",
+        "code": 15,
+        "meaning": "lubrication transaction vanished"
+      },
+      {
+        "if": "State in (26,27) and LubeDone and (LubeRecipe != 18 or not DoseComplete or not DoseAccepted)",
+        "code": 16,
+        "meaning": "wrong lubricant recipe or incomplete/unaccepted dose"
+      },
+      {
+        "if": "State not in (25,26,27,999) and not (LubeReady and not LubeBusy and not LubeDone)",
+        "code": 17,
+        "meaning": "uncleared lubrication controller"
+      },
+      {
+        "if": "State == 40 and RamPosMm >= 2.0 and RamPosMm <= 3.5 and (ForceKN < 5.0 or ForceKN > 9.0)",
+        "code": 18,
+        "meaning": "necking load outside qualified envelope"
+      },
+      {
+        "if": "State in (40,45) and FormEnd and (RamPosMm < 5.9 or RamPosMm > 6.1)",
+        "code": 19,
+        "meaning": "forming end switch disagrees with measured stroke"
+      },
+      {
+        "if": "State == 45 and (not (FormEnd and RamPosMm >= 5.9 and RamPosMm <= 6.1) or not (ForceKN >= 12.0 and ForceKN <= 18.0))",
+        "code": 20,
+        "meaning": "end position or forming force lost during finishing"
+      },
+      {
+        "if": "State == 60 and ForceKN > 0.5",
+        "code": 21,
+        "meaning": "full withdrawal while still loaded"
+      },
+      {
+        "if": "ForceKN < 0.0 or ForceKN > 25.0 or RamPosMm < 0.0 or RamPosMm > 6.5",
+        "code": 22,
+        "meaning": "ram force or stroke hard limit"
+      },
+      {
+        "if": "InspectAlarm",
+        "code": 700,
+        "meaning": "profile acquisition alarm"
+      },
+      {
+        "if": "InspectBusy and InspectDone",
+        "code": 701,
+        "meaning": "contradictory metrology transaction"
+      },
+      {
+        "if": "InspectBusy and State not in (200,201,202)",
+        "code": 702,
+        "meaning": "unrequested profile acquisition"
+      },
+      {
+        "if": "InspectDone and State not in (201,202)",
+        "code": 703,
+        "meaning": "stale profile result"
+      },
+      {
+        "if": "State == 201 and not InspectBusy and not InspectDone",
+        "code": 704,
+        "meaning": "profile acquisition vanished"
+      },
+      {
+        "if": "State in (201,202) and InspectDone and (InspectRecipe != 22 or not ProfileCoverageComplete)",
+        "code": 705,
+        "meaning": "wrong recipe or incomplete designated circumferential profile"
+      },
+      {
+        "if": "State in (201,202) and (not InspectDatumStable or not InspectPartClean)",
+        "code": 706,
+        "meaning": "measurement datum or cleanliness lost"
+      },
+      {
+        "if": "State not in (200,201,202,203,999) and not (InspectReady and not InspectBusy and not InspectDone and InspectHeadHome)",
+        "code": 707,
+        "meaning": "profile head not safely returned"
+      },
+      {
+        "if": "NeckMinMm < 0.0 or NeckMaxMm > 100.0 or NeckMinMm > NeckMaxMm",
+        "code": 720,
+        "meaning": "invalid or reversed profile extrema: Neck"
+      },
+      {
+        "if": "BeadMinMm < 0.0 or BeadMaxMm > 100.0 or BeadMinMm > BeadMaxMm",
+        "code": 721,
+        "meaning": "invalid or reversed profile extrema: Bead"
+      },
+      {
+        "if": "WidthMinMm < 0.0 or WidthMaxMm > 100.0 or WidthMinMm > WidthMaxMm",
+        "code": 722,
+        "meaning": "invalid or reversed profile extrema: Width"
+      },
+      {
+        "if": "OffsetMinMm < 0.0 or OffsetMaxMm > 100.0 or OffsetMinMm > OffsetMaxMm",
+        "code": 723,
+        "meaning": "invalid or reversed profile extrema: Offset"
+      },
+      {
+        "if": "GaugeAlarm",
+        "code": 750,
+        "meaning": "plug gauge controller alarm"
+      },
+      {
+        "if": "GaugeBusy and GaugeDone",
+        "code": 751,
+        "meaning": "contradictory gauge transaction"
+      },
+      {
+        "if": "GaugeBusy and State not in (210,211,212)",
+        "code": 752,
+        "meaning": "unrequested plug insertion"
+      },
+      {
+        "if": "GaugeDone and State not in (211,212)",
+        "code": 753,
+        "meaning": "stale plug record"
+      },
+      {
+        "if": "State == 211 and not GaugeBusy and not GaugeDone",
+        "code": 754,
+        "meaning": "plug check disappeared"
+      },
+      {
+        "if": "State in (211,212) and GaugeDone and (GaugeRecipe != 23 or not GaugeRecordComplete)",
+        "code": 755,
+        "meaning": "wrong plug recipe or incomplete movement/force record"
+      },
+      {
+        "if": "State in (210,211,212,213) and (not (GaugeMethodQualified and GaugeAccessQualified) or not InspectDatumStable or not InspectPartClean)",
+        "code": 756,
+        "meaning": "plug alignment, access or clean passage qualification lost"
+      },
+      {
+        "if": "State not in (210,211,212,213,999) and not (GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome)",
+        "code": 757,
+        "meaning": "plug not physically returned"
+      },
+      {
+        "if": "GaugeDepthMm < 0.0 or GaugeDepthMm > 12.0 or GaugePeakForceN < 0.0 or GaugePeakForceN > 30.0",
+        "code": 758,
+        "meaning": "plug stroke or insertion load hard limit"
+      },
+      {
+        "if": "State in (200, 201, 202, 203, 210, 211, 212, 213) and (not (ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified) or not (RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5 and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone) or not (InspectMethodQualified and InspectAccessQualified))",
+        "code": 708,
+        "meaning": "formed tube retention, ram/stop clearance or optical method qualification lost"
+      }
+    ],
+    "initial_latches": {
+      "Located": false,
+      "LubeStarted": false,
+      "Lubed": false,
+      "NeckWindowSeen": false,
+      "EndReached": false,
+      "FormQualified": false,
+      "Unloaded": false,
+      "Returned": false,
+      "RejectLatched": false,
+      "InspectStarted": false,
+      "ProfileQualified": false,
+      "GaugeStarted": false,
+      "PassageQualified": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and DriveReady and not DriveAlarm and not LubeAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5 and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and InspectMethodQualified and InspectAccessQualified and not InspectAlarm and GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome and GaugeMethodQualified and GaugeAccessQualified and not GaugeAlarm) and (RamPosMm == RamPosMm and RamPosMm <= 3.4028234663852886e38 and RamPosMm >= -3.4028234663852886e38) and (ForceKN == ForceKN and ForceKN <= 3.4028234663852886e38 and ForceKN >= -3.4028234663852886e38) and (NeckMinMm == NeckMinMm and NeckMinMm <= 3.4028234663852886e38 and NeckMinMm >= -3.4028234663852886e38) and (NeckMaxMm == NeckMaxMm and NeckMaxMm <= 3.4028234663852886e38 and NeckMaxMm >= -3.4028234663852886e38) and (BeadMinMm == BeadMinMm and BeadMinMm <= 3.4028234663852886e38 and BeadMinMm >= -3.4028234663852886e38) and (BeadMaxMm == BeadMaxMm and BeadMaxMm <= 3.4028234663852886e38 and BeadMaxMm >= -3.4028234663852886e38) and (WidthMinMm == WidthMinMm and WidthMinMm <= 3.4028234663852886e38 and WidthMinMm >= -3.4028234663852886e38) and (WidthMaxMm == WidthMaxMm and WidthMaxMm <= 3.4028234663852886e38 and WidthMaxMm >= -3.4028234663852886e38) and (OffsetMinMm == OffsetMinMm and OffsetMinMm <= 3.4028234663852886e38 and OffsetMinMm >= -3.4028234663852886e38) and (OffsetMaxMm == OffsetMaxMm and OffsetMaxMm <= 3.4028234663852886e38 and OffsetMaxMm >= -3.4028234663852886e38) and (GaugeDepthMm == GaugeDepthMm and GaugeDepthMm <= 3.4028234663852886e38 and GaugeDepthMm >= -3.4028234663852886e38) and (GaugePeakForceN == GaugePeakForceN and GaugePeakForceN <= 3.4028234663852886e38 and GaugePeakForceN >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (20,25,26,27,40,45,50,60,70,90,91) or Located",
+      "State not in (26,27,40,45,50,60,70,90,91) or LubeStarted",
+      "State not in (27,40,45,50,60,70,90,91) or Lubed",
+      "State != 45 or NeckWindowSeen",
+      "not FormQualified or NeckWindowSeen",
+      "State not in (45,50,60,70,90,91) or EndReached",
+      "State not in (50,60,70,90,91) or FormQualified or RejectLatched",
+      "State not in (60,70,90,91) or Unloaded",
+      "State not in (70,90,91) or Returned",
+      "State != 90 or (FormQualified and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State not in (200,201,202,203) or (Located and LubeStarted and Lubed and NeckWindowSeen and EndReached and FormQualified and Unloaded and Returned)",
+      "State not in (201,202,203) or InspectStarted",
+      "State not in (202,203) or ProfileQualified or RejectLatched",
+      "State != 70 or RejectLatched or (InspectStarted and ProfileQualified)",
+      "State != 90 or (InspectStarted and ProfileQualified)",
+      "State not in (210,211,212,213) or (Located and LubeStarted and Lubed and NeckWindowSeen and EndReached and FormQualified and Unloaded and Returned and ProfileQualified and InspectStarted)",
+      "State not in (211,212,213) or GaugeStarted",
+      "State not in (212,213) or PassageQualified or RejectLatched",
+      "State != 70 or RejectLatched or (GaugeStarted and PassageQualified)",
+      "State != 90 or (GaugeStarted and PassageQualified)"
+    ],
+    "invariants": [
+      "not (StopExtendCmd and StopRetractCmd)",
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (FormFeedCmd and RetractCmd)",
+      "not (FormHoldCmd and UnloadCmd)",
+      "not FormFeedCmd or (Located and LubeStarted and Lubed and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone)",
+      "not FormHoldCmd or (NeckWindowSeen and EndReached and FormEnd and RamPosMm >= 5.9 and RamPosMm <= 6.1 and ForceKN >= 12.0 and ForceKN <= 18.0)",
+      "not RetractCmd or (EndReached and Unloaded and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and StopClear and not StopIn and ForceKN <= 0.5)",
+      "not ClampOpenCmd or (Returned and Unloaded and RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5 and StopClear and not StopIn)",
+      "not QualityOK or (Located and LubeStarted and Lubed and NeckWindowSeen and EndReached and FormQualified and Unloaded and Returned and not RejectLatched)",
+      "not Fault or (RamAbort and LubeAbort and not FormFeedCmd and not FormHoldCmd and not UnloadCmd and not RetractCmd and not ClampOpenCmd)",
+      "not (InspectExecute and InspectAck)",
+      "not InspectExecute or (ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5 and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone and FormQualified and Unloaded and Returned)",
+      "not ClampOpenCmd or (InspectReady and not InspectBusy and not InspectDone and InspectHeadHome)",
+      "not QualityOK or (InspectStarted and ProfileQualified)",
+      "not Fault or (InspectAbort and not InspectExecute)",
+      "not (InspectExecute and GaugeExecute)",
+      "not (GaugeExecute and GaugeAck)",
+      "not GaugeExecute or (ProfileQualified and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5 and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome)",
+      "not ClampOpenCmd or (GaugeReady and not GaugeBusy and not GaugeDone and GaugeHome)",
+      "not QualityOK or (GaugeStarted and PassageQualified)",
+      "not Fault or (GaugeAbort and not GaugeExecute)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "necking_stroke_mm": [
+        2.0,
+        3.5
+      ],
+      "necking_load_kn": [
+        5.0,
+        9.0
+      ],
+      "forming_end_mm": [
+        5.9,
+        6.1
+      ],
+      "finish_load_kn": [
+        12.0,
+        18.0
+      ],
+      "finish_dwell_ms": 200,
+      "unloaded_force_kn": 0.5,
+      "profile_limits_mm": {
+        "Neck": [
+          17.9,
+          18.1
+        ],
+        "Bead": [
+          21.8,
+          22.2
+        ],
+        "Width": [
+          2.8,
+          3.2
+        ],
+        "Offset": [
+          5.8,
+          6.2
+        ]
+      },
+      "minimum_passage_gauge": true,
+      "minimum_passage_diameter_mm": 15.8,
+      "passage_depth_mm": [
+        10.0,
+        10.2
+      ],
+      "passage_max_force_n": 12.0
+    },
+    "mechanism": "管坯贴挡块定位并夹模保持自由长度 → 挡块退出 → 本件新润滑 → 组合冲头先缩径后轴向压缩形成凸筋，记录缩径载荷窗口 → 终点力内短时保持 → 受控微量回退卸载 → 冲头退出后松夹；NOK隔离且不自动再压。 成形合格后保持夹紧，取得缩径外径、凸筋外径、基准轮廓宽度及距管端位置的全周最小/最大值；清结果并确认测头退出。外形合格再用新事务的最小通径塞规低力检查指定长度，受控退出并确认物理回零后松夹；任一前序NOK旁路后序。",
+    "sources": [
+      "https://www.wintonmachine.com/wp-content/uploads/2023/01/Putting-a-Few-End-Forming-Basics-to-Work-Winton-Machine-USA.pdf",
+      "https://patents.google.com/patent/US7870655B2/en",
+      "https://vermontgage.com/support/detail/depth-measurement-quality-magazine"
+    ],
+    "process_family": "tube_ram_neck_beading",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.wintonmachine.com/wp-content/uploads/2023/01/Putting-a-Few-End-Forming-Basics-to-Work-Winton-Machine-USA.pdf",
+      "https://patents.google.com/patent/US7870655B2/en",
+      "https://vermontgage.com/support/detail/depth-measurement-quality-magazine"
+    ],
+    "source_supported_mechanism": [
+      "A ram end former clamps the tube stationary; its advancing tool compresses an unsupported section to form a bead",
+      "A decreasing tool bore first necks the tube down; consistent lubrication and a suitable tool surface are important for this combined neck-and-bead process",
+      "Public tube-end assembly descriptions identify bead diameter and internal gauge-depth measurements; calibrated optical methods can inspect the bead geometry",
+      "A GO plug checks free passage over its specified inspection length; this minimum-passage task does not claim full bore-size certification"
+    ],
+    "engineering_additions": [
+      "Tube material, wall, free length, split-clamp grip and shaped ram tooling are application-qualified; this is a supervisory automation case derived from the forming mechanism, not a supplier control program",
+      "The separate ram drive owns motion limits and fast force control; this PLC observes the 2-3.5mm necking window, 5-9kN neck load, 5.9-6.1mm end and 12-18kN finish load as illustrative qualified recipe limits",
+      "Retain the tube through controlled short-stroke unloading and full ram withdrawal; never release the clamp against axial forming load. Fault retention relies on engineered clamp/drive holding and independent safety hardware",
+      "A missing intermediate window or soft end-force rejection still unloads and withdraws before segregation; hard overload, reaction loss or inconsistent stroke feedback abort without automatic reopening or re-pressing",
+      "Process records do not certify final neck diameter, bead height/width/position, wall thinning, cracks or the hose-joint pull-off/leak performance; those require separate inspection and assembly qualification",
+      "Qualified optics cover the complete required circumference and sections of the neck/bead without fixture obstruction; reported extrema cover all required samples, not just a fitted average",
+      "Illustrative drawing limits: neck 17.9-18.1mm, bead 21.8-22.2mm, bead width 2.8-3.2mm at a drawing-defined reference contour, near-bead position 5.8-6.2mm from the prepared tube-end face",
+      "Tube axis, end-face datum, cleanliness, optical uncertainty and access must be validated independently; the PLC does not infer these from forming force",
+      "For the passage variant, an independently qualified 15.8mm minimum-passage plug must traverse the specified 10mm neck length at at most 12N; gauge tolerance/wear, alignment, venting, tube stiffness and force limit require application validation",
+      "Dedicated gauge motion limits insertion force, records travel and withdraws even for a soft NOK; result acknowledgement and physical return are distinct. Hard overload aborts and retains the tube",
+      "External-only acceptance is an intermediate geometry inspection; it does not assert passage, wall integrity, hidden cracks, sealing or pull-off strength. The combined variant adds only the stated minimum passage check",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,633 @@
+{
+  "id": "tube_ram_neck_beading-a81e4e104637",
+  "title": "管端轴向缩径并成形连接凸筋",
+  "family": "tube_ram_neck_beading",
+  "root_family": "tube_ram_neck_beading",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "管端轴向缩径并成形连接凸筋（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：管坯贴挡块定位并夹模保持自由长度 → 挡块退出 → 本件新润滑 → 组合冲头先缩径后轴向压缩形成凸筋，记录缩径载荷窗口 → 终点力内短时保持 → 受控微量回退卸载 → 冲头退出后松夹；NOK隔离且不自动再压。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "TubePrepared": "BOOL",
+    "TubeAtStop": "BOOL",
+    "ToolingQualified": "BOOL",
+    "StopIn": "BOOL",
+    "StopClear": "BOOL",
+    "RamHome": "BOOL",
+    "FormEnd": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "LubeReady": "BOOL",
+    "LubeBusy": "BOOL",
+    "LubeDone": "BOOL",
+    "LubeAlarm": "BOOL",
+    "DoseComplete": "BOOL",
+    "DoseAccepted": "BOOL",
+    "RamPosMm": "REAL",
+    "ForceKN": "REAL",
+    "LubeRecipe": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "StopExtendCmd": "BOOL",
+    "StopRetractCmd": "BOOL",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "LubeExecute": "BOOL",
+    "LubeAck": "BOOL",
+    "LubeAbort": "BOOL",
+    "FormFeedCmd": "BOOL",
+    "FormHoldCmd": "BOOL",
+    "UnloadCmd": "BOOL",
+    "RetractCmd": "BOOL",
+    "RamAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "LubeRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "tube_ram_neck_beading",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "TubePrepared": "BOOL",
+      "TubeAtStop": "BOOL",
+      "ToolingQualified": "BOOL",
+      "StopIn": "BOOL",
+      "StopClear": "BOOL",
+      "RamHome": "BOOL",
+      "FormEnd": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "LubeReady": "BOOL",
+      "LubeBusy": "BOOL",
+      "LubeDone": "BOOL",
+      "LubeAlarm": "BOOL",
+      "DoseComplete": "BOOL",
+      "DoseAccepted": "BOOL",
+      "RamPosMm": "REAL",
+      "ForceKN": "REAL",
+      "LubeRecipe": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "StopExtendCmd": "BOOL",
+      "StopRetractCmd": "BOOL",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "LubeExecute": "BOOL",
+      "LubeAck": "BOOL",
+      "LubeAbort": "BOOL",
+      "FormFeedCmd": "BOOL",
+      "FormHoldCmd": "BOOL",
+      "UnloadCmd": "BOOL",
+      "RetractCmd": "BOOL",
+      "RamAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "LubeRequest": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "装入切平、去毛刺、材料及壁厚已确认的管坯，匹配缩径和凸筋组合工装",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and TubePrepared and ToolingQualified and ClampOpen and RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5 and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone",
+            "goto": 10,
+            "set": {
+              "Located": "False",
+              "LubeStarted": "False",
+              "Lubed": "False",
+              "NeckWindowSeen": "False",
+              "EndReached": "False",
+              "FormQualified": "False",
+              "Unloaded": "False",
+              "Returned": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "伸出轴向定位挡块",
+        "transitions": [
+          {
+            "if": "StopIn and not StopClear",
+            "goto": 15,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "管坯贴挡块，夹模保持规定凸筋成形自由长度",
+        "transitions": [
+          {
+            "if": "TubeAtStop and ClampClosed",
+            "goto": 20,
+            "set": {
+              "Located": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "保持夹紧并撤出挡块，腾出轴向冲头包络",
+        "transitions": [
+          {
+            "if": "StopClear and not StopIn",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "请求本件匹配缩径工艺的润滑供给",
+        "transitions": [
+          {
+            "if": "LubeBusy",
+            "goto": 26,
+            "set": {
+              "LubeStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "26": {
+        "name": "确认新润滑剂量记录",
+        "transitions": [
+          {
+            "if": "LubeDone and not LubeBusy",
+            "goto": 27,
+            "set": {
+              "Lubed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "126"
+            }
+          }
+        ]
+      },
+      "27": {
+        "name": "清除润滑事务后允许冲头动作",
+        "transitions": [
+          {
+            "if": "LubeReady and not LubeBusy and not LubeDone",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "127"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "冲头先缩径，再轴向压缩自由段形成凸筋；记录缩径段载荷窗口",
+        "transitions": [
+          {
+            "if": "FormEnd and RamPosMm >= 5.9 and RamPosMm <= 6.1 and ForceKN >= 12.0 and ForceKN <= 18.0 and NeckWindowSeen",
+            "goto": 45,
+            "set": {
+              "EndReached": "True"
+            }
+          },
+          {
+            "if": "FormEnd and RamPosMm >= 5.9 and RamPosMm <= 6.1",
+            "goto": 50,
+            "set": {
+              "EndReached": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "RamPosMm >= 2.0 and RamPosMm <= 3.5 and ForceKN >= 5.0 and ForceKN <= 9.0 and not NeckWindowSeen",
+            "goto": 40,
+            "set": {
+              "NeckWindowSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "终点力窗口内短时保持凸筋成形",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 200",
+            "goto": 50,
+            "set": {
+              "FormQualified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "保持夹模，以受控微量回退卸除冲头轴向载荷",
+        "transitions": [
+          {
+            "if": "ForceKN <= 0.5",
+            "goto": 60,
+            "set": {
+              "Unloaded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "卸载后冲头完全退出管端",
+        "transitions": [
+          {
+            "if": "RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5",
+            "goto": 70,
+            "set": {
+              "Returned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "确认冲头原位、低载荷及挡块净空，松夹并分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and FormQualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "缩径及成筋过程记录合格，管径、凸筋轮廓和壁厚另行检验",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "缺失缩径载荷窗口或终点NOK，卸力退模后隔离，禁止自动再压",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "StopExtendCmd": "State in (10,15) and RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5",
+      "StopRetractCmd": "State in (20,25,26,27,40,45,50,60,70)",
+      "ClampCloseCmd": "(State == 15 and TubeAtStop) or State in (20,25,26,27,40,45,50,60)",
+      "ClampOpenCmd": "State == 70 and RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5 and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone",
+      "LubeExecute": "State == 25 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and StopClear and not StopIn and RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5",
+      "LubeAck": "State == 27",
+      "LubeAbort": "State == 999",
+      "LubeRequest": "18",
+      "FormFeedCmd": "State == 40 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone",
+      "FormHoldCmd": "State == 45 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone",
+      "UnloadCmd": "State == 50 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone",
+      "RetractCmd": "State == 60 and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone and ForceKN <= 0.5",
+      "RamAbort": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and (NeckWindowSeen or RamPosMm > 0.1))"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort and retain partly formed tube"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (RamPosMm == RamPosMm and RamPosMm <= 3.4028234663852886e38 and RamPosMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "RamPosMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ForceKN == ForceKN and ForceKN <= 3.4028234663852886e38 and ForceKN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not DriveReady or DriveAlarm or LubeAlarm",
+        "code": 5,
+        "meaning": "ram or lubrication unit unavailable"
+      },
+      {
+        "if": "(ClampOpen and ClampClosed) or (StopIn and StopClear) or (RamHome and FormEnd)",
+        "code": 6,
+        "meaning": "contradictory actuator positions"
+      },
+      {
+        "if": "State in (10, 15, 20, 25, 26, 27, 40, 45, 50, 60, 70) and (not WorkpiecePresent or not TubePrepared or not ToolingQualified)",
+        "code": 7,
+        "meaning": "tube preparation or tooling qualification lost"
+      },
+      {
+        "if": "State in (20,25,26,27,40,45,50,60) and not ClampClosed",
+        "code": 8,
+        "meaning": "axial reaction clamp lost"
+      },
+      {
+        "if": "State in (25,26,27,40,45,50,60,70) and not (StopClear and not StopIn)",
+        "code": 9,
+        "meaning": "locating stop obstructs ram"
+      },
+      {
+        "if": "State in (0,10,15,20,25,26,27,70,90,91) and not (RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5)",
+        "code": 10,
+        "meaning": "ram not safely withdrawn"
+      },
+      {
+        "if": "State == 15 and (not StopIn or StopClear)",
+        "code": 11,
+        "meaning": "locating stop moved before clamping"
+      },
+      {
+        "if": "LubeBusy and LubeDone",
+        "code": 12,
+        "meaning": "contradictory lubrication transaction"
+      },
+      {
+        "if": "LubeBusy and State not in (25,26,27)",
+        "code": 13,
+        "meaning": "unrequested lubrication"
+      },
+      {
+        "if": "LubeDone and State not in (26,27)",
+        "code": 14,
+        "meaning": "stale lubrication result"
+      },
+      {
+        "if": "State == 26 and not LubeBusy and not LubeDone",
+        "code": 15,
+        "meaning": "lubrication transaction vanished"
+      },
+      {
+        "if": "State in (26,27) and LubeDone and (LubeRecipe != 18 or not DoseComplete or not DoseAccepted)",
+        "code": 16,
+        "meaning": "wrong lubricant recipe or incomplete/unaccepted dose"
+      },
+      {
+        "if": "State not in (25,26,27,999) and not (LubeReady and not LubeBusy and not LubeDone)",
+        "code": 17,
+        "meaning": "uncleared lubrication controller"
+      },
+      {
+        "if": "State == 40 and RamPosMm >= 2.0 and RamPosMm <= 3.5 and (ForceKN < 5.0 or ForceKN > 9.0)",
+        "code": 18,
+        "meaning": "necking load outside qualified envelope"
+      },
+      {
+        "if": "State in (40,45) and FormEnd and (RamPosMm < 5.9 or RamPosMm > 6.1)",
+        "code": 19,
+        "meaning": "forming end switch disagrees with measured stroke"
+      },
+      {
+        "if": "State == 45 and (not (FormEnd and RamPosMm >= 5.9 and RamPosMm <= 6.1) or not (ForceKN >= 12.0 and ForceKN <= 18.0))",
+        "code": 20,
+        "meaning": "end position or forming force lost during finishing"
+      },
+      {
+        "if": "State == 60 and ForceKN > 0.5",
+        "code": 21,
+        "meaning": "full withdrawal while still loaded"
+      },
+      {
+        "if": "ForceKN < 0.0 or ForceKN > 25.0 or RamPosMm < 0.0 or RamPosMm > 6.5",
+        "code": 22,
+        "meaning": "ram force or stroke hard limit"
+      }
+    ],
+    "initial_latches": {
+      "Located": false,
+      "LubeStarted": false,
+      "Lubed": false,
+      "NeckWindowSeen": false,
+      "EndReached": false,
+      "FormQualified": false,
+      "Unloaded": false,
+      "Returned": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and DriveReady and not DriveAlarm and not LubeAlarm and not WorkpiecePresent and ClampOpen and not ClampClosed and RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5 and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone) and (RamPosMm == RamPosMm and RamPosMm <= 3.4028234663852886e38 and RamPosMm >= -3.4028234663852886e38) and (ForceKN == ForceKN and ForceKN <= 3.4028234663852886e38 and ForceKN >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (20,25,26,27,40,45,50,60,70,90,91) or Located",
+      "State not in (26,27,40,45,50,60,70,90,91) or LubeStarted",
+      "State not in (27,40,45,50,60,70,90,91) or Lubed",
+      "State != 45 or NeckWindowSeen",
+      "not FormQualified or NeckWindowSeen",
+      "State not in (45,50,60,70,90,91) or EndReached",
+      "State not in (50,60,70,90,91) or FormQualified or RejectLatched",
+      "State not in (60,70,90,91) or Unloaded",
+      "State not in (70,90,91) or Returned",
+      "State != 90 or (FormQualified and not RejectLatched)",
+      "State != 91 or RejectLatched"
+    ],
+    "invariants": [
+      "not (StopExtendCmd and StopRetractCmd)",
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (FormFeedCmd and RetractCmd)",
+      "not (FormHoldCmd and UnloadCmd)",
+      "not FormFeedCmd or (Located and LubeStarted and Lubed and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and StopClear and not StopIn and LubeReady and not LubeBusy and not LubeDone)",
+      "not FormHoldCmd or (NeckWindowSeen and EndReached and FormEnd and RamPosMm >= 5.9 and RamPosMm <= 6.1 and ForceKN >= 12.0 and ForceKN <= 18.0)",
+      "not RetractCmd or (EndReached and Unloaded and ClampClosed and not ClampOpen and WorkpiecePresent and TubePrepared and ToolingQualified and StopClear and not StopIn and ForceKN <= 0.5)",
+      "not ClampOpenCmd or (Returned and Unloaded and RamHome and not FormEnd and RamPosMm <= 0.1 and ForceKN <= 0.5 and StopClear and not StopIn)",
+      "not QualityOK or (Located and LubeStarted and Lubed and NeckWindowSeen and EndReached and FormQualified and Unloaded and Returned and not RejectLatched)",
+      "not Fault or (RamAbort and LubeAbort and not FormFeedCmd and not FormHoldCmd and not UnloadCmd and not RetractCmd and not ClampOpenCmd)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "necking_stroke_mm": [
+        2.0,
+        3.5
+      ],
+      "necking_load_kn": [
+        5.0,
+        9.0
+      ],
+      "forming_end_mm": [
+        5.9,
+        6.1
+      ],
+      "finish_load_kn": [
+        12.0,
+        18.0
+      ],
+      "finish_dwell_ms": 200,
+      "unloaded_force_kn": 0.5
+    },
+    "mechanism": "管坯贴挡块定位并夹模保持自由长度 → 挡块退出 → 本件新润滑 → 组合冲头先缩径后轴向压缩形成凸筋，记录缩径载荷窗口 → 终点力内短时保持 → 受控微量回退卸载 → 冲头退出后松夹；NOK隔离且不自动再压。",
+    "sources": [
+      "https://www.wintonmachine.com/wp-content/uploads/2023/01/Putting-a-Few-End-Forming-Basics-to-Work-Winton-Machine-USA.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.wintonmachine.com/wp-content/uploads/2023/01/Putting-a-Few-End-Forming-Basics-to-Work-Winton-Machine-USA.pdf"
+    ],
+    "source_supported_mechanism": [
+      "A ram end former clamps the tube stationary; its advancing tool compresses an unsupported section to form a bead",
+      "A decreasing tool bore first necks the tube down; consistent lubrication and a suitable tool surface are important for this combined neck-and-bead process"
+    ],
+    "engineering_additions": [
+      "Tube material, wall, free length, split-clamp grip and shaped ram tooling are application-qualified; this is a supervisory automation case derived from the forming mechanism, not a supplier control program",
+      "The separate ram drive owns motion limits and fast force control; this PLC observes the 2-3.5mm necking window, 5-9kN neck load, 5.9-6.1mm end and 12-18kN finish load as illustrative qualified recipe limits",
+      "Retain the tube through controlled short-stroke unloading and full ram withdrawal; never release the clamp against axial forming load. Fault retention relies on engineered clamp/drive holding and independent safety hardware",
+      "A missing intermediate window or soft end-force rejection still unloads and withdraws before segregation; hard overload, reaction loss or inconsistent stroke feedback abort without automatic reopening or re-pressing",
+      "Process records do not certify final neck diameter, bead height/width/position, wall thinning, cracks or the hose-joint pull-off/leak performance; those require separate inspection and assembly qualification",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

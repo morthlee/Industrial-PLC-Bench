@@ -1,0 +1,869 @@
+{
+  "id": "indexed_drilling_tsc_check_after-5d51257509ba",
+  "title": "同夹装分度双孔加工：中心冷却与after刀具检查",
+  "family": "indexed_drilling_tsc_check_after",
+  "root_family": "indexed_drilling",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "同夹装分度双孔加工：中心冷却与after刀具检查（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：工件一次夹紧完成第一孔 → 退刀并停主轴 → 释放转台定位锁 → Busy/位置双确认旋转90度 → 重新锁定 → 第二孔 → 退刀停转 → 松夹。以公开转台钻孔设备机制改编为同一工件双孔夹具。 每孔退刀停转后取得全新刀具检查结果；首孔断刀时直接隔离、不再分度加工第二孔。 每孔退刀停转后停泵卸压及吹扫；吹扫阀关闭后才允许刀具后检和转台解锁。下一孔在转台重新锁定后重新建立中心冷却，再启动主轴。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "HeadTop": "BOOL",
+    "HeadBottom": "BOOL",
+    "SpindleAtSpeed": "BOOL",
+    "SpindleStopped": "BOOL",
+    "CoolantFlowOK": "BOOL",
+    "IndexLocked": "BOOL",
+    "IndexReleased": "BOOL",
+    "IndexBusy": "BOOL",
+    "IndexPosition": "DINT",
+    "IndexAlarm": "BOOL",
+    "CheckEnabled": "BOOL",
+    "CheckBusy": "BOOL",
+    "CheckDone": "BOOL",
+    "CheckClear": "BOOL",
+    "CheckAlarm": "BOOL",
+    "ToolLengthMm": "REAL",
+    "TscEnabled": "BOOL",
+    "ThroughHoleTool": "BOOL",
+    "TscPumpStopped": "BOOL",
+    "PurgeStopped": "BOOL",
+    "PurgeAirOK": "BOOL",
+    "TscPressureBar": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "SpindleRun": "BOOL",
+    "FeedDown": "BOOL",
+    "FeedUp": "BOOL",
+    "CoolantRun": "BOOL",
+    "IndexUnlockCmd": "BOOL",
+    "IndexLockCmd": "BOOL",
+    "IndexExecute": "BOOL",
+    "IndexTarget": "DINT",
+    "HolesDone": "DINT",
+    "CheckExecute": "BOOL",
+    "CheckAck": "BOOL",
+    "CheckAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "TscPurgeCmd": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "indexed_drilling_tsc_check_after",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "dwell_ms": 150,
+      "coolant_option": "latched from CoolantSelected at cycle start",
+      "holes": 2,
+      "index_positions": [
+        0,
+        1
+      ],
+      "index_pitch_degrees": 90,
+      "tool_length_window_mm": [
+        49.8,
+        50.2
+      ],
+      "measurement_timeout_ms": 3000,
+      "inspection_schedule": "after every hole before indexing/release",
+      "tsc_pressure_start_bar": 2.0,
+      "tsc_depressurized_bar": 0.2,
+      "tsc_upper_bar": 8.0,
+      "purge_ms": 500
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "HeadTop": "BOOL",
+      "HeadBottom": "BOOL",
+      "SpindleAtSpeed": "BOOL",
+      "SpindleStopped": "BOOL",
+      "CoolantFlowOK": "BOOL",
+      "IndexLocked": "BOOL",
+      "IndexReleased": "BOOL",
+      "IndexBusy": "BOOL",
+      "IndexPosition": "DINT",
+      "IndexAlarm": "BOOL",
+      "CheckEnabled": "BOOL",
+      "CheckBusy": "BOOL",
+      "CheckDone": "BOOL",
+      "CheckClear": "BOOL",
+      "CheckAlarm": "BOOL",
+      "ToolLengthMm": "REAL",
+      "TscEnabled": "BOOL",
+      "ThroughHoleTool": "BOOL",
+      "TscPumpStopped": "BOOL",
+      "PurgeStopped": "BOOL",
+      "PurgeAirOK": "BOOL",
+      "TscPressureBar": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "SpindleRun": "BOOL",
+      "FeedDown": "BOOL",
+      "FeedUp": "BOOL",
+      "CoolantRun": "BOOL",
+      "IndexUnlockCmd": "BOOL",
+      "IndexLockCmd": "BOOL",
+      "IndexExecute": "BOOL",
+      "IndexTarget": "DINT",
+      "HolesDone": "DINT",
+      "CheckExecute": "BOOL",
+      "CheckAck": "BOOL",
+      "CheckAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "TscPurgeCmd": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,15,20,40,50,60,65,100,110,120,130,175,176,177,210,211,212,213)",
+      "ClampOpenCmd": "State == 80 and HeadTop and SpindleStopped and CheckClear and not CheckBusy and not CheckDone and TscPumpStopped and PurgeStopped and TscPressureBar <= 0.2",
+      "SpindleRun": "State in (20,40,50,60)",
+      "FeedDown": "State == 40",
+      "FeedUp": "State == 60",
+      "CoolantRun": "State in (15,20,40,50,60,65)",
+      "IndexUnlockCmd": "(State in (100,110,120)) and TscPumpStopped and PurgeStopped and TscPressureBar <= 0.2",
+      "IndexLockCmd": "State == 130",
+      "IndexExecute": "(State == 110) and TscPumpStopped and PurgeStopped and TscPressureBar <= 0.2",
+      "IndexTarget": "1",
+      "HolesDone": "Holes",
+      "CheckExecute": "State in (210,) and HeadTop and SpindleStopped and ClampClosed and WorkpiecePresent and IndexLocked and not IndexBusy",
+      "CheckAck": "State in (212,)",
+      "CheckAbort": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "TscPurgeCmd": "State == 176"
+    },
+    "initial_latches": {
+      "Holes": 0,
+      "Machined": false,
+      "RejectLatched": false,
+      "PostChecked": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety-chain permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator cycle abort; supervised recovery required"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost during cycle"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic task period"
+      },
+      {
+        "if": "not (ToolLengthMm == ToolLengthMm and ToolLengthMm <= 3.4028234663852886e38 and ToolLengthMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ToolLengthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (TscPressureBar == TscPressureBar and TscPressureBar <= 3.4028234663852886e38 and TscPressureBar >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "TscPressureBar is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "pneumatic supply lost; clamp mechanically retained"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory clamp sensors"
+      },
+      {
+        "if": "HeadTop and HeadBottom",
+        "code": 53,
+        "meaning": "contradictory travel switches"
+      },
+      {
+        "if": "IndexAlarm or (IndexLocked and IndexReleased)",
+        "code": 54,
+        "meaning": "index drive or locking feedback fault"
+      },
+      {
+        "if": "State in (20,30,40,50,60,65) and (not IndexLocked or IndexBusy)",
+        "code": 55,
+        "meaning": "drilling requires locked stationary table"
+      },
+      {
+        "if": "State in (100,110,120,130) and (not HeadTop or not SpindleStopped)",
+        "code": 56,
+        "meaning": "table indexing clearance lost"
+      },
+      {
+        "if": "State in (110,120) and not IndexReleased",
+        "code": 57,
+        "meaning": "index lock not released"
+      },
+      {
+        "if": "State not in (0,10,80,90,91,999) and not ClampClosed",
+        "code": 58,
+        "meaning": "fixture clamp lost"
+      },
+      {
+        "if": "State not in (0,10,80,90,91,999) and not WorkpiecePresent",
+        "code": 59,
+        "meaning": "part lost"
+      },
+      {
+        "if": "State in (30,40,50,60) and not SpindleAtSpeed",
+        "code": 60,
+        "meaning": "spindle speed lost"
+      },
+      {
+        "if": "State in (30,40,50,60) and State != 30 and not CoolantFlowOK",
+        "code": 61,
+        "meaning": "coolant lost"
+      },
+      {
+        "if": "SpindleAtSpeed and SpindleStopped",
+        "code": 62,
+        "meaning": "contradictory spindle feedback"
+      },
+      {
+        "if": "not CheckEnabled or CheckAlarm",
+        "code": 400,
+        "meaning": "measurement controller permission lost or alarm"
+      },
+      {
+        "if": "CheckBusy and CheckDone",
+        "code": 401,
+        "meaning": "contradictory measurement handshake"
+      },
+      {
+        "if": "State in (211,) and not CheckBusy and not CheckDone",
+        "code": 402,
+        "meaning": "inspection vanished without result"
+      },
+      {
+        "if": "CheckBusy and not (State in (210,211,212))",
+        "code": 403,
+        "meaning": "unsolicited measurement motion"
+      },
+      {
+        "if": "CheckDone and not (State in (211,212))",
+        "code": 404,
+        "meaning": "stale measurement completion"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60,65,80,100,110,120,130,213) and (not CheckClear or CheckBusy)",
+        "code": 405,
+        "meaning": "measurement motion obstructs machining, indexing or release"
+      },
+      {
+        "if": "State in (210,211,212,213) and (not HeadTop or not SpindleStopped or not ClampClosed or not WorkpiecePresent)",
+        "code": 406,
+        "meaning": "inspection lost stopped-head clearance or clamped-part datum"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60,65,100,110,120,130,210,211,212,213) and not WorkpiecePresent",
+        "code": 407,
+        "meaning": "workpiece lost before controlled release"
+      },
+      {
+        "if": "ToolLengthMm < 0.0",
+        "code": 408,
+        "meaning": "negative measured tool length invalid"
+      },
+      {
+        "if": "State in (210,211,212,213) and (not IndexLocked or IndexBusy)",
+        "code": 409,
+        "meaning": "indexer must remain locked and stationary throughout tool check"
+      },
+      {
+        "if": "not TscEnabled or not ThroughHoleTool",
+        "code": 500,
+        "meaning": "TSC permission or through-tool suitability lost"
+      },
+      {
+        "if": "not PurgeAirOK",
+        "code": 501,
+        "meaning": "purge air permission lost"
+      },
+      {
+        "if": "TscPressureBar < 0.0 or TscPressureBar > 8.0",
+        "code": 502,
+        "meaning": "coolant pressure invalid or excessive"
+      },
+      {
+        "if": "State in (10,15,175,176,177) and (not HeadTop or not SpindleStopped)",
+        "code": 503,
+        "meaning": "coolant switching requires stopped clear spindle"
+      },
+      {
+        "if": "State in (15,175,176,177) and (not ClampClosed or not WorkpiecePresent)",
+        "code": 504,
+        "meaning": "coolant switching requires retained fixture datum"
+      },
+      {
+        "if": "State in (20,40,50,60,65) and (TscPressureBar < 2.0 or not CoolantFlowOK or TscPumpStopped)",
+        "code": 505,
+        "meaning": "established cooling lost while spindle runs or coasts down"
+      },
+      {
+        "if": "State in (10,176,177,80,210,211,212,213,100,110,120,130) and (not TscPumpStopped or TscPressureBar > 0.2)",
+        "code": 506,
+        "meaning": "pressure or pump motion during inspection, indexing or release"
+      },
+      {
+        "if": "State in (10,15,20,40,50,60,65,80,100,110,120,130,175,210,211,212,213) and not PurgeStopped",
+        "code": 507,
+        "meaning": "unexpected purge valve activity"
+      },
+      {
+        "if": "State == 10 and not WorkpiecePresent",
+        "code": 508,
+        "meaning": "part lost on clamp completion"
+      },
+      {
+        "if": "State in (10,15,175,176,177) and (not IndexLocked or IndexBusy)",
+        "code": 509,
+        "meaning": "coolant switching requires stationary locked indexer"
+      },
+      {
+        "if": "State in (15,175,176,177) and (not CheckClear or CheckBusy or CheckDone)",
+        "code": 510,
+        "meaning": "measuring controller must return motion authority before coolant operation"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "零位装件",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and HeadTop and SpindleStopped and IndexLocked and not IndexBusy and IndexPosition == 0 and not IndexAlarm and CheckEnabled and not CheckAlarm and CheckClear and not CheckBusy and not CheckDone and TscEnabled and ThroughHoleTool and PurgeAirOK and TscPumpStopped and PurgeStopped and TscPressureBar <= 0.2",
+            "goto": 10,
+            "set": {
+              "Holes": "0",
+              "Machined": "False",
+              "RejectLatched": "False",
+              "PostChecked": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "一次夹紧",
+        "transitions": [
+          {
+            "if": "ClampClosed and WorkpiecePresent and WorkpiecePresent and HeadTop and SpindleStopped and IndexLocked and not IndexBusy",
+            "goto": 15,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "主轴到速",
+        "transitions": [
+          {
+            "if": "SpindleAtSpeed",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "当前分度位钻孔",
+        "transitions": [
+          {
+            "if": "HeadBottom",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "孔底停留",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 150",
+            "goto": 60,
+            "set": {
+              "Holes": "Holes + 1"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "退刀至分度安全高度",
+        "transitions": [
+          {
+            "if": "HeadTop",
+            "goto": 65,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "最终退刀或本孔结束：保持供液至主轴确实停止",
+        "transitions": [
+          {
+            "if": "SpindleStopped",
+            "goto": 175,
+            "set": {
+              "PostChecked": "False"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "100": {
+        "name": "松开转台定位锁",
+        "transitions": [
+          {
+            "if": "IndexReleased",
+            "goto": 110,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "200"
+            }
+          }
+        ]
+      },
+      "110": {
+        "name": "请求旋转至第二孔位并等待Busy",
+        "transitions": [
+          {
+            "if": "IndexBusy",
+            "goto": 120,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "210"
+            }
+          }
+        ]
+      },
+      "120": {
+        "name": "等待到目标且停止",
+        "transitions": [
+          {
+            "if": "not IndexBusy and IndexPosition == 1",
+            "goto": 130,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "220"
+            }
+          }
+        ]
+      },
+      "130": {
+        "name": "重新锁定分度机构",
+        "transitions": [
+          {
+            "if": "IndexLocked and not IndexBusy",
+            "goto": 15,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "230"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "确认测量权限归还后松夹并分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and Machined and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and not Machined and not RejectLatched",
+            "goto": 0,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "双孔完成",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "210": {
+        "name": "当前孔退刀停转后的独立断刀检查：请求并等待Busy",
+        "transitions": [
+          {
+            "if": "CheckBusy",
+            "goto": 211,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "310"
+            }
+          }
+        ]
+      },
+      "211": {
+        "name": "只接受本次测量结果",
+        "transitions": [
+          {
+            "if": "CheckDone and not CheckBusy and ToolLengthMm >= 49.8 and ToolLengthMm <= 50.2",
+            "goto": 212,
+            "set": {
+              "PostChecked": "True"
+            }
+          },
+          {
+            "if": "CheckDone and not CheckBusy",
+            "goto": 212,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "311"
+            }
+          }
+        ]
+      },
+      "212": {
+        "name": "应答结果并等待测量运动退出",
+        "transitions": [
+          {
+            "if": "not CheckDone and not CheckBusy and CheckClear",
+            "goto": 213,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "312"
+            }
+          }
+        ]
+      },
+      "213": {
+        "name": "选择继续加工或松夹隔离",
+        "transitions": [
+          {
+            "if": "RejectLatched",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "PostChecked and Holes >= 2",
+            "goto": 80,
+            "set": {
+              "Machined": "True"
+            }
+          },
+          {
+            "if": "PostChecked",
+            "goto": 100,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "313"
+            }
+          }
+        ]
+      },
+      "91": {
+        "name": "刀具检查不合格，当前工件隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "15": {
+        "name": "停止且退刀的主轴：建立中心冷却压力和流量",
+        "transitions": [
+          {
+            "if": "TscPressureBar >= 2.0 and CoolantFlowOK and not TscPumpStopped",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "215"
+            }
+          }
+        ]
+      },
+      "175": {
+        "name": "停泵并等待压力释放",
+        "transitions": [
+          {
+            "if": "TscPumpStopped and TscPressureBar <= 0.2",
+            "goto": 176,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "275"
+            }
+          }
+        ]
+      },
+      "176": {
+        "name": "主轴与泵均停止：吹扫残液",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 500",
+            "goto": 177,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "276"
+            }
+          }
+        ]
+      },
+      "177": {
+        "name": "确认吹扫阀关闭，再交还检查、转台或松夹权限",
+        "transitions": [
+          {
+            "if": "PurgeStopped",
+            "goto": 210,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "277"
+            }
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and AirOK and ClampOpen and not ClampClosed and HeadTop and SpindleStopped and not SpindleAtSpeed and not HeadBottom and IndexLocked and not IndexReleased and not IndexBusy and not IndexAlarm and CheckEnabled and not CheckAlarm and CheckClear and not CheckBusy and not CheckDone and TscEnabled and ThroughHoleTool and PurgeAirOK and TscPressureBar >= 0.0 and TscPumpStopped and PurgeStopped and TscPressureBar <= 0.2) and (ToolLengthMm == ToolLengthMm and ToolLengthMm <= 3.4028234663852886e38 and ToolLengthMm >= -3.4028234663852886e38) and (TscPressureBar == TscPressureBar and TscPressureBar <= 3.4028234663852886e38 and TscPressureBar >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (FeedDown and FeedUp)",
+      "not FeedDown or (ClampClosed and WorkpiecePresent and SpindleAtSpeed and CoolantFlowOK)",
+      "not ClampOpenCmd or (HeadTop and SpindleStopped)",
+      "not IndexExecute or (HeadTop and SpindleStopped and IndexReleased and ClampClosed)",
+      "not FeedDown or (IndexLocked and not IndexBusy)",
+      "not (IndexUnlockCmd and IndexLockCmd)",
+      "not QualityOK or PostChecked",
+      "not CheckExecute or (HeadTop and SpindleStopped and ClampClosed and WorkpiecePresent and IndexLocked and not IndexBusy)",
+      "not (CheckExecute and CheckAck)",
+      "not CheckExecute or not (SpindleRun or FeedDown or FeedUp or ClampOpenCmd or IndexExecute or IndexUnlockCmd)",
+      "not (SpindleRun or FeedDown or FeedUp or ClampOpenCmd or IndexExecute or IndexUnlockCmd) or (CheckClear and not CheckBusy and not CheckDone)",
+      "not QualityOK or (Machined and not RejectLatched)",
+      "not QualityNOK or RejectLatched",
+      "not CheckExecute or (TscPumpStopped and PurgeStopped and TscPressureBar <= 0.2)",
+      "not (CoolantRun and TscPurgeCmd)",
+      "not TscPurgeCmd or (HeadTop and SpindleStopped and ClampClosed and WorkpiecePresent and TscPumpStopped and TscPressureBar <= 0.2 and PurgeAirOK)",
+      "not SpindleRun or (TscPressureBar >= 2.0 and CoolantFlowOK and not TscPumpStopped and PurgeStopped)",
+      "not ClampOpenCmd or (TscPumpStopped and PurgeStopped and TscPressureBar <= 0.2)",
+      "not (IndexExecute or IndexUnlockCmd) or (TscPumpStopped and PurgeStopped and TscPressureBar <= 0.2)"
+    ],
+    "mechanism": "工件一次夹紧完成第一孔 → 退刀并停主轴 → 释放转台定位锁 → Busy/位置双确认旋转90度 → 重新锁定 → 第二孔 → 退刀停转 → 松夹。以公开转台钻孔设备机制改编为同一工件双孔夹具。 每孔退刀停转后取得全新刀具检查结果；首孔断刀时直接隔离、不再分度加工第二孔。 每孔退刀停转后停泵卸压及吹扫；吹扫阀关闭后才允许刀具后检和转台解锁。下一孔在转台重新锁定后重新建立中心冷却，再启动主轴。",
+    "sources": [
+      "https://wiki.hshl.de/wiki/images/c/c0/Handbuch_Bearbeiten.pdf",
+      "https://cache.industry.siemens.com/dl/files/630/1137630/att_28560/v1/Graph7_e.pdf",
+      "https://ip.festo-didactic.com/InfoPortal/TS/CompactTrainerI4.0/Hardware/EN/DrillingModule.html",
+      "https://www.renishaw.com/en/tool-setters-and-broken-tool-detectors--6079",
+      "https://www.renishaw.com/en/tool-setting-software--6251",
+      "https://www.haascnc.com/service/codes-settings.type%3Dmcode.machine%3Dmill.value%3DM89.html",
+      "https://www.haascnc.com/content/dam/haascnc/en/service/reference/programming-workbooks/mill---programming-workbook.pdf"
+    ],
+    "process_family": "indexed_drilling",
+    "inspection_options": [
+      "after"
+    ],
+    "proof_invariants": [
+      "State != 90 or (Machined and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State != 80 or not Machined or RejectLatched or PostChecked",
+      "State != 90 or PostChecked"
+    ],
+    "tsc_inspections": [
+      "after"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://wiki.hshl.de/wiki/images/c/c0/Handbuch_Bearbeiten.pdf",
+      "https://cache.industry.siemens.com/dl/files/630/1137630/att_28560/v1/Graph7_e.pdf",
+      "https://ip.festo-didactic.com/InfoPortal/TS/CompactTrainerI4.0/Hardware/EN/DrillingModule.html",
+      "https://www.renishaw.com/en/tool-setters-and-broken-tool-detectors--6079",
+      "https://www.renishaw.com/en/tool-setting-software--6251",
+      "https://www.haascnc.com/service/codes-settings.type%3Dmcode.machine%3Dmill.value%3DM89.html",
+      "https://www.haascnc.com/content/dam/haascnc/en/service/reference/programming-workbooks/mill---programming-workbook.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Published full-retract peck and locked-table drilling mechanisms",
+      "Published TSC stop-spindle-before-pump-switching sequence"
+    ],
+    "engineering_additions": [
+      "Composition is a supervisory engineering design; public sources do not certify a combined cutting recipe",
+      "Suitable through-hole tooling and the selected peck strategy require process planning for material and cutter",
+      "Pressure thresholds, purge valve feedback, 500 ms purge and actuator times are explicit engineering assumptions",
+      "Peck retractions retain coolant/spindle; indexed holes require a fresh stop/depressurize/purge and pressure-establishment cycle",
+      "Optional inspection retains fresh Busy/Done/Ack transactions; dedicated drives own interpolation and measurement",
+      "Faults hold the mechanically latched fixture and rely on external motion stopping; manual recovery restores clear, depressurized equipment",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

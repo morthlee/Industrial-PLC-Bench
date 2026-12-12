@@ -1,0 +1,40 @@
+{
+  "id": "oil_gallery_diameter_optical_surface-2a686f4182eb",
+  "title": "歧管油道深孔钻后孔径轮廓及独立360度内壁缺陷检测判定",
+  "family": "oil_gallery_diameter_optical_surface",
+  "root_family": "guided_single_lip_oil_gallery",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 642,
+    "function_blocks": 2,
+    "declared_states": 22,
+    "declared_transitions": 47,
+    "sustained_states": 0,
+    "retained_process_latches": 22,
+    "input_scalars": 73,
+    "real_inputs": 11,
+    "output_scalars": 29,
+    "global_fault_guards": 41
+  },
+  "verification_counts": {
+    "functional_scenarios": 150,
+    "functional_scans": 27791,
+    "lean_trace_theorems": 66,
+    "lean_safety_theorems": 34,
+    "lean_projection_theorems": 57,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 31
+  },
+  "sha256": {
+    "contract.json": "debf56c1a7bfa092ef31279cd3555d158c757c0d79e25f0e35db3f8b62cf5a05",
+    "reference.st": "29cdcd505deae4ad480d007011f83e5efc65634e77f46d8788f3f4b5da3264f0",
+    "vectors.txt.gz": "eb1d5a2b93215e31f8695d31c78616d5fe7c5f4e3e3677c110b9b8da7ffa7cff",
+    "model.smv": "96a087b7dabee5de61137d1b5bdc67138b97cb5ec0cfb2361f326d82e900ec21"
+  }
+}

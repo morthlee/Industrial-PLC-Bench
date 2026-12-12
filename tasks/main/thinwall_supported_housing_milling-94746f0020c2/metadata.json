@@ -1,0 +1,42 @@
+{
+  "id": "thinwall_supported_housing_milling-94746f0020c2",
+  "title": "薄壁壳体浮动支承锁紧、辅助夹紧与CNC铣削",
+  "family": "thinwall_supported_housing_milling",
+  "root_family": "thinwall_supported_housing_milling",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33"
+  ],
+  "metrics": {
+    "loc_noncomment": 433,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 33,
+    "sustained_states": 0,
+    "retained_process_latches": 12,
+    "input_scalars": 37,
+    "real_inputs": 5,
+    "output_scalars": 23,
+    "global_fault_guards": 28
+  },
+  "verification_counts": {
+    "functional_scenarios": 64,
+    "functional_scans": 4178,
+    "lean_trace_theorems": 50,
+    "lean_safety_theorems": 24,
+    "lean_projection_theorems": 41,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 21
+  },
+  "sha256": {
+    "contract.json": "ece30873f68c181f938d370a843f7ab609a8d60573999313b625943af4968e15",
+    "reference.st": "49967354d9479c2249a0b47dced4874cbfb03f6fd3fa2702fc9520deed8d2f41",
+    "vectors.txt.gz": "25ab8110ecc3a5403fe1ffe94791c58cce03bd833ccdf6b93234d2ea9c5e8992",
+    "model.smv": "41d85a29e04a4f4b15bf4d152ede5a6b1298085851968a27c20e8b56d5562aa9",
+    "public_spec.md": "c5e8569b983945d99e91fdc174e05934a0e8edf5a84872cd348c53dcbde9238b"
+  }
+}

@@ -1,0 +1,879 @@
+{
+  "id": "through_hole_reaming_gauge_sections_purge-bd292cff5aa8",
+  "title": "通孔铰削后受控清屑及双截面量规检测",
+  "family": "through_hole_reaming_gauge_sections_purge",
+  "root_family": "through_hole_reaming",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "通孔铰削后受控清屑及双截面量规检测（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：预孔余量确认、夹紧、内冷通孔铰削、保持旋转进给退刀、孔外停转并停内冷泄压；保留同一工件和夹具，启动独立气动孔量规取得本件新结果，核对上下两截面直径及独立差动测量值，应答结果、确认测头实际退出后才松夹；预孔余量拒绝可直接安全松夹，铰后尺寸NOK隔离且不自动重铰。 在铰后停转、停冷却与量规进入之间加入独立孔内吹屑：抽排有效、刀具与量规均净空时建立吹气，保持300ms后停吹并确认喷嘴退出；吹气中断、抽排丢失或喷嘴卡住停止流程。预孔余量拒绝仍不加工、不吹屑、不测量。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "HeadTop": "BOOL",
+    "AxisStopped": "BOOL",
+    "SpindleStopped": "BOOL",
+    "DriveEnabled": "BOOL",
+    "DriveAlarm": "BOOL",
+    "ToolIdentityValid": "BOOL",
+    "PrepMeasurementValid": "BOOL",
+    "CoolantEnabled": "BOOL",
+    "CoolantFlow": "BOOL",
+    "CoolantReturnClear": "BOOL",
+    "PreBoreDiameterMm": "REAL",
+    "DepthMm": "REAL",
+    "SpindleRpm": "REAL",
+    "CoolantPressureMPa": "REAL",
+    "TorqueNm": "REAL",
+    "GaugeEnabled": "BOOL",
+    "GaugeReady": "BOOL",
+    "GaugeBusy": "BOOL",
+    "GaugeDone": "BOOL",
+    "GaugeAlarm": "BOOL",
+    "GaugeClear": "BOOL",
+    "GaugeAirOK": "BOOL",
+    "GaugeReferenceValid": "BOOL",
+    "GaugeRecipe": "DINT",
+    "BoreDiameterMm": "REAL",
+    "LowerDiameterMm": "REAL",
+    "SectionDifferenceUm": "REAL",
+    "PurgeEnabled": "BOOL",
+    "PurgeFlow": "BOOL",
+    "PurgeStopped": "BOOL",
+    "PurgeNozzleClear": "BOOL",
+    "ExtractionOK": "BOOL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "CoolantCmd": "BOOL",
+    "SpindleRun": "BOOL",
+    "FeedIn": "BOOL",
+    "FeedOut": "BOOL",
+    "MotionAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "DepthSetpointMm": "REAL",
+    "SpeedSetpointRpm": "REAL",
+    "GaugeExecute": "BOOL",
+    "GaugeAck": "BOOL",
+    "GaugeAbort": "BOOL",
+    "GaugeRequest": "DINT",
+    "BorePurgeCmd": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "through_hole_reaming_gauge_sections_purge",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "HeadTop": "BOOL",
+      "AxisStopped": "BOOL",
+      "SpindleStopped": "BOOL",
+      "DriveEnabled": "BOOL",
+      "DriveAlarm": "BOOL",
+      "ToolIdentityValid": "BOOL",
+      "PrepMeasurementValid": "BOOL",
+      "CoolantEnabled": "BOOL",
+      "CoolantFlow": "BOOL",
+      "CoolantReturnClear": "BOOL",
+      "PreBoreDiameterMm": "REAL",
+      "DepthMm": "REAL",
+      "SpindleRpm": "REAL",
+      "CoolantPressureMPa": "REAL",
+      "TorqueNm": "REAL",
+      "GaugeEnabled": "BOOL",
+      "GaugeReady": "BOOL",
+      "GaugeBusy": "BOOL",
+      "GaugeDone": "BOOL",
+      "GaugeAlarm": "BOOL",
+      "GaugeClear": "BOOL",
+      "GaugeAirOK": "BOOL",
+      "GaugeReferenceValid": "BOOL",
+      "GaugeRecipe": "DINT",
+      "BoreDiameterMm": "REAL",
+      "LowerDiameterMm": "REAL",
+      "SectionDifferenceUm": "REAL",
+      "PurgeEnabled": "BOOL",
+      "PurgeFlow": "BOOL",
+      "PurgeStopped": "BOOL",
+      "PurgeNozzleClear": "BOOL",
+      "ExtractionOK": "BOOL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "CoolantCmd": "BOOL",
+      "SpindleRun": "BOOL",
+      "FeedIn": "BOOL",
+      "FeedOut": "BOOL",
+      "MotionAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "DepthSetpointMm": "REAL",
+      "SpeedSetpointRpm": "REAL",
+      "GaugeExecute": "BOOL",
+      "GaugeAck": "BOOL",
+      "GaugeAbort": "BOOL",
+      "GaugeRequest": "DINT",
+      "BorePurgeCmd": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "((State in (10,15,20,25,30,35,40,50)) or State in (210,211,212,213)) or State in (200,201,202)",
+      "ClampOpenCmd": "State == 80 and HeadTop and AxisStopped and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone and PurgeStopped and not PurgeFlow and PurgeNozzleClear",
+      "CoolantCmd": "State in (20,25,30,35,40)",
+      "SpindleRun": "State in (25,30,35)",
+      "FeedIn": "State == 30 and ClampClosed and WorkpiecePresent and ToolIdentityValid and SpindleRpm >= 900.0 and SpindleRpm <= 1100.0 and not SpindleStopped and CoolantFlow and CoolantPressureMPa >= 0.5 and CoolantPressureMPa <= 1.5",
+      "FeedOut": "State == 35 and ClampClosed and WorkpiecePresent and ToolIdentityValid and SpindleRpm >= 900.0 and SpindleRpm <= 1100.0 and not SpindleStopped and CoolantFlow and CoolantPressureMPa >= 0.5 and CoolantPressureMPa <= 1.5",
+      "MotionAbort": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "DepthSetpointMm": "15.0",
+      "SpeedSetpointRpm": "1000.0",
+      "GaugeExecute": "State == 210 and HeadTop and AxisStopped and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear and ClampClosed and WorkpiecePresent and GaugeEnabled and not GaugeAlarm and GaugeAirOK and GaugeReferenceValid and CleaningComplete and PurgeStopped and not PurgeFlow and PurgeNozzleClear",
+      "GaugeAck": "State == 212",
+      "GaugeAbort": "State == 999",
+      "GaugeRequest": "2",
+      "BorePurgeCmd": "State in (200,201) and HeadTop and AxisStopped and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear and ClampClosed and WorkpiecePresent and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone and PurgeEnabled and ExtractionOK"
+    },
+    "states": {
+      "0": {
+        "name": "已预制通孔装夹前确认刀具、测量和运动原位",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and ToolIdentityValid and PrepMeasurementValid and HeadTop and AxisStopped and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone and GaugeEnabled and not GaugeAlarm and GaugeAirOK and GaugeReferenceValid and PurgeEnabled and ExtractionOK and PurgeStopped and not PurgeFlow and PurgeNozzleClear",
+            "goto": 10,
+            "set": {
+              "StockChecked": "False",
+              "CutSeen": "False",
+              "DepthReached": "False",
+              "Withdrawn": "False",
+              "RejectLatched": "False",
+              "BoreQualified": "False",
+              "CleaningComplete": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧薄板/壳体并保持孔轴定位",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 15,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "15": {
+        "name": "核对本件预孔余量，不合格不让铰刀进孔",
+        "transitions": [
+          {
+            "if": "PreBoreDiameterMm >= 9.7 and PreBoreDiameterMm <= 9.85",
+            "goto": 20,
+            "set": {
+              "StockChecked": "True"
+            }
+          },
+          {
+            "if": "True",
+            "goto": 80,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "115"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "内冷供给建立后才允许主轴启动",
+        "transitions": [
+          {
+            "if": "CoolantFlow and CoolantPressureMPa >= 0.5 and CoolantPressureMPa <= 1.5",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "铰刀按规定方向加速到工作转速",
+        "transitions": [
+          {
+            "if": "SpindleRpm >= 900.0 and SpindleRpm <= 1100.0 and not SpindleStopped",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "连续进给贯穿通孔，核对实际切削负载和终点",
+        "transitions": [
+          {
+            "if": "DepthMm >= 15.0 and CutSeen",
+            "goto": 35,
+            "set": {
+              "DepthReached": "True"
+            }
+          },
+          {
+            "if": "not CutSeen and DepthMm >= 1.0 and TorqueNm >= 0.2",
+            "goto": 30,
+            "set": {
+              "CutSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "保持正向旋转与内冷，按进给方式退出孔",
+        "transitions": [
+          {
+            "if": "HeadTop and AxisStopped",
+            "goto": 40,
+            "set": {
+              "Withdrawn": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "刀具退出后停主轴，保持冷却至停稳",
+        "transitions": [
+          {
+            "if": "SpindleStopped and SpindleRpm <= 1.0",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "停内冷并确认回液与残压清除",
+        "transitions": [
+          {
+            "if": "not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear",
+            "goto": 200,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "机构安全后松夹，按加工结果分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and StockChecked and CutSeen and DepthReached and Withdrawn and not RejectLatched and BoreQualified",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "铰削循环完成，等待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "预孔或铰后尺寸不合格隔离，不自动再次铰削",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "210": {
+        "name": "铰刀退出且冷却停稳后请求本件孔量规测量",
+        "transitions": [
+          {
+            "if": "GaugeBusy",
+            "goto": 211,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "310"
+            }
+          }
+        ]
+      },
+      "211": {
+        "name": "读取本件测量并保存尺寸判定",
+        "transitions": [
+          {
+            "if": "GaugeDone and not GaugeBusy and BoreDiameterMm >= 9.99 and BoreDiameterMm <= 10.01 and LowerDiameterMm >= 9.99 and LowerDiameterMm <= 10.01 and SectionDifferenceUm >= -5.0 and SectionDifferenceUm <= 5.0",
+            "goto": 212,
+            "set": {
+              "BoreQualified": "True"
+            }
+          },
+          {
+            "if": "GaugeDone and not GaugeBusy",
+            "goto": 212,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "311"
+            }
+          }
+        ]
+      },
+      "212": {
+        "name": "应答新测量结果并等待测头实际退出",
+        "transitions": [
+          {
+            "if": "GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone",
+            "goto": 213,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "312"
+            }
+          }
+        ]
+      },
+      "213": {
+        "name": "量规归还净空后交给松夹和质量分流",
+        "transitions": [
+          {
+            "if": "BoreQualified or RejectLatched",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "313"
+            }
+          }
+        ]
+      },
+      "200": {
+        "name": "铰刀和内冷清除后开始独立孔内吹屑",
+        "transitions": [
+          {
+            "if": "PurgeFlow and not PurgeStopped",
+            "goto": 201,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "201": {
+        "name": "在持续抽排下保持吹屑300ms",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 300",
+            "goto": 202,
+            "set": {
+              "CleaningComplete": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "301"
+            }
+          }
+        ]
+      },
+      "202": {
+        "name": "停吹并确认喷嘴退出再交接量规",
+        "transitions": [
+          {
+            "if": "PurgeStopped and not PurgeFlow and PurgeNozzleClear",
+            "goto": 210,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "302"
+            }
+          }
+        ]
+      }
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (PreBoreDiameterMm == PreBoreDiameterMm and PreBoreDiameterMm <= 3.4028234663852886e38 and PreBoreDiameterMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PreBoreDiameterMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "DepthMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SpindleRpm == SpindleRpm and SpindleRpm <= 3.4028234663852886e38 and SpindleRpm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "SpindleRpm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CoolantPressureMPa == CoolantPressureMPa and CoolantPressureMPa <= 3.4028234663852886e38 and CoolantPressureMPa >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "CoolantPressureMPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (TorqueNm == TorqueNm and TorqueNm <= 3.4028234663852886e38 and TorqueNm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "TorqueNm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (BoreDiameterMm == BoreDiameterMm and BoreDiameterMm <= 3.4028234663852886e38 and BoreDiameterMm >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "BoreDiameterMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LowerDiameterMm == LowerDiameterMm and LowerDiameterMm <= 3.4028234663852886e38 and LowerDiameterMm >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "LowerDiameterMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SectionDifferenceUm == SectionDifferenceUm and SectionDifferenceUm <= 3.4028234663852886e38 and SectionDifferenceUm >= -3.4028234663852886e38)",
+        "code": 907,
+        "meaning": "SectionDifferenceUm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "fixture supply lost"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory clamp sensors"
+      },
+      {
+        "if": "not DriveEnabled or DriveAlarm or not CoolantEnabled",
+        "code": 7,
+        "meaning": "motion/coolant subsystem unavailable"
+      },
+      {
+        "if": "State in (10,15,20,25,30,35,40,50) and not WorkpiecePresent",
+        "code": 8,
+        "meaning": "part lost during processing"
+      },
+      {
+        "if": "State in (15,20,25,30,35,40,50) and not ClampClosed",
+        "code": 9,
+        "meaning": "fixture datum lost"
+      },
+      {
+        "if": "State in (10,15,20,25,30,35) and not ToolIdentityValid",
+        "code": 10,
+        "meaning": "wrong or invalid reamer setup"
+      },
+      {
+        "if": "State in (10,15) and not PrepMeasurementValid",
+        "code": 11,
+        "meaning": "current pre-bore measurement invalid"
+      },
+      {
+        "if": "State in (25,30,35,40) and not (CoolantFlow and CoolantPressureMPa >= 0.5 and CoolantPressureMPa <= 1.5)",
+        "code": 12,
+        "meaning": "cutting-zone coolant lost"
+      },
+      {
+        "if": "State in (30,35) and not (SpindleRpm >= 900.0 and SpindleRpm <= 1100.0 and not SpindleStopped)",
+        "code": 13,
+        "meaning": "cutting or feed-out spindle speed lost"
+      },
+      {
+        "if": "State in (0,10,15,20,25,40,50,80,90,91) and not HeadTop",
+        "code": 14,
+        "meaning": "tool must remain clear before or after controlled cutting"
+      },
+      {
+        "if": "HeadTop and DepthMm > 0.1",
+        "code": 15,
+        "meaning": "home indication conflicts with actual axial position"
+      },
+      {
+        "if": "SpindleStopped and SpindleRpm > 1.0",
+        "code": 16,
+        "meaning": "conflicting spindle speed/stopped feedback"
+      },
+      {
+        "if": "DepthMm < 0.0 or DepthMm > 15.5",
+        "code": 17,
+        "meaning": "axis outside supervised stroke"
+      },
+      {
+        "if": "CoolantPressureMPa < 0.0 or CoolantPressureMPa > 1.6",
+        "code": 18,
+        "meaning": "coolant pressure outside equipment limit"
+      },
+      {
+        "if": "TorqueNm < 0.0 or TorqueNm > 3.0",
+        "code": 19,
+        "meaning": "abnormal cutting torque"
+      },
+      {
+        "if": "State == 30 and DepthMm >= 3.0 and TorqueNm < 0.1",
+        "code": 20,
+        "meaning": "missing cutting engagement during feed-in"
+      },
+      {
+        "if": "State in (0,10,15,20,50,80,90,91) and not SpindleStopped",
+        "code": 21,
+        "meaning": "unexpected rotation outside spindle authority"
+      },
+      {
+        "if": "State in (0,10,15,80,90,91) and (CoolantFlow or CoolantPressureMPa > 0.05 or not CoolantReturnClear)",
+        "code": 22,
+        "meaning": "coolant not safely cleared for handling"
+      },
+      {
+        "if": "PreBoreDiameterMm < 0.0 or SpindleRpm < 0.0",
+        "code": 23,
+        "meaning": "invalid signed measurement"
+      },
+      {
+        "if": "not (GaugeEnabled and not GaugeAlarm and GaugeAirOK and GaugeReferenceValid)",
+        "code": 600,
+        "meaning": "measurement permission, calibration or air unavailable"
+      },
+      {
+        "if": "GaugeBusy and GaugeDone",
+        "code": 601,
+        "meaning": "contradictory gauge handshake"
+      },
+      {
+        "if": "GaugeBusy and State not in (210,211,212)",
+        "code": 602,
+        "meaning": "unrequested measurement movement"
+      },
+      {
+        "if": "GaugeDone and State not in (211,212)",
+        "code": 603,
+        "meaning": "stale result cannot qualify current part"
+      },
+      {
+        "if": "State == 211 and not GaugeBusy and not GaugeDone",
+        "code": 604,
+        "meaning": "measurement transaction vanished"
+      },
+      {
+        "if": "State in (211,212) and GaugeDone and GaugeRecipe != 2",
+        "code": 605,
+        "meaning": "wrong measurement recipe"
+      },
+      {
+        "if": "State in (210,211,212,213) and not (HeadTop and AxisStopped and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear and ClampClosed and WorkpiecePresent)",
+        "code": 606,
+        "meaning": "fixture, machining head or coolant datum lost during gauging"
+      },
+      {
+        "if": "State not in (210,211,212,999) and not (GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone)",
+        "code": 607,
+        "meaning": "gauge must stay clear of cutting and release"
+      },
+      {
+        "if": "BoreDiameterMm < 0.0 or LowerDiameterMm < 0.0",
+        "code": 608,
+        "meaning": "invalid signed bore measurement"
+      },
+      {
+        "if": "not PurgeEnabled or not ExtractionOK",
+        "code": 610,
+        "meaning": "cleaning or extraction permission unavailable"
+      },
+      {
+        "if": "PurgeFlow and PurgeStopped",
+        "code": 611,
+        "meaning": "conflicting cleaning flow feedback"
+      },
+      {
+        "if": "State == 201 and (not PurgeFlow or PurgeStopped)",
+        "code": 612,
+        "meaning": "flow interrupted during cleaning dwell"
+      },
+      {
+        "if": "State not in (200,201,202,999) and not (PurgeStopped and not PurgeFlow and PurgeNozzleClear)",
+        "code": 613,
+        "meaning": "cleaning nozzle/flow blocks machining or gauging"
+      },
+      {
+        "if": "State in (200,201,202) and not (HeadTop and AxisStopped and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear and ClampClosed and WorkpiecePresent and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone)",
+        "code": 614,
+        "meaning": "tool, coolant, clamp or gauge interferes with cleaning"
+      }
+    ],
+    "initial_latches": {
+      "StockChecked": false,
+      "CutSeen": false,
+      "DepthReached": false,
+      "Withdrawn": false,
+      "RejectLatched": false,
+      "BoreQualified": false,
+      "CleaningComplete": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and ClampOpen and not ClampClosed and DriveEnabled and not DriveAlarm and CoolantEnabled and ToolIdentityValid and PrepMeasurementValid and HeadTop and AxisStopped and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone and GaugeEnabled and not GaugeAlarm and GaugeAirOK and GaugeReferenceValid and PurgeEnabled and ExtractionOK and PurgeStopped and not PurgeFlow and PurgeNozzleClear) and (PreBoreDiameterMm == PreBoreDiameterMm and PreBoreDiameterMm <= 3.4028234663852886e38 and PreBoreDiameterMm >= -3.4028234663852886e38) and (DepthMm == DepthMm and DepthMm <= 3.4028234663852886e38 and DepthMm >= -3.4028234663852886e38) and (SpindleRpm == SpindleRpm and SpindleRpm <= 3.4028234663852886e38 and SpindleRpm >= -3.4028234663852886e38) and (CoolantPressureMPa == CoolantPressureMPa and CoolantPressureMPa <= 3.4028234663852886e38 and CoolantPressureMPa >= -3.4028234663852886e38) and (TorqueNm == TorqueNm and TorqueNm <= 3.4028234663852886e38 and TorqueNm >= -3.4028234663852886e38) and (BoreDiameterMm == BoreDiameterMm and BoreDiameterMm <= 3.4028234663852886e38 and BoreDiameterMm >= -3.4028234663852886e38) and (LowerDiameterMm == LowerDiameterMm and LowerDiameterMm <= 3.4028234663852886e38 and LowerDiameterMm >= -3.4028234663852886e38) and (SectionDifferenceUm == SectionDifferenceUm and SectionDifferenceUm <= 3.4028234663852886e38 and SectionDifferenceUm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (20,25,30,35,40,50,90) or StockChecked",
+      "State not in (35,40,50,90) or (CutSeen and DepthReached)",
+      "State not in (40,50,90) or Withdrawn",
+      "State != 80 or RejectLatched or (StockChecked and CutSeen and DepthReached and Withdrawn)",
+      "State != 90 or (StockChecked and CutSeen and DepthReached and Withdrawn and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State not in (210,211,212,213) or (StockChecked and CutSeen and DepthReached and Withdrawn)",
+      "State not in (212,213) or BoreQualified or RejectLatched",
+      "State != 80 or BoreQualified or RejectLatched",
+      "State != 90 or BoreQualified",
+      "State not in (200,201,202) or (StockChecked and CutSeen and DepthReached and Withdrawn)",
+      "State not in (202,210,211,212,213,90) or CleaningComplete",
+      "State != 80 or RejectLatched or CleaningComplete"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (FeedIn and FeedOut)",
+      "not (FeedIn or FeedOut) or (ClampClosed and WorkpiecePresent and ToolIdentityValid and SpindleRpm >= 900.0 and SpindleRpm <= 1100.0 and not SpindleStopped and CoolantFlow and CoolantPressureMPa >= 0.5 and CoolantPressureMPa <= 1.5)",
+      "not FeedOut or (CutSeen and DepthReached)",
+      "not ClampOpenCmd or (HeadTop and AxisStopped and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear)",
+      "not QualityOK or (StockChecked and CutSeen and DepthReached and Withdrawn and not RejectLatched)",
+      "not QualityNOK or RejectLatched",
+      "not Fault or (MotionAbort and not FeedIn and not FeedOut and not SpindleRun and not CoolantCmd)",
+      "not GaugeExecute or (HeadTop and AxisStopped and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear and ClampClosed and WorkpiecePresent and GaugeEnabled and not GaugeAlarm and GaugeAirOK and GaugeReferenceValid)",
+      "not (GaugeExecute and GaugeAck)",
+      "not (SpindleRun or FeedIn or FeedOut or CoolantCmd or ClampOpenCmd) or (GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone)",
+      "not (GaugeExecute and (SpindleRun or FeedIn or FeedOut or CoolantCmd))",
+      "not QualityOK or BoreQualified",
+      "not Fault or GaugeAbort",
+      "not BorePurgeCmd or (HeadTop and AxisStopped and SpindleStopped and SpindleRpm <= 1.0 and not CoolantFlow and CoolantPressureMPa <= 0.05 and CoolantReturnClear and ClampClosed and WorkpiecePresent and GaugeReady and GaugeClear and not GaugeBusy and not GaugeDone and ExtractionOK)",
+      "not (BorePurgeCmd and GaugeExecute)",
+      "not GaugeExecute or (CleaningComplete and PurgeStopped and not PurgeFlow and PurgeNozzleClear)",
+      "not (SpindleRun or FeedIn or FeedOut or CoolantCmd or ClampOpenCmd) or (PurgeStopped and not PurgeFlow and PurgeNozzleClear)",
+      "not QualityOK or CleaningComplete",
+      "not Fault or not BorePurgeCmd"
+    ],
+    "recipe": {
+      "transition_timeout_ms": 4000,
+      "scan_ms": 50,
+      "nominal_finished_diameter_mm": 10.0,
+      "pre_bore_window_mm": [
+        9.7,
+        9.85
+      ],
+      "axial_depth_mm": 15.0,
+      "spindle_speed_rpm": 1000.0,
+      "speed_feedback_window_rpm": [
+        900.0,
+        1100.0
+      ],
+      "coolant_pressure_mpa": [
+        0.5,
+        1.5
+      ],
+      "torque_limit_nm": 3.0,
+      "scope": "Illustrative prepared through-hole reaming setup; not vendor cutting data",
+      "finished_diameter_window_mm": [
+        9.99,
+        10.01
+      ],
+      "gauge_recipe": 2,
+      "section_difference_um": [
+        -5.0,
+        5.0
+      ],
+      "cleaning_dwell_ms": 300
+    },
+    "mechanism": "预孔余量确认、夹紧、内冷通孔铰削、保持旋转进给退刀、孔外停转并停内冷泄压；保留同一工件和夹具，启动独立气动孔量规取得本件新结果，核对上下两截面直径及独立差动测量值，应答结果、确认测头实际退出后才松夹；预孔余量拒绝可直接安全松夹，铰后尺寸NOK隔离且不自动重铰。 在铰后停转、停冷却与量规进入之间加入独立孔内吹屑：抽排有效、刀具与量规均净空时建立吹气，保持300ms后停吹并确认喷嘴退出；吹气中断、抽排丢失或喷嘴卡住停止流程。预孔余量拒绝仍不加工、不吹屑、不测量。",
+    "sources": [
+      "https://www.sandvik.coromant.com/en-us/tools/solid-round-tools/solid-carbide-reamers/cororeamer-435",
+      "https://legacy-aem.haascnc.com/content/haascnc/en/service/online-operator-s-manuals/mill-operator-s-manual/mill---g-codes.html",
+      "https://www.marposs.com/eng/product/air-to-electronic-converter"
+    ],
+    "process_family": "through_hole_reaming",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.sandvik.coromant.com/en-us/tools/solid-round-tools/solid-carbide-reamers/cororeamer-435",
+      "https://legacy-aem.haascnc.com/content/haascnc/en/service/online-operator-s-manuals/mill-operator-s-manual/mill---g-codes.html",
+      "https://www.marposs.com/eng/product/air-to-electronic-converter"
+    ],
+    "source_supported_mechanism": [
+      "Internal-coolant through-hole reaming and controlled rotating feed withdrawal",
+      "Pneumatic plug gauges and electronic conversion for dimensional measurement; multiple channels supported"
+    ],
+    "engineering_additions": [
+      "Separate gauge positioning/measurement controller, same fixture, sampled request/busy/done/ack/clear handshake",
+      "10mm nominal diameter, +/-0.01mm diameter and +/-5um differential windows are illustrative engineering requirements, not a certified H7 claim",
+      "Master setting, surface suitability, chip/coolant cleanliness and sensor calibration are included in externally established GaugeReferenceValid",
+      "The two-section relationship is an independently calibrated differential channel, not a PLC estimate of full bore geometry",
+      "External safety control, retained workholding and supervised stopped-tool recovery remain required",
+      "A dedicated enclosed extraction and chip-clearing module is an engineering addition; no vendor claim of this exact combined cell",
+      "Cleaning flow feedback plus dwell supervises the cleaning cycle; cleanliness and measurement validity remain externally qualified",
+      "The purge nozzle has independent clearance feedback, separate from the air gauge and reaming coolant",
+      "300ms cleaning dwell and nozzle/controller handshake are illustrative integration settings",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,599 @@
+{
+  "id": "thermoplastic_enclosure_ultrasonic_weld-01c0c516d534",
+  "title": "带能量导向筋的热塑壳体能量模式超声焊接",
+  "family": "thermoplastic_enclosure_ultrasonic_weld",
+  "root_family": "thermoplastic_enclosure_ultrasonic_weld",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "带能量导向筋的热塑壳体能量模式超声焊接（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：定位夹紧带能量导向筋的热塑壳体 → 焊头接近达到触发力 → 新事务能量模式超声焊并记录实际发声 → 核对能量、塌陷量和时间 → 停声清结果 → 保压固化 → 卸力确认 → 退头松夹分流；NOK同样保压，不自动重焊。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "HornHome": "BOOL",
+    "HornContact": "BOOL",
+    "AxisStopped": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "AcousticGuardClosed": "BOOL",
+    "PartsSeated": "BOOL",
+    "MaterialMatched": "BOOL",
+    "EnergyDirectorPresent": "BOOL",
+    "ToolingQualified": "BOOL",
+    "GeneratorReady": "BOOL",
+    "GeneratorBusy": "BOOL",
+    "GeneratorDone": "BOOL",
+    "GeneratorAlarm": "BOOL",
+    "SonicsActive": "BOOL",
+    "JointSolidified": "BOOL",
+    "ForceN": "REAL",
+    "WeldEnergyJ": "REAL",
+    "CollapseMm": "REAL",
+    "WeldTimeMs": "DINT",
+    "GeneratorRecipe": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "ApproachCmd": "BOOL",
+    "ForceHoldCmd": "BOOL",
+    "UnloadCmd": "BOOL",
+    "RetractCmd": "BOOL",
+    "WeldExecute": "BOOL",
+    "GeneratorAck": "BOOL",
+    "GeneratorAbort": "BOOL",
+    "AxisAbort": "BOOL",
+    "Quarantine": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "WeldRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "thermoplastic_enclosure_ultrasonic_weld",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "HornHome": "BOOL",
+      "HornContact": "BOOL",
+      "AxisStopped": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "AcousticGuardClosed": "BOOL",
+      "PartsSeated": "BOOL",
+      "MaterialMatched": "BOOL",
+      "EnergyDirectorPresent": "BOOL",
+      "ToolingQualified": "BOOL",
+      "GeneratorReady": "BOOL",
+      "GeneratorBusy": "BOOL",
+      "GeneratorDone": "BOOL",
+      "GeneratorAlarm": "BOOL",
+      "SonicsActive": "BOOL",
+      "JointSolidified": "BOOL",
+      "ForceN": "REAL",
+      "WeldEnergyJ": "REAL",
+      "CollapseMm": "REAL",
+      "WeldTimeMs": "DINT",
+      "GeneratorRecipe": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "ApproachCmd": "BOOL",
+      "ForceHoldCmd": "BOOL",
+      "UnloadCmd": "BOOL",
+      "RetractCmd": "BOOL",
+      "WeldExecute": "BOOL",
+      "GeneratorAck": "BOOL",
+      "GeneratorAbort": "BOOL",
+      "AxisAbort": "BOOL",
+      "Quarantine": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "WeldRequest": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "装入带能量导向筋的上下壳，确认定位、材料配对及合格焊头",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and PartsSeated and ClampOpen and AcousticGuardClosed and HornHome and not HornContact and AxisStopped and ForceN <= 5.0 and GeneratorReady and not GeneratorBusy and not GeneratorDone and not SonicsActive and MaterialMatched and EnergyDirectorPresent and ToolingQualified",
+            "goto": 10,
+            "set": {
+              "TriggerReached": "False",
+              "WeldStarted": "False",
+              "SonicsSeen": "False",
+              "WeldQualified": "False",
+              "Held": "False",
+              "Unloaded": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧壳体定位巢",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "焊头接近到触发力，未达到触发力不得发超声请求",
+        "transitions": [
+          {
+            "if": "HornContact and ForceN >= 100.0",
+            "goto": 25,
+            "set": {
+              "TriggerReached": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "保持接触力并请求经验证的能量控制配方",
+        "transitions": [
+          {
+            "if": "GeneratorReady and not GeneratorBusy and not GeneratorDone and not SonicsActive",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "请求新焊接事务，电源控制器负责高频振动与能量截止",
+        "transitions": [
+          {
+            "if": "GeneratorBusy",
+            "goto": 41,
+            "set": {
+              "WeldStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "41": {
+        "name": "记录本次实际发声，结束后核对能量、塌陷量及焊接时间",
+        "transitions": [
+          {
+            "if": "SonicsActive and not SonicsSeen",
+            "goto": 41,
+            "set": {
+              "SonicsSeen": "True"
+            }
+          },
+          {
+            "if": "GeneratorDone and not GeneratorBusy and not SonicsActive and SonicsSeen and WeldEnergyJ >= 190.0 and WeldEnergyJ <= 210.0 and CollapseMm >= 0.2 and CollapseMm <= 0.4 and WeldTimeMs >= 200 and WeldTimeMs <= 1000",
+            "goto": 42,
+            "set": {
+              "WeldQualified": "True"
+            }
+          },
+          {
+            "if": "GeneratorDone and not GeneratorBusy and not SonicsActive",
+            "goto": 42,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "141"
+            }
+          }
+        ]
+      },
+      "42": {
+        "name": "保持压力，清除本件电源结果",
+        "transitions": [
+          {
+            "if": "GeneratorReady and not GeneratorBusy and not GeneratorDone and not SonicsActive",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "142"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "停止超声后保压固化，过程NOK也不能提前卸载",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 400 and JointSolidified",
+            "goto": 60,
+            "set": {
+              "Held": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "确认发声已停止并卸力，禁止带载退头",
+        "transitions": [
+          {
+            "if": "ForceN <= 5.0",
+            "goto": 70,
+            "set": {
+              "Unloaded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "无声、无载退回焊头",
+        "transitions": [
+          {
+            "if": "HornHome and not HornContact and AxisStopped and ForceN <= 5.0",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "焊头净空后松夹分流，不自动重焊",
+        "transitions": [
+          {
+            "if": "ClampOpen and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and WeldQualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "焊接过程合格，强度和气密仍由后续检验确定",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "焊接NOK隔离，不叠加第二次能量",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10, 20, 25, 40, 41, 42, 50, 60, 70)",
+      "ClampOpenCmd": "State == 80 and HornHome and not HornContact and AxisStopped and ForceN <= 5.0 and GeneratorReady and not GeneratorBusy and not GeneratorDone and not SonicsActive",
+      "ApproachCmd": "State == 20 and ClampClosed and WorkpiecePresent and PartsSeated and GeneratorReady and not GeneratorBusy and not GeneratorDone and not SonicsActive",
+      "ForceHoldCmd": "State in (25, 40, 41, 42, 50)",
+      "UnloadCmd": "State == 60 and GeneratorReady and not GeneratorBusy and not GeneratorDone and not SonicsActive and JointSolidified",
+      "RetractCmd": "State == 70 and ForceN <= 5.0 and GeneratorReady and not GeneratorBusy and not GeneratorDone and not SonicsActive",
+      "WeldExecute": "State == 40 and ClampClosed and WorkpiecePresent and PartsSeated and HornContact and not HornHome and ForceN >= 80.0 and MaterialMatched and EnergyDirectorPresent and ToolingQualified and AcousticGuardClosed",
+      "GeneratorAck": "State == 42 and not SonicsActive",
+      "GeneratorAbort": "State == 999",
+      "AxisAbort": "State == 999",
+      "Quarantine": "RejectLatched or (State == 999 and WeldStarted)",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "WeldRequest": "4"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort, no automatic reweld"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (WeldEnergyJ == WeldEnergyJ and WeldEnergyJ <= 3.4028234663852886e38 and WeldEnergyJ >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "WeldEnergyJ is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CollapseMm == CollapseMm and CollapseMm <= 3.4028234663852886e38 and CollapseMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "CollapseMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not DriveReady or DriveAlarm or GeneratorAlarm",
+        "code": 5,
+        "meaning": "actuator or ultrasonic generator unavailable"
+      },
+      {
+        "if": "(ClampClosed and ClampOpen) or (HornHome and HornContact)",
+        "code": 6,
+        "meaning": "contradictory position feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 40, 41, 42, 50, 60, 70, 80) and (not WorkpiecePresent or not PartsSeated or not AcousticGuardClosed or not (MaterialMatched and EnergyDirectorPresent and ToolingQualified))",
+        "code": 7,
+        "meaning": "part location, acoustic enclosure or process qualification lost"
+      },
+      {
+        "if": "State in (20, 25, 40, 41, 42, 50, 60, 70) and not ClampClosed",
+        "code": 8,
+        "meaning": "fixture lost"
+      },
+      {
+        "if": "State in (25, 40, 41, 42, 50) and not (HornContact and not HornHome and ForceN >= 80.0)",
+        "code": 9,
+        "meaning": "weld or solidification contact/force lost"
+      },
+      {
+        "if": "State in (0,10,80,90,91) and not (HornHome and not HornContact and AxisStopped and ForceN <= 5.0)",
+        "code": 10,
+        "meaning": "handling without horn clearance"
+      },
+      {
+        "if": "State not in (40,41,999) and SonicsActive",
+        "code": 11,
+        "meaning": "ultrasonic energy outside requested weld"
+      },
+      {
+        "if": "State in (60,70,80) and not JointSolidified",
+        "code": 12,
+        "meaning": "solidification authorization lost before release"
+      },
+      {
+        "if": "State == 70 and ForceN > 5.0",
+        "code": 13,
+        "meaning": "residual force during withdrawal"
+      },
+      {
+        "if": "ForceN < 0.0 or ForceN > 250.0 or WeldEnergyJ < 0.0 or WeldEnergyJ > 300.0 or CollapseMm < 0.0 or CollapseMm > 0.8 or WeldTimeMs < 0 or WeldTimeMs > 2000",
+        "code": 14,
+        "meaning": "invalid or excessive weld measurement"
+      },
+      {
+        "if": "GeneratorBusy and GeneratorDone",
+        "code": 15,
+        "meaning": "contradictory generator transaction"
+      },
+      {
+        "if": "GeneratorBusy and State not in (40,41,42)",
+        "code": 16,
+        "meaning": "unrequested generator cycle"
+      },
+      {
+        "if": "GeneratorDone and State not in (41,42)",
+        "code": 17,
+        "meaning": "stale weld result"
+      },
+      {
+        "if": "State == 41 and not GeneratorBusy and not GeneratorDone",
+        "code": 18,
+        "meaning": "weld transaction disappeared"
+      },
+      {
+        "if": "State in (41,42) and GeneratorDone and GeneratorRecipe != 4",
+        "code": 19,
+        "meaning": "wrong weld recipe"
+      },
+      {
+        "if": "State not in (40,41,42,999) and not (GeneratorReady and not GeneratorBusy and not GeneratorDone and not SonicsActive)",
+        "code": 20,
+        "meaning": "uncleared generator blocks movement"
+      }
+    ],
+    "initial_latches": {
+      "TriggerReached": false,
+      "WeldStarted": false,
+      "SonicsSeen": false,
+      "WeldQualified": false,
+      "Held": false,
+      "Unloaded": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and DriveReady and not DriveAlarm and not GeneratorAlarm and ClampOpen and not ClampClosed and not WorkpiecePresent and HornHome and not HornContact and AxisStopped and ForceN <= 5.0 and GeneratorReady and not GeneratorBusy and not GeneratorDone and not SonicsActive) and (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38) and (WeldEnergyJ == WeldEnergyJ and WeldEnergyJ <= 3.4028234663852886e38 and WeldEnergyJ >= -3.4028234663852886e38) and (CollapseMm == CollapseMm and CollapseMm <= 3.4028234663852886e38 and CollapseMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (25,40,41,42,50,60,70,80,90,91) or TriggerReached",
+      "State not in (41,42,50,60,70,80,90,91) or WeldStarted",
+      "State not in (42,50,60,70,80,90,91) or WeldQualified or RejectLatched",
+      "not WeldQualified or SonicsSeen",
+      "State not in (60,70,80,90,91) or Held",
+      "State not in (70,80,90,91) or Unloaded",
+      "State != 90 or (WeldQualified and not RejectLatched)",
+      "State != 91 or RejectLatched"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (ApproachCmd and RetractCmd)",
+      "not (ForceHoldCmd and UnloadCmd)",
+      "not WeldExecute or (ClampClosed and WorkpiecePresent and PartsSeated and HornContact and not HornHome and ForceN >= 80.0 and TriggerReached and AcousticGuardClosed)",
+      "not (RetractCmd or ClampOpenCmd) or (not SonicsActive and ForceN <= 5.0)",
+      "not UnloadCmd or (Held and JointSolidified and not SonicsActive)",
+      "not QualityOK or (TriggerReached and WeldStarted and SonicsSeen and WeldQualified and Held and Unloaded and not RejectLatched)",
+      "not Fault or (GeneratorAbort and AxisAbort and not WeldExecute and not RetractCmd and not ClampOpenCmd)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 4000,
+      "trigger_n": 100.0,
+      "hold_min_n": 80.0,
+      "weld_energy_j": [
+        190.0,
+        210.0
+      ],
+      "collapse_mm": [
+        0.2,
+        0.4
+      ],
+      "weld_time_ms": [
+        200,
+        1000
+      ],
+      "hold_ms": 400,
+      "scope": "Illustrative independently qualified joint/tooling; generator owns fast amplitude/energy control, servo owns force, separate safety owns guarded motion"
+    },
+    "mechanism": "定位夹紧带能量导向筋的热塑壳体 → 焊头接近达到触发力 → 新事务能量模式超声焊并记录实际发声 → 核对能量、塌陷量和时间 → 停声清结果 → 保压固化 → 卸力确认 → 退头松夹分流；NOK同样保压，不自动重焊。",
+    "sources": [
+      "https://www.dukane.com/Portals/0/documents/Ultrasonic%20Welding%20Design%20Guide.pdf",
+      "https://www.emerson.com/is/content/emerson/en/corporate/branson/documents/bu-4001363-polaris-iw-system-manual.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.dukane.com/Portals/0/documents/Ultrasonic%20Welding%20Design%20Guide.pdf",
+      "https://www.emerson.com/is/content/emerson/en/corporate/branson/documents/bu-4001363-polaris-iw-system-manual.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Trigger force precedes ultrasonic welding; an energy mode ends vibration at a configured energy target with a maximum time",
+      "After vibration stops, force is held during polymer solidification before horn withdrawal"
+    ],
+    "engineering_additions": [
+      "Part/joint energy-director geometry, materials, horn/nest, acoustic enclosure and force-controller tuning are externally qualified",
+      "Dedicated generator owns high-frequency amplitude and energy cutoff; PLC observes a fresh Busy/Done/recipe result and does not synthesize ultrasound or claim subscan cutoff accuracy",
+      "Illustrative 100N trigger, 80N minimum hold, 200J target, 0.2-0.4mm collapse and 400ms hold are component-specific example values, not vendor settings",
+      "Nominal 500ms energy cycle permits observing actual sonics at the declared scan period; an unobserved burst is conservatively rejected even if the generator reports a result",
+      "JointSolidified is a separate qualified process authorization, not inferred solely from elapsed hold time",
+      "NOK assemblies remain held through solidification and unloaded before withdrawal, without automatic additional energy",
+      "Independent safety controller and retained fixture govern safe stop; process conformity is not weld strength, hermeticity or acoustic exposure certification",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "shaft_measured_bounded_straightening-af8462896eb7",
+  "title": "轴件整圈测量、定向校直及最多三次闭环复测",
+  "family": "shaft_measured_bounded_straightening",
+  "root_family": "shaft_measured_bounded_straightening",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 575,
+    "function_blocks": 2,
+    "declared_states": 18,
+    "declared_transitions": 41,
+    "sustained_states": 0,
+    "retained_process_latches": 18,
+    "input_scalars": 43,
+    "real_inputs": 6,
+    "output_scalars": 21,
+    "global_fault_guards": 27
+  },
+  "verification_counts": {
+    "functional_scenarios": 88,
+    "functional_scans": 5809,
+    "lean_trace_theorems": 54,
+    "lean_safety_theorems": 22,
+    "lean_projection_theorems": 45,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 19
+  },
+  "sha256": {
+    "contract.json": "5cf18005dec15c833e02c726be02196cefe1cc40d5b0109a3cd956dbbaf07493",
+    "reference.st": "7fc0637f366e0732e91f7a66541d237b9994e7fd122e0217256bbf67630fd934",
+    "vectors.txt.gz": "ea6ce2c515c271e45e58b6c7f99e7fb8a97b0d4d3174cdcd0ce9d0d03996c50c",
+    "model.smv": "dd6e119dc1d8d5705cd0526260a856c14ea2887db0add56846e9cc674637536d"
+  }
+}

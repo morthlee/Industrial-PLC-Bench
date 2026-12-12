@@ -1,0 +1,395 @@
+{
+  "id": "drilling-05053e70ab42",
+  "title": "夹紧式钻孔工作站",
+  "family": "drilling",
+  "root_family": "drilling",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "夹紧式钻孔工作站（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：工件定位确认 → 气动夹紧 → 主轴到速 → 按材料选择冷却 → 下行钻削 → 孔底停留 500 ms → 退刀到上位 → 等主轴停止 → 松夹 → 人工取件。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "HeadTop": "BOOL",
+    "HeadBottom": "BOOL",
+    "SpindleAtSpeed": "BOOL",
+    "SpindleStopped": "BOOL",
+    "CoolantFlowOK": "BOOL",
+    "CoolantSelected": "BOOL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "SpindleRun": "BOOL",
+    "FeedDown": "BOOL",
+    "FeedUp": "BOOL",
+    "CoolantRun": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "drilling",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "dwell_ms": 500,
+      "coolant_option": "latched from CoolantSelected at cycle start"
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "HeadTop": "BOOL",
+      "HeadBottom": "BOOL",
+      "SpindleAtSpeed": "BOOL",
+      "SpindleStopped": "BOOL",
+      "CoolantFlowOK": "BOOL",
+      "CoolantSelected": "BOOL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "SpindleRun": "BOOL",
+      "FeedDown": "BOOL",
+      "FeedUp": "BOOL",
+      "CoolantRun": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "State in (10,20,30,40,50,60,70)",
+      "ClampOpenCmd": "State == 80 and HeadTop and SpindleStopped",
+      "SpindleRun": "State in (20,30,40,50,60)",
+      "FeedDown": "State == 40",
+      "FeedUp": "State == 60",
+      "CoolantRun": "UseCoolant and State in (30,40,50,60)"
+    },
+    "initial_latches": {
+      "UseCoolant": false,
+      "Machined": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety-chain permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator cycle abort; supervised recovery required"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost during cycle"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic task period"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "pneumatic supply lost; clamp mechanically retained"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory clamp sensors"
+      },
+      {
+        "if": "HeadTop and HeadBottom",
+        "code": 10,
+        "meaning": "contradictory drill travel switches"
+      },
+      {
+        "if": "SpindleAtSpeed and SpindleStopped",
+        "code": 11,
+        "meaning": "contradictory spindle feedback"
+      },
+      {
+        "if": "State in (20,30,40,50,60,70) and not ClampClosed",
+        "code": 12,
+        "meaning": "clamping lost"
+      },
+      {
+        "if": "State in (20,30,40,50,60) and not WorkpiecePresent",
+        "code": 13,
+        "meaning": "workpiece lost"
+      },
+      {
+        "if": "State in (30,40,50,60) and not SpindleAtSpeed",
+        "code": 14,
+        "meaning": "spindle speed lost"
+      },
+      {
+        "if": "State in (40,50,60) and UseCoolant and not CoolantFlowOK",
+        "code": 15,
+        "meaning": "coolant lost during cutting/retraction"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "等待装件/启动",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and HeadTop and SpindleStopped and ClampOpen",
+            "goto": 10,
+            "set": {
+              "UseCoolant": "CoolantSelected",
+              "Machined": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧工件",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "主轴加速",
+        "transitions": [
+          {
+            "if": "SpindleAtSpeed and UseCoolant",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "SpindleAtSpeed and not UseCoolant",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "建立冷却流量",
+        "transitions": [
+          {
+            "if": "CoolantFlowOK",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "钻削进给",
+        "transitions": [
+          {
+            "if": "HeadBottom",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "孔底停留",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 500",
+            "goto": 60,
+            "set": {
+              "Machined": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "保持夹紧并退刀",
+        "transitions": [
+          {
+            "if": "HeadTop",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "等待主轴确实停止",
+        "transitions": [
+          {
+            "if": "SpindleStopped",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "松夹",
+        "transitions": [
+          {
+            "if": "ClampOpen and Machined",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen and not Machined",
+            "goto": 0,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "加工完成/等待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "SafetyOK and AirOK and HeadTop and not HeadBottom and SpindleStopped and not SpindleAtSpeed and not (ClampClosed and ClampOpen)",
+    "recovery": {
+      "goto": 80,
+      "set": {
+        "Machined": "False",
+        "UseCoolant": "False"
+      }
+    },
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (FeedDown and FeedUp)",
+      "not FeedDown or (ClampClosed and SpindleAtSpeed and WorkpiecePresent and (not UseCoolant or CoolantFlowOK))",
+      "not ClampOpenCmd or (HeadTop and SpindleStopped)",
+      "not Fault or not Busy"
+    ],
+    "mechanism": "工件定位确认 → 气动夹紧 → 主轴到速 → 按材料选择冷却 → 下行钻削 → 孔底停留 500 ms → 退刀到上位 → 等主轴停止 → 松夹 → 人工取件。",
+    "sources": [
+      "https://cache.industry.siemens.com/dl/files/630/1137630/att_28560/v1/Graph7_e.pdf",
+      "https://ip.festo-didactic.com/InfoPortal/TS/CompactTrainerI4.0/Hardware/EN/DrillingModule.html"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "engineering simulation derived from public industrial/teaching equipment mechanisms, not production-site code",
+    "sources": [
+      "https://cache.industry.siemens.com/dl/files/630/1137630/att_28560/v1/Graph7_e.pdf",
+      "https://ip.festo-didactic.com/InfoPortal/TS/CompactTrainerI4.0/Hardware/EN/DrillingModule.html"
+    ],
+    "source_supported_mechanism": "工件定位确认 → 气动夹紧 → 主轴到速 → 按材料选择冷却 → 下行钻削 → 孔底停留 500 ms → 退刀到上位 → 等主轴停止 → 松夹 → 人工取件。",
+    "engineering_additions": [
+      "explicit scan semantics and diagnostic codes",
+      "simulated actuator response times and recipe tolerances",
+      "fault latching/reset permissions",
+      "supervisory command names are an abstract integration interface, not an OEM fieldbus map",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "actuator_assumptions": [
+      "Clamp is mechanically latched; close/open are separate commands, both FALSE retains position.",
+      "Vertical axes use a holding mechanism/drive stop; absence of motion commands means hold, not free fall.",
+      "Vacuum load retention needs check valve/reservoir or mechanical retention; VacuumOn is only a supervisory request.",
+      "Tap/press fault reset requires external manual recovery to home/open-clamp conditions; PLC reset does not automatically extract a jammed tool."
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,410 @@
+{
+  "id": "dual_station-ce8df032cfd6",
+  "title": "双工位并行作业与转台交换",
+  "family": "dual_station",
+  "root_family": "dual_station",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "双工位并行作业与转台交换（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：已装料加工位与另一侧上下料位并行运行；分别确认Busy和锁存Done；仅在两任务完成、刀具和装载机构均退出后才释放定位锁并交换工位，锁定后结束。两个单元的运动/夹紧由各自控制器承担。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "TableHome": "BOOL",
+    "TableOther": "BOOL",
+    "TableLocked": "BOOL",
+    "TableReleased": "BOOL",
+    "TableBusy": "BOOL",
+    "TableAlarm": "BOOL",
+    "LoaderHome": "BOOL",
+    "ToolHome": "BOOL",
+    "UnitsReady": "BOOL",
+    "LoadBusy": "BOOL",
+    "LoadDone": "BOOL",
+    "MachineBusy": "BOOL",
+    "MachineDone": "BOOL",
+    "LoadAlarm": "BOOL",
+    "MachineAlarm": "BOOL",
+    "ProcessPartPresent": "BOOL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "LoadExecute": "BOOL",
+    "MachineExecute": "BOOL",
+    "UnitsAbort": "BOOL",
+    "UnitsAck": "BOOL",
+    "TableUnlockCmd": "BOOL",
+    "TableLockCmd": "BOOL",
+    "TableExecute": "BOOL",
+    "LoadCompleted": "BOOL",
+    "MachineCompleted": "BOOL",
+    "TableTargetSlot": "DINT"
+  },
+  "industrial_contract": {
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "TableHome": "BOOL",
+      "TableOther": "BOOL",
+      "TableLocked": "BOOL",
+      "TableReleased": "BOOL",
+      "TableBusy": "BOOL",
+      "TableAlarm": "BOOL",
+      "LoaderHome": "BOOL",
+      "ToolHome": "BOOL",
+      "UnitsReady": "BOOL",
+      "LoadBusy": "BOOL",
+      "LoadDone": "BOOL",
+      "MachineBusy": "BOOL",
+      "MachineDone": "BOOL",
+      "LoadAlarm": "BOOL",
+      "MachineAlarm": "BOOL",
+      "ProcessPartPresent": "BOOL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "LoadExecute": "BOOL",
+      "MachineExecute": "BOOL",
+      "UnitsAbort": "BOOL",
+      "UnitsAck": "BOOL",
+      "TableUnlockCmd": "BOOL",
+      "TableLockCmd": "BOOL",
+      "TableExecute": "BOOL",
+      "LoadCompleted": "BOOL",
+      "MachineCompleted": "BOOL",
+      "TableTargetSlot": "DINT"
+    },
+    "initial_latches": {
+      "LoadStarted": false,
+      "MachineStarted": false,
+      "LoadFinished": false,
+      "MachineFinished": false,
+      "TargetOther": false
+    },
+    "states": {
+      "0": {
+        "name": "双工位就绪",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ProcessPartPresent and UnitsReady and LoaderHome and ToolHome and TableLocked and not TableBusy and (TableHome or TableOther) and not LoadBusy and not MachineBusy and not LoadDone and not MachineDone",
+            "goto": 20,
+            "set": {
+              "LoadStarted": "False",
+              "MachineStarted": "False",
+              "LoadFinished": "False",
+              "MachineFinished": "False",
+              "TargetOther": "TableHome"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "并行启动上下料和加工单元并分别锁存完成",
+        "transitions": [
+          {
+            "if": "LoadFinished and MachineFinished",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "LoadBusy and not LoadStarted",
+            "goto": 20,
+            "set": {
+              "LoadStarted": "True"
+            }
+          },
+          {
+            "if": "MachineBusy and not MachineStarted",
+            "goto": 20,
+            "set": {
+              "MachineStarted": "True"
+            }
+          },
+          {
+            "if": "LoadStarted and LoadDone and not LoadBusy and not LoadFinished",
+            "goto": 20,
+            "set": {
+              "LoadFinished": "True"
+            }
+          },
+          {
+            "if": "MachineStarted and MachineDone and not MachineBusy and not MachineFinished",
+            "goto": 20,
+            "set": {
+              "MachineFinished": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "两个单元退出转台扫掠区",
+        "transitions": [
+          {
+            "if": "LoaderHome and ToolHome and not LoadBusy and not MachineBusy",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "释放转台锁",
+        "transitions": [
+          {
+            "if": "TableReleased",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "请求交换并等待Busy",
+        "transitions": [
+          {
+            "if": "TableBusy",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "目标位停止确认",
+        "transitions": [
+          {
+            "if": "not TableBusy and ((TargetOther and TableOther) or (not TargetOther and TableHome))",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "重新锁台",
+        "transitions": [
+          {
+            "if": "TableLocked",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "一件加工与一次换位完成",
+        "transitions": [
+          {
+            "if": "CycleAck",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "LoadExecute": "State == 20 and not LoadStarted",
+      "MachineExecute": "State == 20 and not MachineStarted",
+      "UnitsAbort": "State == 999",
+      "UnitsAck": "CycleAck and State in (0,90)",
+      "TableUnlockCmd": "State in (40,50,60)",
+      "TableLockCmd": "State == 70",
+      "TableExecute": "State == 50",
+      "TableTargetSlot": "1 if TargetOther else 0",
+      "LoadCompleted": "LoadFinished",
+      "MachineCompleted": "MachineFinished"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety-chain permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator cycle abort; supervised recovery required"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost during cycle"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic task period"
+      },
+      {
+        "if": "TableAlarm or LoadAlarm or MachineAlarm",
+        "code": 80,
+        "meaning": "table or subordinate unit alarm"
+      },
+      {
+        "if": "(TableHome and TableOther) or (TableLocked and TableReleased)",
+        "code": 81,
+        "meaning": "contradictory table feedback"
+      },
+      {
+        "if": "State in (20,30) and (not TableLocked or TableBusy)",
+        "code": 82,
+        "meaning": "table moved during station operations"
+      },
+      {
+        "if": "State in (40,50,60,70) and (not LoaderHome or not ToolHome or LoadBusy or MachineBusy)",
+        "code": 83,
+        "meaning": "unit entered indexing envelope"
+      },
+      {
+        "if": "State == 20 and LoadDone and not LoadStarted and not LoadBusy",
+        "code": 84,
+        "meaning": "loader stale completion without acknowledgement"
+      },
+      {
+        "if": "State == 20 and MachineDone and not MachineStarted and not MachineBusy",
+        "code": 85,
+        "meaning": "machining stale completion without acknowledgement"
+      },
+      {
+        "if": "State == 20 and LoadStarted and not LoadFinished and not LoadBusy and not LoadDone",
+        "code": 86,
+        "meaning": "loading completion handshake lost"
+      },
+      {
+        "if": "State == 20 and MachineStarted and not MachineFinished and not MachineBusy and not MachineDone",
+        "code": 87,
+        "meaning": "machining completion handshake lost"
+      },
+      {
+        "if": "State in (50,60) and not TableReleased",
+        "code": 88,
+        "meaning": "table release lost"
+      }
+    ],
+    "reset_guard": "SafetyOK and LoaderHome and ToolHome and TableLocked and not TableReleased and not TableBusy and not TableAlarm and not LoadAlarm and not MachineAlarm and not LoadBusy and not MachineBusy and not (TableHome and TableOther)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "invariants": [
+      "not Fault or not Busy",
+      "not (TableUnlockCmd and TableLockCmd)",
+      "not TableExecute or (LoaderHome and ToolHome and TableReleased and LoadFinished and MachineFinished)",
+      "not (LoadExecute or MachineExecute) or (TableLocked and not TableBusy)"
+    ],
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "slots": 2,
+      "done_handshake": "subordinate units hold Done until acknowledged; no one-scan pulses"
+    },
+    "mechanism": "已装料加工位与另一侧上下料位并行运行；分别确认Busy和锁存Done；仅在两任务完成、刀具和装载机构均退出后才释放定位锁并交换工位，锁定后结束。两个单元的运动/夹紧由各自控制器承担。",
+    "sources": [
+      "https://wiki.hshl.de/wiki/images/c/c0/Handbuch_Bearbeiten.pdf",
+      "https://ip.festo-didactic.com/InfoPortal/mps/PickandPlaceStation/EN/TechnicalData.html"
+    ],
+    "family": "dual_station",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "engineering simulation derived from public industrial/teaching equipment mechanisms, not production-site code",
+    "sources": [
+      "https://wiki.hshl.de/wiki/images/c/c0/Handbuch_Bearbeiten.pdf",
+      "https://ip.festo-didactic.com/InfoPortal/mps/PickandPlaceStation/EN/TechnicalData.html"
+    ],
+    "source_supported_mechanism": "已装料加工位与另一侧上下料位并行运行；分别确认Busy和锁存Done；仅在两任务完成、刀具和装载机构均退出后才释放定位锁并交换工位，锁定后结束。两个单元的运动/夹紧由各自控制器承担。",
+    "engineering_additions": [
+      "explicit scan semantics and diagnostic codes",
+      "simulated actuator response times and recipe tolerances",
+      "fault latching/reset permissions",
+      "supervisory command names are an abstract integration interface, not an OEM fieldbus map",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "actuator_assumptions": [
+      "Clamp is mechanically latched; close/open are separate commands, both FALSE retains position.",
+      "Vertical axes use a holding mechanism/drive stop; absence of motion commands means hold, not free fall.",
+      "Vacuum load retention needs check valve/reservoir or mechanical retention; VacuumOn is only a supervisory request.",
+      "Tap/press fault reset requires external manual recovery to home/open-clamp conditions; PLC reset does not automatically extract a jammed tool."
+    ],
+    "physical_hardware_validated": false
+  }
+}

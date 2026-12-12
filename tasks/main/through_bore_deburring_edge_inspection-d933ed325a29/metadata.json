@@ -1,0 +1,40 @@
+{
+  "id": "through_bore_deburring_edge_inspection-d933ed325a29",
+  "title": "通孔双侧去毛刺后毛刺高度与边缘宽度检测",
+  "family": "through_bore_deburring_edge_inspection",
+  "root_family": "through_bore_front_back_deburring",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 435,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 35,
+    "sustained_states": 0,
+    "retained_process_latches": 8,
+    "input_scalars": 39,
+    "real_inputs": 8,
+    "output_scalars": 24,
+    "global_fault_guards": 43
+  },
+  "verification_counts": {
+    "functional_scenarios": 82,
+    "functional_scans": 4693,
+    "lean_trace_theorems": 47,
+    "lean_safety_theorems": 32,
+    "lean_projection_theorems": 38,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 29
+  },
+  "sha256": {
+    "contract.json": "5c7e2fa488eb4e466a8cb957af27d99fe5c9c36de083a68ec4a2dd690c75d296",
+    "reference.st": "53b49b8ea13c10b48f9074d34e0ab7cf55f66b36aaa5cb8649a4e65c134d0ad4",
+    "vectors.txt.gz": "628e5fd3ea04c5a8c8813b6cfbb779d5b925937c4dd761080de66389a13b7814",
+    "model.smv": "32bced167d0fc4c5f30a66beeee16299876c41661288ccfcfcdcd1dc1c7cae97"
+  }
+}

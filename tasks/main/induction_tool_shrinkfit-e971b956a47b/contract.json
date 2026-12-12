@@ -1,0 +1,549 @@
+{
+  "id": "induction_tool_shrinkfit-e971b956a47b",
+  "title": "刀具感应热装与分段空气液体冷却",
+  "family": "induction_tool_shrinkfit",
+  "root_family": "induction_tool_shrinkfit",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "刀具感应热装与分段空气液体冷却（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：感应加热 → 断电抬起线圈 → 插入刀具至止挡 → 持刀器退出 → 空气预冷 → 下降喷液冷却 → 停液吹干 → 升起交接。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "HolderUpper": "BOOL",
+    "HolderLower": "BOOL",
+    "HeaterUp": "BOOL",
+    "HeaterDown": "BOOL",
+    "HeatingActive": "BOOL",
+    "HeaterReady": "BOOL",
+    "HeaterAlarm": "BOOL",
+    "CarrierHome": "BOOL",
+    "CarrierInserted": "BOOL",
+    "ToolInGripper": "BOOL",
+    "ToolSeated": "BOOL",
+    "GripperOpen": "BOOL",
+    "AirOK": "BOOL",
+    "CoolantFlow": "BOOL",
+    "TemperatureC": "REAL",
+    "InsertionMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "HeaterDownCmd": "BOOL",
+    "HeaterUpCmd": "BOOL",
+    "HeatCmd": "BOOL",
+    "InsertCmd": "BOOL",
+    "CarrierRetractCmd": "BOOL",
+    "GripperOpenCmd": "BOOL",
+    "AirCoolCmd": "BOOL",
+    "HolderDownCmd": "BOOL",
+    "HolderUpCmd": "BOOL",
+    "CoolantCmd": "BOOL",
+    "AssemblyReady": "BOOL",
+    "AbortCmd": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "induction_tool_shrinkfit",
+    "recipe": {
+      "transition_timeout_ms": 40000,
+      "scan_ms": 50,
+      "heat_ms": 8000,
+      "maximum_heat_ms": 10000,
+      "power_off_confirmation_ms": 500,
+      "pre_air_ms": 2000,
+      "liquid_cool_ms": 30000,
+      "dry_ms": 2000,
+      "release_temperature_c": 45.0,
+      "insertion_mm": 30.0
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "HolderUpper": "BOOL",
+      "HolderLower": "BOOL",
+      "HeaterUp": "BOOL",
+      "HeaterDown": "BOOL",
+      "HeatingActive": "BOOL",
+      "HeaterReady": "BOOL",
+      "HeaterAlarm": "BOOL",
+      "CarrierHome": "BOOL",
+      "CarrierInserted": "BOOL",
+      "ToolInGripper": "BOOL",
+      "ToolSeated": "BOOL",
+      "GripperOpen": "BOOL",
+      "AirOK": "BOOL",
+      "CoolantFlow": "BOOL",
+      "TemperatureC": "REAL",
+      "InsertionMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "HeaterDownCmd": "BOOL",
+      "HeaterUpCmd": "BOOL",
+      "HeatCmd": "BOOL",
+      "InsertCmd": "BOOL",
+      "CarrierRetractCmd": "BOOL",
+      "GripperOpenCmd": "BOOL",
+      "AirCoolCmd": "BOOL",
+      "HolderDownCmd": "BOOL",
+      "HolderUpCmd": "BOOL",
+      "CoolantCmd": "BOOL",
+      "AssemblyReady": "BOOL",
+      "AbortCmd": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "HeaterDownCmd": "State == 10 and HolderUpper and CarrierHome",
+      "HeaterUpCmd": "State == 30 and not HeatingActive",
+      "HeatCmd": "State == 20 and HeaterDown and HolderUpper and CarrierHome",
+      "InsertCmd": "State == 40 and HeaterUp and not HeatingActive and HolderUpper and ToolInGripper",
+      "GripperOpenCmd": "State == 50 and Inserted and ToolSeated",
+      "CarrierRetractCmd": "State == 60 and GripperOpen and ToolSeated",
+      "AirCoolCmd": "State in (70,110) and CarrierHome and HeaterUp and not HeatingActive and AirOK",
+      "HolderDownCmd": "State == 80 and CarrierHome and HeaterUp and not HeatingActive",
+      "CoolantCmd": "State == 100 and HolderLower and HeaterUp and CarrierHome and not HeatingActive",
+      "HolderUpCmd": "State == 120 and Cooled and CarrierHome and HeaterUp and not HeatingActive",
+      "AssemblyReady": "State == 90 and HolderUpper and Cooled and Inserted and ToolSeated and TemperatureC <= 45.0",
+      "AbortCmd": "State == 999"
+    },
+    "initial_latches": {
+      "Heated": false,
+      "Inserted": false,
+      "Cooled": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort and retain hot assembly in guarded station"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (TemperatureC == TemperatureC and TemperatureC <= 3.4028234663852886e38 and TemperatureC >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "TemperatureC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (InsertionMm == InsertionMm and InsertionMm <= 3.4028234663852886e38 and InsertionMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "InsertionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "HeaterAlarm or not HeaterReady",
+        "code": 5,
+        "meaning": "induction generator unavailable"
+      },
+      {
+        "if": "HolderUpper and HolderLower",
+        "code": 10,
+        "meaning": "conflicting carrier lift feedback"
+      },
+      {
+        "if": "HeaterUp and HeaterDown",
+        "code": 11,
+        "meaning": "conflicting induction coil positions"
+      },
+      {
+        "if": "CarrierHome and CarrierInserted",
+        "code": 12,
+        "meaning": "conflicting insertion-axis positions"
+      },
+      {
+        "if": "TemperatureC < 0.0 or TemperatureC > 350.0 or InsertionMm < 0.0 or InsertionMm > 31.0",
+        "code": 13,
+        "meaning": "temperature or tool travel hard limit"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60,70,80,100,110,120) and not WorkpiecePresent",
+        "code": 14,
+        "meaning": "toolholder missing"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60,70) and not HolderUpper",
+        "code": 15,
+        "meaning": "holder left assembly height"
+      },
+      {
+        "if": "State == 20 and (not HeaterDown or not CarrierHome)",
+        "code": 16,
+        "meaning": "coil or insertion carrier left heating position"
+      },
+      {
+        "if": "State in (40,50,60,70,80,100,110,120,90) and (not HeaterUp or HeatingActive)",
+        "code": 17,
+        "meaning": "coil not clear or induction still energized"
+      },
+      {
+        "if": "State in (0,10,90) and HeatingActive",
+        "code": 18,
+        "meaning": "unexpected induction heating"
+      },
+      {
+        "if": "State in (10,20,30,40) and not ToolInGripper",
+        "code": 19,
+        "meaning": "cutting tool retention lost before seating"
+      },
+      {
+        "if": "State in (50,60,70,80,100,110,120,90) and not ToolSeated",
+        "code": 20,
+        "meaning": "tool no longer seated against length-setting stop"
+      },
+      {
+        "if": "State in (70,80,100,110,120) and not CarrierHome",
+        "code": 21,
+        "meaning": "insertion carriage not clear for cooling"
+      },
+      {
+        "if": "State in (70,100,110) and not AirOK",
+        "code": 22,
+        "meaning": "cooling/drying air unavailable"
+      },
+      {
+        "if": "State in (100,110) and not HolderLower",
+        "code": 23,
+        "meaning": "holder left spray chamber"
+      },
+      {
+        "if": "State == 100 and ElapsedMs >= 500 and not CoolantFlow",
+        "code": 24,
+        "meaning": "coolant flow failed after startup allowance"
+      },
+      {
+        "if": "State in (30,40) and TemperatureC < 250.0",
+        "code": 25,
+        "meaning": "insertion window closed; do not force cold tool into bore"
+      },
+      {
+        "if": "State == 30 and ElapsedMs >= 500 and HeatingActive",
+        "code": 26,
+        "meaning": "induction power failed to turn off within the confirmation allowance"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "冷态刀柄与持刀器在位",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and HolderUpper and HeaterUp and CarrierHome and ToolInGripper and not GripperOpen and TemperatureC <= 40.0 and not HeatingActive",
+            "goto": 10,
+            "set": {
+              "Heated": "False",
+              "Inserted": "False",
+              "Cooled": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "下移感应线圈",
+        "transitions": [
+          {
+            "if": "HeaterDown",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 40000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "限时感应加热并确认热窗口",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 8000 and TemperatureC >= 280.0",
+            "goto": 30,
+            "set": {
+              "Heated": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 10000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 40000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "确认断电后抬起线圈",
+        "transitions": [
+          {
+            "if": "not HeatingActive and HeaterUp",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 40000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "在热窗口内插入至定长止挡",
+        "transitions": [
+          {
+            "if": "CarrierInserted and ToolSeated and InsertionMm >= 29.8",
+            "goto": 50,
+            "set": {
+              "Inserted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 40000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "刀具由机械止挡支持后松开持刀器",
+        "transitions": [
+          {
+            "if": "GripperOpen and not ToolInGripper",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 40000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "插入滑台退回",
+        "transitions": [
+          {
+            "if": "CarrierHome",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 40000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "喷液前先空气预冷",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 2000",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 40000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "刀柄下降至喷液室",
+        "transitions": [
+          {
+            "if": "HolderLower",
+            "goto": 100,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 40000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "100": {
+        "name": "液冷至少三十秒并复核温度",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 30000 and TemperatureC <= 45.0 and CoolantFlow",
+            "goto": 110,
+            "set": {
+              "Cooled": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 40000",
+            "goto": 999,
+            "set": {
+              "Error": "200"
+            }
+          }
+        ]
+      },
+      "110": {
+        "name": "停止喷液并空气吹干",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 2000",
+            "goto": 120,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 40000",
+            "goto": 999,
+            "set": {
+              "Error": "210"
+            }
+          }
+        ]
+      },
+      "120": {
+        "name": "冷却完成后升起刀柄",
+        "transitions": [
+          {
+            "if": "HolderUpper",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 40000",
+            "goto": 999,
+            "set": {
+              "Error": "220"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "热装工具可交接至自动处理工位",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and HeaterReady and not HeaterAlarm and HeaterUp and not HeaterDown and not HeatingActive and CarrierHome and not CarrierInserted and HolderUpper and not HolderLower and TemperatureC <= 40.0) and (TemperatureC == TemperatureC and TemperatureC <= 3.4028234663852886e38 and TemperatureC >= -3.4028234663852886e38) and (InsertionMm == InsertionMm and InsertionMm <= 3.4028234663852886e38 and InsertionMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (30,40,50,60,70,80,100,110,120,90) or Heated",
+      "State not in (50,60,70,80,100,110,120,90) or Inserted",
+      "State not in (110,120,90) or Cooled"
+    ],
+    "invariants": [
+      "not (HeaterDownCmd and HeaterUpCmd)",
+      "not (InsertCmd and CarrierRetractCmd)",
+      "not (HolderDownCmd and HolderUpCmd)",
+      "not (HeatCmd and CoolantCmd)",
+      "not InsertCmd or (Heated and HeaterUp and not HeatingActive and HolderUpper and ToolInGripper and TemperatureC >= 250.0)",
+      "not GripperOpenCmd or (Inserted and ToolSeated)",
+      "not CoolantCmd or (HolderLower and HeaterUp and CarrierHome and not HeatingActive)",
+      "not AssemblyReady or (Inserted and Cooled and ToolSeated and TemperatureC <= 45.0)",
+      "State != 30 or not HeatingActive or ElapsedMs < 500",
+      "not Fault or (AbortCmd and not HeatCmd and not InsertCmd and not CoolantCmd and not HolderUpCmd and not AssemblyReady)"
+    ],
+    "mechanism": "感应加热 → 断电抬起线圈 → 插入刀具至止挡 → 持刀器退出 → 空气预冷 → 下降喷液冷却 → 停液吹干 → 升起交接。",
+    "sources": [
+      "https://www.haascnc.com/service/online-manuals/hsf-450/hsf450---operations.html",
+      "https://www.haascnc.com/service/online-manuals/hsf-450/hsf-450----introduction.html"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.haascnc.com/service/online-manuals/hsf-450/hsf450---operations.html",
+      "https://www.haascnc.com/service/online-manuals/hsf-450/hsf-450----introduction.html"
+    ],
+    "source_supported_mechanism": "timed induction heating, rapid cutter installation after heating, air pre-cool, lowering into liquid spray chamber, spray stop and post-cool drying, then raising the holder",
+    "engineering_additions": [
+      "automated coil, gripper and insertion carriage replace the manual handling sequence; I/O is an engineering interface rather than Haas registers",
+      "8-second heat is within the published 4-14 second range; liquid cooling is 30 seconds as specified; other time/temperature/depth windows are example engineering values",
+      "a mechanical length-setting stop supports the inserted tool after gripper release; shrink-grip strength and runout are not measured by this program",
+      "guarded thermal containment and independent power cutoff remain hardware requirements during faults; no automatic motion recovery of a hot tool",
+      "temperature sensing and 45 C automatic handover threshold are added engineering interlocks; the manual still requires heat-resistant handling and this does not authorize bare-hand contact",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,987 @@
+{
+  "id": "blind_rivet_stack_head_check-7401d9d39d59",
+  "title": "自动拉铆：铆前叠板测厚及铆后头部轮廓",
+  "family": "blind_rivet_stack_head_check",
+  "root_family": "automatic_blind_riveting",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "自动拉铆：铆前叠板测厚及铆后头部轮廓（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：同一薄板夹具：供钉前先检查实际叠板厚度，失败不供钉；板件夹紧 → 净空位单钉送料 → 插入并压靠 → 抽芯铆接监控及断芯 → 拉杆回位和本次废芯回收 → 退枪松夹 → 总成分流。退枪后保持夹紧，独立扫描铆头有无、高度及倾斜，清结果后松夹分流；本件测量结果不得授权下一件，无自动补铆。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "HoleAligned": "BOOL",
+    "ToolHome": "BOOL",
+    "ToolAtWork": "BOOL",
+    "NoseClosed": "BOOL",
+    "RivetPresent": "BOOL",
+    "FeedReady": "BOOL",
+    "FeedBusy": "BOOL",
+    "FeedDone": "BOOL",
+    "FeedAlarm": "BOOL",
+    "RivetStock": "BOOL",
+    "SetReady": "BOOL",
+    "SetBusy": "BOOL",
+    "SetDone": "BOOL",
+    "SetAlarm": "BOOL",
+    "PullHome": "BOOL",
+    "MandrelBroken": "BOOL",
+    "CurveOK": "BOOL",
+    "VacuumReady": "BOOL",
+    "VacuumFlow": "BOOL",
+    "TubeClear": "BOOL",
+    "BinFull": "BOOL",
+    "SpentSeen": "BOOL",
+    "ActiveProfile": "DINT",
+    "ContactForceN": "REAL",
+    "PeakForceN": "REAL",
+    "SetStrokeMm": "REAL",
+    "MeasureEnabled": "BOOL",
+    "MeasureReady": "BOOL",
+    "MeasureBusy": "BOOL",
+    "MeasureDone": "BOOL",
+    "MeasureAlarm": "BOOL",
+    "ReferenceValid": "BOOL",
+    "HeadPresent": "BOOL",
+    "MeasureJob": "DINT",
+    "StackThicknessMm": "REAL",
+    "HeadHeightMm": "REAL",
+    "HeadTiltDeg": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "ToolAdvanceCmd": "BOOL",
+    "ToolRetractCmd": "BOOL",
+    "FeedCmd": "BOOL",
+    "FeedAck": "BOOL",
+    "SetExecute": "BOOL",
+    "SetAbort": "BOOL",
+    "SetAck": "BOOL",
+    "VacuumCmd": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "ProfileRequest": "DINT",
+    "MeasureExecute": "BOOL",
+    "MeasureAck": "BOOL",
+    "MeasureAbort": "BOOL",
+    "MeasureRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "blind_rivet_stack_head_check",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "HoleAligned": "BOOL",
+      "ToolHome": "BOOL",
+      "ToolAtWork": "BOOL",
+      "NoseClosed": "BOOL",
+      "RivetPresent": "BOOL",
+      "FeedReady": "BOOL",
+      "FeedBusy": "BOOL",
+      "FeedDone": "BOOL",
+      "FeedAlarm": "BOOL",
+      "RivetStock": "BOOL",
+      "SetReady": "BOOL",
+      "SetBusy": "BOOL",
+      "SetDone": "BOOL",
+      "SetAlarm": "BOOL",
+      "PullHome": "BOOL",
+      "MandrelBroken": "BOOL",
+      "CurveOK": "BOOL",
+      "VacuumReady": "BOOL",
+      "VacuumFlow": "BOOL",
+      "TubeClear": "BOOL",
+      "BinFull": "BOOL",
+      "SpentSeen": "BOOL",
+      "ActiveProfile": "DINT",
+      "ContactForceN": "REAL",
+      "PeakForceN": "REAL",
+      "SetStrokeMm": "REAL",
+      "MeasureEnabled": "BOOL",
+      "MeasureReady": "BOOL",
+      "MeasureBusy": "BOOL",
+      "MeasureDone": "BOOL",
+      "MeasureAlarm": "BOOL",
+      "ReferenceValid": "BOOL",
+      "HeadPresent": "BOOL",
+      "MeasureJob": "DINT",
+      "StackThicknessMm": "REAL",
+      "HeadHeightMm": "REAL",
+      "HeadTiltDeg": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "ToolAdvanceCmd": "BOOL",
+      "ToolRetractCmd": "BOOL",
+      "FeedCmd": "BOOL",
+      "FeedAck": "BOOL",
+      "SetExecute": "BOOL",
+      "SetAbort": "BOOL",
+      "SetAck": "BOOL",
+      "VacuumCmd": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "ProfileRequest": "DINT",
+      "MeasureExecute": "BOOL",
+      "MeasureAck": "BOOL",
+      "MeasureAbort": "BOOL",
+      "MeasureRequest": "DINT"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "(State in (10,20,25,26,30,40,45,50,55,60,65)) or State in (110,111,112,113,120,121,122,123,)",
+      "ClampOpenCmd": "State == 70 and ToolHome and PullHome and not SetBusy and MeasureReady and not MeasureBusy and not MeasureDone and (MandrelCollected or (RejectLatched and not Loaded and not StackQualified))",
+      "ToolAdvanceCmd": "State == 30",
+      "ToolRetractCmd": "State == 65 and PullHome and not SetBusy and MandrelCollected",
+      "FeedCmd": "State == 20 and ToolHome and PullHome",
+      "FeedAck": "State == 26 or (CycleAck and State in (0,90,91))",
+      "SetExecute": "State == 45",
+      "SetAbort": "State == 999",
+      "SetAck": "CycleAck and State in (0,90,91) and PullHome and not SetBusy",
+      "VacuumCmd": "State in (45,50,55,60,999)",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "ProfileRequest": "1 if State in (45,50,55,60) else 0",
+      "MeasureExecute": "State in (110,120,) and ToolHome and PullHome and not SetBusy and not FeedBusy and ClampClosed",
+      "MeasureAck": "State in (112,122,)",
+      "MeasureAbort": "State == 999",
+      "MeasureRequest": "1 if State in (110,111,112,113) else (2 if State in (120,121,122,123) else 0)"
+    },
+    "states": {
+      "0": {
+        "name": "装件与铆枪、送料及废芯路径就绪",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and ToolHome and HoleAligned and FeedReady and not FeedBusy and not FeedDone and RivetStock and not RivetPresent and VacuumReady and TubeClear and not BinFull and SetReady and not SetBusy and not SetDone and PullHome and not MandrelBroken and not SpentSeen and MeasureEnabled and not MeasureAlarm and MeasureReady and not MeasureBusy and not MeasureDone",
+            "goto": 10,
+            "set": {
+              "Loaded": "False",
+              "Qualified": "False",
+              "RejectLatched": "False",
+              "MandrelCollected": "False",
+              "StackQualified": "False",
+              "HeadQualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹紧重叠板件",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 110,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "枪头在净空位时请求一枚铆钉",
+        "transitions": [
+          {
+            "if": "FeedBusy",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "确认供钉完成、钉在位与枪嘴闭合",
+        "transitions": [
+          {
+            "if": "FeedDone and not FeedBusy and RivetPresent and NoseClosed",
+            "goto": 26,
+            "set": {
+              "Loaded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "26": {
+        "name": "清送料结果后才能推进枪头",
+        "transitions": [
+          {
+            "if": "FeedReady and not FeedBusy and not FeedDone",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "126"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "枪头推进并插入对齐孔",
+        "transitions": [
+          {
+            "if": "ToolAtWork",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "确认压靠力与拉杆初始位置",
+        "transitions": [
+          {
+            "if": "ContactForceN >= 80.0 and ContactForceN <= 120.0 and SetReady and not SetBusy and not SetDone and PullHome and not MandrelBroken and not SpentSeen",
+            "goto": 45,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "启动指定抽芯铆接程序并等Busy",
+        "transitions": [
+          {
+            "if": "SetBusy",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "记录断芯回收脉冲并等待完整铆接结果",
+        "transitions": [
+          {
+            "if": "SpentSeen and MandrelBroken and not MandrelCollected",
+            "goto": 50,
+            "set": {
+              "MandrelCollected": "True"
+            }
+          },
+          {
+            "if": "SetDone and not SetBusy and MandrelBroken and CurveOK and PeakForceN >= 3000.0 and PeakForceN <= 5000.0 and SetStrokeMm >= 3.0 and SetStrokeMm <= 5.0",
+            "goto": 55,
+            "set": {
+              "Qualified": "True"
+            }
+          },
+          {
+            "if": "SetDone and not SetBusy and MandrelBroken",
+            "goto": 55,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "拉杆回位并保留提前到达的废芯回收证据",
+        "transitions": [
+          {
+            "if": "SpentSeen and MandrelBroken and not MandrelCollected",
+            "goto": 55,
+            "set": {
+              "MandrelCollected": "True"
+            }
+          },
+          {
+            "if": "PullHome and not SetBusy",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "必须收到本次废芯后才允许退出枪头",
+        "transitions": [
+          {
+            "if": "SpentSeen and MandrelBroken and not MandrelCollected",
+            "goto": 60,
+            "set": {
+              "MandrelCollected": "True"
+            }
+          },
+          {
+            "if": "MandrelCollected and PullHome and not SetBusy",
+            "goto": 65,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "已卸载且废芯已收集，枪头退至原位",
+        "transitions": [
+          {
+            "if": "ToolHome",
+            "goto": 120,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "松夹并按铆接质量分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and Loaded and Qualified and MandrelCollected and not RejectLatched and StackQualified and HeadQualified",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen",
+            "goto": 91,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "铆接总成合格待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "铆接结果NOK隔离，不二次抽拉",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "110": {
+        "name": "请求本件叠板厚度测量",
+        "transitions": [
+          {
+            "if": "MeasureBusy",
+            "goto": 111,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "210"
+            }
+          }
+        ]
+      },
+      "111": {
+        "name": "核验新鲜测量结果与基准有效性",
+        "transitions": [
+          {
+            "if": "MeasureDone and not MeasureBusy and ReferenceValid and StackThicknessMm >= 2.8 and StackThicknessMm <= 3.2",
+            "goto": 112,
+            "set": {
+              "StackQualified": "True"
+            }
+          },
+          {
+            "if": "MeasureDone and not MeasureBusy",
+            "goto": 112,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "211"
+            }
+          }
+        ]
+      },
+      "112": {
+        "name": "清测量结果并归还控制权",
+        "transitions": [
+          {
+            "if": "MeasureReady and not MeasureBusy and not MeasureDone",
+            "goto": 113,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "212"
+            }
+          }
+        ]
+      },
+      "113": {
+        "name": "测量不合格隔离，禁止自动重铆",
+        "transitions": [
+          {
+            "if": "RejectLatched",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "StackQualified",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "213"
+            }
+          }
+        ]
+      },
+      "120": {
+        "name": "请求本件铆头高度和倾斜测量",
+        "transitions": [
+          {
+            "if": "MeasureBusy",
+            "goto": 121,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "220"
+            }
+          }
+        ]
+      },
+      "121": {
+        "name": "核验新鲜测量结果与基准有效性",
+        "transitions": [
+          {
+            "if": "MeasureDone and not MeasureBusy and ReferenceValid and HeadPresent and HeadHeightMm >= 1.2 and HeadHeightMm <= 1.6 and HeadTiltDeg >= 0.0 and HeadTiltDeg <= 1.0",
+            "goto": 122,
+            "set": {
+              "HeadQualified": "True"
+            }
+          },
+          {
+            "if": "MeasureDone and not MeasureBusy",
+            "goto": 122,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "221"
+            }
+          }
+        ]
+      },
+      "122": {
+        "name": "清测量结果并归还控制权",
+        "transitions": [
+          {
+            "if": "MeasureReady and not MeasureBusy and not MeasureDone",
+            "goto": 123,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "222"
+            }
+          }
+        ]
+      },
+      "123": {
+        "name": "测量不合格隔离，禁止自动重铆",
+        "transitions": [
+          {
+            "if": "RejectLatched",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "HeadQualified",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "223"
+            }
+          }
+        ]
+      }
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator stop"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (ContactForceN == ContactForceN and ContactForceN <= 3.4028234663852886e38 and ContactForceN >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ContactForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakForceN == PeakForceN and PeakForceN <= 3.4028234663852886e38 and PeakForceN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "PeakForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SetStrokeMm == SetStrokeMm and SetStrokeMm <= 3.4028234663852886e38 and SetStrokeMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "SetStrokeMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (StackThicknessMm == StackThicknessMm and StackThicknessMm <= 3.4028234663852886e38 and StackThicknessMm >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "StackThicknessMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (HeadHeightMm == HeadHeightMm and HeadHeightMm <= 3.4028234663852886e38 and HeadHeightMm >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "HeadHeightMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (HeadTiltDeg == HeadTiltDeg and HeadTiltDeg <= 3.4028234663852886e38 and HeadTiltDeg >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "HeadTiltDeg is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "tool/fixture air lost"
+      },
+      {
+        "if": "ClampClosed and ClampOpen",
+        "code": 6,
+        "meaning": "contradictory fixture feedback"
+      },
+      {
+        "if": "ToolHome and ToolAtWork",
+        "code": 7,
+        "meaning": "contradictory gun carriage feedback"
+      },
+      {
+        "if": "FeedAlarm or SetAlarm",
+        "code": 8,
+        "meaning": "feed or riveting unit alarm"
+      },
+      {
+        "if": "State in (20,25,26,30,40,45,50,55,60,65) and not ClampClosed",
+        "code": 9,
+        "meaning": "workpiece clamping lost"
+      },
+      {
+        "if": "State in (10,20,25,26,30,40,45,50,55,60,65) and not WorkpiecePresent",
+        "code": 10,
+        "meaning": "assembly missing"
+      },
+      {
+        "if": "State in (10,20,25,26,30,40,45) and not HoleAligned",
+        "code": 11,
+        "meaning": "joined-sheet holes not aligned"
+      },
+      {
+        "if": "State in (26,30,40,45) and (not RivetPresent or not NoseClosed)",
+        "code": 12,
+        "meaning": "loaded rivet retention lost before setting"
+      },
+      {
+        "if": "State in (20,25,26) and not ToolHome",
+        "code": 13,
+        "meaning": "rivet feeding requires gun clearance"
+      },
+      {
+        "if": "State in (40,45,50,55,60) and not ToolAtWork",
+        "code": 14,
+        "meaning": "gun contact position lost"
+      },
+      {
+        "if": "State in (45,50) and not (ContactForceN >= 80.0 and ContactForceN <= 120.0)",
+        "code": 15,
+        "meaning": "setting contact force invalid"
+      },
+      {
+        "if": "State in (10,20,25,26,30,40,45,50,55,60) and (not VacuumReady or BinFull or not TubeClear)",
+        "code": 16,
+        "meaning": "spent-mandrel route unavailable"
+      },
+      {
+        "if": "State in (50,55,60) and not VacuumFlow",
+        "code": 17,
+        "meaning": "evacuation vacuum lost"
+      },
+      {
+        "if": "State in (10,20,25,26,30,40,45) and SpentSeen",
+        "code": 18,
+        "meaning": "stale or unsolicited mandrel receipt"
+      },
+      {
+        "if": "State == 20 and FeedDone",
+        "code": 19,
+        "meaning": "stale feeder completion"
+      },
+      {
+        "if": "State == 25 and not FeedBusy and not FeedDone",
+        "code": 20,
+        "meaning": "feed job vanished"
+      },
+      {
+        "if": "State == 45 and (SetDone or MandrelBroken)",
+        "code": 21,
+        "meaning": "stale setting result"
+      },
+      {
+        "if": "State == 50 and not SetBusy and not SetDone",
+        "code": 22,
+        "meaning": "setting job vanished"
+      },
+      {
+        "if": "State in (45,50) and (SetBusy or SetDone) and ActiveProfile != 1",
+        "code": 23,
+        "meaning": "wrong setting profile"
+      },
+      {
+        "if": "State in (50,55,60) and SpentSeen and not MandrelBroken",
+        "code": 24,
+        "meaning": "receipt without broken mandrel"
+      },
+      {
+        "if": "ContactForceN < 0.0 or PeakForceN < 0.0 or SetStrokeMm < 0.0",
+        "code": 25,
+        "meaning": "invalid unsigned measurement"
+      },
+      {
+        "if": "PeakForceN > 6000.0 or SetStrokeMm > 8.0",
+        "code": 26,
+        "meaning": "hard process overload"
+      },
+      {
+        "if": "State == 50 and SetDone and not SetBusy and not MandrelBroken",
+        "code": 27,
+        "meaning": "mandrel not broken; do not withdraw automatically"
+      },
+      {
+        "if": "State in (110,111,112) and (MeasureBusy or MeasureDone) and MeasureJob != 1",
+        "code": 81,
+        "meaning": "result belongs to a different metrology job"
+      },
+      {
+        "if": "State == 110 and MeasureDone",
+        "code": 83,
+        "meaning": "stale measurement cannot authorize this workpiece"
+      },
+      {
+        "if": "State == 111 and not MeasureBusy and not MeasureDone",
+        "code": 85,
+        "meaning": "measurement vanished without a result"
+      },
+      {
+        "if": "State in (120,121,122) and (MeasureBusy or MeasureDone) and MeasureJob != 2",
+        "code": 82,
+        "meaning": "result belongs to a different metrology job"
+      },
+      {
+        "if": "State == 120 and MeasureDone",
+        "code": 84,
+        "meaning": "stale measurement cannot authorize this workpiece"
+      },
+      {
+        "if": "State == 121 and not MeasureBusy and not MeasureDone",
+        "code": 86,
+        "meaning": "measurement vanished without a result"
+      },
+      {
+        "if": "not MeasureEnabled or MeasureAlarm",
+        "code": 90,
+        "meaning": "metrology unavailable"
+      },
+      {
+        "if": "MeasureBusy and MeasureDone",
+        "code": 91,
+        "meaning": "contradictory metrology status"
+      },
+      {
+        "if": "State in (110,111,112,113,120,121,122,123,) and (not ToolHome or ToolAtWork or not PullHome or SetBusy or FeedBusy)",
+        "code": 92,
+        "meaning": "gun/feed must remain withdrawn and idle during optical checks"
+      },
+      {
+        "if": "State in (110,111,112,113,120,121,122,123,) and (not ClampClosed or not WorkpiecePresent)",
+        "code": 93,
+        "meaning": "common workpiece datum lost"
+      },
+      {
+        "if": "MeasureBusy and not (State in (110,120,111,121,112,122,))",
+        "code": 94,
+        "meaning": "unsolicited measurement"
+      },
+      {
+        "if": "MeasureDone and not (State in (111,121,112,122,))",
+        "code": 95,
+        "meaning": "stale measurement result"
+      },
+      {
+        "if": "State in (20,25,26,30,40,45,50,55,60,65,70) and not (MeasureReady and not MeasureBusy and not MeasureDone)",
+        "code": 96,
+        "meaning": "metrology must release ownership before riveting or unloading"
+      },
+      {
+        "if": "StackThicknessMm < 0.0 or HeadHeightMm < 0.0 or HeadTiltDeg < 0.0",
+        "code": 97,
+        "meaning": "invalid unsigned metrology value"
+      }
+    ],
+    "initial_latches": {
+      "Loaded": false,
+      "Qualified": false,
+      "RejectLatched": false,
+      "MandrelCollected": false,
+      "StackQualified": false,
+      "HeadQualified": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and ToolHome and not ToolAtWork and ClampOpen and not ClampClosed and PullHome and not SetBusy and not SetAlarm and not FeedBusy and not FeedAlarm and TubeClear and not BinFull and VacuumReady and MeasureEnabled and not MeasureAlarm and MeasureReady and not MeasureBusy and not MeasureDone) and (ContactForceN == ContactForceN and ContactForceN <= 3.4028234663852886e38 and ContactForceN >= -3.4028234663852886e38) and (PeakForceN == PeakForceN and PeakForceN <= 3.4028234663852886e38 and PeakForceN >= -3.4028234663852886e38) and (SetStrokeMm == SetStrokeMm and SetStrokeMm <= 3.4028234663852886e38 and SetStrokeMm >= -3.4028234663852886e38) and (StackThicknessMm == StackThicknessMm and StackThicknessMm <= 3.4028234663852886e38 and StackThicknessMm >= -3.4028234663852886e38) and (HeadHeightMm == HeadHeightMm and HeadHeightMm <= 3.4028234663852886e38 and HeadHeightMm >= -3.4028234663852886e38) and (HeadTiltDeg == HeadTiltDeg and HeadTiltDeg <= 3.4028234663852886e38 and HeadTiltDeg >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State != 90 or (Loaded and Qualified and MandrelCollected and not RejectLatched)",
+      "State not in (112,113) or StackQualified or RejectLatched",
+      "State not in (122,123) or HeadQualified or RejectLatched",
+      "State not in (26,30,40,45,50,55,60,65,90) or Loaded",
+      "State not in (10,110,111,112,113) or (not Loaded and not MandrelCollected)",
+      "State not in (10,110,111) or (not StackQualified and not RejectLatched)",
+      "State not in (112,113) or not (StackQualified and RejectLatched)",
+      "State not in (65,90) or MandrelCollected",
+      "State not in (70,91) or MandrelCollected or (RejectLatched and not Loaded and not StackQualified)",
+      "State not in (20,25,26,30,40,45,50,55,60,65,90) or StackQualified",
+      "State not in (120,121,122,123) or (Loaded and MandrelCollected)",
+      "State != 90 or HeadQualified"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (ToolAdvanceCmd and ToolRetractCmd)",
+      "not FeedCmd or (ToolHome and PullHome and ClampClosed)",
+      "not SetExecute or (Loaded and ClampClosed and WorkpiecePresent and ToolAtWork and RivetPresent and NoseClosed and ContactForceN >= 80.0 and ContactForceN <= 120.0)",
+      "not ToolRetractCmd or (PullHome and not SetBusy and MandrelCollected)",
+      "not QualityOK or (Loaded and Qualified and MandrelCollected and not RejectLatched)",
+      "not Fault or (SetAbort and not SetExecute and not FeedCmd and not Busy)",
+      "not ClampOpenCmd or (ToolHome and PullHome and not SetBusy and (MeasureReady and not MeasureBusy and not MeasureDone) and (MandrelCollected or (RejectLatched and not Loaded and not StackQualified)))",
+      "not (FeedCmd or SetExecute) or StackQualified",
+      "not QualityOK or StackQualified",
+      "not QualityOK or HeadQualified",
+      "not MeasureExecute or (ToolHome and PullHome and not SetBusy and not FeedBusy and ClampClosed and WorkpiecePresent)",
+      "not (MeasureExecute and MeasureAck)",
+      "not Fault or MeasureAbort"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 3000,
+      "contact_force_n": [
+        80.0,
+        120.0
+      ],
+      "peak_force_n": [
+        3000.0,
+        5000.0
+      ],
+      "stroke_mm": [
+        3.0,
+        5.0
+      ],
+      "spent_mandrel_lag_allowed": 0,
+      "stack_thickness_mm": [
+        2.8,
+        3.2
+      ],
+      "head_height_mm": [
+        1.2,
+        1.6
+      ],
+      "maximum_head_tilt_deg": 1.0,
+      "metrology": "Illustrative fixed external heads; compensated measurements supplied by dedicated controller, with fresh job identity"
+    },
+    "sources": [
+      "https://www.gesipa.com/products/industry_solutions/application_specific_setting_tools/gav/gav_8000/",
+      "https://www.gesipa.co.uk/products/industry-solutions/application-specific-setting-tools/gav/setting-process-monitoring/",
+      "https://www.keyence.com/ss/products/measure/select/include/modal_thickness_width.jsp",
+      "https://www.keyence.co.jp/products/measure/blog/rivet-fastener-height-inspection.jsp"
+    ],
+    "mechanism": "同一薄板夹具：供钉前先检查实际叠板厚度，失败不供钉；板件夹紧 → 净空位单钉送料 → 插入并压靠 → 抽芯铆接监控及断芯 → 拉杆回位和本次废芯回收 → 退枪松夹 → 总成分流。退枪后保持夹紧，独立扫描铆头有无、高度及倾斜，清结果后松夹分流；本件测量结果不得授权下一件，无自动补铆。",
+    "process_family": "automatic_blind_riveting",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.gesipa.com/products/industry_solutions/application_specific_setting_tools/gav/gav_8000/",
+      "https://www.gesipa.co.uk/products/industry-solutions/application-specific-setting-tools/gav/setting-process-monitoring/",
+      "https://www.keyence.com/ss/products/measure/select/include/modal_thickness_width.jsp",
+      "https://www.keyence.co.jp/products/measure/blog/rivet-fastener-height-inspection.jsp"
+    ],
+    "source_supported_mechanism": [
+      "Automatic blind-rivet setting with monitored pull and spent-stem disposal",
+      "Opposing sensors measure sheet thickness; optical profiles measure fastener height relative to a surrounding plane"
+    ],
+    "engineering_additions": [
+      "Same fixture and workpiece, fixed optical heads outside gun envelope; prepared optical access and reference-plane compensation are external engineering requirements",
+      "A dedicated metrology controller supplies actual measured values and reference validity; PLC does not manufacture a scan result from its own phase",
+      "The public head-profile example concerns SPR/fasteners; applying it to this blind-rivet dome geometry is an engineering adaptation, not a supplier-qualified joint recipe",
+      "2.8-3.2mm stack, 1.2-1.6mm head height and 1-degree tilt are illustrative limits; full force curve and mandrel collection remain required",
+      "Stack thickness does not independently prove layer material identity or hole quality; head profile does not prove hidden upset geometry or joint strength",
+      "No automatic re-pull or re-riveting after a measurement reject; next part requires new measurement handshakes",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

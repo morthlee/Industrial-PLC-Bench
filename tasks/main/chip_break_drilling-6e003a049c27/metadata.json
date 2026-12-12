@@ -1,0 +1,42 @@
+{
+  "id": "chip_break_drilling-6e003a049c27",
+  "title": "孔内短退刀断屑钻削",
+  "family": "chip_break_drilling",
+  "root_family": "chip_break_drilling",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool",
+    "core_21"
+  ],
+  "metrics": {
+    "loc_noncomment": 276,
+    "function_blocks": 2,
+    "declared_states": 12,
+    "declared_transitions": 23,
+    "sustained_states": 0,
+    "retained_process_latches": 1,
+    "input_scalars": 18,
+    "real_inputs": 1,
+    "output_scalars": 17,
+    "global_fault_guards": 15
+  },
+  "verification_counts": {
+    "functional_scenarios": 16,
+    "functional_scans": 733,
+    "lean_trace_theorems": 33,
+    "lean_safety_theorems": 15,
+    "lean_projection_theorems": 24,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 12
+  },
+  "sha256": {
+    "contract.json": "37754cb32496a825fd8c8c9222c7d4fd726fef72055593bfcd4b6950d7396470",
+    "reference.st": "53422afbe38315cdc7e36843b2ac3cd018c3eca7b59c40b32d9405713d6f4f5c",
+    "vectors.txt.gz": "8b590525f1839f20fd8a8442e57dcb88ab43221b90446ae4e60ec24d85625626",
+    "model.smv": "6aca9ba8e12fd68c06f0267ffed3765f76165103f3585a0beb04670757d63ff6"
+  }
+}

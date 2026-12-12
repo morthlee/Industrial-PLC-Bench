@@ -1,0 +1,449 @@
+{
+  "id": "steel_hot_billet_soak_mill_standstill-c643a52289f5",
+  "title": "热装钢坯均热、轧线停顿保温及同坯出炉放行",
+  "family": "steel_hot_billet_soak_mill_standstill",
+  "root_family": "steel_hot_billet_soak_mill_standstill",
+  "cohort": "main",
+  "domain": "process_manufacturing",
+  "regime": "continuous_operation",
+  "requirements": "热装钢坯均热、轧线停顿保温及同坯出炉放行（流程工业，连续运行控制）PLC 监督控制功能块 DUT。\n工艺机制：热装钢坯均热与轧线停顿：两区设定→表面/芯部估计及温差窗口→连续合格均热→轧线待机保温→温降后重新加热均热→新鲜出炉测温和同坯追踪放行→实际出炉记录。燃烧保护和内环独立，停机不把请求等同于物理切断或冷却到位。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "BilletLocated": "BOOL",
+    "RecipeQualified": "BOOL",
+    "RecipeRevisionMatches": "BOOL",
+    "TrackingValid": "BOOL",
+    "MeasurementsValid": "BOOL",
+    "ThermalEstimateQualified": "BOOL",
+    "PyrometerQualified": "BOOL",
+    "BMSReady": "BOOL",
+    "BMSAlarm": "BOOL",
+    "CombustionAirOK": "BOOL",
+    "FurnacePressureOK": "BOOL",
+    "CoolingAvailable": "BOOL",
+    "HeatingPermitted": "BOOL",
+    "ThermalHoldPermitted": "BOOL",
+    "DoorsClosed": "BOOL",
+    "RollingLineReady": "BOOL",
+    "MillStandstill": "BOOL",
+    "DischargeCmd": "BOOL",
+    "TransferReady": "BOOL",
+    "DischargeDoorPermit": "BOOL",
+    "TransferComplete": "BOOL",
+    "OutfeedOccupied": "BOOL",
+    "TransferStopped": "BOOL",
+    "QualityGatesOK": "BOOL",
+    "Zone1C": "REAL",
+    "Zone2C": "REAL",
+    "SurfaceC": "REAL",
+    "CoreEstimateC": "REAL",
+    "DischargePyroC": "REAL",
+    "BilletId": "DINT",
+    "OutfeedBilletId": "DINT",
+    "EstimateAgeMs": "DINT",
+    "PyroAgeMs": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "HeatEnableRequest": "BOOL",
+    "ThermalHoldRequest": "BOOL",
+    "BMSTripRequest": "BOOL",
+    "DischargePermit": "BOOL",
+    "TransferRequest": "BOOL",
+    "TransferStopRequest": "BOOL",
+    "ReheatRequired": "BOOL",
+    "SoakComplete": "BOOL",
+    "ProductionHold": "BOOL",
+    "BilletReleased": "BOOL",
+    "Quarantine": "BOOL",
+    "CoolingRetainRequest": "BOOL",
+    "Zone1SetC": "REAL",
+    "Zone2SetC": "REAL",
+    "TrackedBilletId": "DINT"
+  },
+  "industrial_contract": {
+    "family": "steel_hot_billet_soak_mill_standstill",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "BilletLocated": "BOOL",
+      "RecipeQualified": "BOOL",
+      "RecipeRevisionMatches": "BOOL",
+      "TrackingValid": "BOOL",
+      "MeasurementsValid": "BOOL",
+      "ThermalEstimateQualified": "BOOL",
+      "PyrometerQualified": "BOOL",
+      "BMSReady": "BOOL",
+      "BMSAlarm": "BOOL",
+      "CombustionAirOK": "BOOL",
+      "FurnacePressureOK": "BOOL",
+      "CoolingAvailable": "BOOL",
+      "HeatingPermitted": "BOOL",
+      "ThermalHoldPermitted": "BOOL",
+      "DoorsClosed": "BOOL",
+      "RollingLineReady": "BOOL",
+      "MillStandstill": "BOOL",
+      "DischargeCmd": "BOOL",
+      "TransferReady": "BOOL",
+      "DischargeDoorPermit": "BOOL",
+      "TransferComplete": "BOOL",
+      "OutfeedOccupied": "BOOL",
+      "TransferStopped": "BOOL",
+      "QualityGatesOK": "BOOL",
+      "Zone1C": "REAL",
+      "Zone2C": "REAL",
+      "SurfaceC": "REAL",
+      "CoreEstimateC": "REAL",
+      "DischargePyroC": "REAL",
+      "BilletId": "DINT",
+      "OutfeedBilletId": "DINT",
+      "EstimateAgeMs": "DINT",
+      "PyroAgeMs": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "HeatEnableRequest": "BOOL",
+      "ThermalHoldRequest": "BOOL",
+      "BMSTripRequest": "BOOL",
+      "DischargePermit": "BOOL",
+      "TransferRequest": "BOOL",
+      "TransferStopRequest": "BOOL",
+      "ReheatRequired": "BOOL",
+      "SoakComplete": "BOOL",
+      "ProductionHold": "BOOL",
+      "BilletReleased": "BOOL",
+      "Quarantine": "BOOL",
+      "CoolingRetainRequest": "BOOL",
+      "Zone1SetC": "REAL",
+      "Zone2SetC": "REAL",
+      "TrackedBilletId": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "热装钢坯已定位、炉体已处于合格热态；不在此启动冷炉或点火",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and BilletLocated and RecipeQualified and RecipeRevisionMatches and TrackingValid and MeasurementsValid and ThermalEstimateQualified and PyrometerQualified and BilletId > 0 and BMSReady and not BMSAlarm and CombustionAirOK and FurnacePressureOK and CoolingAvailable and EstimateAgeMs >= 0 and EstimateAgeMs <= 1000 and PyroAgeMs >= 0 and PyroAgeMs <= 500 and HeatingPermitted and ThermalHoldPermitted and DoorsClosed and TransferStopped and not TransferComplete and not OutfeedOccupied and SurfaceC >= 1050.0 and CoreEstimateC >= 1000.0 and Zone1C >= 1100.0 and Zone2C >= 1100.0",
+            "goto": 10,
+            "set": {
+              "Started": "True",
+              "HeatWindowSeen": "False",
+              "SoakQualified": "False",
+              "ReleaseAuthorized": "False",
+              "TransferSeen": "False",
+              "SelectedBillet": "BilletId"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "下发两区设定值，以表面/芯部估计及温差建立均热窗口",
+        "transitions": [
+          {
+            "if": "Zone1C >= 1160.0 and Zone1C <= 1220.0 and Zone2C >= 1150.0 and Zone2C <= 1210.0 and SurfaceC >= 1160.0 and SurfaceC <= 1220.0 and CoreEstimateC >= 1150.0 and CoreEstimateC <= 1210.0 and SurfaceC - CoreEstimateC >= -15.0 and SurfaceC - CoreEstimateC <= 30.0",
+            "goto": 20,
+            "set": {
+              "HeatWindowSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 180000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "所有温度与温差连续合格30秒，失守则隔离该炉料，不补算不合格时间",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 30,
+            "set": {
+              "SoakQualified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 31000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "等待轧线；按保温设定值持续保持，温度不足时重新加热并重新均热",
+        "transitions": [
+          {
+            "if": "not (Zone1C >= 1160.0 and Zone1C <= 1220.0 and Zone2C >= 1150.0 and Zone2C <= 1210.0 and SurfaceC >= 1160.0 and SurfaceC <= 1220.0 and CoreEstimateC >= 1150.0 and CoreEstimateC <= 1210.0 and SurfaceC - CoreEstimateC >= -15.0 and SurfaceC - CoreEstimateC <= 30.0)",
+            "goto": 10,
+            "set": {
+              "HeatWindowSeen": "False",
+              "SoakQualified": "False",
+              "ReleaseAuthorized": "False"
+            }
+          },
+          {
+            "if": "DischargeCmd and RollingLineReady and not MillStandstill and TransferReady and DischargeDoorPermit and Zone1C >= 1160.0 and Zone1C <= 1220.0 and Zone2C >= 1150.0 and Zone2C <= 1210.0 and SurfaceC >= 1160.0 and SurfaceC <= 1220.0 and CoreEstimateC >= 1150.0 and CoreEstimateC <= 1210.0 and SurfaceC - CoreEstimateC >= -15.0 and SurfaceC - CoreEstimateC <= 30.0 and DischargePyroC >= 1160.0 and DischargePyroC <= 1220.0 and EstimateAgeMs >= 0 and EstimateAgeMs <= 1000 and PyroAgeMs >= 0 and PyroAgeMs <= 500 and QualityGatesOK",
+            "goto": 40,
+            "set": {
+              "ReleaseAuthorized": "True"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "交独立出炉机构执行；持续温度/轧线互锁，实际出炉记录必须同一钢坯",
+        "transitions": [
+          {
+            "if": "TransferComplete and TransferStopped and OutfeedOccupied and OutfeedBilletId == SelectedBillet and not BilletLocated",
+            "goto": 90,
+            "set": {
+              "TransferSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 15000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "记录该钢坯出炉，不代表尺寸组织或后续轧制质量",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "HeatEnableRequest": "State in (10,20) and RecipeQualified and RecipeRevisionMatches and TrackingValid and MeasurementsValid and ThermalEstimateQualified and PyrometerQualified and BilletId > 0 and BMSReady and not BMSAlarm and CombustionAirOK and FurnacePressureOK and CoolingAvailable and EstimateAgeMs >= 0 and EstimateAgeMs <= 1000 and PyroAgeMs >= 0 and PyroAgeMs <= 500 and HeatingPermitted and DoorsClosed",
+      "ThermalHoldRequest": "State == 30 and RecipeQualified and RecipeRevisionMatches and TrackingValid and MeasurementsValid and ThermalEstimateQualified and PyrometerQualified and BilletId > 0 and BMSReady and not BMSAlarm and CombustionAirOK and FurnacePressureOK and CoolingAvailable and EstimateAgeMs >= 0 and EstimateAgeMs <= 1000 and PyroAgeMs >= 0 and PyroAgeMs <= 500 and ThermalHoldPermitted and DoorsClosed",
+      "BMSTripRequest": "State == 999",
+      "Zone1SetC": "1200.0 if State in (10,20) else 1170.0",
+      "Zone2SetC": "1180.0 if State in (10,20) else 1170.0",
+      "TrackedBilletId": "SelectedBillet",
+      "DischargePermit": "State == 30 and SoakQualified and RecipeQualified and RecipeRevisionMatches and TrackingValid and MeasurementsValid and ThermalEstimateQualified and PyrometerQualified and BilletId > 0 and BMSReady and not BMSAlarm and CombustionAirOK and FurnacePressureOK and CoolingAvailable and RollingLineReady and not MillStandstill and TransferReady and DischargeDoorPermit and Zone1C >= 1160.0 and Zone1C <= 1220.0 and Zone2C >= 1150.0 and Zone2C <= 1210.0 and SurfaceC >= 1160.0 and SurfaceC <= 1220.0 and CoreEstimateC >= 1150.0 and CoreEstimateC <= 1210.0 and SurfaceC - CoreEstimateC >= -15.0 and SurfaceC - CoreEstimateC <= 30.0 and DischargePyroC >= 1160.0 and DischargePyroC <= 1220.0 and EstimateAgeMs >= 0 and EstimateAgeMs <= 1000 and PyroAgeMs >= 0 and PyroAgeMs <= 500 and QualityGatesOK",
+      "TransferRequest": "State == 40 and ReleaseAuthorized and RecipeQualified and RecipeRevisionMatches and TrackingValid and MeasurementsValid and ThermalEstimateQualified and PyrometerQualified and BilletId > 0 and BMSReady and not BMSAlarm and CombustionAirOK and FurnacePressureOK and CoolingAvailable and RollingLineReady and not MillStandstill and TransferReady and DischargeDoorPermit and Zone1C >= 1160.0 and Zone1C <= 1220.0 and Zone2C >= 1150.0 and Zone2C <= 1210.0 and SurfaceC >= 1160.0 and SurfaceC <= 1220.0 and CoreEstimateC >= 1150.0 and CoreEstimateC <= 1210.0 and SurfaceC - CoreEstimateC >= -15.0 and SurfaceC - CoreEstimateC <= 30.0 and DischargePyroC >= 1160.0 and DischargePyroC <= 1220.0 and EstimateAgeMs >= 0 and EstimateAgeMs <= 1000 and PyroAgeMs >= 0 and PyroAgeMs <= 500 and QualityGatesOK and not TransferComplete",
+      "TransferStopRequest": "State != 40 or not (RollingLineReady and not MillStandstill and TransferReady and DischargeDoorPermit) or not (Zone1C >= 1160.0 and Zone1C <= 1220.0 and Zone2C >= 1150.0 and Zone2C <= 1210.0 and SurfaceC >= 1160.0 and SurfaceC <= 1220.0 and CoreEstimateC >= 1150.0 and CoreEstimateC <= 1210.0 and SurfaceC - CoreEstimateC >= -15.0 and SurfaceC - CoreEstimateC <= 30.0 and DischargePyroC >= 1160.0 and DischargePyroC <= 1220.0 and EstimateAgeMs >= 0 and EstimateAgeMs <= 1000 and PyroAgeMs >= 0 and PyroAgeMs <= 500 and QualityGatesOK)",
+      "ReheatRequired": "State == 10",
+      "SoakComplete": "SoakQualified and State in (30,40,90)",
+      "ProductionHold": "not (State == 30 and SoakQualified and RecipeQualified and RecipeRevisionMatches and TrackingValid and MeasurementsValid and ThermalEstimateQualified and PyrometerQualified and BilletId > 0 and BMSReady and not BMSAlarm and CombustionAirOK and FurnacePressureOK and CoolingAvailable and RollingLineReady and not MillStandstill and TransferReady and DischargeDoorPermit and Zone1C >= 1160.0 and Zone1C <= 1220.0 and Zone2C >= 1150.0 and Zone2C <= 1210.0 and SurfaceC >= 1160.0 and SurfaceC <= 1220.0 and CoreEstimateC >= 1150.0 and CoreEstimateC <= 1210.0 and SurfaceC - CoreEstimateC >= -15.0 and SurfaceC - CoreEstimateC <= 30.0 and DischargePyroC >= 1160.0 and DischargePyroC <= 1220.0 and EstimateAgeMs >= 0 and EstimateAgeMs <= 1000 and PyroAgeMs >= 0 and PyroAgeMs <= 500 and QualityGatesOK)",
+      "BilletReleased": "State == 90 and TransferSeen",
+      "Quarantine": "State == 999 and Started",
+      "CoolingRetainRequest": "Started and CoolingAvailable and State in (10,20,30,40,999)"
+    },
+    "initial_latches": {
+      "Started": false,
+      "HeatWindowSeen": false,
+      "SoakQualified": false,
+      "ReleaseAuthorized": false,
+      "TransferSeen": false,
+      "SelectedBillet": 0
+    },
+    "proof_invariants": [
+      "State not in (10,20,30,40,90) or (Started and SelectedBillet > 0)",
+      "State not in (20,30,40,90) or HeatWindowSeen",
+      "State not in (30,40,90) or SoakQualified",
+      "State not in (40,90) or ReleaseAuthorized",
+      "State != 90 or TransferSeen"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent protective permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90)",
+        "code": 2,
+        "meaning": "abnormal operator stop"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90)",
+        "code": 3,
+        "meaning": "automatic mode lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan interval"
+      },
+      {
+        "if": "not (Zone1C == Zone1C and Zone1C <= 3.4028234663852886e38 and Zone1C >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "Zone1C is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (Zone2C == Zone2C and Zone2C <= 3.4028234663852886e38 and Zone2C >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "Zone2C is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SurfaceC == SurfaceC and SurfaceC <= 3.4028234663852886e38 and SurfaceC >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "SurfaceC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CoreEstimateC == CoreEstimateC and CoreEstimateC <= 3.4028234663852886e38 and CoreEstimateC >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "CoreEstimateC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (DischargePyroC == DischargePyroC and DischargePyroC <= 3.4028234663852886e38 and DischargePyroC >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "DischargePyroC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "State in (10, 20, 30, 40) and (not (RecipeQualified and RecipeRevisionMatches and TrackingValid and MeasurementsValid and ThermalEstimateQualified and PyrometerQualified and BilletId > 0) or BilletId != SelectedBillet or not (EstimateAgeMs >= 0 and EstimateAgeMs <= 1000 and PyroAgeMs >= 0 and PyroAgeMs <= 500))",
+        "code": 5,
+        "meaning": "identity, estimate or measurement qualification lost"
+      },
+      {
+        "if": "State in (10, 20, 30, 40) and not (BMSReady and not BMSAlarm and CombustionAirOK and FurnacePressureOK and CoolingAvailable)",
+        "code": 6,
+        "meaning": "independent furnace services lost"
+      },
+      {
+        "if": "State in (10,20,30) and not DoorsClosed",
+        "code": 7,
+        "meaning": "unexpected furnace door opening"
+      },
+      {
+        "if": "State in (10,20) and not HeatingPermitted or State == 30 and not ThermalHoldPermitted",
+        "code": 8,
+        "meaning": "heating/hold permission lost"
+      },
+      {
+        "if": "State in (10, 20, 30, 40) and (Zone1C > 1250.0 or Zone2C > 1250.0 or SurfaceC > 1230.0 or CoreEstimateC > 1220.0)",
+        "code": 9,
+        "meaning": "overtemperature"
+      },
+      {
+        "if": "State == 20 and not (Zone1C >= 1160.0 and Zone1C <= 1220.0 and Zone2C >= 1150.0 and Zone2C <= 1210.0 and SurfaceC >= 1160.0 and SurfaceC <= 1220.0 and CoreEstimateC >= 1150.0 and CoreEstimateC <= 1210.0 and SurfaceC - CoreEstimateC >= -15.0 and SurfaceC - CoreEstimateC <= 30.0)",
+        "code": 10,
+        "meaning": "continuous soak window interrupted"
+      },
+      {
+        "if": "State == 40 and (not (RollingLineReady and not MillStandstill and TransferReady and DischargeDoorPermit) or not (Zone1C >= 1160.0 and Zone1C <= 1220.0 and Zone2C >= 1150.0 and Zone2C <= 1210.0 and SurfaceC >= 1160.0 and SurfaceC <= 1220.0 and CoreEstimateC >= 1150.0 and CoreEstimateC <= 1210.0 and SurfaceC - CoreEstimateC >= -15.0 and SurfaceC - CoreEstimateC <= 30.0 and DischargePyroC >= 1160.0 and DischargePyroC <= 1220.0 and EstimateAgeMs >= 0 and EstimateAgeMs <= 1000 and PyroAgeMs >= 0 and PyroAgeMs <= 500 and QualityGatesOK))",
+        "code": 11,
+        "meaning": "release conditions lost in transfer"
+      },
+      {
+        "if": "State in (10,20,30) and not BilletLocated",
+        "code": 12,
+        "meaning": "furnace tracking lost before transfer"
+      },
+      {
+        "if": "State == 40 and TransferComplete and (not OutfeedOccupied or OutfeedBilletId != SelectedBillet or BilletLocated or not TransferStopped)",
+        "code": 13,
+        "meaning": "inconsistent actual outfeed record"
+      }
+    ],
+    "reset_guard": "(SafetyOK and BMSReady and not BMSAlarm and CombustionAirOK and FurnacePressureOK and CoolingAvailable and TransferStopped and not WorkpiecePresent and not BilletLocated) and (Zone1C == Zone1C and Zone1C <= 3.4028234663852886e38 and Zone1C >= -3.4028234663852886e38) and (Zone2C == Zone2C and Zone2C <= 3.4028234663852886e38 and Zone2C >= -3.4028234663852886e38) and (SurfaceC == SurfaceC and SurfaceC <= 3.4028234663852886e38 and SurfaceC >= -3.4028234663852886e38) and (CoreEstimateC == CoreEstimateC and CoreEstimateC <= 3.4028234663852886e38 and CoreEstimateC >= -3.4028234663852886e38) and (DischargePyroC == DischargePyroC and DischargePyroC <= 3.4028234663852886e38 and DischargePyroC >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "invariants": [
+      "not HeatEnableRequest or (Started and HeatingPermitted and DoorsClosed and BMSReady and not BMSAlarm and CombustionAirOK and FurnacePressureOK and CoolingAvailable)",
+      "not ThermalHoldRequest or (SoakQualified and ThermalHoldPermitted and DoorsClosed and BMSReady and not BMSAlarm and CombustionAirOK and FurnacePressureOK and CoolingAvailable)",
+      "not DischargePermit or (SoakQualified and RollingLineReady and not MillStandstill and TransferReady and DischargeDoorPermit and Zone1C >= 1160.0 and Zone1C <= 1220.0 and Zone2C >= 1150.0 and Zone2C <= 1210.0 and SurfaceC >= 1160.0 and SurfaceC <= 1220.0 and CoreEstimateC >= 1150.0 and CoreEstimateC <= 1210.0 and SurfaceC - CoreEstimateC >= -15.0 and SurfaceC - CoreEstimateC <= 30.0 and DischargePyroC >= 1160.0 and DischargePyroC <= 1220.0 and EstimateAgeMs >= 0 and EstimateAgeMs <= 1000 and PyroAgeMs >= 0 and PyroAgeMs <= 500 and QualityGatesOK)",
+      "not TransferRequest or (HeatWindowSeen and SoakQualified and ReleaseAuthorized and RollingLineReady and not MillStandstill and TransferReady and DischargeDoorPermit and Zone1C >= 1160.0 and Zone1C <= 1220.0 and Zone2C >= 1150.0 and Zone2C <= 1210.0 and SurfaceC >= 1160.0 and SurfaceC <= 1220.0 and CoreEstimateC >= 1150.0 and CoreEstimateC <= 1210.0 and SurfaceC - CoreEstimateC >= -15.0 and SurfaceC - CoreEstimateC <= 30.0 and DischargePyroC >= 1160.0 and DischargePyroC <= 1220.0 and EstimateAgeMs >= 0 and EstimateAgeMs <= 1000 and PyroAgeMs >= 0 and PyroAgeMs <= 500 and QualityGatesOK)",
+      "not BilletReleased or (Started and HeatWindowSeen and SoakQualified and ReleaseAuthorized and TransferSeen)",
+      "not Fault or (BMSTripRequest and TransferStopRequest and not HeatEnableRequest and not ThermalHoldRequest and not TransferRequest and not DischargePermit)",
+      "not (Fault and Started and CoolingAvailable) or CoolingRetainRequest",
+      "Zone1SetC >= 1170.0 and Zone1SetC <= 1200.0 and Zone2SetC >= 1170.0 and Zone2SetC <= 1180.0"
+    ],
+    "temporal_profile": {
+      "kind": "continuous-process-v1",
+      "sustained_states": {
+        "30": "Qualified billet holding during mill standstill"
+      },
+      "termination_scope": "Heating, uninterrupted soak and transfer are bounded. Ready/hold may persist with no assumed eventual mill readiness; cooling triggers a fresh bounded heating/soak cycle."
+    },
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 180000,
+      "continuous_soak_ms": 30000,
+      "hot_charge_surface_min_c": 1050.0,
+      "hot_charge_core_min_c": 1000.0
+    },
+    "sources": [
+      "https://tenova.com/technologies/level-2-system-reheating-industrial-furnaces"
+    ],
+    "mechanism": "热装钢坯均热与轧线停顿：两区设定→表面/芯部估计及温差窗口→连续合格均热→轧线待机保温→温降后重新加热均热→新鲜出炉测温和同坯追踪放行→实际出炉记录。燃烧保护和内环独立，停机不把请求等同于物理切断或冷却到位。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://tenova.com/technologies/level-2-system-reheating-industrial-furnaces"
+    ],
+    "source_supported_mechanism": [
+      "Tenova describes online billet thermal models, temperature setpoints, mill/furnace standstill management and independent Level1 PLC interfaces."
+    ],
+    "engineering_additions": [
+      "Supervision starts with a hot-charged billet in an already operating qualified furnace. Cold-furnace purge/ignition, combustion PID, flame safety and walking-beam mechanics are independent equipment functions.",
+      "Illustrative example only:50kg billet represented by equal surface/core thermal masses with650J/(kg K),500W/K gas-to-surface and800W/K surface-to-core conductance. The two zone inner loops have an illustrative10s response. Numerical energy balance is checked; no claim of validated 3D steel temperature distribution or PID stability.",
+      "Heating setpoints1200/1180C, standstill1170C, core1150–1210C and surface1160–1220C, temperature difference -15..30C and uninterrupted30s soak are engineering task assumptions, not vendor steel-grade recipes. Reheating after standstill must repeat the entire soak.",
+      "CoreEstimateC and its confidence/age are independent Level2 interfaces; measured surface/discharge temperature and external quality gates remain required. The PLC does not prove sensor or thermal-model calibration.",
+      "Fault withdraws heat, hold and transfer requests, requests independent BMS trip and retains a cooling request only when external cooling is available. These are interface requests, not physical shutdown or hardware safety certification.",
+      "Mill readiness and quality release may remain absent indefinitely. Those sustained holds are valid operation, not mandatory completion. Faulted billets require external disposition; no automatic recipe relaxation or restart.",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

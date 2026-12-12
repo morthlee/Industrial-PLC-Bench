@@ -1,0 +1,851 @@
+{
+  "id": "retaining_ring_axial_proof-09a724cbccf3",
+  "title": "外挡圈装配后轴向保持试验",
+  "family": "retaining_ring_axial_proof",
+  "root_family": "external_retaining_ring",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "外挡圈装配后轴向保持试验（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：夹轴及锥芯对接 → 送料指送单只挡圈 → 送料指退回 → 推套沿锥芯扩圈入槽 → 推套与锥芯退出 → 就位检测及分流。 首次就位合格且测头退出后，通过被挡件均匀加载至规定轴向试验力，检查保持时间与位移，先卸载再退头。本任务只增加规定载荷下保持能力检查；卸载后几何状态另检。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "ClampOpen": "BOOL",
+    "ClampClosed": "BOOL",
+    "MandrelHome": "BOOL",
+    "MandrelDocked": "BOOL",
+    "MandrelToolingOK": "BOOL",
+    "FeederHome": "BOOL",
+    "FeederOut": "BOOL",
+    "PusherHome": "BOOL",
+    "RingOnMandrel": "BOOL",
+    "SingleRing": "BOOL",
+    "RingSeated": "BOOL",
+    "GaugeHome": "BOOL",
+    "GaugeSeated": "BOOL",
+    "GaugeDone": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "PushMm": "REAL",
+    "ForceN": "REAL",
+    "SeatedGapMm": "REAL",
+    "ProofMethodQualified": "BOOL",
+    "ReactionQualified": "BOOL",
+    "RetainedPartPresent": "BOOL",
+    "ProofReady": "BOOL",
+    "ProofBusy": "BOOL",
+    "ProofDone": "BOOL",
+    "ProofAlarm": "BOOL",
+    "ProofHome": "BOOL",
+    "ProofRecordComplete": "BOOL",
+    "ProofTrialComplete": "BOOL",
+    "ProofAlignmentValid": "BOOL",
+    "ProofRecipe": "DINT",
+    "ProofHoldMs": "DINT",
+    "ProofForceN": "REAL",
+    "ProofMinHoldN": "REAL",
+    "ProofPeakN": "REAL",
+    "ProofMaxTravelMm": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "DockMandrelCmd": "BOOL",
+    "WithdrawMandrelCmd": "BOOL",
+    "FeedRingCmd": "BOOL",
+    "RetractFeederCmd": "BOOL",
+    "PushRingCmd": "BOOL",
+    "RetractPusherCmd": "BOOL",
+    "GaugeInsertCmd": "BOOL",
+    "GaugeMeasureCmd": "BOOL",
+    "GaugeRetractCmd": "BOOL",
+    "AbortCmd": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "ProofExecute": "BOOL",
+    "ProofHoldCmd": "BOOL",
+    "ProofAck": "BOOL",
+    "ProofUnloadCmd": "BOOL",
+    "ProofRetractCmd": "BOOL",
+    "ProofAbort": "BOOL",
+    "Quarantine": "BOOL",
+    "ProofRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "retaining_ring_axial_proof",
+    "recipe": {
+      "transition_timeout_ms": 4000,
+      "scan_ms": 50,
+      "push_end_mm": 12.0,
+      "expansion_force_n": [
+        80.0,
+        250.0
+      ],
+      "maximum_seated_gap_mm": 0.15,
+      "proof_minimum_hold_n": 100.0,
+      "proof_accepted_peak_n": 130.0,
+      "proof_hold_ms": 300,
+      "proof_maximum_travel_mm": 0.1,
+      "proof_unloaded_n": 5.0,
+      "proof_hard_force_n": 200.0,
+      "post_load_seating_recheck": false
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "ClampOpen": "BOOL",
+      "ClampClosed": "BOOL",
+      "MandrelHome": "BOOL",
+      "MandrelDocked": "BOOL",
+      "MandrelToolingOK": "BOOL",
+      "FeederHome": "BOOL",
+      "FeederOut": "BOOL",
+      "PusherHome": "BOOL",
+      "RingOnMandrel": "BOOL",
+      "SingleRing": "BOOL",
+      "RingSeated": "BOOL",
+      "GaugeHome": "BOOL",
+      "GaugeSeated": "BOOL",
+      "GaugeDone": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "PushMm": "REAL",
+      "ForceN": "REAL",
+      "SeatedGapMm": "REAL",
+      "ProofMethodQualified": "BOOL",
+      "ReactionQualified": "BOOL",
+      "RetainedPartPresent": "BOOL",
+      "ProofReady": "BOOL",
+      "ProofBusy": "BOOL",
+      "ProofDone": "BOOL",
+      "ProofAlarm": "BOOL",
+      "ProofHome": "BOOL",
+      "ProofRecordComplete": "BOOL",
+      "ProofTrialComplete": "BOOL",
+      "ProofAlignmentValid": "BOOL",
+      "ProofRecipe": "DINT",
+      "ProofHoldMs": "DINT",
+      "ProofForceN": "REAL",
+      "ProofMinHoldN": "REAL",
+      "ProofPeakN": "REAL",
+      "ProofMaxTravelMm": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "DockMandrelCmd": "BOOL",
+      "WithdrawMandrelCmd": "BOOL",
+      "FeedRingCmd": "BOOL",
+      "RetractFeederCmd": "BOOL",
+      "PushRingCmd": "BOOL",
+      "RetractPusherCmd": "BOOL",
+      "GaugeInsertCmd": "BOOL",
+      "GaugeMeasureCmd": "BOOL",
+      "GaugeRetractCmd": "BOOL",
+      "AbortCmd": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "ProofExecute": "BOOL",
+      "ProofHoldCmd": "BOOL",
+      "ProofAck": "BOOL",
+      "ProofUnloadCmd": "BOOL",
+      "ProofRetractCmd": "BOOL",
+      "ProofAbort": "BOOL",
+      "Quarantine": "BOOL",
+      "ProofRequest": "DINT"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "ClampCloseCmd": "(State in (10,20,30,35,40,50,60,70,75,80)) or State in (200, 201, 202, 203, 204)",
+      "ClampOpenCmd": "State == 85 and MandrelHome and PusherHome and FeederHome and GaugeHome and ProofReady and not ProofBusy and not ProofDone and ProofHome and ProofForceN <= 5.0",
+      "DockMandrelCmd": "State == 20 and ClampClosed and PusherHome and FeederHome and GaugeHome",
+      "WithdrawMandrelCmd": "State == 60 and PusherHome and FeederHome and GaugeHome",
+      "FeedRingCmd": "State == 30 and MandrelDocked and PusherHome and GaugeHome",
+      "RetractFeederCmd": "State == 35 and PusherHome",
+      "PushRingCmd": "State == 40 and MandrelDocked and FeederHome and ClampClosed and GaugeHome",
+      "RetractPusherCmd": "State == 50 and MandrelDocked and FeederHome",
+      "GaugeInsertCmd": "State == 70 and MandrelHome and PusherHome and FeederHome and ClampClosed",
+      "GaugeMeasureCmd": "State == 75 and GaugeSeated and MandrelHome and PusherHome",
+      "GaugeRetractCmd": "State == 80 and MandrelHome and PusherHome",
+      "AbortCmd": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "ProofExecute": "State == 200 and ClampClosed and not ClampOpen and WorkpiecePresent and RetainedPartPresent and MandrelHome and not MandrelDocked and PusherHome and FeederHome and not FeederOut and GaugeHome and not GaugeSeated and not GaugeDone and ProofMethodQualified and ReactionQualified and ProofAlignmentValid and ProofHome and ProofForceN <= 5.0",
+      "ProofHoldCmd": "State in (201,202) and ClampClosed and not ClampOpen and WorkpiecePresent and RetainedPartPresent and MandrelHome and not MandrelDocked and PusherHome and FeederHome and not FeederOut and GaugeHome and not GaugeSeated and not GaugeDone and ProofMethodQualified and ReactionQualified and ProofAlignmentValid",
+      "ProofAck": "State == 202",
+      "ProofUnloadCmd": "State == 203 and ClampClosed and not ClampOpen and WorkpiecePresent and RetainedPartPresent and MandrelHome and not MandrelDocked and PusherHome and FeederHome and not FeederOut and GaugeHome and not GaugeSeated and not GaugeDone",
+      "ProofRetractCmd": "State == 204 and ClampClosed and not ClampOpen and WorkpiecePresent and RetainedPartPresent and MandrelHome and not MandrelDocked and PusherHome and FeederHome and not FeederOut and GaugeHome and not GaugeSeated and not GaugeDone and ProofForceN <= 5.0",
+      "ProofAbort": "State == 999",
+      "ProofRequest": "29",
+      "Quarantine": "RejectLatched or (State == 999 and ProofStarted)"
+    },
+    "initial_latches": {
+      "Expanded": false,
+      "Transferred": false,
+      "Qualified": false,
+      "ProofStarted": false,
+      "ProofQualified": false,
+      "ProofUnloaded": false,
+      "ProofReturned": false,
+      "RejectLatched": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort and inspect ring expansion/installation"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (PushMm == PushMm and PushMm <= 3.4028234663852886e38 and PushMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PushMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (SeatedGapMm == SeatedGapMm and SeatedGapMm <= 3.4028234663852886e38 and SeatedGapMm >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "SeatedGapMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ProofForceN == ProofForceN and ProofForceN <= 3.4028234663852886e38 and ProofForceN >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "ProofForceN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ProofMinHoldN == ProofMinHoldN and ProofMinHoldN <= 3.4028234663852886e38 and ProofMinHoldN >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "ProofMinHoldN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ProofPeakN == ProofPeakN and ProofPeakN <= 3.4028234663852886e38 and ProofPeakN >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "ProofPeakN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ProofMaxTravelMm == ProofMaxTravelMm and ProofMaxTravelMm <= 3.4028234663852886e38 and ProofMaxTravelMm >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "ProofMaxTravelMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not DriveReady or DriveAlarm or not MandrelToolingOK",
+        "code": 5,
+        "meaning": "drive or matched taper/shaft tooling unavailable"
+      },
+      {
+        "if": "(ClampOpen and ClampClosed) or (MandrelHome and MandrelDocked) or (FeederHome and FeederOut) or (GaugeHome and GaugeSeated)",
+        "code": 10,
+        "meaning": "contradictory actuator feedback"
+      },
+      {
+        "if": "State in (20,30,35,40,50,60,70,75,80) and not ClampClosed",
+        "code": 11,
+        "meaning": "shaft location lost"
+      },
+      {
+        "if": "State in (10,20,30,35,40,50,60,70,75,80) and not WorkpiecePresent",
+        "code": 12,
+        "meaning": "shaft missing"
+      },
+      {
+        "if": "State in (30,35,40,50) and not MandrelDocked",
+        "code": 13,
+        "meaning": "taper/shaft alignment lost"
+      },
+      {
+        "if": "State in (10,20,30,35,60,70,75,80,85,90,91) and not PusherHome",
+        "code": 14,
+        "meaning": "pusher obstructs feeder/mandrel/gauge motion"
+      },
+      {
+        "if": "State in (10,20,40,50,60,70,75,80,85) and not FeederHome",
+        "code": 15,
+        "meaning": "feeder not clear of pusher path"
+      },
+      {
+        "if": "State in (10,20,30,35,40,50,60) and not GaugeHome",
+        "code": 16,
+        "meaning": "gauge obstructs assembly tools"
+      },
+      {
+        "if": "State in (70,75,80,85,90,91) and not MandrelHome",
+        "code": 17,
+        "meaning": "mandrel not clear for seating inspection"
+      },
+      {
+        "if": "State == 35 and (not RingOnMandrel or not SingleRing)",
+        "code": 18,
+        "meaning": "one ring not confirmed before pusher entry"
+      },
+      {
+        "if": "State == 40 and PushMm < 12.0 and not RingOnMandrel",
+        "code": 19,
+        "meaning": "ring lost while expanding on taper"
+      },
+      {
+        "if": "State in (10,20,30,35,40,50,60,70) and GaugeDone",
+        "code": 20,
+        "meaning": "stale seating measurement"
+      },
+      {
+        "if": "State == 75 and not GaugeSeated",
+        "code": 21,
+        "meaning": "seating gauge not in position"
+      },
+      {
+        "if": "PushMm < 0.0 or PushMm > 12.3 or ForceN < 0.0 or ForceN > 500.0 or SeatedGapMm < 0.0",
+        "code": 22,
+        "meaning": "pusher overtravel/overload or invalid measurement"
+      },
+      {
+        "if": "State == 40 and PushMm >= 3.0 and PushMm <= 6.0 and (ForceN < 80.0 or ForceN > 250.0)",
+        "code": 23,
+        "meaning": "ring expansion force outside envelope"
+      },
+      {
+        "if": "ProofAlarm",
+        "code": 700,
+        "meaning": "proof controller alarm"
+      },
+      {
+        "if": "ProofBusy and ProofDone",
+        "code": 701,
+        "meaning": "contradictory proof transaction"
+      },
+      {
+        "if": "ProofBusy and State not in (200,201,202)",
+        "code": 702,
+        "meaning": "unrequested proof loading"
+      },
+      {
+        "if": "ProofDone and State not in (201,202)",
+        "code": 703,
+        "meaning": "stale proof result"
+      },
+      {
+        "if": "State == 201 and not ProofBusy and not ProofDone",
+        "code": 704,
+        "meaning": "proof cycle disappeared without result"
+      },
+      {
+        "if": "State in (201,202) and ProofDone and (ProofRecipe != 29 or not ProofRecordComplete)",
+        "code": 705,
+        "meaning": "wrong recipe or incomplete load record"
+      },
+      {
+        "if": "State not in (200, 201, 202, 203, 204, 999) and not (ProofReady and not ProofBusy and not ProofDone and ProofHome and ProofForceN <= 5.0)",
+        "code": 706,
+        "meaning": "proof head or residual load obstructs assembly/release"
+      },
+      {
+        "if": "State in (200, 201, 202, 203, 204) and (not (ClampClosed and not ClampOpen and WorkpiecePresent and RetainedPartPresent) or not (MandrelHome and not MandrelDocked and PusherHome and FeederHome and not FeederOut))",
+        "code": 707,
+        "meaning": "shaft/reaction retention or assembly-tool clearance lost"
+      },
+      {
+        "if": "State in (200, 201, 202, 203, 204) and (not (ProofMethodQualified and ReactionQualified and ProofAlignmentValid) or not GaugeHome or GaugeDone or not RingSeated)",
+        "code": 708,
+        "meaning": "proof load path, seating or gauge clearance lost"
+      },
+      {
+        "if": "ProofForceN < 0.0 or ProofForceN > 200.0 or ProofMinHoldN < 0.0 or ProofPeakN < 0.0 or ProofPeakN > 200.0 or ProofMinHoldN > ProofPeakN or ProofMaxTravelMm < 0.0 or ProofMaxTravelMm > 0.3 or ProofHoldMs < 0 or ProofHoldMs > 10000",
+        "code": 709,
+        "meaning": "hard force/travel envelope or invalid proof record"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "轴槽、定位及匹配锥套准备完毕",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and ClampOpen and MandrelHome and PusherHome and FeederHome and GaugeHome and not GaugeDone and not RingOnMandrel and ProofReady and not ProofBusy and not ProofDone and ProofHome and ProofForceN <= 5.0 and ProofMethodQualified and ReactionQualified and ProofAlignmentValid and RetainedPartPresent",
+            "goto": 10,
+            "set": {
+              "Expanded": "False",
+              "Transferred": "False",
+              "Qualified": "False",
+              "ProofStarted": "False",
+              "ProofQualified": "False",
+              "ProofUnloaded": "False",
+              "ProofReturned": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "夹住带槽轴",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "锥形导向芯轴与轴端对接",
+        "transitions": [
+          {
+            "if": "MandrelDocked",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "送料指送单只挡圈至锥芯入口",
+        "transitions": [
+          {
+            "if": "FeederOut and RingOnMandrel and SingleRing",
+            "goto": 35,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "挡圈留在锥芯，送料指退出",
+        "transitions": [
+          {
+            "if": "FeederHome",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "推套沿锥芯扩圈并推入轴槽",
+        "transitions": [
+          {
+            "if": "PushMm >= 12.0 and Expanded",
+            "goto": 50,
+            "set": {
+              "Transferred": "True"
+            }
+          },
+          {
+            "if": "PushMm >= 12.0",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "PushMm >= 3.0 and PushMm <= 6.0 and not Expanded",
+            "goto": 40,
+            "set": {
+              "Expanded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "推套退回，禁止再次推装",
+        "transitions": [
+          {
+            "if": "PusherHome",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "撤回锥芯露出挡圈",
+        "transitions": [
+          {
+            "if": "MandrelHome",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "独立就位测头进入",
+        "transitions": [
+          {
+            "if": "GaugeSeated and not GaugeDone",
+            "goto": 75,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "检查入槽状态和轴向贴合间隙",
+        "transitions": [
+          {
+            "if": "GaugeDone and RingSeated and SeatedGapMm <= 0.15 and Transferred and Expanded",
+            "goto": 80,
+            "set": {
+              "Qualified": "True"
+            }
+          },
+          {
+            "if": "GaugeDone",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "测头退出并清除结果",
+        "transitions": [
+          {
+            "if": "GaugeHome and not GaugeDone and not Qualified",
+            "goto": 85,
+            "set": {}
+          },
+          {
+            "if": "GaugeHome and not GaugeDone and Qualified",
+            "goto": 200,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "松夹并分流",
+        "transitions": [
+          {
+            "if": "ClampOpen and Qualified and ProofQualified and ProofReturned and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ClampOpen",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "挡圈装配及规定轴向试验合格",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "装配或试验NOK隔离，禁止二次推装和再次加载",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "200": {
+        "name": "装配就位合格后，夹持轴并通过被挡件向挡圈施加规定轴向试验",
+        "transitions": [
+          {
+            "if": "ProofBusy",
+            "goto": 201,
+            "set": {
+              "ProofStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "201": {
+        "name": "等待本件力、位移及有效保持时间完整记录",
+        "transitions": [
+          {
+            "if": "ProofDone and not ProofBusy and ProofTrialComplete and ProofMinHoldN >= 100.0 and ProofPeakN <= 130.0 and ProofHoldMs >= 300 and ProofMaxTravelMm <= 0.1",
+            "goto": 202,
+            "set": {
+              "ProofQualified": "True"
+            }
+          },
+          {
+            "if": "ProofDone and not ProofBusy",
+            "goto": 202,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "301"
+            }
+          }
+        ]
+      },
+      "202": {
+        "name": "确认加载记录，仍保持载荷直到受控卸载阶段",
+        "transitions": [
+          {
+            "if": "ProofReady and not ProofBusy and not ProofDone",
+            "goto": 203,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "302"
+            }
+          }
+        ]
+      },
+      "203": {
+        "name": "保持工件反力路径，受控卸载并确认实测力降至5N以内",
+        "transitions": [
+          {
+            "if": "ProofForceN <= 5.0",
+            "goto": 204,
+            "set": {
+              "ProofUnloaded": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "303"
+            }
+          }
+        ]
+      },
+      "204": {
+        "name": "载荷已卸除后退回试验头并独立确认净空",
+        "transitions": [
+          {
+            "if": "ProofReady and not ProofBusy and not ProofDone and ProofHome and ProofForceN <= 5.0 and RejectLatched",
+            "goto": 85,
+            "set": {
+              "ProofReturned": "True"
+            }
+          },
+          {
+            "if": "ProofReady and not ProofBusy and not ProofDone and ProofHome and ProofForceN <= 5.0 and ProofQualified and not RejectLatched",
+            "goto": 85,
+            "set": {
+              "ProofReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "304"
+            }
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and DriveReady and not DriveAlarm and MandrelToolingOK and ClampOpen and not ClampClosed and MandrelHome and not MandrelDocked and FeederHome and not FeederOut and PusherHome and GaugeHome and not GaugeSeated and not GaugeDone and not RingOnMandrel and ProofReady and not ProofBusy and not ProofDone and ProofHome and ProofForceN <= 5.0 and not ProofAlarm) and (PushMm == PushMm and PushMm <= 3.4028234663852886e38 and PushMm >= -3.4028234663852886e38) and (ForceN == ForceN and ForceN <= 3.4028234663852886e38 and ForceN >= -3.4028234663852886e38) and (SeatedGapMm == SeatedGapMm and SeatedGapMm <= 3.4028234663852886e38 and SeatedGapMm >= -3.4028234663852886e38) and (ProofForceN == ProofForceN and ProofForceN <= 3.4028234663852886e38 and ProofForceN >= -3.4028234663852886e38) and (ProofMinHoldN == ProofMinHoldN and ProofMinHoldN <= 3.4028234663852886e38 and ProofMinHoldN >= -3.4028234663852886e38) and (ProofPeakN == ProofPeakN and ProofPeakN <= 3.4028234663852886e38 and ProofPeakN >= -3.4028234663852886e38) and (ProofMaxTravelMm == ProofMaxTravelMm and ProofMaxTravelMm <= 3.4028234663852886e38 and ProofMaxTravelMm >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "not Transferred or Expanded",
+      "not Qualified or (Transferred and Expanded)",
+      "State != 90 or Qualified",
+      "State not in (200, 201, 202, 203, 204) or (Qualified and Expanded and Transferred)",
+      "State not in (201, 202, 203, 204) or ProofStarted",
+      "State not in (202, 203, 204) or ProofQualified or RejectLatched",
+      "State not in (204,) or ProofUnloaded",
+      "State != 85 or not Qualified or (ProofStarted and ProofUnloaded and ProofReturned)",
+      "State != 90 or (ProofStarted and ProofQualified and ProofUnloaded and ProofReturned and not RejectLatched)"
+    ],
+    "invariants": [
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (FeedRingCmd and RetractFeederCmd)",
+      "not (PushRingCmd and RetractPusherCmd)",
+      "not PushRingCmd or (FeederHome and MandrelDocked and ClampClosed and GaugeHome)",
+      "not FeedRingCmd or (PusherHome and MandrelDocked)",
+      "not WithdrawMandrelCmd or (PusherHome and FeederHome)",
+      "not GaugeInsertCmd or (MandrelHome and PusherHome and FeederHome)",
+      "not ClampOpenCmd or (MandrelHome and PusherHome and FeederHome and GaugeHome)",
+      "not QualityOK or (Qualified and Transferred and Expanded)",
+      "not Fault or (AbortCmd and not PushRingCmd and not FeedRingCmd and not DockMandrelCmd and not WithdrawMandrelCmd)",
+      "not (ProofExecute and ProofRetractCmd)",
+      "not (ProofHoldCmd and ProofUnloadCmd)",
+      "not ProofExecute or (Qualified and Expanded and Transferred and ClampClosed and not ClampOpen and WorkpiecePresent and RetainedPartPresent and MandrelHome and not MandrelDocked and PusherHome and FeederHome and not FeederOut and GaugeHome and not GaugeSeated and not GaugeDone and ProofMethodQualified and ReactionQualified and ProofAlignmentValid)",
+      "not ProofUnloadCmd or (ProofStarted and ClampClosed and not ClampOpen and WorkpiecePresent and RetainedPartPresent and MandrelHome and not MandrelDocked and PusherHome and FeederHome and not FeederOut and GaugeHome and not GaugeSeated and not GaugeDone)",
+      "not ProofRetractCmd or (ProofStarted and ProofUnloaded and ProofForceN <= 5.0)",
+      "not ClampOpenCmd or (ProofReady and not ProofBusy and not ProofDone and ProofHome and ProofForceN <= 5.0)",
+      "not QualityOK or (ProofStarted and ProofQualified and ProofUnloaded and ProofReturned and not RejectLatched)",
+      "not Fault or (ProofAbort and not ProofExecute and not ProofHoldCmd and not ProofUnloadCmd and not ProofRetractCmd and not ClampOpenCmd)"
+    ],
+    "mechanism": "夹轴及锥芯对接 → 送料指送单只挡圈 → 送料指退回 → 推套沿锥芯扩圈入槽 → 推套与锥芯退出 → 就位检测及分流。 首次就位合格且测头退出后，通过被挡件均匀加载至规定轴向试验力，检查保持时间与位移，先卸载再退头。本任务只增加规定载荷下保持能力检查；卸载后几何状态另检。",
+    "sources": [
+      "https://www.rotorclip.com/engineering-support/automated-assembly/",
+      "https://www.rotorclip.com/formulas-retaining-ring-load-capacity/"
+    ],
+    "process_family": "external_retaining_ring",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.rotorclip.com/engineering-support/automated-assembly/",
+      "https://www.rotorclip.com/formulas-retaining-ring-load-capacity/"
+    ],
+    "source_supported_mechanism": [
+      "external retaining rings can be fed onto a tapered mandrel and expanded into a shaft groove; feeding fingers and matched chamfers control transfer without exceeding expansion limits",
+      "Retaining capacity depends on both ring and groove and on concentric loading by the retained part; static retention and dynamic service behavior are different checks"
+    ],
+    "engineering_additions": [
+      "matched taper/shaft design and permitted ring expansion are setup prerequisites, not inferred by the PLC; no unqualified extension sleeve is used",
+      "single-ring detection, instrumented pusher and retractable seating gauge are engineering integration; stroke, load and gap windows are illustrative",
+      "the ring follows a fitted taper rather than being picked up through its lug holes; pusher and feeder have separate collision envelopes",
+      "seating acceptance is not a proof of axial retention strength or fatigue life; damaged/over-expanded rings must not be automatically pushed a second time",
+      "The assembly includes a retained collar with an accessible load face; fixture reacts through the shaft, while the test actuator loads the collar uniformly against the ring. No point loading of the ring lugs and no support path bypassing the ring",
+      "An application-qualified non-destructive proof profile is below the governing allowable ring/groove/fixture capacity. 100N minimum, 130N accepted peak, 300ms effective hold, 0.1mm loaded movement and 200N hard limit are illustrative; they are not supplier universal test loads",
+      "A dedicated force controller ramps, measures zeroed displacement and records every hold sample; fresh Busy/Done and recipe identity are required. Acknowledgement clears the record, then separate controlled unloading and physical head retraction precede release",
+      "A failed loading record still unloads before retraction; hard overload, lost reaction/retention or tool interference requires coordinated safe hold and manual recovery. No automatic second installation or repeated proof loading",
+      "Optional post-load inspection deliberately repeats the original seating/gap measurement only after force is removed and the proof head is clear. It checks absolute final unloaded gap and seating, not an unmeasured delta or lifetime fatigue strength",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

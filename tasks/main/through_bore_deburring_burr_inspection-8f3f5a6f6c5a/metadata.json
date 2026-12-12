@@ -1,0 +1,40 @@
+{
+  "id": "through_bore_deburring_burr_inspection-8f3f5a6f6c5a",
+  "title": "通孔双侧去毛刺后独立双面残余毛刺检测",
+  "family": "through_bore_deburring_burr_inspection",
+  "root_family": "through_bore_front_back_deburring",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 427,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 35,
+    "sustained_states": 0,
+    "retained_process_latches": 8,
+    "input_scalars": 37,
+    "real_inputs": 6,
+    "output_scalars": 24,
+    "global_fault_guards": 41
+  },
+  "verification_counts": {
+    "functional_scenarios": 74,
+    "functional_scans": 4653,
+    "lean_trace_theorems": 47,
+    "lean_safety_theorems": 30,
+    "lean_projection_theorems": 38,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 27
+  },
+  "sha256": {
+    "contract.json": "66800c6e7e6cd8c08b9876a5463b9c1c40647243623fd2014235c7c4609d395d",
+    "reference.st": "952572d08e1f4469ec7da6daf7e8a99ceefe6c9c98a31f5477cdb2f2f09f6ea1",
+    "vectors.txt.gz": "e68a74206e420a8e7f5abfdf903a0b9a0a162eb370b34060a8c7087f08cac779",
+    "model.smv": "9f9443f1bc7f3d6fdcf4401b463ae206f35cbf4ed94a2220278c9f0e90cdb69f"
+  }
+}

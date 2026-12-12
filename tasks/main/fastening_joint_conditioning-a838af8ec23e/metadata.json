@@ -1,0 +1,41 @@
+{
+  "id": "fastening_joint_conditioning-a838af8ec23e",
+  "title": "多接合面总成三步预处理拧紧",
+  "family": "fastening_joint_conditioning",
+  "root_family": "torque_angle_fastening",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "upgrade_15_child"
+  ],
+  "metrics": {
+    "loc_noncomment": 389,
+    "function_blocks": 2,
+    "declared_states": 16,
+    "declared_transitions": 33,
+    "sustained_states": 0,
+    "retained_process_latches": 4,
+    "input_scalars": 22,
+    "real_inputs": 2,
+    "output_scalars": 21,
+    "global_fault_guards": 21
+  },
+  "verification_counts": {
+    "functional_scenarios": 32,
+    "functional_scans": 1404,
+    "lean_trace_theorems": 40,
+    "lean_safety_theorems": 21,
+    "lean_projection_theorems": 31,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 18
+  },
+  "sha256": {
+    "contract.json": "83f988340405f94a27bd1ab7922874c1d53bb15f132deefc8183f22156dd01d8",
+    "reference.st": "d7bebd2d4ad7bc12b0cf00b70212ce5088a3b97f6f20e4b57558fd4650eddec2",
+    "vectors.txt.gz": "89cd600d3efec35f91e0ac46488bdc30d5e01d66e4def2e62ec83fe7456c5d82",
+    "model.smv": "7a6a9eae67596d64f11c3868efd6c676bc381bd06b33bdd6856cdcbfe2abc76f"
+  }
+}

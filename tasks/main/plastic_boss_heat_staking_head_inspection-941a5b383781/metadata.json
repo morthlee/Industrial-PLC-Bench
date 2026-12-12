@@ -1,0 +1,41 @@
+{
+  "id": "plastic_boss_heat_staking_head_inspection-941a5b383781",
+  "title": "热铆固定金属支架后独立铆头几何与可见裂纹检测",
+  "family": "plastic_boss_heat_staking_head_inspection",
+  "root_family": "plastic_boss_heat_staking",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "upgrade_15_child"
+  ],
+  "metrics": {
+    "loc_noncomment": 409,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 35,
+    "sustained_states": 0,
+    "retained_process_latches": 8,
+    "input_scalars": 37,
+    "real_inputs": 6,
+    "output_scalars": 23,
+    "global_fault_guards": 36
+  },
+  "verification_counts": {
+    "functional_scenarios": 74,
+    "functional_scans": 5524,
+    "lean_trace_theorems": 46,
+    "lean_safety_theorems": 27,
+    "lean_projection_theorems": 37,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 24
+  },
+  "sha256": {
+    "contract.json": "1370b93b17f0094682785ab961d4949c393eb277e96fa9bf348b29743a3a4ba5",
+    "reference.st": "4b22e950b7e4d795bc4feb0ac93d948a2977b52f5fe9a544656d41208683b1dc",
+    "vectors.txt.gz": "d93914ad19fca02a97f6af20a6be9e702eb2d27b453e971a6743f0ad0b9cb46a",
+    "model.smv": "24b06c10eea309847660c7f320d8f2a6071226fdd2ea71122d5480aac7647ab7"
+  }
+}

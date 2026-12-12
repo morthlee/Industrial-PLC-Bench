@@ -1,0 +1,40 @@
+{
+  "id": "thermoplastic_hot_plate_weld_leak-aec03a61165a",
+  "title": "热板焊接壳体冷却确认、气密检测与泄压分流",
+  "family": "thermoplastic_hot_plate_weld_leak",
+  "root_family": "thermoplastic_hot_plate_weld",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 422,
+    "function_blocks": 2,
+    "declared_states": 16,
+    "declared_transitions": 36,
+    "sustained_states": 0,
+    "retained_process_latches": 9,
+    "input_scalars": 38,
+    "real_inputs": 6,
+    "output_scalars": 27,
+    "global_fault_guards": 41
+  },
+  "verification_counts": {
+    "functional_scenarios": 73,
+    "functional_scans": 7292,
+    "lean_trace_theorems": 51,
+    "lean_safety_theorems": 32,
+    "lean_projection_theorems": 42,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 29
+  },
+  "sha256": {
+    "contract.json": "c8df454ec988675c4d7ceb6a807e8dbdacdba79f38ef7ce675782e6817f5c772",
+    "reference.st": "d090716b41757de20bce5dd89f81976784846d2192a1ea324d6d6b1927650557",
+    "vectors.txt.gz": "014bc620b0542ac29125729198b3a57f00972bb9437039703671b36169433a3f",
+    "model.smv": "056f4ede54e04fca0f8be0ec92418281340eb77f8e8e23a44a0d144ca15986e3"
+  }
+}

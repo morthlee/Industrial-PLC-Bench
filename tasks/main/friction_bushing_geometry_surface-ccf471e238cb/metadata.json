@@ -1,0 +1,40 @@
+{
+  "id": "friction_bushing_geometry_surface-ccf471e238cb",
+  "title": "热熔钻孔套几何与可达表面检测",
+  "family": "friction_bushing_geometry_surface",
+  "root_family": "collared_friction_drilling",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 564,
+    "function_blocks": 2,
+    "declared_states": 20,
+    "declared_transitions": 42,
+    "sustained_states": 0,
+    "retained_process_latches": 14,
+    "input_scalars": 72,
+    "real_inputs": 13,
+    "output_scalars": 27,
+    "global_fault_guards": 50
+  },
+  "verification_counts": {
+    "functional_scenarios": 144,
+    "functional_scans": 12705,
+    "lean_trace_theorems": 56,
+    "lean_safety_theorems": 34,
+    "lean_projection_theorems": 47,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 31
+  },
+  "sha256": {
+    "contract.json": "0e4f1d19d9601516ba750e770b1ad7711d6c0e67a136938b92988a2fd25d2d9e",
+    "reference.st": "dc5a2018530b3a03c3b883ecacd31567c1034ebdc07e12fa5ad9e1513b90df79",
+    "vectors.txt.gz": "7288f09529e4ab0c87495946cd9344da024205b422932faa31f301a6627bfeef",
+    "model.smv": "edb1a3434ee65d2ebc0ee4a56dbff386eeb18ff13b2bac83e26fba179fb0098e"
+  }
+}

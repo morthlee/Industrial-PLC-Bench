@@ -1,0 +1,40 @@
+{
+  "id": "hydraulic_hose_ferrule_crimp-e50fbbe72dc8",
+  "title": "液压软管预装端单次扣压与独立尺寸复核",
+  "family": "hydraulic_hose_ferrule_crimp",
+  "root_family": "hydraulic_hose_ferrule_crimp",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 345,
+    "function_blocks": 2,
+    "declared_states": 14,
+    "declared_transitions": 30,
+    "sustained_states": 0,
+    "retained_process_latches": 5,
+    "input_scalars": 37,
+    "real_inputs": 4,
+    "output_scalars": 20,
+    "global_fault_guards": 30
+  },
+  "verification_counts": {
+    "functional_scenarios": 60,
+    "functional_scans": 2918,
+    "lean_trace_theorems": 40,
+    "lean_safety_theorems": 23,
+    "lean_projection_theorems": 31,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 20
+  },
+  "sha256": {
+    "contract.json": "4c21adc155838f0f948745ff71874da55299ea9ff0fa34c29e1829409abd1a9e",
+    "reference.st": "56c2f86f8b05d13fe0789a6f57fe2de0cf0ae9dd1415ceef82a5b75e65379e40",
+    "vectors.txt.gz": "6a5520c48898a037999cabc9c5602f8ad500f3dfa1e6551fd1ac8f417521f039",
+    "model.smv": "cdefaf34efa45391a3b9dedcafa29608ef2465ff2bb0ca24a87b52aea6928563"
+  }
+}

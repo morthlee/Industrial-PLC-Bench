@@ -1,0 +1,1039 @@
+{
+  "id": "mandrel_bend_angle_ovality-2be61cdda805",
+  "title": "芯棒拉弯卸载后测量松弛角度及截面椭圆度",
+  "family": "mandrel_bend_angle_ovality",
+  "root_family": "mandrel_rotary_draw_bending",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "芯棒拉弯卸载后测量松弛角度及截面椭圆度（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：管件定位、工装与润滑确认 → 芯棒到位 → 夹模闭合 → 压料模建载 → 新数控拉弯事务及完整过程记录 → 弯臂停止后保持双模抽芯 → 下料夹爪接管 → 双模打开、提管净空 → 弯臂空载回零 → 接料巢放管、下料机构回位；过程NOK不自动重弯。 成形合格件放在已验证低约束接料巢，夹爪释放且下料机构回零后，等待静置及独立松弛确认；获取两直段轴线夹角和所有指定截面最大椭圆度的新完整测量，检测头物理回零后才允许下游取件。成形NOK旁路检测，尺寸NOK隔离且不自动重弯。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "TubeLocated": "BOOL",
+    "TubePrepared": "BOOL",
+    "ToolingQualified": "BOOL",
+    "WiperQualified": "BOOL",
+    "LubeQualified": "BOOL",
+    "MandrelIn": "BOOL",
+    "MandrelOut": "BOOL",
+    "MandrelReady": "BOOL",
+    "MandrelAlarm": "BOOL",
+    "ClampClosed": "BOOL",
+    "ClampOpen": "BOOL",
+    "PressureDieClosed": "BOOL",
+    "PressureDieOpen": "BOOL",
+    "ArmHome": "BOOL",
+    "AxisStopped": "BOOL",
+    "DriveReady": "BOOL",
+    "DriveAlarm": "BOOL",
+    "BendReady": "BOOL",
+    "BendBusy": "BOOL",
+    "BendDone": "BOOL",
+    "BendMoving": "BOOL",
+    "BendAlarm": "BOOL",
+    "CurveComplete": "BOOL",
+    "CurveAccepted": "BOOL",
+    "UnloadHome": "BOOL",
+    "UnloadReady": "BOOL",
+    "UnloadAlarm": "BOOL",
+    "UnloadPathQualified": "BOOL",
+    "GripClosed": "BOOL",
+    "GripOpen": "BOOL",
+    "TubeCaptured": "BOOL",
+    "TubeClear": "BOOL",
+    "AtDestination": "BOOL",
+    "DestinationReady": "BOOL",
+    "PartDeposited": "BOOL",
+    "BendRecipe": "DINT",
+    "ArmAngleDeg": "REAL",
+    "PressureLoadKN": "REAL",
+    "InspectReady": "BOOL",
+    "InspectBusy": "BOOL",
+    "InspectDone": "BOOL",
+    "InspectAlarm": "BOOL",
+    "InspectHeadHome": "BOOL",
+    "InspectMethodQualified": "BOOL",
+    "InspectAccessQualified": "BOOL",
+    "NestSupportQualified": "BOOL",
+    "NestOccupied": "BOOL",
+    "NestStable": "BOOL",
+    "TubeRelaxed": "BOOL",
+    "AngleCoverageComplete": "BOOL",
+    "SectionCoverageComplete": "BOOL",
+    "RelaxedAngleDeg": "REAL",
+    "MaxOvalityPct": "REAL",
+    "InspectRecipe": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "MandrelInsertCmd": "BOOL",
+    "MandrelExtractCmd": "BOOL",
+    "ClampCloseCmd": "BOOL",
+    "ClampOpenCmd": "BOOL",
+    "PressureCloseCmd": "BOOL",
+    "PressureOpenCmd": "BOOL",
+    "BendExecute": "BOOL",
+    "BendAck": "BOOL",
+    "BendAbort": "BOOL",
+    "AxisAbort": "BOOL",
+    "GripCloseCmd": "BOOL",
+    "GripOpenCmd": "BOOL",
+    "UnloadLiftCmd": "BOOL",
+    "UnloadPlaceCmd": "BOOL",
+    "UnloadHomeCmd": "BOOL",
+    "UnloadAbort": "BOOL",
+    "ArmReturnCmd": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "BendRequest": "DINT",
+    "InspectExecute": "BOOL",
+    "InspectAck": "BOOL",
+    "InspectAbort": "BOOL",
+    "InspectRequest": "DINT",
+    "ReleaseToDownstream": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "mandrel_bend_angle_ovality",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "TubeLocated": "BOOL",
+      "TubePrepared": "BOOL",
+      "ToolingQualified": "BOOL",
+      "WiperQualified": "BOOL",
+      "LubeQualified": "BOOL",
+      "MandrelIn": "BOOL",
+      "MandrelOut": "BOOL",
+      "MandrelReady": "BOOL",
+      "MandrelAlarm": "BOOL",
+      "ClampClosed": "BOOL",
+      "ClampOpen": "BOOL",
+      "PressureDieClosed": "BOOL",
+      "PressureDieOpen": "BOOL",
+      "ArmHome": "BOOL",
+      "AxisStopped": "BOOL",
+      "DriveReady": "BOOL",
+      "DriveAlarm": "BOOL",
+      "BendReady": "BOOL",
+      "BendBusy": "BOOL",
+      "BendDone": "BOOL",
+      "BendMoving": "BOOL",
+      "BendAlarm": "BOOL",
+      "CurveComplete": "BOOL",
+      "CurveAccepted": "BOOL",
+      "UnloadHome": "BOOL",
+      "UnloadReady": "BOOL",
+      "UnloadAlarm": "BOOL",
+      "UnloadPathQualified": "BOOL",
+      "GripClosed": "BOOL",
+      "GripOpen": "BOOL",
+      "TubeCaptured": "BOOL",
+      "TubeClear": "BOOL",
+      "AtDestination": "BOOL",
+      "DestinationReady": "BOOL",
+      "PartDeposited": "BOOL",
+      "BendRecipe": "DINT",
+      "ArmAngleDeg": "REAL",
+      "PressureLoadKN": "REAL",
+      "InspectReady": "BOOL",
+      "InspectBusy": "BOOL",
+      "InspectDone": "BOOL",
+      "InspectAlarm": "BOOL",
+      "InspectHeadHome": "BOOL",
+      "InspectMethodQualified": "BOOL",
+      "InspectAccessQualified": "BOOL",
+      "NestSupportQualified": "BOOL",
+      "NestOccupied": "BOOL",
+      "NestStable": "BOOL",
+      "TubeRelaxed": "BOOL",
+      "AngleCoverageComplete": "BOOL",
+      "SectionCoverageComplete": "BOOL",
+      "RelaxedAngleDeg": "REAL",
+      "MaxOvalityPct": "REAL",
+      "InspectRecipe": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "MandrelInsertCmd": "BOOL",
+      "MandrelExtractCmd": "BOOL",
+      "ClampCloseCmd": "BOOL",
+      "ClampOpenCmd": "BOOL",
+      "PressureCloseCmd": "BOOL",
+      "PressureOpenCmd": "BOOL",
+      "BendExecute": "BOOL",
+      "BendAck": "BOOL",
+      "BendAbort": "BOOL",
+      "AxisAbort": "BOOL",
+      "GripCloseCmd": "BOOL",
+      "GripOpenCmd": "BOOL",
+      "UnloadLiftCmd": "BOOL",
+      "UnloadPlaceCmd": "BOOL",
+      "UnloadHomeCmd": "BOOL",
+      "UnloadAbort": "BOOL",
+      "ArmReturnCmd": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "BendRequest": "DINT",
+      "InspectExecute": "BOOL",
+      "InspectAck": "BOOL",
+      "InspectAbort": "BOOL",
+      "InspectRequest": "DINT",
+      "ReleaseToDownstream": "BOOL"
+    },
+    "states": {
+      "0": {
+        "name": "清洁润滑管件按长度/平面定位，确认芯棒/防皱模/弯模已应用验证",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and TubeLocated and TubePrepared and ToolingQualified and WiperQualified and LubeQualified and ArmHome and ArmAngleDeg <= 0.2 and AxisStopped and ClampOpen and not ClampClosed and PressureDieOpen and not PressureDieClosed and PressureLoadKN <= 0.2 and MandrelOut and not MandrelIn and BendReady and not BendBusy and not BendDone and not BendMoving and AxisStopped and UnloadHome and UnloadReady and UnloadPathQualified and GripOpen and not GripClosed and not TubeCaptured and DestinationReady and not PartDeposited and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and InspectMethodQualified and InspectAccessQualified and NestSupportQualified and not NestOccupied",
+            "goto": 10,
+            "set": {
+              "MandrelInserted": "False",
+              "TubeClamped": "False",
+              "PressureEstablished": "False",
+              "BendStarted": "False",
+              "MotionSeen": "False",
+              "BendQualified": "False",
+              "MandrelRemoved": "False",
+              "PartCaptured": "False",
+              "ToolsCleared": "False",
+              "ArmReturned": "False",
+              "RejectLatched": "False",
+              "InspectStarted": "False",
+              "AngleQualified": "False",
+              "SectionQualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "芯棒前进到弯曲切点的已验证位置",
+        "transitions": [
+          {
+            "if": "MandrelIn and not MandrelOut",
+            "goto": 20,
+            "set": {
+              "MandrelInserted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "夹模把管件夹向弯模，保持装夹长度和平面",
+        "transitions": [
+          {
+            "if": "ClampClosed",
+            "goto": 30,
+            "set": {
+              "TubeClamped": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "压料模闭合并建立规定法向载荷",
+        "transitions": [
+          {
+            "if": "PressureDieClosed and PressureLoadKN >= 3.0 and PressureLoadKN <= 5.0",
+            "goto": 40,
+            "set": {
+              "PressureEstablished": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "请求本件数控旋转拉弯，控制器负责压料随动及速度/位置协调",
+        "transitions": [
+          {
+            "if": "BendBusy",
+            "goto": 41,
+            "set": {
+              "BendStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "41": {
+        "name": "观察实际拉弯并核对完整本件过程记录和过弯补偿角",
+        "transitions": [
+          {
+            "if": "BendMoving and not MotionSeen",
+            "goto": 41,
+            "set": {
+              "MotionSeen": "True"
+            }
+          },
+          {
+            "if": "BendDone and not BendBusy and not BendMoving and AxisStopped and MotionSeen and CurveAccepted and ArmAngleDeg >= 91.5 and ArmAngleDeg <= 92.5",
+            "goto": 42,
+            "set": {
+              "BendQualified": "True"
+            }
+          },
+          {
+            "if": "BendDone and not BendBusy and not BendMoving and AxisStopped",
+            "goto": 42,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "141"
+            }
+          }
+        ]
+      },
+      "42": {
+        "name": "保持夹模和压料模，确认弯曲记录",
+        "transitions": [
+          {
+            "if": "BendReady and not BendBusy and not BendDone and not BendMoving and AxisStopped",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "142"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "弯曲臂已停止，保持管件约束并抽出芯棒",
+        "transitions": [
+          {
+            "if": "MandrelOut and not MandrelIn",
+            "goto": 60,
+            "set": {
+              "MandrelRemoved": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "委托下料夹爪接住弯管，再允许打开成形模具",
+        "transitions": [
+          {
+            "if": "GripClosed and not GripOpen and TubeCaptured",
+            "goto": 70,
+            "set": {
+              "PartCaptured": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "下料夹爪保持弯管，夹模与压料模打开卸载",
+        "transitions": [
+          {
+            "if": "ClampOpen and not ClampClosed and PressureDieOpen and not PressureDieClosed and PressureLoadKN <= 0.2",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "提起弯管脱离弯模/防皱模和弯臂返回包络",
+        "transitions": [
+          {
+            "if": "TubeClear and not WorkpiecePresent",
+            "goto": 85,
+            "set": {
+              "ToolsCleared": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "管件完全离开后弯曲臂空载回零",
+        "transitions": [
+          {
+            "if": "ArmHome and ArmAngleDeg <= 0.2 and AxisStopped",
+            "goto": 86,
+            "set": {
+              "ArmReturned": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "86": {
+        "name": "下料机构将弯管送入匹配接料定位巢",
+        "transitions": [
+          {
+            "if": "AtDestination and DestinationReady",
+            "goto": 87,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "186"
+            }
+          }
+        ]
+      },
+      "87": {
+        "name": "在接料巢松夹并确认放件",
+        "transitions": [
+          {
+            "if": "GripOpen and not GripClosed and PartDeposited and not TubeCaptured",
+            "goto": 88,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "187"
+            }
+          }
+        ]
+      },
+      "88": {
+        "name": "下料机构空载退出，按本件过程记录分流",
+        "transitions": [
+          {
+            "if": "UnloadHome and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "UnloadHome and BendQualified and not RejectLatched",
+            "goto": 200,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "188"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "本工序松弛角度及指定截面椭圆度合格，未覆盖质量项目仍需后续检验",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent and not NestOccupied",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "本件成形或测量NOK隔离，禁止自动重弯",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent and not NestOccupied",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "200": {
+        "name": "工件完全释放在低约束接料巢，等待静置和独立松弛确认",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 300 and NestStable and TubeRelaxed and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome",
+            "goto": 201,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "300"
+            }
+          }
+        ]
+      },
+      "201": {
+        "name": "请求本件卸载后角度及截面椭圆度检测",
+        "transitions": [
+          {
+            "if": "InspectBusy",
+            "goto": 202,
+            "set": {
+              "InspectStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "301"
+            }
+          }
+        ]
+      },
+      "202": {
+        "name": "核对完整新测量及配方，按当前任务要求判定成品",
+        "transitions": [
+          {
+            "if": "InspectDone and not InspectBusy and RelaxedAngleDeg >= 89.5 and RelaxedAngleDeg <= 90.5 and MaxOvalityPct <= 5.0",
+            "goto": 203,
+            "set": {
+              "AngleQualified": "True",
+              "SectionQualified": "True"
+            }
+          },
+          {
+            "if": "InspectDone and not InspectBusy",
+            "goto": 203,
+            "set": {
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "302"
+            }
+          }
+        ]
+      },
+      "203": {
+        "name": "清除本件测量事务并请求检测头撤出",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone",
+            "goto": 204,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "303"
+            }
+          }
+        ]
+      },
+      "204": {
+        "name": "检测头物理回零后允许下游按合格或隔离信号取件",
+        "transitions": [
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and AngleQualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 4000",
+            "goto": 999,
+            "set": {
+              "Error": "304"
+            }
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "MandrelInsertCmd": "State == 10 and ArmHome and ArmAngleDeg <= 0.2 and AxisStopped and ClampOpen and not ClampClosed and PressureDieOpen and not PressureDieClosed and PressureLoadKN <= 0.2 and BendReady and not BendBusy and not BendDone and not BendMoving and AxisStopped and WorkpiecePresent and TubeLocated",
+      "MandrelExtractCmd": "State == 50 and ClampClosed and not ClampOpen and PressureDieClosed and not PressureDieOpen and WorkpiecePresent and BendReady and not BendBusy and not BendDone and not BendMoving and AxisStopped and PressureLoadKN >= 3.0 and PressureLoadKN <= 5.0",
+      "ClampCloseCmd": "State in (20,30,40,41,42,50,60)",
+      "PressureCloseCmd": "State in (30,40,41,42,50,60)",
+      "ClampOpenCmd": "State == 70 and MandrelOut and not MandrelIn and BendReady and not BendBusy and not BendDone and not BendMoving and AxisStopped and GripClosed and not GripOpen and TubeCaptured",
+      "PressureOpenCmd": "State == 70 and MandrelOut and not MandrelIn and BendReady and not BendBusy and not BendDone and not BendMoving and AxisStopped and GripClosed and not GripOpen and TubeCaptured",
+      "BendExecute": "State == 40 and ClampClosed and not ClampOpen and PressureDieClosed and not PressureDieOpen and WorkpiecePresent and PressureLoadKN >= 3.0 and PressureLoadKN <= 5.0 and MandrelIn and not MandrelOut and UnloadHome and GripOpen",
+      "BendAck": "State == 42 and AxisStopped and not BendMoving",
+      "BendAbort": "State == 999",
+      "AxisAbort": "State == 999",
+      "GripCloseCmd": "State in (60,70,80,85,86) and MandrelOut and not MandrelIn and BendReady and not BendBusy and not BendDone and not BendMoving and AxisStopped",
+      "UnloadLiftCmd": "State == 80 and GripClosed and not GripOpen and TubeCaptured and ClampOpen and not ClampClosed and PressureDieOpen and not PressureDieClosed and PressureLoadKN <= 0.2 and MandrelOut and not MandrelIn and BendReady and not BendBusy and not BendDone and not BendMoving and AxisStopped",
+      "ArmReturnCmd": "State == 85 and ToolsCleared and TubeClear and not WorkpiecePresent and GripClosed and not GripOpen and TubeCaptured and ClampOpen and not ClampClosed and PressureDieOpen and not PressureDieClosed and PressureLoadKN <= 0.2 and MandrelOut and not MandrelIn and BendReady and not BendBusy and not BendDone and not BendMoving",
+      "UnloadPlaceCmd": "State == 86 and ArmHome and ArmAngleDeg <= 0.2 and AxisStopped and GripClosed and not GripOpen and TubeCaptured and TubeClear and DestinationReady",
+      "GripOpenCmd": "State == 87 and AtDestination and DestinationReady and ArmHome and ArmAngleDeg <= 0.2 and AxisStopped",
+      "UnloadHomeCmd": "State == 88 and GripOpen and not GripClosed and PartDeposited and not TubeCaptured and ArmHome and ArmAngleDeg <= 0.2 and AxisStopped",
+      "UnloadAbort": "State == 999",
+      "BendRequest": "15",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and BendStarted)",
+      "InspectExecute": "State == 201 and ArmHome and AxisStopped and ArmAngleDeg <= 0.2 and MandrelOut and not MandrelIn and ClampOpen and not ClampClosed and PressureDieOpen and not PressureDieClosed and PressureLoadKN <= 0.2 and BendReady and not BendBusy and not BendDone and not BendMoving and TubeClear and not WorkpiecePresent and UnloadHome and GripOpen and not GripClosed and not TubeCaptured and NestOccupied and PartDeposited and DestinationReady and InspectMethodQualified and InspectAccessQualified and NestSupportQualified and NestStable and TubeRelaxed and InspectHeadHome",
+      "InspectAck": "State == 203",
+      "InspectAbort": "State == 999",
+      "InspectRequest": "17",
+      "ReleaseToDownstream": "State in (90,91) and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and UnloadHome and GripOpen and not GripClosed and not TubeCaptured"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort without automatic repeat bending"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (ArmAngleDeg == ArmAngleDeg and ArmAngleDeg <= 3.4028234663852886e38 and ArmAngleDeg >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ArmAngleDeg is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PressureLoadKN == PressureLoadKN and PressureLoadKN <= 3.4028234663852886e38 and PressureLoadKN >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "PressureLoadKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RelaxedAngleDeg == RelaxedAngleDeg and RelaxedAngleDeg <= 3.4028234663852886e38 and RelaxedAngleDeg >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "RelaxedAngleDeg is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (MaxOvalityPct == MaxOvalityPct and MaxOvalityPct <= 3.4028234663852886e38 and MaxOvalityPct >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "MaxOvalityPct is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not AirOK or not MandrelReady or MandrelAlarm or not DriveReady or DriveAlarm or BendAlarm or not UnloadReady or UnloadAlarm",
+        "code": 5,
+        "meaning": "drive or handling controller unavailable"
+      },
+      {
+        "if": "(MandrelIn and MandrelOut) or (ClampClosed and ClampOpen) or (PressureDieClosed and PressureDieOpen) or (GripClosed and GripOpen)",
+        "code": 6,
+        "meaning": "contradictory position feedback"
+      },
+      {
+        "if": "State in (10, 20, 30, 40, 41, 42, 50, 60, 70, 80, 85, 86, 87, 88) and (not TubePrepared or not ToolingQualified or not WiperQualified or not LubeQualified or not UnloadPathQualified)",
+        "code": 7,
+        "meaning": "qualified tooling/preparation/handling path lost"
+      },
+      {
+        "if": "State in (10,20,30,40,41,42,50,60,70) and not WorkpiecePresent",
+        "code": 8,
+        "meaning": "tube lost while tools retain it"
+      },
+      {
+        "if": "State in (10,20) and not TubeLocated",
+        "code": 9,
+        "meaning": "initial tube length or plane location lost"
+      },
+      {
+        "if": "State in (20,30,40,41,42) and (not MandrelIn or MandrelOut)",
+        "code": 10,
+        "meaning": "internal support lost before completed bend"
+      },
+      {
+        "if": "State in (30,40,41,42,50,60) and (not ClampClosed or ClampOpen)",
+        "code": 11,
+        "meaning": "clamp die retention lost"
+      },
+      {
+        "if": "State in (40,41,42,50,60) and (not PressureDieClosed or PressureDieOpen or not (PressureLoadKN >= 3.0 and PressureLoadKN <= 5.0))",
+        "code": 12,
+        "meaning": "pressure die support lost"
+      },
+      {
+        "if": "(State in (0,10,20,30) or (State == 40 and not BendBusy)) and not (ArmHome and ArmAngleDeg <= 0.2 and AxisStopped)",
+        "code": 13,
+        "meaning": "bend arm moved before acknowledged fresh bend request"
+      },
+      {
+        "if": "State in (0,10,20,30,40,41,42,50) and (not UnloadHome or not GripOpen or GripClosed or TubeCaptured)",
+        "code": 14,
+        "meaning": "handler obstructs forming path"
+      },
+      {
+        "if": "State in (60,70,80,85,86,87,88) and not (MandrelOut and not MandrelIn)",
+        "code": 15,
+        "meaning": "mandrel obstructs handling or return"
+      },
+      {
+        "if": "State in (70,80,85,86) and not (GripClosed and not GripOpen and TubeCaptured)",
+        "code": 16,
+        "meaning": "unloader lost bent tube"
+      },
+      {
+        "if": "State in (80,85,86,87,88) and not (ClampOpen and not ClampClosed and PressureDieOpen and not PressureDieClosed and PressureLoadKN <= 0.2)",
+        "code": 17,
+        "meaning": "die clearance lost during handling/return"
+      },
+      {
+        "if": "State in (85,86,87,88) and (not TubeClear or WorkpiecePresent)",
+        "code": 18,
+        "meaning": "part reenters arm return envelope"
+      },
+      {
+        "if": "State in (86,87,88,90,91) and not (ArmHome and ArmAngleDeg <= 0.2 and AxisStopped)",
+        "code": 19,
+        "meaning": "arm not stopped at home during depositing"
+      },
+      {
+        "if": "State in (86,87) and not DestinationReady",
+        "code": 20,
+        "meaning": "receiving fixture unavailable"
+      },
+      {
+        "if": "State == 87 and not AtDestination",
+        "code": 21,
+        "meaning": "grip cannot open away from receiving fixture"
+      },
+      {
+        "if": "State == 88 and (not GripOpen or GripClosed or TubeCaptured or not PartDeposited)",
+        "code": 22,
+        "meaning": "empty handler return not established"
+      },
+      {
+        "if": "BendBusy and BendDone",
+        "code": 23,
+        "meaning": "contradictory bend handshake"
+      },
+      {
+        "if": "BendBusy and State not in (40,41,42)",
+        "code": 24,
+        "meaning": "unrequested bend"
+      },
+      {
+        "if": "BendDone and State not in (41,42)",
+        "code": 25,
+        "meaning": "stale bend record"
+      },
+      {
+        "if": "State == 41 and not BendBusy and not BendDone",
+        "code": 26,
+        "meaning": "bend transaction disappeared"
+      },
+      {
+        "if": "State in (41,42) and BendDone and (BendRecipe != 15 or not CurveComplete)",
+        "code": 27,
+        "meaning": "wrong or incomplete bend record"
+      },
+      {
+        "if": "BendMoving and State not in (40,41)",
+        "code": 28,
+        "meaning": "unrequested bending motion"
+      },
+      {
+        "if": "State not in (40,41,42,85,999) and not (BendReady and not BendBusy and not BendDone and not BendMoving and AxisStopped)",
+        "code": 29,
+        "meaning": "uncleared or moving bend unit"
+      },
+      {
+        "if": "State == 85 and (not BendReady or BendBusy or BendDone or BendMoving)",
+        "code": 30,
+        "meaning": "bend unit not clear for independent arm return"
+      },
+      {
+        "if": "ArmAngleDeg < 0.0 or ArmAngleDeg > 100.0 or PressureLoadKN < 0.0 or PressureLoadKN > 8.0",
+        "code": 31,
+        "meaning": "angle or pressure hard limit"
+      },
+      {
+        "if": "InspectAlarm",
+        "code": 700,
+        "meaning": "metrology controller alarm"
+      },
+      {
+        "if": "InspectBusy and InspectDone",
+        "code": 701,
+        "meaning": "contradictory metrology transaction"
+      },
+      {
+        "if": "InspectBusy and State not in (201,202,203)",
+        "code": 702,
+        "meaning": "unrequested acquisition"
+      },
+      {
+        "if": "InspectDone and State not in (202,203)",
+        "code": 703,
+        "meaning": "stale result"
+      },
+      {
+        "if": "State == 202 and not InspectBusy and not InspectDone",
+        "code": 704,
+        "meaning": "acquisition disappeared before result"
+      },
+      {
+        "if": "State in (202,203) and InspectDone and (InspectRecipe != 17 or not AngleCoverageComplete or not SectionCoverageComplete)",
+        "code": 705,
+        "meaning": "wrong recipe or incomplete current coverage"
+      },
+      {
+        "if": "State in (200,201,202,203,204) and (not (ArmHome and AxisStopped and ArmAngleDeg <= 0.2 and MandrelOut and not MandrelIn and ClampOpen and not ClampClosed and PressureDieOpen and not PressureDieClosed and PressureLoadKN <= 0.2 and BendReady and not BendBusy and not BendDone and not BendMoving and TubeClear and not WorkpiecePresent) or not (UnloadHome and GripOpen and not GripClosed and not TubeCaptured) or not (NestOccupied and PartDeposited and DestinationReady))",
+        "code": 706,
+        "meaning": "forming/handling clearance or deposited part lost"
+      },
+      {
+        "if": "State in (200,201,202,203,204) and not (InspectMethodQualified and InspectAccessQualified and NestSupportQualified)",
+        "code": 707,
+        "meaning": "metrology support, access or method qualification lost"
+      },
+      {
+        "if": "State in (201,202,203) and (not NestStable or not TubeRelaxed)",
+        "code": 708,
+        "meaning": "unloaded measurement datum or relaxation confirmation lost"
+      },
+      {
+        "if": "State not in (201,202,203,204,999) and not (InspectReady and not InspectBusy and not InspectDone and InspectHeadHome)",
+        "code": 709,
+        "meaning": "uncleared inspection unit prevents forming or downstream release"
+      },
+      {
+        "if": "RelaxedAngleDeg < 0.0 or RelaxedAngleDeg > 180.0 or MaxOvalityPct < 0.0 or MaxOvalityPct > 100.0",
+        "code": 710,
+        "meaning": "invalid product measurement"
+      }
+    ],
+    "initial_latches": {
+      "MandrelInserted": false,
+      "TubeClamped": false,
+      "PressureEstablished": false,
+      "BendStarted": false,
+      "MotionSeen": false,
+      "BendQualified": false,
+      "MandrelRemoved": false,
+      "PartCaptured": false,
+      "ToolsCleared": false,
+      "ArmReturned": false,
+      "RejectLatched": false,
+      "InspectStarted": false,
+      "AngleQualified": false,
+      "SectionQualified": false
+    },
+    "reset_guard": "(SafetyOK and AirOK and DriveReady and not DriveAlarm and MandrelReady and not MandrelAlarm and not BendAlarm and UnloadReady and not UnloadAlarm and UnloadPathQualified and not WorkpiecePresent and ArmHome and ArmAngleDeg <= 0.2 and AxisStopped and ClampOpen and not ClampClosed and PressureDieOpen and not PressureDieClosed and PressureLoadKN <= 0.2 and MandrelOut and not MandrelIn and BendReady and not BendBusy and not BendDone and not BendMoving and AxisStopped and UnloadHome and GripOpen and not GripClosed and not TubeCaptured and InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and InspectMethodQualified and InspectAccessQualified and NestSupportQualified and not InspectAlarm and not NestOccupied) and (ArmAngleDeg == ArmAngleDeg and ArmAngleDeg <= 3.4028234663852886e38 and ArmAngleDeg >= -3.4028234663852886e38) and (PressureLoadKN == PressureLoadKN and PressureLoadKN <= 3.4028234663852886e38 and PressureLoadKN >= -3.4028234663852886e38) and (RelaxedAngleDeg == RelaxedAngleDeg and RelaxedAngleDeg <= 3.4028234663852886e38 and RelaxedAngleDeg >= -3.4028234663852886e38) and (MaxOvalityPct == MaxOvalityPct and MaxOvalityPct <= 3.4028234663852886e38 and MaxOvalityPct >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (20,30,40,41,42,50,60,70,80,85,86,87,88,90,91) or MandrelInserted",
+      "State not in (30,40,41,42,50,60,70,80,85,86,87,88,90,91) or TubeClamped",
+      "State not in (40,41,42,50,60,70,80,85,86,87,88,90,91) or PressureEstablished",
+      "State not in (41,42,50,60,70,80,85,86,87,88,90,91) or BendStarted",
+      "State not in (42,50,60,70,80,85,86,87,88,90,91) or BendQualified or RejectLatched",
+      "not BendQualified or MotionSeen",
+      "State not in (60,70,80,85,86,87,88,90,91) or MandrelRemoved",
+      "State not in (70,80,85,86,87,88,90,91) or PartCaptured",
+      "State not in (85,86,87,88,90,91) or ToolsCleared",
+      "State not in (86,87,88,90,91) or ArmReturned",
+      "State != 90 or (BendQualified and not RejectLatched)",
+      "State != 91 or RejectLatched",
+      "State not in (200,201,202,203,204) or (MandrelInserted and TubeClamped and PressureEstablished and BendStarted and MotionSeen and BendQualified and MandrelRemoved and PartCaptured and ToolsCleared and ArmReturned)",
+      "State not in (202,203,204) or InspectStarted",
+      "State not in (203,204) or AngleQualified or RejectLatched",
+      "State != 90 or (InspectStarted and AngleQualified)",
+      "State not in (203,204) or RejectLatched or SectionQualified",
+      "State != 90 or SectionQualified"
+    ],
+    "invariants": [
+      "not (MandrelInsertCmd and MandrelExtractCmd)",
+      "not (ClampCloseCmd and ClampOpenCmd)",
+      "not (PressureCloseCmd and PressureOpenCmd)",
+      "not (GripCloseCmd and GripOpenCmd)",
+      "not BendExecute or (MandrelInserted and TubeClamped and PressureEstablished and ClampClosed and not ClampOpen and PressureDieClosed and not PressureDieOpen and WorkpiecePresent and PressureLoadKN >= 3.0 and PressureLoadKN <= 5.0 and MandrelIn and UnloadHome)",
+      "not MandrelExtractCmd or (BendStarted and (BendQualified or RejectLatched) and ClampClosed and not ClampOpen and PressureDieClosed and not PressureDieOpen and WorkpiecePresent and BendReady and not BendBusy and not BendDone and not BendMoving and AxisStopped)",
+      "not ClampOpenCmd or (MandrelRemoved and PartCaptured and GripClosed and not GripOpen and TubeCaptured and MandrelOut and not MandrelIn)",
+      "not ArmReturnCmd or (ToolsCleared and TubeClear and not WorkpiecePresent and ClampOpen and not ClampClosed and PressureDieOpen and not PressureDieClosed and PressureLoadKN <= 0.2 and MandrelOut and not MandrelIn and GripClosed and not GripOpen and TubeCaptured)",
+      "not GripOpenCmd or (ArmReturned and AtDestination and DestinationReady and ArmHome and ArmAngleDeg <= 0.2 and AxisStopped)",
+      "not QualityOK or (MandrelInserted and TubeClamped and PressureEstablished and BendStarted and MotionSeen and BendQualified and MandrelRemoved and PartCaptured and ToolsCleared and ArmReturned and not RejectLatched)",
+      "not Fault or (BendAbort and AxisAbort and UnloadAbort and not BendExecute and not MandrelExtractCmd and not ClampOpenCmd and not GripOpenCmd and not ArmReturnCmd)",
+      "not (InspectExecute and InspectAck)",
+      "not InspectExecute or (ArmHome and AxisStopped and ArmAngleDeg <= 0.2 and MandrelOut and not MandrelIn and ClampOpen and not ClampClosed and PressureDieOpen and not PressureDieClosed and PressureLoadKN <= 0.2 and BendReady and not BendBusy and not BendDone and not BendMoving and TubeClear and not WorkpiecePresent and UnloadHome and GripOpen and not GripClosed and not TubeCaptured and NestOccupied and PartDeposited and DestinationReady and BendQualified and ArmReturned)",
+      "not ReleaseToDownstream or (InspectReady and not InspectBusy and not InspectDone and InspectHeadHome and UnloadHome and GripOpen and not GripClosed and not TubeCaptured)",
+      "not QualityOK or (InspectStarted and AngleQualified and SectionQualified)",
+      "not Fault or (InspectAbort and not InspectExecute and not ReleaseToDownstream)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 5000,
+      "commanded_bend_angle_deg": [
+        91.5,
+        92.5
+      ],
+      "pressure_die_load_kn": [
+        3.0,
+        5.0
+      ],
+      "relaxed_angle_deg": [
+        89.5,
+        90.5
+      ],
+      "max_section_ovality_pct": 5.0,
+      "ovality_in_acceptance": true,
+      "inspection_recipe": 17,
+      "minimum_settle_ms": 300
+    },
+    "mechanism": "管件定位、工装与润滑确认 → 芯棒到位 → 夹模闭合 → 压料模建载 → 新数控拉弯事务及完整过程记录 → 弯臂停止后保持双模抽芯 → 下料夹爪接管 → 双模打开、提管净空 → 弯臂空载回零 → 接料巢放管、下料机构回位；过程NOK不自动重弯。 成形合格件放在已验证低约束接料巢，夹爪释放且下料机构回零后，等待静置及独立松弛确认；获取两直段轴线夹角和所有指定截面最大椭圆度的新完整测量，检测头物理回零后才允许下游取件。成形NOK旁路检测，尺寸NOK隔离且不自动重弯。",
+    "sources": [
+      "https://www.omni-x.com/storage/file/25-omni-x-tube-bending-guide.pdf",
+      "https://www.unisonltd.com/knowledge/rotary-draw-bending-tooling/",
+      "https://bendtooling.com/steps-to-troubleshooting-draw-bending-of-tube/",
+      "https://www.unisonltd.com/knowledge/tube-bending-faqs/",
+      "https://www.unisonltd.com/blog/unison-tube-bending-blog-springback/",
+      "https://www.unisonltd.com/wp-content/uploads/2024/04/Unison_24pp_Brochure_APR24-NEW.pdf"
+    ],
+    "process_family": "mandrel_rotary_draw_bending",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.omni-x.com/storage/file/25-omni-x-tube-bending-guide.pdf",
+      "https://www.unisonltd.com/knowledge/rotary-draw-bending-tooling/",
+      "https://bendtooling.com/steps-to-troubleshooting-draw-bending-of-tube/",
+      "https://www.unisonltd.com/knowledge/tube-bending-faqs/",
+      "https://www.unisonltd.com/blog/unison-tube-bending-blog-springback/",
+      "https://www.unisonltd.com/wp-content/uploads/2024/04/Unison_24pp_Brochure_APR24-NEW.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Rotary-draw tooling uses a bend die, clamp die and pressure die, with mandrel and wiper selected for the application",
+      "A standard sequence inserts the mandrel, closes clamp and pressure dies, bends and stops the arm, extracts the mandrel, opens the dies and returns the arm",
+      "Springback changes the angle after forming; measurement of bent tube geometry is distinct from the commanded bend angle",
+      "Bending can flatten the section, creating ovality; a geometry scanning station can be integrated into an automated cell"
+    ],
+    "engineering_additions": [
+      "Tube material/diameter/wall, radius, clamping length, mandrel/wiper placement and lubrication are established by trials; qualified permissives do not certify wall thinning, wrinkles or ovality",
+      "The separate CNC owns bend-arm drive and pressure-die travel/assist synchronization, continuous torque/force monitoring and complete process curve. PLC requests one fresh bend transaction and checks its complete result",
+      "92 degree commanded overbend and 3-5kN pressure-die normal load are illustrative trial recipes; final relaxed product angle requires downstream measurement and springback qualification",
+      "External low-friction supports allow tube draw-in; after stopped bending and retained mandrel extraction, a dedicated unloader grips the bent tube before dies release",
+      "The unloader owns validated capture/lift/deposit paths and independently confirms tool-envelope clearance before the empty bending arm returns. These are engineered supervisory interfaces, not vendor registers",
+      "This case uses post-stop mandrel extraction; early-withdrawal/boost variants require a different qualified CNC recipe and are outside this task",
+      "Faults command controlled abort and no automatic opening; fail-retained fixtures/handling and independent safety hardware secure a partially bent tube. Process NOK still extracts, unloads and isolates without automatic re-bending",
+      "An independent calibrated metrology unit measures both straight-leg axes after complete release from forming tools and the gripper; fixture-specific support and access qualification exclude shape-forcing restraint and measurement bias",
+      "Minimum 300ms settling alone does not establish physical relaxation: TubeRelaxed and NestStable are independent qualified acquisition permissives maintained through result acceptance",
+      "90+/-0.5 degree relaxed angle and maximum 5 percent ovality are illustrative drawing limits. Maximum ovality is computed by the metrology unit over every specified section using the qualified drawing definition; PLC checks complete coverage and result, not raw scans",
+      "The angle-only stage is an intermediate geometry decision with separate downstream section inspection; the combined stage additionally rejects excessive ovality or missing section coverage",
+      "Measurement does not certify wall thinning, hidden cracks, dimensional features outside the declared coverage or pressure integrity. No automatic rebending or on-the-fly correction of the CNC recipe",
+      "Downstream handling must wait for ReleaseToDownstream and obey the QualityOK/QualityNOK segregation result; the receiver remains occupied until removal feedback, which gates CycleAck",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

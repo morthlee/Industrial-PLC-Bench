@@ -1,0 +1,40 @@
+{
+  "id": "hemmed_panel_profile_exposed_seal-495442f69a87",
+  "title": "滚边板件松夹后独立轮廓及外露密封胶检测",
+  "family": "hemmed_panel_profile_exposed_seal",
+  "root_family": "robotic_two_pass_panel_hemming",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 548,
+    "function_blocks": 2,
+    "declared_states": 21,
+    "declared_transitions": 45,
+    "sustained_states": 0,
+    "retained_process_latches": 19,
+    "input_scalars": 63,
+    "real_inputs": 12,
+    "output_scalars": 25,
+    "global_fault_guards": 44
+  },
+  "verification_counts": {
+    "functional_scenarios": 158,
+    "functional_scans": 13520,
+    "lean_trace_theorems": 59,
+    "lean_safety_theorems": 36,
+    "lean_projection_theorems": 192,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 33
+  },
+  "sha256": {
+    "contract.json": "1dee4e99c0e6bdb076c77f375924bb0e4218b54ef5f89b8797d175d97ee1a9d8",
+    "reference.st": "2030d8bc6feecf286d2e12e0929104dc3f3409603628f1845ae1a72b12f882c0",
+    "vectors.txt.gz": "8b7dfbdb925ec756e835f252ba66a820184efad0ef9388a153c9ab9fef8cbf58",
+    "model.smv": "5cde827526b943436936dc90455d6e76bf1f86d7be3f4e6d4b0068c3fa3392be"
+  }
+}

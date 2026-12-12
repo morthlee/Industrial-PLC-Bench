@@ -1,0 +1,40 @@
+{
+  "id": "pressfit_cell_lube-73b367f7937b",
+  "title": "压装单元：配合面定量润滑",
+  "family": "pressfit_cell_lube",
+  "root_family": "pressfit",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 530,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 36,
+    "sustained_states": 0,
+    "retained_process_latches": 3,
+    "input_scalars": 31,
+    "real_inputs": 3,
+    "output_scalars": 22,
+    "global_fault_guards": 31
+  },
+  "verification_counts": {
+    "functional_scenarios": 39,
+    "functional_scans": 1682,
+    "lean_trace_theorems": 40,
+    "lean_safety_theorems": 24,
+    "lean_projection_theorems": 31,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 21
+  },
+  "sha256": {
+    "contract.json": "6c7e2f2d7d4d685655066c82d1f480d6bb643236c5c8c0c3dcaee522ecda4336",
+    "reference.st": "8c8f43bbdcb7ed47330ca049ba0bdbb6934dddaab6f560659fb07bedfd46074c",
+    "vectors.txt.gz": "60288c1ee35284da2f62e794c173bcab8fcfb4813fecf648b3495496bbbfc31f",
+    "model.smv": "545a493d13fbf83aa781d60283337ca5b19095dc09e02d21faccbf1ec17e7893"
+  }
+}

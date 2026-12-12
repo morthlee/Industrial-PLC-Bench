@@ -1,0 +1,41 @@
+{
+  "id": "rotational_spline_alignment_press-e624e6d6a1c0",
+  "title": "花键轴低力旋转找正、压装与真实脱离退回",
+  "family": "rotational_spline_alignment_press",
+  "root_family": "rotational_spline_alignment_press",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 471,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 35,
+    "sustained_states": 0,
+    "retained_process_latches": 14,
+    "input_scalars": 45,
+    "real_inputs": 9,
+    "output_scalars": 19,
+    "global_fault_guards": 32
+  },
+  "verification_counts": {
+    "functional_scenarios": 101,
+    "functional_scans": 5505,
+    "lean_trace_theorems": 48,
+    "lean_safety_theorems": 24,
+    "lean_projection_theorems": 39,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 21
+  },
+  "sha256": {
+    "contract.json": "b721abbfe9d6cd46bdef3ec8a95694bc57b366ff31d3bdd1627499afb5b39dd6",
+    "reference.st": "1d782618d2959ccff84ae0df60bd8c8d776fe6ae53de07a9ba55d42c80de121d",
+    "vectors.txt.gz": "fb6ed6bd412e1a754b12eaef0c6f3c9c7f581548a75f4b64f005a83134cfb44c",
+    "model.smv": "63b1d0800b0582eca5558c892c1f248ba38455910e9dfb323eec3ee9e5aab3e3"
+  }
+}

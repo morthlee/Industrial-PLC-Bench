@@ -1,0 +1,40 @@
+{
+  "id": "fsw_seam_surface_profile-de168ee6e523",
+  "title": "搅拌摩擦焊后表面轮廓与隔离判定",
+  "family": "fsw_seam_surface_profile",
+  "root_family": "backed_aluminium_friction_stir_seam",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 719,
+    "function_blocks": 2,
+    "declared_states": 20,
+    "declared_transitions": 41,
+    "sustained_states": 0,
+    "retained_process_latches": 24,
+    "input_scalars": 78,
+    "real_inputs": 14,
+    "output_scalars": 31,
+    "global_fault_guards": 45
+  },
+  "verification_counts": {
+    "functional_scenarios": 152,
+    "functional_scans": 19391,
+    "lean_trace_theorems": 70,
+    "lean_safety_theorems": 36,
+    "lean_projection_theorems": 61,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 33
+  },
+  "sha256": {
+    "contract.json": "6dde08035f045a08f6cd2b7516c4794e4896153d8b2162a60f65c251ea632494",
+    "reference.st": "6695b66fced65dcc428a86bb322566f07500e8e0deb740ee343172dccb43fd9e",
+    "vectors.txt.gz": "4f39738cfce4147ede5ce788c094a5e754466f5a7563076bbce7f660b93f9bc4",
+    "model.smv": "8b7ba417005f9edc75546c28bcfecd5f319da3168c2839b49a9157f0cfc50243"
+  }
+}

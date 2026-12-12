@@ -1,0 +1,483 @@
+{
+  "id": "radial_rivet_forming-a4d511d8c804",
+  "title": "铆前检测与径向铆头冷成形工位",
+  "family": "radial_rivet_forming",
+  "root_family": "radial_rivet_forming",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "铆前检测与径向铆头冷成形工位（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：定位巢锁定 → 铆前伸出量检测 → 测头退出 → 径向冷成形 → 成形头高/峰值力/时间判定 → 头部退回停机 → 清除结果握手 → 解锁和OK/NOK隔离。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "NestOpen": "BOOL",
+    "NestClosed": "BOOL",
+    "ProbeHome": "BOOL",
+    "ProbeContact": "BOOL",
+    "HeadHome": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitStopped": "BOOL",
+    "UnitAlarm": "BOOL",
+    "ProtrusionMm": "REAL",
+    "HeadHeightMm": "REAL",
+    "PeakForceKN": "REAL",
+    "FormTimeMs": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "LockNestCmd": "BOOL",
+    "UnlockNestCmd": "BOOL",
+    "ProbeDownCmd": "BOOL",
+    "ProbeUpCmd": "BOOL",
+    "FormExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "QualityOK": "BOOL",
+    "QualityNOK": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "radial_rivet_forming",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "protrusion_mm": [
+        5.0,
+        7.0
+      ],
+      "head_height_mm": [
+        2.8,
+        3.2
+      ],
+      "force_kn": [
+        3.0,
+        5.0
+      ],
+      "forming_time_ms": [
+        300,
+        1500
+      ]
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "NestOpen": "BOOL",
+      "NestClosed": "BOOL",
+      "ProbeHome": "BOOL",
+      "ProbeContact": "BOOL",
+      "HeadHome": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitStopped": "BOOL",
+      "UnitAlarm": "BOOL",
+      "ProtrusionMm": "REAL",
+      "HeadHeightMm": "REAL",
+      "PeakForceKN": "REAL",
+      "FormTimeMs": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "LockNestCmd": "BOOL",
+      "UnlockNestCmd": "BOOL",
+      "ProbeDownCmd": "BOOL",
+      "ProbeUpCmd": "BOOL",
+      "FormExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "QualityOK": "BOOL",
+      "QualityNOK": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "LockNestCmd": "State in (10,20,30,40,50,60,70)",
+      "UnlockNestCmd": "State == 80 and ProbeHome and HeadHome and UnitStopped and not UnitBusy",
+      "ProbeDownCmd": "State == 20 and NestClosed and HeadHome and UnitStopped",
+      "ProbeUpCmd": "State == 30 and HeadHome and UnitStopped",
+      "FormExecute": "State == 40 and ProtrusionOK and ProbeHome and NestClosed and WorkpiecePresent",
+      "UnitAck": "State == 70 or (CycleAck and State in (0,90,91))",
+      "UnitAbort": "State == 999",
+      "QualityOK": "State == 90",
+      "QualityNOK": "State == 91"
+    },
+    "initial_latches": {
+      "ProtrusionOK": false,
+      "Qualified": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "controlled abort; no automatic re-forming"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid task period"
+      },
+      {
+        "if": "not (ProtrusionMm == ProtrusionMm and ProtrusionMm <= 3.4028234663852886e38 and ProtrusionMm >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "ProtrusionMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (HeadHeightMm == HeadHeightMm and HeadHeightMm <= 3.4028234663852886e38 and HeadHeightMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "HeadHeightMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PeakForceKN == PeakForceKN and PeakForceKN <= 3.4028234663852886e38 and PeakForceKN >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "PeakForceKN is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "UnitAlarm",
+        "code": 5,
+        "meaning": "forming subsystem alarm"
+      },
+      {
+        "if": "NestOpen and NestClosed",
+        "code": 10,
+        "meaning": "contradictory nest feedback"
+      },
+      {
+        "if": "ProbeHome and ProbeContact",
+        "code": 11,
+        "meaning": "contradictory inspection probe feedback"
+      },
+      {
+        "if": "State in (20,30,40,50,60,70) and not NestClosed",
+        "code": 12,
+        "meaning": "assembly location retention lost"
+      },
+      {
+        "if": "State in (10,20,30,40,50,60,70) and not WorkpiecePresent",
+        "code": 13,
+        "meaning": "assembly lost before safe release"
+      },
+      {
+        "if": "State in (10,20,30) and (not HeadHome or not UnitStopped or UnitBusy)",
+        "code": 14,
+        "meaning": "forming head not parked during inspection"
+      },
+      {
+        "if": "State in (40,50,60,70,80) and not ProbeHome",
+        "code": 15,
+        "meaning": "probe not clear of forming envelope"
+      },
+      {
+        "if": "State in (10,20,30,40) and UnitDone and not UnitBusy",
+        "code": 16,
+        "meaning": "stale forming result before fresh Busy"
+      },
+      {
+        "if": "State == 50 and not UnitBusy and not UnitDone",
+        "code": 17,
+        "meaning": "forming cycle vanished without result"
+      },
+      {
+        "if": "State in (60,70,80) and UnitBusy",
+        "code": 18,
+        "meaning": "unexpected second forming cycle"
+      },
+      {
+        "if": "ProtrusionMm < 0.0 or HeadHeightMm < 0.0 or PeakForceKN < 0.0 or FormTimeMs < 0",
+        "code": 19,
+        "meaning": "invalid unsigned measurement"
+      },
+      {
+        "if": "PeakForceKN > 6.0",
+        "code": 20,
+        "meaning": "hard overload requires inspection"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "装入带铆钉总成并确认测头与成形头原位",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and NestOpen and ProbeHome and HeadHome and UnitReady and UnitStopped and not UnitBusy and not UnitDone",
+            "goto": 10,
+            "set": {
+              "ProtrusionOK": "False",
+              "Qualified": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "锁定定位巢",
+        "transitions": [
+          {
+            "if": "NestClosed",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "测头接触检查铆前伸出量",
+        "transitions": [
+          {
+            "if": "ProbeContact and ProtrusionMm >= 5.0 and ProtrusionMm <= 7.0",
+            "goto": 30,
+            "set": {
+              "ProtrusionOK": "True"
+            }
+          },
+          {
+            "if": "ProbeContact",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "退出检测测头并分流不合格毛坯",
+        "transitions": [
+          {
+            "if": "ProbeHome and ProtrusionOK",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ProbeHome",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "请求径向冷成形并等待新Busy",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "锁存成形头高力及时间窗口结果",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and HeadHeightMm >= 2.8 and HeadHeightMm <= 3.2 and PeakForceKN >= 3.0 and PeakForceKN <= 5.0 and FormTimeMs >= 300 and FormTimeMs <= 1500",
+            "goto": 60,
+            "set": {
+              "Qualified": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "等待成形头退回并停止",
+        "transitions": [
+          {
+            "if": "HeadHome and UnitStopped",
+            "goto": 70,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "确认结果并清除Done握手",
+        "transitions": [
+          {
+            "if": "not UnitDone and HeadHome and UnitStopped",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "测头与成形头安全后解锁定位巢",
+        "transitions": [
+          {
+            "if": "NestOpen and Qualified and ProtrusionOK",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "NestOpen",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "合格接头待取件",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "毛坯或成形结果不合格隔离",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "(SafetyOK and not UnitAlarm and HeadHome and UnitStopped and not UnitBusy and not UnitDone and ProbeHome and not ProbeContact and NestOpen and not NestClosed) and (ProtrusionMm == ProtrusionMm and ProtrusionMm <= 3.4028234663852886e38 and ProtrusionMm >= -3.4028234663852886e38) and (HeadHeightMm == HeadHeightMm and HeadHeightMm <= 3.4028234663852886e38 and HeadHeightMm >= -3.4028234663852886e38) and (PeakForceKN == PeakForceKN and PeakForceKN <= 3.4028234663852886e38 and PeakForceKN >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (40,50,60,70,90) or ProtrusionOK",
+      "State != 90 or Qualified"
+    ],
+    "invariants": [
+      "not (LockNestCmd and UnlockNestCmd)",
+      "not (ProbeDownCmd and ProbeUpCmd)",
+      "not FormExecute or (ProtrusionOK and ProbeHome and NestClosed and WorkpiecePresent)",
+      "not UnlockNestCmd or (ProbeHome and HeadHome and UnitStopped and not UnitBusy)",
+      "not ProbeDownCmd or (HeadHome and UnitStopped and NestClosed)",
+      "not QualityOK or (ProtrusionOK and Qualified)",
+      "not Fault or (UnitAbort and not FormExecute and not ProbeDownCmd and not ProbeUpCmd and not UnlockNestCmd)"
+    ],
+    "mechanism": "定位巢锁定 → 铆前伸出量检测 → 测头退出 → 径向冷成形 → 成形头高/峰值力/时间判定 → 头部退回停机 → 清除结果握手 → 解锁和OK/NOK隔离。",
+    "sources": [
+      "https://live.baltec.com/en/technologies/radial-riveting",
+      "https://baltec.com/en/products/rne381-hpp-riveting-unit"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://live.baltec.com/en/technologies/radial-riveting",
+      "https://baltec.com/en/products/rne381-hpp-riveting-unit"
+    ],
+    "source_supported_mechanism": "radial cold forming with pressure cup/tool holder; process-control displacement/pressure sensors and PLC interface; optional rivet-base detection",
+    "engineering_additions": [
+      "locating nest and independently retractable protrusion probe are engineering integration, not manufacturer I/O mapping",
+      "5-7 mm initial protrusion, 2.8-3.2 mm head height, 3-5 kN force and 300-1500 ms forming windows are example commissioning limits",
+      "forming subsystem owns radial rosette motion, pressure regulation and result capture; the tool itself does not rotate as a drill",
+      "3-second supervisory phase limits do not prove physical response time; fixture retention and external safety stopping are hardware assumptions",
+      "a failed pre-form check skips irreversible forming; completed out-of-window joints are isolated and never automatically re-formed",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

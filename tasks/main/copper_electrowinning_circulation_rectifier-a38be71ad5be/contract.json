@@ -1,0 +1,560 @@
+{
+  "id": "copper_electrowinning_circulation_rectifier-a38be71ad5be",
+  "title": "铜电积槽循环、整流分级升降流及隔离后循环",
+  "family": "copper_electrowinning_circulation_rectifier",
+  "root_family": "copper_electrowinning_circulation_rectifier",
+  "cohort": "main",
+  "domain": "process_manufacturing",
+  "regime": "continuous_operation",
+  "requirements": "铜电积槽循环、整流分级升降流及隔离后循环（流程工业，连续运行控制）PLC 监督控制功能块 DUT。\n工艺机制：铜电积循环与整流协调：合格阴阳极/槽液/抽雾及电气隔离→实际循环流量→200/600/1000A实测升流平台→连续电积→正常降流至零→实际整流停机与直流隔离→许可前持续后循环→停泵断流。故障请求独立电气跳闸，只有围堰/液位/设备和循环权限合格时保留循环；不自动加酸、换极或宣称阴极质量合格。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "CathodesQualified": "BOOL",
+    "AnodesQualified": "BOOL",
+    "SpacingQualified": "BOOL",
+    "RecipeQualified": "BOOL",
+    "MeasurementsValid": "BOOL",
+    "ChemistryQualified": "BOOL",
+    "AcidMistCaptureOK": "BOOL",
+    "PumpReady": "BOOL",
+    "PumpRunning": "BOOL",
+    "PumpAlarm": "BOOL",
+    "RecirculationPermitted": "BOOL",
+    "ContainmentOK": "BOOL",
+    "RectifierReady": "BOOL",
+    "RectifierCoolingOK": "BOOL",
+    "RampConfigured": "BOOL",
+    "RectifierAlarm": "BOOL",
+    "GroundProtectionOK": "BOOL",
+    "ShortCircuitAlarm": "BOOL",
+    "RectifierOff": "BOOL",
+    "DCIsolated": "BOOL",
+    "IndependentNoEnergy": "BOOL",
+    "EndCampaign": "BOOL",
+    "PostCirculationRelease": "BOOL",
+    "FlowLMin": "REAL",
+    "LevelMm": "REAL",
+    "TemperatureC": "REAL",
+    "CopperGL": "REAL",
+    "AcidGL": "REAL",
+    "CurrentA": "REAL",
+    "CellVoltageV": "REAL",
+    "CampaignId": "DINT"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "CirculationCmd": "BOOL",
+    "RectifierEnable": "BOOL",
+    "RectifierTripRequest": "BOOL",
+    "ProductionPermit": "BOOL",
+    "ProductionHold": "BOOL",
+    "PostCirculation": "BOOL",
+    "ShutdownVerified": "BOOL",
+    "CampaignComplete": "BOOL",
+    "Quarantine": "BOOL",
+    "CurrentSetA": "REAL",
+    "RampSetAperS": "REAL",
+    "RequestedCampaignId": "DINT"
+  },
+  "industrial_contract": {
+    "family": "copper_electrowinning_circulation_rectifier",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "CathodesQualified": "BOOL",
+      "AnodesQualified": "BOOL",
+      "SpacingQualified": "BOOL",
+      "RecipeQualified": "BOOL",
+      "MeasurementsValid": "BOOL",
+      "ChemistryQualified": "BOOL",
+      "AcidMistCaptureOK": "BOOL",
+      "PumpReady": "BOOL",
+      "PumpRunning": "BOOL",
+      "PumpAlarm": "BOOL",
+      "RecirculationPermitted": "BOOL",
+      "ContainmentOK": "BOOL",
+      "RectifierReady": "BOOL",
+      "RectifierCoolingOK": "BOOL",
+      "RampConfigured": "BOOL",
+      "RectifierAlarm": "BOOL",
+      "GroundProtectionOK": "BOOL",
+      "ShortCircuitAlarm": "BOOL",
+      "RectifierOff": "BOOL",
+      "DCIsolated": "BOOL",
+      "IndependentNoEnergy": "BOOL",
+      "EndCampaign": "BOOL",
+      "PostCirculationRelease": "BOOL",
+      "FlowLMin": "REAL",
+      "LevelMm": "REAL",
+      "TemperatureC": "REAL",
+      "CopperGL": "REAL",
+      "AcidGL": "REAL",
+      "CurrentA": "REAL",
+      "CellVoltageV": "REAL",
+      "CampaignId": "DINT"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "CirculationCmd": "BOOL",
+      "RectifierEnable": "BOOL",
+      "RectifierTripRequest": "BOOL",
+      "ProductionPermit": "BOOL",
+      "ProductionHold": "BOOL",
+      "PostCirculation": "BOOL",
+      "ShutdownVerified": "BOOL",
+      "CampaignComplete": "BOOL",
+      "Quarantine": "BOOL",
+      "CurrentSetA": "REAL",
+      "RampSetAperS": "REAL",
+      "RequestedCampaignId": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "已装入合格阴阳极并确认电气隔离；校验电解液及抽雾，不自动加酸或吊装电极",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and CathodesQualified and AnodesQualified and SpacingQualified and RecipeQualified and MeasurementsValid and ChemistryQualified and AcidMistCaptureOK and ContainmentOK and CampaignId > 0 and LevelMm >= 800.0 and LevelMm <= 1100.0 and TemperatureC >= 45.0 and TemperatureC <= 55.0 and CopperGL >= 35.0 and CopperGL <= 50.0 and AcidGL >= 140.0 and AcidGL <= 200.0 and RectifierReady and RectifierCoolingOK and RampConfigured and GroundProtectionOK and not RectifierAlarm and not ShortCircuitAlarm and CurrentA <= 1.0 and RectifierOff and DCIsolated and IndependentNoEnergy and CellVoltageV <= 0.1 and PumpReady and RecirculationPermitted and not PumpAlarm and not PumpRunning and FlowLMin <= 0.1 and not EndCampaign",
+            "goto": 10,
+            "set": {
+              "Started": "True",
+              "FlowEstablished": "False",
+              "LowCurrentSeen": "False",
+              "MidCurrentSeen": "False",
+              "OperatingSeen": "False",
+              "EndSeen": "False",
+              "ZeroSeen": "False",
+              "IsolationSeen": "False",
+              "ReleaseSeen": "False",
+              "PumpStopped": "False",
+              "SelectedCampaign": "CampaignId"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "先建立实际循环流量，未有流量时禁止整流送电",
+        "transitions": [
+          {
+            "if": "PumpReady and not PumpAlarm and RecirculationPermitted and PumpRunning and FlowLMin >= 40.0 and FlowLMin <= 60.0",
+            "goto": 20,
+            "set": {
+              "FlowEstablished": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "独立整流器按合格斜率升到200A，以实测电流确认第一平台",
+        "transitions": [
+          {
+            "if": "CurrentA >= 190.0 and CurrentA <= 210.0 and not RectifierOff and not DCIsolated",
+            "goto": 25,
+            "set": {
+              "LowCurrentSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 15000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "升到600A平台，逐扫描保持液位、温度、成分和抽雾互锁",
+        "transitions": [
+          {
+            "if": "CurrentA >= 570.0 and CurrentA <= 630.0 and not RectifierOff and not DCIsolated",
+            "goto": 30,
+            "set": {
+              "MidCurrentSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 15000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "建立1000A运行窗口并核对槽电压",
+        "transitions": [
+          {
+            "if": "CurrentA >= 950.0 and CurrentA <= 1050.0 and CellVoltageV >= 1.5 and CellVoltageV <= 3.5 and not RectifierOff and not DCIsolated",
+            "goto": 40,
+            "set": {
+              "OperatingSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 15000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "持续电积运行，实际电流/槽电压/电解液窗口失守即停电请求",
+        "transitions": [
+          {
+            "if": "EndCampaign",
+            "goto": 50,
+            "set": {
+              "EndSeen": "True"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "正常结束先按整流器斜率降流，电解液循环保持",
+        "transitions": [
+          {
+            "if": "CurrentA <= 1.0",
+            "goto": 55,
+            "set": {
+              "ZeroSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "零电流后撤整流使能，等待实际停机、直流隔离及独立无能量确认",
+        "transitions": [
+          {
+            "if": "CurrentA <= 1.0 and RectifierOff and DCIsolated and IndependentNoEnergy and CellVoltageV <= 0.1",
+            "goto": 60,
+            "set": {
+              "IsolationSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "电气隔离后持续后循环；须有独立释放和合格温度才能停泵",
+        "transitions": [
+          {
+            "if": "PostCirculationRelease and TemperatureC <= 52.0",
+            "goto": 70,
+            "set": {
+              "ReleaseSeen": "True"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "等待实际泵停和循环断流",
+        "transitions": [
+          {
+            "if": "not PumpRunning and FlowLMin <= 0.1",
+            "goto": 90,
+            "set": {
+              "PumpStopped": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "监督作业结束，阴极纯度/形貌及检修工作许可独立管理",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "CirculationCmd": "State in (10,20,25,30,40,50,55,60) or (State == 999 and Started and RecirculationPermitted and ContainmentOK and MeasurementsValid and LevelMm >= 800.0 and LevelMm <= 1100.0 and PumpReady and not PumpAlarm)",
+      "RectifierEnable": "State in (20,25,30,40,50) and CathodesQualified and AnodesQualified and SpacingQualified and RecipeQualified and MeasurementsValid and ChemistryQualified and AcidMistCaptureOK and ContainmentOK and CampaignId > 0 and LevelMm >= 800.0 and LevelMm <= 1100.0 and TemperatureC >= 45.0 and TemperatureC <= 55.0 and CopperGL >= 35.0 and CopperGL <= 50.0 and AcidGL >= 140.0 and AcidGL <= 200.0 and PumpReady and not PumpAlarm and RecirculationPermitted and PumpRunning and FlowLMin >= 40.0 and FlowLMin <= 60.0 and RectifierReady and RectifierCoolingOK and RampConfigured and GroundProtectionOK and not RectifierAlarm and not ShortCircuitAlarm",
+      "RectifierTripRequest": "State == 999",
+      "CurrentSetA": "200.0 if State == 20 else (600.0 if State == 25 else (1000.0 if State in (30,40) else 0.0))",
+      "RampSetAperS": "50.0",
+      "RequestedCampaignId": "SelectedCampaign",
+      "ProductionPermit": "State == 40 and CathodesQualified and AnodesQualified and SpacingQualified and RecipeQualified and MeasurementsValid and ChemistryQualified and AcidMistCaptureOK and ContainmentOK and CampaignId > 0 and LevelMm >= 800.0 and LevelMm <= 1100.0 and TemperatureC >= 45.0 and TemperatureC <= 55.0 and CopperGL >= 35.0 and CopperGL <= 50.0 and AcidGL >= 140.0 and AcidGL <= 200.0 and PumpReady and not PumpAlarm and RecirculationPermitted and PumpRunning and FlowLMin >= 40.0 and FlowLMin <= 60.0 and RectifierReady and RectifierCoolingOK and RampConfigured and GroundProtectionOK and not RectifierAlarm and not ShortCircuitAlarm and CurrentA >= 950.0 and CurrentA <= 1050.0 and CellVoltageV >= 1.5 and CellVoltageV <= 3.5 and not RectifierOff and not DCIsolated and not EndCampaign",
+      "ProductionHold": "State != 40 or not (CathodesQualified and AnodesQualified and SpacingQualified and RecipeQualified and MeasurementsValid and ChemistryQualified and AcidMistCaptureOK and ContainmentOK and CampaignId > 0) or not (LevelMm >= 800.0 and LevelMm <= 1100.0 and TemperatureC >= 45.0 and TemperatureC <= 55.0 and CopperGL >= 35.0 and CopperGL <= 50.0 and AcidGL >= 140.0 and AcidGL <= 200.0) or not (PumpReady and not PumpAlarm and RecirculationPermitted and PumpRunning and FlowLMin >= 40.0 and FlowLMin <= 60.0) or not (RectifierReady and RectifierCoolingOK and RampConfigured and GroundProtectionOK and not RectifierAlarm and not ShortCircuitAlarm) or not (CurrentA >= 950.0 and CurrentA <= 1050.0 and CellVoltageV >= 1.5 and CellVoltageV <= 3.5 and not RectifierOff and not DCIsolated) or EndCampaign",
+      "PostCirculation": "State == 60",
+      "ShutdownVerified": "State == 90 and CurrentA <= 1.0 and RectifierOff and DCIsolated and IndependentNoEnergy and CellVoltageV <= 0.1 and not PumpRunning and FlowLMin <= 0.1",
+      "CampaignComplete": "State == 90",
+      "Quarantine": "State == 999 and Started"
+    },
+    "initial_latches": {
+      "Started": false,
+      "FlowEstablished": false,
+      "LowCurrentSeen": false,
+      "MidCurrentSeen": false,
+      "OperatingSeen": false,
+      "EndSeen": false,
+      "ZeroSeen": false,
+      "IsolationSeen": false,
+      "ReleaseSeen": false,
+      "PumpStopped": false,
+      "SelectedCampaign": 0
+    },
+    "proof_invariants": [
+      "State not in (10, 20, 25, 30, 40, 50, 55, 60, 70, 90) or (Started and SelectedCampaign > 0)",
+      "State not in (20,25,30,40,50,55,60,70,90) or FlowEstablished",
+      "State not in (25,30,40,50,55,60,70,90) or LowCurrentSeen",
+      "State not in (30,40,50,55,60,70,90) or MidCurrentSeen",
+      "State not in (40,50,55,60,70,90) or OperatingSeen",
+      "State not in (50,55,60,70,90) or EndSeen",
+      "State not in (55,60,70,90) or ZeroSeen",
+      "State not in (60,70,90) or IsolationSeen",
+      "State not in (70,90) or ReleaseSeen",
+      "State != 90 or PumpStopped"
+    ],
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent protection lost; stop power and conditionally retain circulation"
+      },
+      {
+        "if": "StopCmd and State not in (0,90)",
+        "code": 2,
+        "meaning": "abnormal stop; not normal current ramp completion"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90)",
+        "code": 3,
+        "meaning": "automatic supervision lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan interval"
+      },
+      {
+        "if": "not (FlowLMin == FlowLMin and FlowLMin <= 3.4028234663852886e38 and FlowLMin >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "FlowLMin is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (LevelMm == LevelMm and LevelMm <= 3.4028234663852886e38 and LevelMm >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "LevelMm is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (TemperatureC == TemperatureC and TemperatureC <= 3.4028234663852886e38 and TemperatureC >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "TemperatureC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CopperGL == CopperGL and CopperGL <= 3.4028234663852886e38 and CopperGL >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "CopperGL is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (AcidGL == AcidGL and AcidGL <= 3.4028234663852886e38 and AcidGL >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "AcidGL is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CurrentA == CurrentA and CurrentA <= 3.4028234663852886e38 and CurrentA >= -3.4028234663852886e38)",
+        "code": 905,
+        "meaning": "CurrentA is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (CellVoltageV == CellVoltageV and CellVoltageV <= 3.4028234663852886e38 and CellVoltageV >= -3.4028234663852886e38)",
+        "code": 906,
+        "meaning": "CellVoltageV is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "RectifierAlarm or ShortCircuitAlarm or not GroundProtectionOK",
+        "code": 5,
+        "meaning": "electrical protection requests trip"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 40, 50, 55, 60, 70) and (not (CathodesQualified and AnodesQualified and SpacingQualified and RecipeQualified and MeasurementsValid and ChemistryQualified and AcidMistCaptureOK and ContainmentOK and CampaignId > 0) or CampaignId != SelectedCampaign)",
+        "code": 6,
+        "meaning": "process qualification or campaign identity lost"
+      },
+      {
+        "if": "State in (10,20,25,30,40,50,55,60) and (not PumpReady or PumpAlarm or not RecirculationPermitted)",
+        "code": 7,
+        "meaning": "circulation permission or equipment lost"
+      },
+      {
+        "if": "State in (20,25,30,40,50,55,60) and not (PumpReady and not PumpAlarm and RecirculationPermitted and PumpRunning and FlowLMin >= 40.0 and FlowLMin <= 60.0)",
+        "code": 8,
+        "meaning": "actual flow lost"
+      },
+      {
+        "if": "State in (10,20,25,30,40,50) and (not (LevelMm >= 800.0 and LevelMm <= 1100.0 and TemperatureC >= 45.0 and TemperatureC <= 55.0 and CopperGL >= 35.0 and CopperGL <= 50.0 and AcidGL >= 140.0 and AcidGL <= 200.0) or not (RectifierReady and RectifierCoolingOK and RampConfigured and GroundProtectionOK and not RectifierAlarm and not ShortCircuitAlarm))",
+        "code": 9,
+        "meaning": "electrolyte or rectifier operating window lost"
+      },
+      {
+        "if": "State in (10,20,25,30) and EndCampaign",
+        "code": 10,
+        "meaning": "startup interrupted"
+      },
+      {
+        "if": "State == 40 and not EndCampaign and not (CurrentA >= 950.0 and CurrentA <= 1050.0 and CellVoltageV >= 1.5 and CellVoltageV <= 3.5 and not RectifierOff and not DCIsolated)",
+        "code": 11,
+        "meaning": "operating current or cell voltage out of range"
+      },
+      {
+        "if": "State in (60,70) and not (CurrentA <= 1.0 and RectifierOff and DCIsolated and IndependentNoEnergy and CellVoltageV <= 0.1)",
+        "code": 12,
+        "meaning": "zero-energy evidence lost during post-circulation or pump stop"
+      },
+      {
+        "if": "RectifierOff and CurrentA > 1.0 or DCIsolated and CurrentA > 1.0 or IndependentNoEnergy and (CurrentA > 1.0 or CellVoltageV > 0.1)",
+        "code": 13,
+        "meaning": "contradictory electrical feedback"
+      },
+      {
+        "if": "FlowLMin < 0.0 or FlowLMin > 100.0 or LevelMm < 0.0 or LevelMm > 1200.0 or TemperatureC < 0.0 or TemperatureC > 100.0 or CopperGL < 0.0 or CopperGL > 100.0 or AcidGL < 0.0 or AcidGL > 300.0 or CurrentA < 0.0 or CurrentA > 1200.0 or CellVoltageV < 0.0 or CellVoltageV > 5.0 or CampaignId < 0",
+        "code": 14,
+        "meaning": "invalid engineering measurement"
+      }
+    ],
+    "reset_guard": "(SafetyOK and CathodesQualified and AnodesQualified and SpacingQualified and RecipeQualified and MeasurementsValid and ChemistryQualified and AcidMistCaptureOK and ContainmentOK and CampaignId > 0 and RectifierReady and RectifierCoolingOK and RampConfigured and GroundProtectionOK and not RectifierAlarm and not ShortCircuitAlarm and CurrentA <= 1.0 and RectifierOff and DCIsolated and IndependentNoEnergy and CellVoltageV <= 0.1 and not WorkpiecePresent) and (FlowLMin == FlowLMin and FlowLMin <= 3.4028234663852886e38 and FlowLMin >= -3.4028234663852886e38) and (LevelMm == LevelMm and LevelMm <= 3.4028234663852886e38 and LevelMm >= -3.4028234663852886e38) and (TemperatureC == TemperatureC and TemperatureC <= 3.4028234663852886e38 and TemperatureC >= -3.4028234663852886e38) and (CopperGL == CopperGL and CopperGL <= 3.4028234663852886e38 and CopperGL >= -3.4028234663852886e38) and (AcidGL == AcidGL and AcidGL <= 3.4028234663852886e38 and AcidGL >= -3.4028234663852886e38) and (CurrentA == CurrentA and CurrentA <= 3.4028234663852886e38 and CurrentA >= -3.4028234663852886e38) and (CellVoltageV == CellVoltageV and CellVoltageV <= 3.4028234663852886e38 and CellVoltageV >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "invariants": [
+      "not RectifierEnable or (FlowEstablished and CathodesQualified and AnodesQualified and SpacingQualified and RecipeQualified and MeasurementsValid and ChemistryQualified and AcidMistCaptureOK and ContainmentOK and CampaignId > 0 and LevelMm >= 800.0 and LevelMm <= 1100.0 and TemperatureC >= 45.0 and TemperatureC <= 55.0 and CopperGL >= 35.0 and CopperGL <= 50.0 and AcidGL >= 140.0 and AcidGL <= 200.0 and PumpReady and not PumpAlarm and RecirculationPermitted and PumpRunning and FlowLMin >= 40.0 and FlowLMin <= 60.0 and RectifierReady and RectifierCoolingOK and RampConfigured and GroundProtectionOK and not RectifierAlarm and not ShortCircuitAlarm)",
+      "not ProductionPermit or (LowCurrentSeen and MidCurrentSeen and OperatingSeen and CurrentA >= 950.0 and CurrentA <= 1050.0 and CellVoltageV >= 1.5 and CellVoltageV <= 3.5 and not RectifierOff and not DCIsolated and not EndCampaign)",
+      "not ProductionPermit or not ProductionHold",
+      "not Fault or (RectifierTripRequest and not RectifierEnable and CurrentSetA == 0.0 and not ProductionPermit)",
+      "not PostCirculation or (ZeroSeen and IsolationSeen and CirculationCmd and CurrentA <= 1.0 and RectifierOff and DCIsolated and IndependentNoEnergy and CellVoltageV <= 0.1)",
+      "not ShutdownVerified or (EndSeen and ZeroSeen and IsolationSeen and ReleaseSeen and PumpStopped and CurrentA <= 1.0 and RectifierOff and DCIsolated and IndependentNoEnergy and CellVoltageV <= 0.1)",
+      "not (Fault and Started and RecirculationPermitted and ContainmentOK and MeasurementsValid and LevelMm >= 800.0 and LevelMm <= 1100.0 and PumpReady and not PumpAlarm) or CirculationCmd",
+      "CurrentSetA >= 0.0 and CurrentSetA <= 1000.0 and RampSetAperS == 50.0"
+    ],
+    "temporal_profile": {
+      "kind": "continuous-process-v1",
+      "sustained_states": {
+        "40": "Continuous copper electrowinning campaign",
+        "60": "Electrically isolated post-circulation awaiting independent release"
+      },
+      "termination_scope": "Flow startup, current platforms, current removal and isolation have deadlines. Production and post-circulation may persist indefinitely; no eventual operator end or release is assumed."
+    },
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 30000,
+      "flow_l_min": [
+        40.0,
+        60.0
+      ],
+      "current_platform_a": [
+        200.0,
+        600.0,
+        1000.0
+      ],
+      "ramp_a_s": 50.0,
+      "temperature_c": [
+        45.0,
+        55.0
+      ]
+    },
+    "sources": [
+      "https://www.metso.com/metals-refining/hydrometallurgy/electrowinning/",
+      "https://www.metso.com/portfolio/cellsense/",
+      "https://library.e.abb.com/public/b60ea4572fe247a2a6365135ac3d1e12/3BHS352577_en_C_High%20Power%20Rectifiers%20for%20the%20electrowinning%20industry.pdf"
+    ],
+    "mechanism": "铜电积循环与整流协调：合格阴阳极/槽液/抽雾及电气隔离→实际循环流量→200/600/1000A实测升流平台→连续电积→正常降流至零→实际整流停机与直流隔离→许可前持续后循环→停泵断流。故障请求独立电气跳闸，只有围堰/液位/设备和循环权限合格时保留循环；不自动加酸、换极或宣称阴极质量合格。",
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.metso.com/metals-refining/hydrometallurgy/electrowinning/",
+      "https://www.metso.com/portfolio/cellsense/",
+      "https://library.e.abb.com/public/b60ea4572fe247a2a6365135ac3d1e12/3BHS352577_en_C_High%20Power%20Rectifiers%20for%20the%20electrowinning%20industry.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Metso describes copper electrowinning from sulfate solution and monitoring of cell voltage, electrolyte temperature, low flow and short circuits. ABB describes DC current metering, isolation, rectifier cooling, current regulation and independent electrical protections."
+    ],
+    "engineering_additions": [
+      "Supervisory example for a200L illustrative cell, not a commercial tankhouse recipe:40–60L/min,45–55C,35–50g/L Cu,140–200g/L acid,200/600/1000A platforms. Electrode area and chemistry/current-density qualification are external; code does not implement impurity assays or guarantee cathode purity.",
+      "Independent rectifier controller owns50A/s ramp and switching interlocks. Supervisor checks actual current at each platform and measured zero before disabling and waiting for DC isolation. Fault TripRequest invokes independent fast electrical protection; it does not prove physical deenergization.",
+      "The physical plant conserves liquid volume and copper mass with replenishment, overflow and illustrative0.000316g/(A*s) deposition yield. Mixed-cell energy balance includes50C feed and assumes25percent of electrical input heats the bath; chemical energy and external losses are not separately identified. Acid concentration is supplied by an independently qualified source, not dynamically controlled here.",
+      "Post-circulation may persist without release or while bath exceeds52C. Fault retains circulation only with independently permitted, contained and adequate-level conditions; leaking containment or low level prevents the retained fault request. No automatic electrode handling, acid addition, drainage or personnel maintenance authorization.",
+      "Five seconds of stable production in tests exercises campaign-end events, not a full copper harvesting period. Real campaigns may run indefinitely. GoodCount and CampaignComplete describe completion of this supervisory operation only.",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

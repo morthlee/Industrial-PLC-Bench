@@ -1,0 +1,40 @@
+{
+  "id": "gearbox_running_torque-4c3516910703",
+  "title": "齿轮箱总成整圈旋转阻力检测",
+  "family": "gearbox_running_torque",
+  "root_family": "gearbox_running_torque",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 292,
+    "function_blocks": 2,
+    "declared_states": 13,
+    "declared_transitions": 25,
+    "sustained_states": 0,
+    "retained_process_latches": 3,
+    "input_scalars": 24,
+    "real_inputs": 3,
+    "output_scalars": 17,
+    "global_fault_guards": 25
+  },
+  "verification_counts": {
+    "functional_scenarios": 40,
+    "functional_scans": 1818,
+    "lean_trace_theorems": 35,
+    "lean_safety_theorems": 19,
+    "lean_projection_theorems": 26,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 16
+  },
+  "sha256": {
+    "contract.json": "05eb6a8ac8446d83ca8d0df7deb574063d41a4bba023ccc57440c7a6f7949823",
+    "reference.st": "05431aca891faa40f1f64c8a8947a5a1b6d2f5c2f282c25dc59cb48516e2714b",
+    "vectors.txt.gz": "02ade2e01974d53368556007f41568ddd38cdf74342d27b436089614a130a79e",
+    "model.smv": "68918d9f697410f40711b004dce38ba2b97692bf81f96ed4eafbf21e36334002"
+  }
+}

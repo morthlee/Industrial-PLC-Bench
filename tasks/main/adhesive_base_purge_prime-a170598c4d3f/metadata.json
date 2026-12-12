@@ -1,0 +1,42 @@
+{
+  "id": "adhesive_base_purge_prime-a170598c4d3f",
+  "title": "双组分胶混合嘴底料置换与重新预充",
+  "family": "adhesive_base_purge_prime",
+  "root_family": "adhesive_base_purge_prime",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool",
+    "core_21"
+  ],
+  "metrics": {
+    "loc_noncomment": 229,
+    "function_blocks": 2,
+    "declared_states": 10,
+    "declared_transitions": 20,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 20,
+    "real_inputs": 1,
+    "output_scalars": 16,
+    "global_fault_guards": 14
+  },
+  "verification_counts": {
+    "functional_scenarios": 23,
+    "functional_scans": 896,
+    "lean_trace_theorems": 33,
+    "lean_safety_theorems": 15,
+    "lean_projection_theorems": 24,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 12
+  },
+  "sha256": {
+    "contract.json": "758574717550b6b5169c831724b03d3d6339c5c3d55eb4e1dee4c8d17a7c0a76",
+    "reference.st": "2bb79395f6f0e1a86d83eb884a80e9cb8e48c4eab3637311b68bfd8c8f21920b",
+    "vectors.txt.gz": "fb7224169348804f195e6c9b081881d29e2b548e9e5718a36e39d9e67fcd2d90",
+    "model.smv": "25103bf25ba81533e09e723530c34d494d7a64d23d450918bd30bd3015f40d1d"
+  }
+}

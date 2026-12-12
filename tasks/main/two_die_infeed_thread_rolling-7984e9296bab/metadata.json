@@ -1,0 +1,41 @@
+{
+  "id": "two_die_infeed_thread_rolling-7984e9296bab",
+  "title": "双圆柱滚轮径向进给滚丝及卸载停转放行",
+  "family": "two_die_infeed_thread_rolling",
+  "root_family": "two_die_infeed_thread_rolling",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 409,
+    "function_blocks": 2,
+    "declared_states": 15,
+    "declared_transitions": 29,
+    "sustained_states": 0,
+    "retained_process_latches": 13,
+    "input_scalars": 53,
+    "real_inputs": 13,
+    "output_scalars": 24,
+    "global_fault_guards": 33
+  },
+  "verification_counts": {
+    "functional_scenarios": 109,
+    "functional_scans": 8032,
+    "lean_trace_theorems": 52,
+    "lean_safety_theorems": 32,
+    "lean_projection_theorems": 43,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 29
+  },
+  "sha256": {
+    "contract.json": "2ae508eba7ed1e29cb383b46c68876a30bc7f4fcffb85d577e4292c4912ddfd6",
+    "reference.st": "230c80e8b0c0353978234f95c87d792c9ebd9bf81258b512bcf262a4a2d685c2",
+    "vectors.txt.gz": "922d9653c9441c8a7ac020674482c290496b8a511ba4f8dbdd6ed62a77410edf",
+    "model.smv": "05a1ebab3c06159a9df1a1df68016128d2aacd2c4d8c2b5652453682c5287df1"
+  }
+}

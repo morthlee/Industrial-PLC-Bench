@@ -1,0 +1,41 @@
+{
+  "id": "casting_dry_vacuum_impregnation_recovery-f7e4c5445213",
+  "title": "铸件干真空含浸、余液回收及清洗固化交接",
+  "family": "casting_dry_vacuum_impregnation_recovery",
+  "root_family": "casting_dry_vacuum_impregnation_recovery",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 299,
+    "function_blocks": 2,
+    "declared_states": 13,
+    "declared_transitions": 24,
+    "sustained_states": 0,
+    "retained_process_latches": 7,
+    "input_scalars": 28,
+    "real_inputs": 2,
+    "output_scalars": 17,
+    "global_fault_guards": 23
+  },
+  "verification_counts": {
+    "functional_scenarios": 32,
+    "functional_scans": 29031,
+    "lean_trace_theorems": 39,
+    "lean_safety_theorems": 17,
+    "lean_projection_theorems": 30,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 14
+  },
+  "sha256": {
+    "contract.json": "3ca799203070dbb3525e8386c1a051cc25795d57615c2af1af6ca1b9c3dec509",
+    "reference.st": "96db55269b909727676bc02d5ebac663d637c08e9a309fd66d41bf60563fa1e0",
+    "vectors.txt.gz": "d2ebcd488faa250e33b0204e146c5431bd8ac8b03ce5ba66804cdfd97a147c5c",
+    "model.smv": "a374c75da38b0f3a4963e5069cb4fd032f5b63ada9334d5e284a6db29c1e0730"
+  }
+}

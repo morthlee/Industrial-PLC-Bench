@@ -1,0 +1,40 @@
+{
+  "id": "wire_crimp_seal_after_strip-6d2e6625bc5d",
+  "title": "密封端子装配：先剥线后装圈",
+  "family": "wire_crimp_seal_after_strip",
+  "root_family": "wire_strip_crimp",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 446,
+    "function_blocks": 2,
+    "declared_states": 17,
+    "declared_transitions": 37,
+    "sustained_states": 0,
+    "retained_process_latches": 3,
+    "input_scalars": 34,
+    "real_inputs": 4,
+    "output_scalars": 24,
+    "global_fault_guards": 30
+  },
+  "verification_counts": {
+    "functional_scenarios": 51,
+    "functional_scans": 2480,
+    "lean_trace_theorems": 42,
+    "lean_safety_theorems": 27,
+    "lean_projection_theorems": 33,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 24
+  },
+  "sha256": {
+    "contract.json": "2672a32c009ab01b5ab19d6bf0384de91de20d0e88428066211692fb7989e3dc",
+    "reference.st": "ce9dc4137fc5be508598b3c5f7b35baae8089bcdf522b891c3a485d49c48e10c",
+    "vectors.txt.gz": "8ea79fc51a83b3c0308406958705bb52433f7095fffd9ea719c2f397c3bc97a2",
+    "model.smv": "62c546c521cb71917fa82d25d0bb2f3f2e77cbe22730286115795e4f08d3beb4"
+  }
+}

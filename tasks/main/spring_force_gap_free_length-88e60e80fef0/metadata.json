@@ -1,0 +1,40 @@
+{
+  "id": "spring_force_gap_free_length-88e60e80fef0",
+  "title": "压缩弹簧同高度加载卸载力差及松夹自由长度检查",
+  "family": "spring_force_gap_free_length",
+  "root_family": "compression_spring_two_height_force",
+  "cohort": "main",
+  "is_variant": true,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 644,
+    "function_blocks": 2,
+    "declared_states": 26,
+    "declared_transitions": 57,
+    "sustained_states": 0,
+    "retained_process_latches": 22,
+    "input_scalars": 47,
+    "real_inputs": 5,
+    "output_scalars": 23,
+    "global_fault_guards": 40
+  },
+  "verification_counts": {
+    "functional_scenarios": 108,
+    "functional_scans": 7640,
+    "lean_trace_theorems": 60,
+    "lean_safety_theorems": 28,
+    "lean_projection_theorems": 170,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 25
+  },
+  "sha256": {
+    "contract.json": "052d15f627bbe3315fb2cec74e2baad8c225159c106028af19dfc362cea39f16",
+    "reference.st": "0b69e0b91f25beda32ea640234e965b9d9987dde70bca06c406417966fbbd06b",
+    "vectors.txt.gz": "3664442edb46075b24c96d9f57391cba64cce3d67b82e393518753af7279d002",
+    "model.smv": "e693aa40562e239a1952513a25dc885f6354d00ffa7171fb922f859b47803f21"
+  }
+}

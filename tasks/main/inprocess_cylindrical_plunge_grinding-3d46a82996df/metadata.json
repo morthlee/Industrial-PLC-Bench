@@ -1,0 +1,40 @@
+{
+  "id": "inprocess_cylindrical_plunge_grinding-3d46a82996df",
+  "title": "在线测径闭环外圆粗磨、精磨、光磨与独立终检",
+  "family": "inprocess_cylindrical_plunge_grinding",
+  "root_family": "inprocess_cylindrical_plunge_grinding",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 510,
+    "function_blocks": 2,
+    "declared_states": 19,
+    "declared_transitions": 42,
+    "sustained_states": 0,
+    "retained_process_latches": 17,
+    "input_scalars": 46,
+    "real_inputs": 5,
+    "output_scalars": 29,
+    "global_fault_guards": 24
+  },
+  "verification_counts": {
+    "functional_scenarios": 79,
+    "functional_scans": 6918,
+    "lean_trace_theorems": 61,
+    "lean_safety_theorems": 27,
+    "lean_projection_theorems": 52,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 24
+  },
+  "sha256": {
+    "contract.json": "4467d8770b056bc31f3418f2fd9aa3fc225bf4c443048ca6dd33af1da561f0d2",
+    "reference.st": "580e8b7945c5bd7e58d93fe2070de265ec95589f044bdd3243accf915a0f4b96",
+    "vectors.txt.gz": "51ad757761bb5902a1ac8e450cfbdab7cd40ef386db6eaa60296cc04a604d367",
+    "model.smv": "06cbc7487a7046bdea09756825d3963237d153f6875b76ab3631337d00a5c3d5"
+  }
+}

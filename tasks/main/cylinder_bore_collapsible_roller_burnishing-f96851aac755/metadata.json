@@ -1,0 +1,41 @@
+{
+  "id": "cylinder_bore_collapsible_roller_burnishing-f96851aac755",
+  "title": "预刮削缸筒通孔多滚轮滚压与实际收缩后无接触回程",
+  "family": "cylinder_bore_collapsible_roller_burnishing",
+  "root_family": "cylinder_bore_collapsible_roller_burnishing",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "heldout_10"
+  ],
+  "metrics": {
+    "loc_noncomment": 432,
+    "function_blocks": 2,
+    "declared_states": 16,
+    "declared_transitions": 31,
+    "sustained_states": 0,
+    "retained_process_latches": 14,
+    "input_scalars": 53,
+    "real_inputs": 13,
+    "output_scalars": 24,
+    "global_fault_guards": 34
+  },
+  "verification_counts": {
+    "functional_scenarios": 112,
+    "functional_scans": 61203,
+    "lean_trace_theorems": 53,
+    "lean_safety_theorems": 30,
+    "lean_projection_theorems": 44,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 27
+  },
+  "sha256": {
+    "contract.json": "3659cdae808733076fdc46c57eddcfb643d91d0024f1ac501b8d94464f9ec7c7",
+    "reference.st": "56403b47a70f8e2dc7e5a0e8c107e54688221f932a6edac14050a2b509592fe8",
+    "vectors.txt.gz": "9f7798027ad565c83228f7a8973723f5e0fbe2fb8f51015541572729cd1480fa",
+    "model.smv": "91adb1bd4cb205ce1df8f3ed36f173e8cd0669fefc6b012b9805a7d08227824f"
+  }
+}

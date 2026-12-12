@@ -1,0 +1,794 @@
+{
+  "id": "housing_aqueous_wash_rinse_dry-fc5cc235952d",
+  "title": "机加工壳体水基清洗、漂洗、干燥与安全卸料",
+  "family": "housing_aqueous_wash_rinse_dry",
+  "root_family": "housing_aqueous_wash_rinse_dry",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "机加工壳体水基清洗、漂洗、干燥与安全卸料（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：机加工壳体装篮关门 → 独立门锁 → 新清洗配方与记录 → 实际排液停泵停篮 → 新漂洗配方与记录 → 再排液停泵停篮 → 新干燥配方与记录 → 专用安全卸料准备 → 实际排液、断热、停泵停篮、压力平衡和冷却许可 → 实际解锁后分流；过程NOK隔离，不自动重洗。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "BasketLocated": "BOOL",
+    "LoadQualified": "BOOL",
+    "ChemistryQualified": "BOOL",
+    "DrainPathQualified": "BOOL",
+    "AirQualityOK": "BOOL",
+    "DoorClosed": "BOOL",
+    "DoorLocked": "BOOL",
+    "UnitReady": "BOOL",
+    "UnitBusy": "BOOL",
+    "UnitDone": "BOOL",
+    "UnitAlarm": "BOOL",
+    "RecordComplete": "BOOL",
+    "ProfileAccepted": "BOOL",
+    "WashBathQualified": "BOOL",
+    "RinseBathQualified": "BOOL",
+    "FilterReady": "BOOL",
+    "LiquidDrained": "BOOL",
+    "PumpsStopped": "BOOL",
+    "HeaterOff": "BOOL",
+    "BasketStopped": "BOOL",
+    "AtmosphereEqualized": "BOOL",
+    "SafeUnloadPermission": "BOOL",
+    "Operation": "DINT",
+    "WashMinTempC": "REAL",
+    "WashMaxTempC": "REAL",
+    "RinseConductivityUs": "REAL",
+    "ChamberGaugeKPa": "REAL",
+    "PartTempC": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "DoorLockCmd": "BOOL",
+    "DoorUnlockCmd": "BOOL",
+    "UnitExecute": "BOOL",
+    "UnitAck": "BOOL",
+    "UnitAbort": "BOOL",
+    "UnloadPermit": "BOOL",
+    "ProcessOK": "BOOL",
+    "ProcessNOK": "BOOL",
+    "Quarantine": "BOOL",
+    "OperationRequest": "DINT"
+  },
+  "industrial_contract": {
+    "family": "housing_aqueous_wash_rinse_dry",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "BasketLocated": "BOOL",
+      "LoadQualified": "BOOL",
+      "ChemistryQualified": "BOOL",
+      "DrainPathQualified": "BOOL",
+      "AirQualityOK": "BOOL",
+      "DoorClosed": "BOOL",
+      "DoorLocked": "BOOL",
+      "UnitReady": "BOOL",
+      "UnitBusy": "BOOL",
+      "UnitDone": "BOOL",
+      "UnitAlarm": "BOOL",
+      "RecordComplete": "BOOL",
+      "ProfileAccepted": "BOOL",
+      "WashBathQualified": "BOOL",
+      "RinseBathQualified": "BOOL",
+      "FilterReady": "BOOL",
+      "LiquidDrained": "BOOL",
+      "PumpsStopped": "BOOL",
+      "HeaterOff": "BOOL",
+      "BasketStopped": "BOOL",
+      "AtmosphereEqualized": "BOOL",
+      "SafeUnloadPermission": "BOOL",
+      "Operation": "DINT",
+      "WashMinTempC": "REAL",
+      "WashMaxTempC": "REAL",
+      "RinseConductivityUs": "REAL",
+      "ChamberGaugeKPa": "REAL",
+      "PartTempC": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "DoorLockCmd": "BOOL",
+      "DoorUnlockCmd": "BOOL",
+      "UnitExecute": "BOOL",
+      "UnitAck": "BOOL",
+      "UnitAbort": "BOOL",
+      "UnloadPermit": "BOOL",
+      "ProcessOK": "BOOL",
+      "ProcessNOK": "BOOL",
+      "Quarantine": "BOOL",
+      "OperationRequest": "DINT"
+    },
+    "states": {
+      "0": {
+        "name": "机加工壳体按排液与喷淋可达性要求装篮，操作者关门但尚未锁定",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and BasketLocated and LoadQualified and ChemistryQualified and DrainPathQualified and AirQualityOK and DoorClosed and not DoorLocked and UnitReady and not UnitBusy and not UnitDone and LiquidDrained and PumpsStopped and BasketStopped and HeaterOff and AtmosphereEqualized and ChamberGaugeKPa >= -1.0 and ChamberGaugeKPa <= 1.0 and PartTempC <= 45.0 and SafeUnloadPermission and WashBathQualified and RinseBathQualified and FilterReady",
+            "goto": 10,
+            "set": {
+              "DoorSecured": "False",
+              "WashStarted": "False",
+              "WashSeen": "False",
+              "WashQualified": "False",
+              "WashDrained": "False",
+              "RinseStarted": "False",
+              "RinseSeen": "False",
+              "RinseQualified": "False",
+              "RinseDrained": "False",
+              "DryStarted": "False",
+              "DrySeen": "False",
+              "DryQualified": "False",
+              "ConditionStarted": "False",
+              "ConditionSeen": "False",
+              "SafeVerified": "False",
+              "RejectLatched": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "请求独立门锁，锁定实际成立后才允许工艺单元运行",
+        "transitions": [
+          {
+            "if": "DoorClosed and DoorLocked",
+            "goto": 20,
+            "set": {
+              "DoorSecured": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "请求本篮合格水基清洗配方41",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 25,
+            "set": {
+              "WashStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "等待完整清洗配方记录及实测温度包络",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and ProfileAccepted and WashMinTempC >= 50.0 and WashMaxTempC <= 65.0",
+            "goto": 30,
+            "set": {
+              "WashSeen": "True",
+              "WashQualified": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 30,
+            "set": {
+              "WashSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 120000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "清清洗记录；NOK转安全卸料准备，不继续漂洗冒充合格",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone and RejectLatched",
+            "goto": 75,
+            "set": {}
+          },
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone and WashQualified and not RejectLatched",
+            "goto": 35,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "确认清洗液实际排净、泵停和篮筐停止后才能切换漂洗槽",
+        "transitions": [
+          {
+            "if": "LiquidDrained and PumpsStopped and BasketStopped",
+            "goto": 40,
+            "set": {
+              "WashDrained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "请求本篮新漂洗配方42，禁止复用清洗记录",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 45,
+            "set": {
+              "RinseStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "等待完整漂洗记录；电导率是所选漂洗浴条件，不等于粒子洁净度",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and ProfileAccepted and RinseConductivityUs <= 30.0",
+            "goto": 50,
+            "set": {
+              "RinseSeen": "True",
+              "RinseQualified": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 50,
+            "set": {
+              "RinseSeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 120000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "清漂洗记录；NOK进入安全排液冷却而不启动干燥配方",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone and RejectLatched",
+            "goto": 75,
+            "set": {}
+          },
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone and RinseQualified and not RejectLatched",
+            "goto": 55,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "确认漂洗液实际排净且泵停、篮筐停止再干燥",
+        "transitions": [
+          {
+            "if": "LiquidDrained and PumpsStopped and BasketStopped",
+            "goto": 60,
+            "set": {
+              "RinseDrained": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "请求合格热风/真空干燥配方43，专用设备控制温度压力轨迹",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 65,
+            "set": {
+              "DryStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "65": {
+        "name": "等待本篮完整干燥配方接受记录",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy and ProfileAccepted",
+            "goto": 70,
+            "set": {
+              "DrySeen": "True",
+              "DryQualified": "True"
+            }
+          },
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 70,
+            "set": {
+              "DrySeen": "True",
+              "RejectLatched": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 120000",
+            "goto": 999,
+            "set": {
+              "Error": "165"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "清干燥记录，不以Done替代实际压力平衡和冷却",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 75,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "75": {
+        "name": "请求专用设备44安全卸料准备：停能、排液、平衡压力、冷却和停篮",
+        "transitions": [
+          {
+            "if": "UnitBusy",
+            "goto": 80,
+            "set": {
+              "ConditionStarted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "175"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "等待完整卸料准备记录，准备失败为硬故障而非允许开门的NOK",
+        "transitions": [
+          {
+            "if": "UnitDone and not UnitBusy",
+            "goto": 85,
+            "set": {
+              "ConditionSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 120000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "85": {
+        "name": "应答安全准备记录，继续保持门锁",
+        "transitions": [
+          {
+            "if": "UnitReady and not UnitBusy and not UnitDone",
+            "goto": 88,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "185"
+            }
+          }
+        ]
+      },
+      "88": {
+        "name": "实际全部危险源解除且独立卸料许可成立，才进入解锁阶段",
+        "transitions": [
+          {
+            "if": "LiquidDrained and PumpsStopped and BasketStopped and HeaterOff and AtmosphereEqualized and ChamberGaugeKPa >= -1.0 and ChamberGaugeKPa <= 1.0 and PartTempC <= 45.0 and SafeUnloadPermission",
+            "goto": 89,
+            "set": {
+              "SafeVerified": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "188"
+            }
+          }
+        ]
+      },
+      "89": {
+        "name": "持续核实物理安全条件，独立锁实际释放后按工艺结果分流",
+        "transitions": [
+          {
+            "if": "not DoorLocked and RejectLatched",
+            "goto": 91,
+            "set": {}
+          },
+          {
+            "if": "not DoorLocked and WashQualified and RinseQualified and DryQualified and not RejectLatched",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 5000",
+            "goto": 999,
+            "set": {
+              "Error": "189"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "清洗漂洗干燥配方合格，允许取篮；不替代颗粒或膜状残留检验",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      },
+      "91": {
+        "name": "工艺记录NOK安全取篮并隔离，不自动重洗",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "DoorLockCmd": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88) or State == 999",
+      "DoorUnlockCmd": "State == 89 and LiquidDrained and PumpsStopped and BasketStopped and HeaterOff and AtmosphereEqualized and ChamberGaugeKPa >= -1.0 and ChamberGaugeKPa <= 1.0 and PartTempC <= 45.0 and SafeUnloadPermission and UnitReady and not UnitBusy and not UnitDone",
+      "UnitExecute": "State in (20,40,60,75) and DoorClosed and DoorLocked and WorkpiecePresent and BasketLocated and LoadQualified and ChemistryQualified and DrainPathQualified and AirQualityOK and (State not in (20,40) or FilterReady) and (State != 20 or WashBathQualified) and (State != 40 or RinseBathQualified)",
+      "UnitAck": "State in (30,50,70,85)",
+      "UnitAbort": "State == 999",
+      "OperationRequest": "41 if State in (20,25,30) else (42 if State in (40,45,50) else (43 if State in (60,65,70) else 44))",
+      "UnloadPermit": "State in (90,91) and not DoorLocked and UnitReady and not UnitBusy and not UnitDone and LiquidDrained and PumpsStopped and BasketStopped and HeaterOff and AtmosphereEqualized and ChamberGaugeKPa >= -1.0 and ChamberGaugeKPa <= 1.0 and PartTempC <= 45.0 and SafeUnloadPermission",
+      "ProcessOK": "State == 90",
+      "ProcessNOK": "State == 91",
+      "Quarantine": "RejectLatched or (State == 999 and WashStarted)"
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent machine safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "abort and retain lock"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (WashMinTempC == WashMinTempC and WashMinTempC <= 3.4028234663852886e38 and WashMinTempC >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "WashMinTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (WashMaxTempC == WashMaxTempC and WashMaxTempC <= 3.4028234663852886e38 and WashMaxTempC >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "WashMaxTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (RinseConductivityUs == RinseConductivityUs and RinseConductivityUs <= 3.4028234663852886e38 and RinseConductivityUs >= -3.4028234663852886e38)",
+        "code": 902,
+        "meaning": "RinseConductivityUs is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ChamberGaugeKPa == ChamberGaugeKPa and ChamberGaugeKPa <= 3.4028234663852886e38 and ChamberGaugeKPa >= -3.4028234663852886e38)",
+        "code": 903,
+        "meaning": "ChamberGaugeKPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (PartTempC == PartTempC and PartTempC <= 3.4028234663852886e38 and PartTempC >= -3.4028234663852886e38)",
+        "code": 904,
+        "meaning": "PartTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "UnitAlarm",
+        "code": 5,
+        "meaning": "cleaning unit alarm"
+      },
+      {
+        "if": "UnitBusy and UnitDone or DoorLocked and not DoorClosed",
+        "code": 6,
+        "meaning": "contradictory feedback"
+      },
+      {
+        "if": "State in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 89) and not (WorkpiecePresent and BasketLocated and LoadQualified and ChemistryQualified and DrainPathQualified and AirQualityOK)",
+        "code": 7,
+        "meaning": "load, bath compatibility, draining path or drying air qualification lost"
+      },
+      {
+        "if": "State in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88) and not (DoorClosed and DoorLocked)",
+        "code": 8,
+        "meaning": "door retention lost"
+      },
+      {
+        "if": "UnitBusy and State not in (20,25,30,40,45,50,60,65,70,75,80,85)",
+        "code": 9,
+        "meaning": "unrequested equipment cycle"
+      },
+      {
+        "if": "UnitDone and State not in (25,30,45,50,65,70,80,85)",
+        "code": 10,
+        "meaning": "stale equipment record"
+      },
+      {
+        "if": "State in (25,45,65,80) and not UnitBusy and not UnitDone",
+        "code": 11,
+        "meaning": "equipment transaction disappeared"
+      },
+      {
+        "if": "State not in (20, 25, 30, 40, 45, 50, 60, 65, 70, 75, 80, 85, 999) and not (UnitReady and not UnitBusy and not UnitDone)",
+        "code": 12,
+        "meaning": "equipment transaction not cleared"
+      },
+      {
+        "if": "State in (25,30) and UnitDone and (Operation != 41 or not RecordComplete)",
+        "code": 13,
+        "meaning": "wrong/incomplete wash record"
+      },
+      {
+        "if": "State in (45,50) and UnitDone and (Operation != 42 or not RecordComplete)",
+        "code": 14,
+        "meaning": "wrong/incomplete rinse record"
+      },
+      {
+        "if": "State in (65,70) and UnitDone and (Operation != 43 or not RecordComplete)",
+        "code": 15,
+        "meaning": "wrong/incomplete dry record"
+      },
+      {
+        "if": "State in (80,85) and UnitDone and (Operation != 44 or not RecordComplete or not ProfileAccepted)",
+        "code": 16,
+        "meaning": "unload conditioning failed"
+      },
+      {
+        "if": "State in (20,25,30) and not WashBathQualified or State in (40,45,50) and not RinseBathQualified",
+        "code": 17,
+        "meaning": "active bath qualification lost"
+      },
+      {
+        "if": "State in (20,25,30,40,45,50) and not FilterReady",
+        "code": 18,
+        "meaning": "filter protection/availability lost"
+      },
+      {
+        "if": "State in (89,90,91) and not (LiquidDrained and PumpsStopped and BasketStopped and HeaterOff and AtmosphereEqualized and ChamberGaugeKPa >= -1.0 and ChamberGaugeKPa <= 1.0 and PartTempC <= 45.0 and SafeUnloadPermission)",
+        "code": 19,
+        "meaning": "safe unloading conditions lost"
+      },
+      {
+        "if": "State in (40,60) and not UnitBusy and not (LiquidDrained and PumpsStopped and BasketStopped)",
+        "code": 20,
+        "meaning": "previous liquid or motion not cleared before new stage"
+      },
+      {
+        "if": "WashMinTempC < 0.0 or WashMaxTempC > 90.0 or WashMinTempC > WashMaxTempC or RinseConductivityUs < 0.0 or RinseConductivityUs > 2000.0 or ChamberGaugeKPa < -110.0 or ChamberGaugeKPa > 20.0 or PartTempC < 0.0 or PartTempC > 100.0",
+        "code": 21,
+        "meaning": "invalid/hard-limit process reading"
+      }
+    ],
+    "initial_latches": {
+      "DoorSecured": false,
+      "WashStarted": false,
+      "WashSeen": false,
+      "WashQualified": false,
+      "WashDrained": false,
+      "RinseStarted": false,
+      "RinseSeen": false,
+      "RinseQualified": false,
+      "RinseDrained": false,
+      "DryStarted": false,
+      "DrySeen": false,
+      "DryQualified": false,
+      "ConditionStarted": false,
+      "ConditionSeen": false,
+      "SafeVerified": false,
+      "RejectLatched": false
+    },
+    "reset_guard": "(SafetyOK and not UnitAlarm and not WorkpiecePresent and not DoorLocked and UnitReady and not UnitBusy and not UnitDone and LiquidDrained and PumpsStopped and BasketStopped and HeaterOff and AtmosphereEqualized and ChamberGaugeKPa >= -1.0 and ChamberGaugeKPa <= 1.0 and PartTempC <= 45.0 and SafeUnloadPermission) and (WashMinTempC == WashMinTempC and WashMinTempC <= 3.4028234663852886e38 and WashMinTempC >= -3.4028234663852886e38) and (WashMaxTempC == WashMaxTempC and WashMaxTempC <= 3.4028234663852886e38 and WashMaxTempC >= -3.4028234663852886e38) and (RinseConductivityUs == RinseConductivityUs and RinseConductivityUs <= 3.4028234663852886e38 and RinseConductivityUs >= -3.4028234663852886e38) and (ChamberGaugeKPa == ChamberGaugeKPa and ChamberGaugeKPa <= 3.4028234663852886e38 and ChamberGaugeKPa >= -3.4028234663852886e38) and (PartTempC == PartTempC and PartTempC <= 3.4028234663852886e38 and PartTempC >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 89, 90, 91) or DoorSecured",
+      "State not in (25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 89, 90, 91) or WashStarted",
+      "State not in (30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 89, 90, 91) or WashSeen",
+      "State not in (35, 40, 45, 50, 55, 60, 65, 70, 90) or WashQualified",
+      "State not in (40, 45, 50, 55, 60, 65, 70, 90) or WashDrained",
+      "State not in (45, 50, 55, 60, 65, 70, 90) or RinseStarted",
+      "State not in (50, 55, 60, 65, 70, 90) or RinseSeen",
+      "State not in (55, 60, 65, 70, 90) or RinseQualified",
+      "State not in (60, 65, 70, 90) or RinseDrained",
+      "State not in (65, 70, 90) or DryStarted",
+      "State not in (70, 90) or DrySeen",
+      "State not in (90,) or DryQualified",
+      "State not in (80, 85, 88, 89, 90, 91) or ConditionStarted",
+      "State not in (85, 88, 89, 90, 91) or ConditionSeen",
+      "State not in (89, 90, 91) or SafeVerified",
+      "State not in (30,35,40,45,50,55,60,65,70,75,80,85,88,89,90,91) or WashQualified or RejectLatched",
+      "State not in (50,55,60,65,70) or RinseQualified or RejectLatched",
+      "State != 70 or DryQualified or RejectLatched",
+      "State not in (75,80,85,88,89,90,91) or (WashQualified and RinseQualified and DryQualified) or RejectLatched",
+      "State != 90 or not RejectLatched",
+      "State != 91 or RejectLatched",
+      "not RinseQualified or (WashQualified and WashDrained and RinseStarted and RinseSeen)",
+      "not DryQualified or (WashQualified and WashDrained and RinseStarted and RinseSeen and RinseQualified and RinseDrained and DryStarted and DrySeen)"
+    ],
+    "invariants": [
+      "not (DoorLockCmd and DoorUnlockCmd)",
+      "not UnitExecute or (DoorSecured and DoorClosed and DoorLocked and not DoorUnlockCmd)",
+      "State != 40 or (WashQualified and WashDrained)",
+      "State != 60 or (WashQualified and RinseQualified and RinseDrained)",
+      "not DoorUnlockCmd or (ConditionStarted and ConditionSeen and SafeVerified and LiquidDrained and PumpsStopped and BasketStopped and HeaterOff and AtmosphereEqualized and ChamberGaugeKPa >= -1.0 and ChamberGaugeKPa <= 1.0 and PartTempC <= 45.0 and SafeUnloadPermission)",
+      "not UnloadPermit or (ConditionSeen and SafeVerified and LiquidDrained and PumpsStopped and BasketStopped and HeaterOff and AtmosphereEqualized and ChamberGaugeKPa >= -1.0 and ChamberGaugeKPa <= 1.0 and PartTempC <= 45.0 and SafeUnloadPermission and not DoorLocked)",
+      "not ProcessOK or (WashQualified and RinseQualified and DryQualified and SafeVerified and not RejectLatched)",
+      "not Fault or (DoorLockCmd and UnitAbort and not DoorUnlockCmd and not UnitExecute and not UnloadPermit)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 120000,
+      "handshake_timeout_ms": 5000,
+      "equipment_cycle_timeout_ms": 120000,
+      "wash_temperature_c": [
+        50.0,
+        65.0
+      ],
+      "rinse_conductivity_limit_us_cm": 30.0,
+      "unload_part_temperature_c": 45.0,
+      "unload_gauge_pressure_kpa": [
+        -1.0,
+        1.0
+      ]
+    },
+    "mechanism": "机加工壳体装篮关门 → 独立门锁 → 新清洗配方与记录 → 实际排液停泵停篮 → 新漂洗配方与记录 → 再排液停泵停篮 → 新干燥配方与记录 → 专用安全卸料准备 → 实际排液、断热、停泵停篮、压力平衡和冷却许可 → 实际解锁后分流；过程NOK隔离，不自动重洗。",
+    "sources": [
+      "https://ecoclean-group.us/products/ecocwave/",
+      "https://ecoclean-group.net/fileadmin/pdf/ECOCLEAN/EcoCwave/EN/EcoCwave_EN_2024_06.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://ecoclean-group.us/products/ecocwave/",
+      "https://ecoclean-group.net/fileadmin/pdf/ECOCLEAN/EcoCwave/EN/EcoCwave_EN_2024_06.pdf"
+    ],
+    "source_supported_mechanism": [
+      "Industrial aqueous single-chamber equipment supports separately supplied washing/rinsing stages and hot-air/vacuum drying; qualified fluid treatment and bath monitoring support process control"
+    ],
+    "engineering_additions": [
+      "A machined aluminum pump housing is basketed for qualified spray/flood access and drainage before assembly. Selected aqueous chemistry must be compatible with alloy, seals and downstream process; trapped blind volumes and basket loading need application trials",
+      "A dedicated equipment controller owns pumps, heaters, basket rotation, vacuum, venting, filtration and qualified stage profiles. PLC operations41/42/43/44, Busy/Done/Ack and safety feedback are an engineering adapter, not vendor register definitions. The PLC cannot bypass an independent safety-rated door lock",
+      "Wash temperature envelope50-65C and rinse-bath conductivity<=30uS/cm are illustrative qualified application limits with calibrated sensors and guard bands, not universal cleaning thresholds. Complete accepted profiles record their own validated duration/coverage; this supervisor has a120s stage deadline and5s handshake/clearance deadline",
+      "Bath conductivity does not measure particle counts, organic film or the cleanliness of each housing. ProcessOK means the declared recipes executed acceptably; the drawing cleanliness plan, extraction analysis and periodic bath qualification remain separate release requirements",
+      "Normal and process-NOK paths both run a dedicated safe-unload-conditioning operation. Its Done is insufficient: actual liquid drainage, stopped pumps/basket, heater off, pressure equalization, part temperature<=45C and independent SafeUnloadPermission must all hold before unlocking. Gauge pressure +/-1kPa is a qualified illustrative sensor window, not vessel certification",
+      "Hard faults request equipment abort and retain the door-lock request, without automatic unlock or repeat cleaning. Qualified guarded recovery and safety-controller release are outside this cycle; a PLC BOOL alone is not a physical lock or safety function",
+      "Plant operation timings are accelerated supervisory controller test fixtures, not validated cleaning durations, thermal models or proof of physical cleanliness. The actual equipment owns validated recipe execution and post-process safe conditioning",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

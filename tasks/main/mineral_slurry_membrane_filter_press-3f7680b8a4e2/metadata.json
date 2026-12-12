@@ -1,0 +1,42 @@
+{
+  "id": "mineral_slurry_membrane_filter_press-3f7680b8a4e2",
+  "title": "矿浆隔膜压滤、双回路泄压与卸饼交接",
+  "family": "mineral_slurry_membrane_filter_press",
+  "root_family": "mineral_slurry_membrane_filter_press",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "process_manufacturing",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33"
+  ],
+  "metrics": {
+    "loc_noncomment": 368,
+    "function_blocks": 2,
+    "declared_states": 16,
+    "declared_transitions": 30,
+    "sustained_states": 0,
+    "retained_process_latches": 6,
+    "input_scalars": 31,
+    "real_inputs": 3,
+    "output_scalars": 22,
+    "global_fault_guards": 23
+  },
+  "verification_counts": {
+    "functional_scenarios": 47,
+    "functional_scans": 47913,
+    "lean_trace_theorems": 43,
+    "lean_safety_theorems": 22,
+    "lean_projection_theorems": 34,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 19
+  },
+  "sha256": {
+    "contract.json": "4cd6a2436765f294f4f6159293ad2706aec3e3cfdf02a45ef5153fd74d3cc5a2",
+    "reference.st": "81e7b0c43b1a65487064bf3300653f47ea0da9408ff30295ae63571bc8548518",
+    "vectors.txt.gz": "e093b0488b0af75a4909876ba216740e57890012ba6106f0bdfc49ce472fd166",
+    "model.smv": "0e3441379640ec6277e7b4ff735cfee971d9adc6abe741c233d9dc800cdf144c",
+    "public_spec.md": "1d5a5e74b49239ebcb8c8d985129b7b807ca466b170952204a42fa16b37c14fc"
+  }
+}

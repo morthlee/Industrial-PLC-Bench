@@ -1,0 +1,379 @@
+{
+  "id": "dual_stop_escapement-a1b9602adcba",
+  "title": "装配供料双挡指单件分料及补料",
+  "family": "dual_stop_escapement",
+  "root_family": "dual_stop_escapement",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "装配供料双挡指单件分料及补料（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：隔离队列 → 放出料穴内单件 → 出料确认 → 关下游挡指 → 补入下一件 → 关上游挡指 → 接收方移走已分离件。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "AirOK": "BOOL",
+    "UpClosed": "BOOL",
+    "UpOpen": "BOOL",
+    "DownClosed": "BOOL",
+    "DownOpen": "BOOL",
+    "PocketOccupied": "BOOL",
+    "ExitOccupied": "BOOL",
+    "DownstreamReady": "BOOL",
+    "QueueAvailable": "BOOL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "UpCloseCmd": "BOOL",
+    "UpOpenCmd": "BOOL",
+    "DownCloseCmd": "BOOL",
+    "DownOpenCmd": "BOOL",
+    "FeedAccepted": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "dual_stop_escapement",
+    "recipe": {
+      "transition_timeout_ms": 3000,
+      "scan_ms": 50,
+      "pocket_capacity": 1
+    },
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "AirOK": "BOOL",
+      "UpClosed": "BOOL",
+      "UpOpen": "BOOL",
+      "DownClosed": "BOOL",
+      "DownOpen": "BOOL",
+      "PocketOccupied": "BOOL",
+      "ExitOccupied": "BOOL",
+      "DownstreamReady": "BOOL",
+      "QueueAvailable": "BOOL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "UpCloseCmd": "BOOL",
+      "UpOpenCmd": "BOOL",
+      "DownCloseCmd": "BOOL",
+      "DownOpenCmd": "BOOL",
+      "FeedAccepted": "BOOL"
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "UpCloseCmd": "State in (0,10,20,30,40,70,80,90,999)",
+      "UpOpenCmd": "State in (50,60) and DownClosed and not DownOpen",
+      "DownCloseCmd": "State in (0,10,40,50,60,70,80,90,999)",
+      "DownOpenCmd": "State in (20,30) and UpClosed and not UpOpen and DownstreamReady",
+      "FeedAccepted": "State == 90"
+    },
+    "initial_latches": {
+      "Dispensed": false,
+      "Refilled": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "external safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort; close both barriers"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid cyclic period"
+      },
+      {
+        "if": "not AirOK",
+        "code": 5,
+        "meaning": "air supply lost; physical blocking retention required"
+      },
+      {
+        "if": "(UpClosed and UpOpen) or (DownClosed and DownOpen)",
+        "code": 10,
+        "meaning": "contradictory barrier feedback"
+      },
+      {
+        "if": "not UpClosed and not DownClosed",
+        "code": 11,
+        "meaning": "both barriers left blocking positions"
+      },
+      {
+        "if": "State in (10,20,30,40) and not UpClosed",
+        "code": 12,
+        "meaning": "queue isolation lost during discharge"
+      },
+      {
+        "if": "State in (50,60,70,80) and not DownClosed",
+        "code": 13,
+        "meaning": "downstream barrier lost during refill"
+      },
+      {
+        "if": "State in (20,30) and not DownstreamReady",
+        "code": 14,
+        "meaning": "receiver permission lost during transfer"
+      },
+      {
+        "if": "State in (40,50,60,70) and not ExitOccupied",
+        "code": 15,
+        "meaning": "receiver removed workpiece before refill handshake completed"
+      },
+      {
+        "if": "State == 80 and not UpClosed",
+        "code": 16,
+        "meaning": "upstream isolation lost before release acknowledgement"
+      }
+    ],
+    "states": {
+      "0": {
+        "name": "两挡指闭合且料穴有单件",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and PocketOccupied and UpClosed and DownClosed and not ExitOccupied",
+            "goto": 10,
+            "set": {
+              "Dispensed": "False",
+              "Refilled": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "等待下游接收许可",
+        "transitions": [
+          {
+            "if": "DownstreamReady and not ExitOccupied and PocketOccupied",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "保持上游阻挡并打开下游挡指",
+        "transitions": [
+          {
+            "if": "DownOpen",
+            "goto": 30,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "单件离开料穴到达接收位",
+        "transitions": [
+          {
+            "if": "not PocketOccupied and ExitOccupied",
+            "goto": 40,
+            "set": {
+              "Dispensed": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "关闭下游挡指",
+        "transitions": [
+          {
+            "if": "DownClosed",
+            "goto": 50,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "打开上游挡指补入一件",
+        "transitions": [
+          {
+            "if": "UpOpen",
+            "goto": 60,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "等待下一件进入料穴",
+        "transitions": [
+          {
+            "if": "PocketOccupied",
+            "goto": 70,
+            "set": {
+              "Refilled": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "70": {
+        "name": "上游挡指重新隔离队列",
+        "transitions": [
+          {
+            "if": "UpClosed",
+            "goto": 80,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "170"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "接收方移走已分离工件",
+        "transitions": [
+          {
+            "if": "not ExitOccupied and Dispensed and Refilled",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 3000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "单件分料及下次备料完成",
+        "transitions": [
+          {
+            "if": "CycleAck",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "reset_guard": "SafetyOK and AirOK and UpClosed and not UpOpen and DownClosed and not DownOpen and not ExitOccupied",
+    "recovery": {
+      "goto": 0,
+      "set": {}
+    },
+    "proof_invariants": [
+      "State not in (40,50,60,70,80,90) or Dispensed",
+      "State not in (70,80,90) or Refilled"
+    ],
+    "invariants": [
+      "not (UpOpenCmd and DownOpenCmd)",
+      "not (UpOpenCmd and UpCloseCmd)",
+      "not (DownOpenCmd and DownCloseCmd)",
+      "not UpOpenCmd or (DownClosed and not DownOpen)",
+      "not DownOpenCmd or (UpClosed and not UpOpen and DownstreamReady)",
+      "not FeedAccepted or (Dispensed and Refilled)",
+      "not Fault or not (UpOpenCmd or DownOpenCmd)"
+    ],
+    "mechanism": "隔离队列 → 放出料穴内单件 → 出料确认 → 关下游挡指 → 补入下一件 → 关上游挡指 → 接收方移走已分离件。",
+    "sources": [
+      "https://www.festo.com/media/catalog/204570_documentation.pdf"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.festo.com/media/catalog/204570_documentation.pdf"
+    ],
+    "source_supported_mechanism": "alternating upstream/downstream blocking fingers and overlap of blocking positions during switching",
+    "engineering_additions": [
+      "two separately driven stops with four end switches, corresponding to the two-drive arrangement shown in the source; not the single-valve HPV wiring",
+      "one-part pocket geometry and retained blocking under power/air loss are mechanical assumptions",
+      "external receiver holds the discharged part until pocket refill and both barriers closed; no inferred workpiece identity from sensor pulses",
+      "3-second supervisory phase deadlines and receiver handshake are engineering choices",
+      "QueueAvailable is diagnostic context; actual PocketOccupied determines refill completion",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

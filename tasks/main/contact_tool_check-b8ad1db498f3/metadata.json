@@ -1,0 +1,40 @@
+{
+  "id": "contact_tool_check-b8ad1db498f3",
+  "title": "接触式刀具双触碰断刀及长度窗口检查",
+  "family": "contact_tool_check",
+  "root_family": "contact_tool_check",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250"
+  ],
+  "metrics": {
+    "loc_noncomment": 226,
+    "function_blocks": 2,
+    "declared_states": 10,
+    "declared_transitions": 20,
+    "sustained_states": 0,
+    "retained_process_latches": 5,
+    "input_scalars": 15,
+    "real_inputs": 1,
+    "output_scalars": 16,
+    "global_fault_guards": 13
+  },
+  "verification_counts": {
+    "functional_scenarios": 20,
+    "functional_scans": 975,
+    "lean_trace_theorems": 36,
+    "lean_safety_theorems": 17,
+    "lean_projection_theorems": 27,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 14
+  },
+  "sha256": {
+    "contract.json": "17d4f2f303e2c38782e8d5f76b87d987fe5cdba5a531c705de53a2aa70a8ccab",
+    "reference.st": "8e0bebe7ff7f677ad179c9717fda6d6c48efc600f96f7bed152754560d6a8137",
+    "vectors.txt.gz": "94571e7ef677e19b07a905afbc5f68334629f2f6d419a6b0b780a55145d0728e",
+    "model.smv": "b67c585a71f0bbb5d230a16f62f98e7fa8a1ff48221ca64d04129288469b21b0"
+  }
+}

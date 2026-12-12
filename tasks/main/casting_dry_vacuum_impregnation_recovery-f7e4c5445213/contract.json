@@ -1,0 +1,573 @@
+{
+  "id": "casting_dry_vacuum_impregnation_recovery-f7e4c5445213",
+  "title": "铸件干真空含浸、余液回收及清洗固化交接",
+  "family": "casting_dry_vacuum_impregnation_recovery",
+  "root_family": "casting_dry_vacuum_impregnation_recovery",
+  "cohort": "main",
+  "domain": "discrete",
+  "regime": "cyclic",
+  "requirements": "铸件干真空含浸、余液回收及清洗固化交接（离散制造，周期顺序控制）PLC 监督控制功能块 DUT。\n工艺机制：洁净干燥铸件装篮→锁闭容器→干真空排出孔隙空气→真空下引入密封剂覆盖→注液隔离→受控回至大气压力→常压浸渗→余液回收→阀门隔离停流→独立许可下解锁→料篮转运交接后续清洗和热固化。故障禁止自动回压、排液或开盖。\n执行与数值语义：按扫描周期调用（CycleMs 有效范围 1-100 ms），内部状态、计数器与标志位初始为 0/FALSE。StartCmd 上升沿触发新周期；故障状态 999 仅在 ResetCmd 与 reset_guard 同时成立时按 recovery 规则恢复。非故障扫描先按优先级顺序检查 global_faults，再检查当前状态 transitions 并更新全部输出。DINT 采用 32 位有符号补码回绕，REAL 采用 IEEE-754 binary32 就近偶数舍入并拒绝 NaN/无穷大输入。完整端口类型、状态转移、联锁与故障码见 industrial_contract。",
+  "inputs": {
+    "SafetyOK": "BOOL",
+    "AutoMode": "BOOL",
+    "StartCmd": "BOOL",
+    "StopCmd": "BOOL",
+    "ResetCmd": "BOOL",
+    "CycleAck": "BOOL",
+    "WorkpiecePresent": "BOOL",
+    "CycleMs": "DINT",
+    "PartsCleanDry": "BOOL",
+    "BasketLocated": "BOOL",
+    "SealantQualified": "BOOL",
+    "VaporCompatible": "BOOL",
+    "TankCapacityOK": "BOOL",
+    "DoorClosed": "BOOL",
+    "DoorOpen": "BOOL",
+    "DoorLocked": "BOOL",
+    "VacuumReady": "BOOL",
+    "VacuumStopped": "BOOL",
+    "PressureEqualized": "BOOL",
+    "ResinFull": "BOOL",
+    "ResinEmpty": "BOOL",
+    "FillValveClosed": "BOOL",
+    "DrainValveClosed": "BOOL",
+    "FlowStopped": "BOOL",
+    "IndependentUnlockPermit": "BOOL",
+    "RecoveredEmpty": "BOOL",
+    "PressureKPa": "REAL",
+    "ResinTempC": "REAL"
+  },
+  "outputs": {
+    "StateCode": "DINT",
+    "Busy": "BOOL",
+    "CycleDone": "BOOL",
+    "Fault": "BOOL",
+    "FaultCode": "DINT",
+    "GoodCount": "DINT",
+    "RejectCount": "DINT",
+    "LockCmd": "BOOL",
+    "VacuumEnable": "BOOL",
+    "FillSealantCmd": "BOOL",
+    "VentEnable": "BOOL",
+    "RecoverSealantCmd": "BOOL",
+    "UnlockCmd": "BOOL",
+    "ContainmentHold": "BOOL",
+    "AbortRequest": "BOOL",
+    "WashCureHandover": "BOOL",
+    "Quarantine": "BOOL"
+  },
+  "industrial_contract": {
+    "family": "casting_dry_vacuum_impregnation_recovery",
+    "inputs": {
+      "SafetyOK": "BOOL",
+      "AutoMode": "BOOL",
+      "StartCmd": "BOOL",
+      "StopCmd": "BOOL",
+      "ResetCmd": "BOOL",
+      "CycleAck": "BOOL",
+      "WorkpiecePresent": "BOOL",
+      "CycleMs": "DINT",
+      "PartsCleanDry": "BOOL",
+      "BasketLocated": "BOOL",
+      "SealantQualified": "BOOL",
+      "VaporCompatible": "BOOL",
+      "TankCapacityOK": "BOOL",
+      "DoorClosed": "BOOL",
+      "DoorOpen": "BOOL",
+      "DoorLocked": "BOOL",
+      "VacuumReady": "BOOL",
+      "VacuumStopped": "BOOL",
+      "PressureEqualized": "BOOL",
+      "ResinFull": "BOOL",
+      "ResinEmpty": "BOOL",
+      "FillValveClosed": "BOOL",
+      "DrainValveClosed": "BOOL",
+      "FlowStopped": "BOOL",
+      "IndependentUnlockPermit": "BOOL",
+      "RecoveredEmpty": "BOOL",
+      "PressureKPa": "REAL",
+      "ResinTempC": "REAL"
+    },
+    "outputs": {
+      "StateCode": "DINT",
+      "Busy": "BOOL",
+      "CycleDone": "BOOL",
+      "Fault": "BOOL",
+      "FaultCode": "DINT",
+      "GoodCount": "DINT",
+      "RejectCount": "DINT",
+      "LockCmd": "BOOL",
+      "VacuumEnable": "BOOL",
+      "FillSealantCmd": "BOOL",
+      "VentEnable": "BOOL",
+      "RecoverSealantCmd": "BOOL",
+      "UnlockCmd": "BOOL",
+      "ContainmentHold": "BOOL",
+      "AbortRequest": "BOOL",
+      "WashCureHandover": "BOOL",
+      "Quarantine": "BOOL"
+    },
+    "states": {
+      "0": {
+        "name": "洁净干燥铸件装篮，材料与余液回收条件合格",
+        "transitions": [
+          {
+            "if": "AutoMode and StartEdge and WorkpiecePresent and PartsCleanDry and BasketLocated and SealantQualified and VaporCompatible and TankCapacityOK and DoorOpen and not DoorLocked and ResinEmpty and not ResinFull and VacuumReady and VacuumStopped and PressureEqualized and PressureKPa >= 95.0 and PressureKPa <= 105.0 and FillValveClosed and DrainValveClosed and FlowStopped",
+            "goto": 10,
+            "set": {
+              "DryVacuumDone": "False",
+              "Wetted": "False",
+              "EqualizedSeen": "False",
+              "SoakDone": "False",
+              "Recovered": "False",
+              "ValvesSafe": "False",
+              "Released": "False"
+            }
+          }
+        ]
+      },
+      "10": {
+        "name": "关闭容器并建立独立锁紧反馈",
+        "transitions": [
+          {
+            "if": "DoorClosed and DoorLocked and not DoorOpen",
+            "goto": 20,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "110"
+            }
+          }
+        ]
+      },
+      "20": {
+        "name": "空腔干真空排气，尚未注入密封剂",
+        "transitions": [
+          {
+            "if": "PressureKPa >= 5.0 and PressureKPa <= 10.0",
+            "goto": 25,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "120"
+            }
+          }
+        ]
+      },
+      "25": {
+        "name": "保持合格干真空完成规定排气停留",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 30,
+            "set": {
+              "DryVacuumDone": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "125"
+            }
+          }
+        ]
+      },
+      "30": {
+        "name": "保持真空注入密封剂至覆盖铸件",
+        "transitions": [
+          {
+            "if": "ResinFull and not ResinEmpty",
+            "goto": 35,
+            "set": {
+              "Wetted": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "130"
+            }
+          }
+        ]
+      },
+      "35": {
+        "name": "先确认注液阀关闭和停流，再解除真空",
+        "transitions": [
+          {
+            "if": "FillValveClosed and FlowStopped",
+            "goto": 40,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "135"
+            }
+          }
+        ]
+      },
+      "40": {
+        "name": "受控回压至当地大气范围",
+        "transitions": [
+          {
+            "if": "PressureEqualized and PressureKPa >= 95.0 and PressureKPa <= 105.0 and VacuumStopped",
+            "goto": 45,
+            "set": {
+              "EqualizedSeen": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "140"
+            }
+          }
+        ]
+      },
+      "45": {
+        "name": "常压浸渗停留，维持铸件被密封剂覆盖",
+        "transitions": [
+          {
+            "if": "ElapsedMs >= 30000",
+            "goto": 50,
+            "set": {
+              "SoakDone": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "145"
+            }
+          }
+        ]
+      },
+      "50": {
+        "name": "将余液回收至有容量的专用储槽",
+        "transitions": [
+          {
+            "if": "ResinEmpty and not ResinFull",
+            "goto": 55,
+            "set": {
+              "Recovered": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "150"
+            }
+          }
+        ]
+      },
+      "55": {
+        "name": "确认回收阀关闭且管路停流",
+        "transitions": [
+          {
+            "if": "FillValveClosed and DrainValveClosed and FlowStopped",
+            "goto": 60,
+            "set": {
+              "ValvesSafe": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "155"
+            }
+          }
+        ]
+      },
+      "60": {
+        "name": "空腔、常压、停泵及阀门隔离后申请解锁",
+        "transitions": [
+          {
+            "if": "DoorOpen and not DoorLocked",
+            "goto": 80,
+            "set": {
+              "Released": "True"
+            }
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "160"
+            }
+          }
+        ]
+      },
+      "80": {
+        "name": "已开盖待外部转运装置移走料篮",
+        "transitions": [
+          {
+            "if": "not WorkpiecePresent",
+            "goto": 90,
+            "set": {}
+          },
+          {
+            "if": "ElapsedMs >= 60000",
+            "goto": 999,
+            "set": {
+              "Error": "180"
+            }
+          }
+        ]
+      },
+      "90": {
+        "name": "仅完成含浸工位，交接后续清洗与固化",
+        "transitions": [
+          {
+            "if": "CycleAck and not WorkpiecePresent",
+            "goto": 0,
+            "set": {}
+          }
+        ]
+      }
+    },
+    "output_expressions": {
+      "StateCode": "State",
+      "Busy": "State not in (0,90,91,999)",
+      "CycleDone": "State in (90,91)",
+      "Fault": "State == 999",
+      "FaultCode": "Error",
+      "GoodCount": "GoodCount",
+      "RejectCount": "RejectCount",
+      "LockCmd": "State in (10,20,25,30,35,40,45,50,55)",
+      "VacuumEnable": "State in (20,25,30,35) and DoorClosed and DoorLocked and not DoorOpen",
+      "FillSealantCmd": "State == 30 and DryVacuumDone and DoorClosed and DoorLocked and not DoorOpen and PressureKPa >= 5.0 and PressureKPa <= 10.0 and DrainValveClosed",
+      "VentEnable": "State in (40,45,50) and DoorClosed and DoorLocked and not DoorOpen and FillValveClosed",
+      "RecoverSealantCmd": "State == 50 and SoakDone and TankCapacityOK and DoorClosed and DoorLocked and not DoorOpen and PressureEqualized and PressureKPa >= 95.0 and PressureKPa <= 105.0 and VacuumStopped and FillValveClosed",
+      "UnlockCmd": "State == 60 and Recovered and ValvesSafe and ResinEmpty and not ResinFull and VacuumStopped and PressureEqualized and PressureKPa >= 95.0 and PressureKPa <= 105.0 and FillValveClosed and DrainValveClosed and FlowStopped and IndependentUnlockPermit",
+      "ContainmentHold": "State == 999",
+      "AbortRequest": "State == 999",
+      "WashCureHandover": "State == 90",
+      "Quarantine": "State == 999 and Wetted"
+    },
+    "initial_latches": {
+      "DryVacuumDone": false,
+      "Wetted": false,
+      "EqualizedSeen": false,
+      "SoakDone": false,
+      "Recovered": false,
+      "ValvesSafe": false,
+      "Released": false
+    },
+    "global_faults": [
+      {
+        "if": "not SafetyOK",
+        "code": 1,
+        "meaning": "independent safety permission lost"
+      },
+      {
+        "if": "StopCmd and State not in (0,90,91)",
+        "code": 2,
+        "meaning": "operator abort"
+      },
+      {
+        "if": "not AutoMode and State not in (0,90,91)",
+        "code": 3,
+        "meaning": "automatic permission lost"
+      },
+      {
+        "if": "CycleMs <= 0 or CycleMs > 100",
+        "code": 4,
+        "meaning": "invalid scan period"
+      },
+      {
+        "if": "not (PressureKPa == PressureKPa and PressureKPa <= 3.4028234663852886e38 and PressureKPa >= -3.4028234663852886e38)",
+        "code": 900,
+        "meaning": "PressureKPa is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "not (ResinTempC == ResinTempC and ResinTempC <= 3.4028234663852886e38 and ResinTempC >= -3.4028234663852886e38)",
+        "code": 901,
+        "meaning": "ResinTempC is NaN or infinite; inhibit the process and require valid feedback before reset"
+      },
+      {
+        "if": "PressureKPa < 0.0 or PressureKPa > 110.0",
+        "code": 5,
+        "meaning": "absolute pressure outside instrument/process range"
+      },
+      {
+        "if": "ResinTempC < 15.0 or ResinTempC > 30.0",
+        "code": 6,
+        "meaning": "sealant temperature outside qualified example window"
+      },
+      {
+        "if": "DoorOpen and DoorClosed",
+        "code": 7,
+        "meaning": "contradictory door positions"
+      },
+      {
+        "if": "ResinFull and ResinEmpty",
+        "code": 8,
+        "meaning": "contradictory liquid level feedback"
+      },
+      {
+        "if": "State in (10,20,25,30,35,40,45,50,55) and (not WorkpiecePresent or not BasketLocated)",
+        "code": 9,
+        "meaning": "basket custody lost"
+      },
+      {
+        "if": "State in (20,25,30,35,40,45,50,55) and not (DoorClosed and DoorLocked and not DoorOpen)",
+        "code": 10,
+        "meaning": "containment lock lost"
+      },
+      {
+        "if": "State in (10,20,25,30,35,40,45) and (not SealantQualified or not VaporCompatible)",
+        "code": 11,
+        "meaning": "sealant compatibility lost"
+      },
+      {
+        "if": "State in (20,25,30,35) and not VacuumReady",
+        "code": 12,
+        "meaning": "vacuum system unavailable"
+      },
+      {
+        "if": "State in (25,30,35) and not (PressureKPa >= 5.0 and PressureKPa <= 10.0)",
+        "code": 13,
+        "meaning": "qualified vacuum interrupted"
+      },
+      {
+        "if": "State in (10,20,25) and (not ResinEmpty or not FillValveClosed or not DrainValveClosed)",
+        "code": 14,
+        "meaning": "dry evacuation requires empty isolated vessel"
+      },
+      {
+        "if": "State in (30,35,40,45) and not DrainValveClosed",
+        "code": 15,
+        "meaning": "uncommanded loss of sealant through recovery line"
+      },
+      {
+        "if": "State in (35,40,45) and (not ResinFull or ResinEmpty)",
+        "code": 16,
+        "meaning": "covered parts condition lost before soaking complete"
+      },
+      {
+        "if": "State in (40,45,50,55,60,80,90) and not FillValveClosed",
+        "code": 17,
+        "meaning": "feed line not isolated"
+      },
+      {
+        "if": "State in (45,50,55,60,80,90) and (not (PressureEqualized and PressureKPa >= 95.0 and PressureKPa <= 105.0) or not VacuumStopped)",
+        "code": 18,
+        "meaning": "ambient pressure or actual pump stop lost"
+      },
+      {
+        "if": "State == 50 and not TankCapacityOK",
+        "code": 19,
+        "meaning": "recovery destination unavailable"
+      },
+      {
+        "if": "State in (55,60,80,90) and (not ResinEmpty or ResinFull)",
+        "code": 20,
+        "meaning": "residual sealant after recovery"
+      },
+      {
+        "if": "State in (60,80,90) and not (FillValveClosed and DrainValveClosed and FlowStopped)",
+        "code": 21,
+        "meaning": "unsafe valve/flow condition during handling"
+      }
+    ],
+    "proof_invariants": [
+      "State not in (30, 35, 40, 45, 50, 55, 60, 80, 90) or DryVacuumDone",
+      "State not in (35, 40, 45, 50, 55, 60, 80, 90) or Wetted",
+      "State not in (45, 50, 55, 60, 80, 90) or EqualizedSeen",
+      "State not in (50, 55, 60, 80, 90) or SoakDone",
+      "State not in (55, 60, 80, 90) or Recovered",
+      "State not in (60, 80, 90) or ValvesSafe",
+      "State not in (80, 90) or Released"
+    ],
+    "reset_guard": "(SafetyOK and RecoveredEmpty and not WorkpiecePresent and DoorOpen and not DoorLocked and ResinEmpty and not ResinFull and VacuumStopped and ResinTempC >= 15.0 and ResinTempC <= 30.0 and PressureEqualized and PressureKPa >= 95.0 and PressureKPa <= 105.0 and FillValveClosed and DrainValveClosed and FlowStopped) and (PressureKPa == PressureKPa and PressureKPa <= 3.4028234663852886e38 and PressureKPa >= -3.4028234663852886e38) and (ResinTempC == ResinTempC and ResinTempC <= 3.4028234663852886e38 and ResinTempC >= -3.4028234663852886e38)",
+    "recovery": {
+      "goto": 0,
+      "set": {
+        "DryVacuumDone": "False",
+        "Wetted": "False",
+        "EqualizedSeen": "False",
+        "SoakDone": "False",
+        "Recovered": "False",
+        "ValvesSafe": "False",
+        "Released": "False"
+      }
+    },
+    "invariants": [
+      "not (VacuumEnable and VentEnable)",
+      "not (FillSealantCmd and RecoverSealantCmd)",
+      "not (LockCmd and UnlockCmd)",
+      "not FillSealantCmd or (DryVacuumDone and DoorClosed and DoorLocked and not DoorOpen and PressureKPa >= 5.0 and PressureKPa <= 10.0 and DrainValveClosed)",
+      "not RecoverSealantCmd or (SoakDone and TankCapacityOK and DoorClosed and DoorLocked and not DoorOpen and PressureEqualized and PressureKPa >= 95.0 and PressureKPa <= 105.0 and VacuumStopped)",
+      "not UnlockCmd or (Recovered and ValvesSafe and ResinEmpty and VacuumStopped and PressureEqualized and PressureKPa >= 95.0 and PressureKPa <= 105.0 and FillValveClosed and DrainValveClosed and FlowStopped and IndependentUnlockPermit)",
+      "not WashCureHandover or (DryVacuumDone and Wetted and EqualizedSeen and SoakDone and Recovered and ValvesSafe and Released)",
+      "not Fault or (ContainmentHold and AbortRequest and not VacuumEnable and not FillSealantCmd and not VentEnable and not RecoverSealantCmd and not UnlockCmd)"
+    ],
+    "recipe": {
+      "scan_ms": 50,
+      "transition_timeout_ms": 60000,
+      "dry_vacuum_dwell_ms": 30000,
+      "atmospheric_soak_ms": 30000,
+      "vacuum_kpa_abs": [
+        5.0,
+        10.0
+      ],
+      "sealant_temperature_c": [
+        15.0,
+        30.0
+      ],
+      "local_ambient_kpa_abs": [
+        95.0,
+        105.0
+      ]
+    },
+    "mechanism": "洁净干燥铸件装篮→锁闭容器→干真空排出孔隙空气→真空下引入密封剂覆盖→注液隔离→受控回至大气压力→常压浸渗→余液回收→阀门隔离停流→独立许可下解锁→料篮转运交接后续清洗和热固化。故障禁止自动回压、排液或开盖。",
+    "sources": [
+      "https://www.ultraseal-impregnation.com/us/2017/08/07/vacuum-impregnation-process/",
+      "https://www.godfreywing.com/industries/automotive-internal-combustion-engines/"
+    ],
+    "contract_version": "1.0",
+    "numeric_semantics": {
+      "BOOL": "Boolean",
+      "DINT": "signed modular 32-bit; native validation uses -fwrapv",
+      "REAL": "IEEE binary32 round-nearest-ties-even; no observable NaN payload or floating exception flags",
+      "supported_scan_period_ms": [
+        1,
+        100
+      ]
+    }
+  },
+  "provenance": {
+    "classification": "public-process-derived engineering simulation; not production controller software",
+    "sources": [
+      "https://www.ultraseal-impregnation.com/us/2017/08/07/vacuum-impregnation-process/",
+      "https://www.godfreywing.com/industries/automotive-internal-combustion-engines/"
+    ],
+    "source_supported_mechanism": [
+      "Public casting impregnation process removes air by dry vacuum, introduces sealant, returns to ambient, recovers excess liquid, then washes and thermally cures parts"
+    ],
+    "engineering_additions": [
+      "This controller covers the impregnation vessel and safe downstream handover only. Wash/rinse and cure are separate stations; Handover is not a leak-tightness or fully cured product certificate",
+      "Example non-pressure recipe: 5–10kPa absolute dry vacuum for30s,30s atmospheric soak,15–30C sealant and95–105kPa ambient. Values require application/material qualification; they are not supplier-set recipes or measured sealing effectiveness",
+      "Calibrated pressure, level and valve feedback, clean/dry parts, compatible sealant vapor pressure, tank capacity and qualified vent-rate limiting are explicit prerequisites",
+      "Independent vessel hardware and safety controller own mechanical containment, lid interlocking and supervised fault recovery. Abort removes ordinary requests and does not authorize pressure change, draining or opening",
+      "Plant is a command-driven discrete simulation. It does not model pore-scale fluid dynamics or prove porosity removal. No automatic repeat impregnation or concealed wash/cure completion is assumed",
+      "explicit binary32 nonfinite diagnostics and reset inhibition",
+      "window progress latches cannot suppress timeout",
+      "part-loss interlock includes transition out of clamping"
+    ],
+    "physical_hardware_validated": false
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "cylinder_bore_grease_metering-ca2d09fcc6f5",
+  "title": "缸筒装配前内孔粗细流量定量涂脂",
+  "family": "cylinder_bore_grease_metering",
+  "root_family": "cylinder_bore_grease_metering",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool",
+    "upgrade_15_parent"
+  ],
+  "metrics": {
+    "loc_noncomment": 321,
+    "function_blocks": 2,
+    "declared_states": 14,
+    "declared_transitions": 29,
+    "sustained_states": 0,
+    "retained_process_latches": 6,
+    "input_scalars": 29,
+    "real_inputs": 3,
+    "output_scalars": 20,
+    "global_fault_guards": 26
+  },
+  "verification_counts": {
+    "functional_scenarios": 45,
+    "functional_scans": 2690,
+    "lean_trace_theorems": 41,
+    "lean_safety_theorems": 17,
+    "lean_projection_theorems": 32,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 14
+  },
+  "sha256": {
+    "contract.json": "f45e20166d4d10ed1b72b8c6ea31eb8f2a2a074d5686fed1aee862ba25484ca6",
+    "reference.st": "60a7256f0eef9b2f666b683a4bc595bae9d71ebfc5f94bf5b0f423ba3069bbe2",
+    "vectors.txt.gz": "bf535cfb9784b8a33d8d4d7836cd3a5c28a803581390c1c9d05af725166b272b",
+    "model.smv": "a21cd2937434139a22a69a78391e583be288a74a71afc76387549b94600c8c86"
+  }
+}

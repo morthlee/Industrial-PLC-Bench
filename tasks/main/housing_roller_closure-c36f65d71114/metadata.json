@@ -1,0 +1,42 @@
+{
+  "id": "housing_roller_closure-c36f65d71114",
+  "title": "带密封件薄壁壳体滚边封口",
+  "family": "housing_roller_closure",
+  "root_family": "housing_roller_closure",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "discrete",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "contract40_pool",
+    "core_21"
+  ],
+  "metrics": {
+    "loc_noncomment": 257,
+    "function_blocks": 2,
+    "declared_states": 11,
+    "declared_transitions": 23,
+    "sustained_states": 0,
+    "retained_process_latches": 2,
+    "input_scalars": 20,
+    "real_inputs": 3,
+    "output_scalars": 18,
+    "global_fault_guards": 20
+  },
+  "verification_counts": {
+    "functional_scenarios": 31,
+    "functional_scans": 1996,
+    "lean_trace_theorems": 35,
+    "lean_safety_theorems": 19,
+    "lean_projection_theorems": 26,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 16
+  },
+  "sha256": {
+    "contract.json": "7f2552bd78735d95d4d008fee18957c75ff3894a89b5a10d806219bc01061076",
+    "reference.st": "45aa7bc2648242b3f095ca0ecbe0c8e66912982ebcd31804011b342c6db8aa99",
+    "vectors.txt.gz": "7cd35a453f5f466c12d32ab4c11a2abc517171e3de9d7b294d94d4db10deaeb8",
+    "model.smv": "6b8d0578083ee2da10d28adf8bf6949827b3a439af7e3ac6f0d62d5e02ce6c57"
+  }
+}

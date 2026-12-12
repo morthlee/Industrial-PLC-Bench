@@ -1,0 +1,43 @@
+{
+  "id": "aluminium_ladle_rotary_degassing-c2c30295a717",
+  "title": "铝液炉次转子除气、有效处理窗口及停转带气撤出",
+  "family": "aluminium_ladle_rotary_degassing",
+  "root_family": "aluminium_ladle_rotary_degassing",
+  "cohort": "main",
+  "is_variant": false,
+  "domain": "process_manufacturing",
+  "regime": "cyclic",
+  "splits": [
+    "main_250",
+    "nl_33",
+    "contract40_pool"
+  ],
+  "metrics": {
+    "loc_noncomment": 378,
+    "function_blocks": 2,
+    "declared_states": 12,
+    "declared_transitions": 22,
+    "sustained_states": 0,
+    "retained_process_latches": 13,
+    "input_scalars": 33,
+    "real_inputs": 4,
+    "output_scalars": 23,
+    "global_fault_guards": 22
+  },
+  "verification_counts": {
+    "functional_scenarios": 48,
+    "functional_scans": 137100,
+    "lean_trace_theorems": 51,
+    "lean_safety_theorems": 20,
+    "lean_projection_theorems": 42,
+    "lean_persistence_theorems": 0,
+    "ctl_properties": 17
+  },
+  "sha256": {
+    "contract.json": "f2f2b242794b5bdea2554c6826b61c07e03ab0b43ffb040d1f9fcaa96be5be09",
+    "reference.st": "ab4cf89c267bfa21a1462209c06e81e750e2cbb7ef7bad57e7576e88c6dcd035",
+    "vectors.txt.gz": "0abc1618649f4eb399dbf0da92a18bc35ddac1b757216e55bb447f453801ea5f",
+    "model.smv": "ac5a309facbda819e2217b58a79c2435eafd5cf093b1c7495bdce96896509002",
+    "public_spec.md": "4ab8d0ea76371907a8c042eee4de8a4456588c4e2d83123e0919b7f4179a1f66"
+  }
+}
