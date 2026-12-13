@@ -20,7 +20,7 @@ Each task includes natural-language process requirements, an executable JSON con
 - `splits/contract40_pool.json`: 40 single-per-process tasks (32 discrete, 8 process manufacturing) sampled via deterministic SHA-256 hash ordering.
 - `splits/core_21.json` (`Core-21`): 21 tasks from `contract40_pool.json` (19 discrete, 2 cyclic process) forming the main contract-guided verification suite.
 - `splits/ext_10.json` (`Ext-10`): 10 additional processes under `tasks/extended/` outside the 101 base families; these tasks were inspected while refining variable matching and invariant inference.
-- `splits/heldout_10.json` (`Heldout-10`): 10 post-freeze held-out discrete families selected from the 57 remaining core families outside `contract40_pool.json`.
+- `splits/heldout_10.json` (`Heldout-10`): 10 post-freeze held-out discrete families selected from the 60 remaining discrete core families outside `contract40_pool.json`.
 - `splits/upgrade_15.json` (`Upgrade-15`): 15 cross-variant parent-to-child industrial upgrade tasks within `tasks/main/`.
 
 ## Intended Use and Limitations

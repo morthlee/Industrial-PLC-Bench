@@ -38,7 +38,7 @@ Industrial PLC control programs coordinate multi-actuator interlocks, multi-phas
 | `splits/contract40_pool.json` | 40 | 40-task sample | Stratified single-per-process pool (32 discrete, 8 process manufacturing). |
 | `splits/core_21.json` | 21 | `Core-21` | Core formal synthesis suite from `contract40_pool` (19 discrete, 2 cyclic process). |
 | `splits/ext_10.json` | 10 | `Ext-10` | Extended manufacturing processes (`tasks/extended/`) outside the 101 base families (inspected during verifier refinement). |
-| `splits/heldout_10.json` | 10 | `Heldout-10` | Post-freeze held-out discrete families sampled from the 57 remaining core families outside `contract40_pool`. |
+| `splits/heldout_10.json` | 10 | `Heldout-10` | Post-freeze held-out discrete families sampled from the 60 remaining discrete core families outside `contract40_pool`. |
 | `splits/upgrade_15.json` | 15 | `Upgrade-15` | Cross-variant parent-to-child industrial upgrade pairs within `tasks/main/`. |
 
 ## Repository Structure

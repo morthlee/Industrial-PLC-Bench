@@ -2,7 +2,7 @@
   "split": "heldout_10",
   "paper_name": "Heldout-10",
   "count": 10,
-  "description": "10 post-freeze held-out discrete families selected from the 57 remaining core families outside contract40_pool.",
+  "description": "10 post-freeze held-out discrete families selected from the 60 remaining discrete core families outside contract40_pool.",
   "tasks": [
     {
       "id": "peck_drilling-b4e90c8ff26b",
